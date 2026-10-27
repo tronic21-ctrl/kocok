@@ -135,8 +135,9 @@ contract Kocok is ReentrancyGuard {
         pure
         returns (uint256)
     {
-        remainingRounds; contribution; collateral; // hapus baris ini saat mengisi
-        revert("TUGAS 1 belum diisi");
+        uint256 owed = remainingRounds * contribution;
+        if (owed > collateral) return owed - collateral;
+        return 0;
     }
 
     function computeCommitment(bytes32 secret, address member, uint256 groupId, uint8 round)
