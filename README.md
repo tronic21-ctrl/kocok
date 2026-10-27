@@ -1,0 +1,96 @@
+# Kocok
+
+Arisan on-chain dengan jaminan berjalan dan kocok bareng. Uang dipegang kontrak, bukan ketua.
+
+Aturan lengkapnya ada di [SPEC.md](SPEC.md).
+
+## 1. Setup (Git Bash di Windows)
+
+Kamu sudah punya Foundry dari proyek sebelumnya. Kalau versinya lama, perbarui dulu:
+
+```bash
+foundryup
+```
+
+Buat repo baru, lalu salin isi folder ini ke dalamnya:
+
+```bash
+mkdir kocok && cd kocok
+git init
+# salin semua file dari zip ke folder ini
+forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.1.0
+forge build
+```
+
+Commit pertama:
+
+```bash
+git add .
+git commit -m "chore: kerangka kontrak, tes, dan spesifikasi"
+```
+
+## 2. Cara kerja tugas
+
+Buka `src/Kocok.sol`. Fungsi bertanda **TUGAS** masih kosong dan berisi langkah-langkah di komentarnya. Kerjakan berurutan:
+
+| Tugas | Fungsi | Tingkat | Perintah tes |
+|---|---|---|---|
+| 1 | `computeWithholding` | mudah | `forge test --mt computeWithholding` |
+| 2 | `createGroup` | mudah | `forge test --mt createGroup` |
+| 3 | `join` | sedang | `forge test --mt join` |
+| 4 | `contribute` | sedang | `forge test --mt contribute` |
+| 5 | `reveal` | sedang | `forge test --mt reveal` |
+| 6 | `_settleDues` | sulit | belum bisa dites sendiri, dites bersama tugas 7 |
+| 7 | `draw` | paling sulit | `forge test --mt "draw\|earlyWinner\|preWinDefaulter\|fullCycle"` |
+| 8 | `withdraw` | mudah | `forge test --mt withdraw` |
+
+Setelah semua tugas selesai:
+
+```bash
+forge test            # semua tes, termasuk invariant
+forge coverage        # cek baris yang belum tercakup tes
+```
+
+Aturan main:
+
+- **Satu tugas, satu commit.** Contoh: `git commit -m "feat: computeWithholding"`. Riwayat commit ini bukti untuk juri bahwa kodenya kamu tulis sendiri selama hackathon.
+- **Jangan ubah file tes** supaya tesnya lulus. Kalau menurutmu tesnya salah, tanya dulu.
+- **Jangan salin kode** dari BanSOSChain, Papan Sayembara, atau TronicLens. Aturan QIE melarang kode daur ulang dari hackathon lain.
+- Tes untuk tugas yang belum dikerjakan akan gagal dengan pesan `TUGAS n belum diisi`. Itu normal.
+
+Setelah satu tugas hijau, coba jelaskan dengan kata-katamu sendiri kenapa kodenya benar. Itu latihan untuk sesi tanya jawab juri.
+
+## 3. Tahap 0: tes deploy ke QIE testnet
+
+Langkah ini bisa dilakukan **sekarang**, sebelum tugas apa pun selesai. Tujuannya hanya memastikan Foundry bisa deploy ke QIE.
+
+1. Buat wallet baru khusus developer. **Jangan pakai wallet utamamu.**
+2. Ambil QIE testnet dari faucet: https://www.qie.digital/faucet
+3. Simpan private key ke keystore terenkripsi Foundry, jangan ke file `.env`:
+
+   ```bash
+   cast wallet import qie-dev --interactive
+   ```
+
+4. Deploy token tiruan dan Kocok:
+
+   ```bash
+   forge script script/Deploy.s.sol --rpc-url qie_testnet --account qie-dev --broadcast
+   ```
+
+   Kalau muncul error soal EIP-1559 atau fee, ulangi dengan tambahan `--legacy`.
+
+5. Catat alamat `MockQUSDC` dan `Kocok` yang tercetak, lalu cek di explorer testnet: https://testnet.qie.digital
+
+Info jaringan:
+
+| Jaringan | RPC | Chain ID |
+|---|---|---|
+| QIE testnet | https://rpc1testnet.qie.digital | 1983 |
+| QIE mainnet | https://evm-rpc.qie.digital | 1990 |
+
+Di mainnet nanti, deploy dengan alamat QUSDC asli yang sudah diverifikasi:
+
+```bash
+QUSDC_ADDRESS=0x... forge script script/Deploy.s.sol --rpc-url qie_mainnet --account qie-dev --broadcast
+```

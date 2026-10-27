@@ -1,0 +1,17 @@
+# hasil build
+out/
+cache/
+broadcast/
+
+# rahasia: JANGAN pernah commit
+.env
+*.key
+keystore/
+
+# lain-lain
+node_modules/
+.DS_Store
+
+# catatan pribadi dan rencana strategi
+CLAUDE.local.md
+.private/
