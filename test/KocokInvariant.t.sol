@@ -64,7 +64,7 @@ contract KocokHandler is Test {
     }
 }
 
-/// @notice Tiga janji inti Kocok, diuji dengan ribuan urutan acak.
+/// @notice Janji inti Kocok, diuji dengan ribuan urutan acak. Versi coverage 100%.
 contract KocokInvariantTest is Test {
     Kocok internal kocok;
     MockQUSDC internal qusdc;
@@ -79,7 +79,7 @@ contract KocokInvariantTest is Test {
         qusdc = new MockQUSDC();
         kocok = new Kocok(qusdc);
         vm.prank(address(0xC0FFEE));
-        id = kocok.createGroup(SIZE, C, C, 1 hours, 30 minutes, 100);
+        id = kocok.createGroup(SIZE, C, C, 1 hours, 30 minutes, 100, coverage());
         for (uint256 i; i < SIZE; ++i) {
             address p = makeAddr(string.concat("anggota", vm.toString(i + 1)));
             people.push(p);
@@ -93,13 +93,17 @@ contract KocokInvariantTest is Test {
         targetContract(address(handler));
     }
 
+    function coverage() internal pure virtual returns (uint16) {
+        return 10_000;
+    }
+
     /// Janji 1: kontrak selalu memegang persis uang yang menjadi kewajibannya. Tidak pernah membayar lebih dari kas.
     function invariant_balanceEqualsLiabilities() public view {
         assertEq(qusdc.balanceOf(address(kocok)), kocok.groupLiabilities(id));
     }
 
-    /// Janji 2: setiap pemenang selalu punya tahanan + jaminan yang cukup untuk semua sisa setorannya.
-    function invariant_winnersAlwaysCovered() public view {
+    /// Janji 2: dengan coverage 100%, setiap pemenang selalu punya tahanan + jaminan yang cukup untuk semua sisa setorannya.
+    function invariant_winnersAlwaysCovered() public view virtual {
         for (uint256 i; i < SIZE; ++i) {
             Kocok.Member memory m = kocok.getMember(id, people[i]);
             if (!m.won || m.expelled) continue;
@@ -118,4 +122,13 @@ contract KocokInvariantTest is Test {
         }
         assertEq(unwon, count);
     }
+}
+
+/// @notice Versi coverage 60%: ada kredit, jadi janji 2 sengaja tidak berlaku. Janji 1 dan 3 tetap wajib.
+contract KocokInvariantPartialTest is KocokInvariantTest {
+    function coverage() internal pure override returns (uint16) {
+        return 6_000;
+    }
+
+    function invariant_winnersAlwaysCovered() public view override {}
 }

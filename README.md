@@ -35,7 +35,7 @@ Buka `src/Kocok.sol`. Fungsi bertanda **TUGAS** masih kosong dan berisi langkah-
 
 | Tugas | Fungsi | Tingkat | Perintah tes |
 |---|---|---|---|
-| 1 | `computeWithholding` | mudah | `forge test --mt computeWithholding` |
+| 1 (revisi) | `computeWithholding` | mudah | `forge test --mt computeWithholding` |
 | 2 | `createGroup` | mudah | `forge test --mt createGroup` |
 | 3 | `join` | sedang | `forge test --mt join` |
 | 4 | `contribute` | sedang | `forge test --mt contribute` |

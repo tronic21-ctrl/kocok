@@ -17,6 +17,7 @@ contract Kocok is ReentrancyGuard {
     uint256 public constant MAX_MEMBERS = 20;
     uint256 public constant MAX_FEE_BPS = 200; // maksimal 2% dari pot
     uint256 public constant BPS = 10_000;
+    uint256 public constant MIN_COVERAGE_BPS = 5_000; // tutupan minimal 50% dari sisa utang pemenang
 
     // ---------------------------------------------------------------- tipe data
     enum Status {
@@ -32,6 +33,7 @@ contract Kocok is ReentrancyGuard {
         uint8 round; // putaran berjalan, mulai dari 1
         uint8 unwonActive; // anggota aktif yang belum dapat giliran
         uint16 feeBps;
+        uint16 coverageBps; // berapa persen sisa utang pemenang yang dijamin (10_000 = 100%)
         Status status;
         uint256 contribution; // c
         uint256 minCollateral; // batas bawah jaminan gabung
@@ -73,7 +75,8 @@ contract Kocok is ReentrancyGuard {
         uint256 minCollateral,
         uint32 period,
         uint32 revealWindow,
-        uint16 feeBps
+        uint16 feeBps,
+        uint16 coverageBps
     );
     event Joined(uint256 indexed groupId, address indexed member, uint256 collateral);
     event GroupStarted(uint256 indexed groupId, uint64 contributeDeadline, uint64 revealDeadline);
@@ -124,18 +127,21 @@ contract Kocok is ReentrancyGuard {
 
     // ================================================================ matematika inti
 
-    /// @notice TUGAS 1 (mudah). Jaminan berjalan: H = sisa utang - jaminan, minimal 0.
+    /// @notice TUGAS 1 (REVISI). Jaminan berjalan: H = (coverage x sisa utang) - jaminan, minimal 0.
     /// @param remainingRounds putaran yang masih harus dibayar pemenang setelah menang
-    /// @dev Langkah:
-    ///      1. sisa utang = remainingRounds * contribution
-    ///      2. kalau sisa utang > collateral, kembalikan selisihnya; kalau tidak, kembalikan 0
+    /// @param coverageBps bagian sisa utang yang dijamin, dalam basis poin (10_000 = 100%).
+    ///        Sisanya (100% - coverage) adalah kredit untuk pemenang.
+    /// @dev Kode di bawah adalah versimu dari commit "feat: computeWithholding".
+    ///      Revisinya: bagian yang dijamin = remainingRounds * contribution * coverageBps / BPS.
+    ///      Kalikan dulu semuanya, baru bagi BPS di akhir (kenapa? coba pikirkan soal pembulatan).
     ///      Tes: forge test --mt computeWithholding
-    function computeWithholding(uint256 remainingRounds, uint256 contribution, uint256 collateral)
-        public
-        pure
-        returns (uint256)
-    {
-        uint256 owed = remainingRounds * contribution;
+    function computeWithholding(
+        uint256 remainingRounds,
+        uint256 contribution,
+        uint256 collateral,
+        uint256 coverageBps
+    ) public pure returns (uint256) {
+        uint256 owed = remainingRounds * contribution * coverageBps / BPS;
         if (owed > collateral) return owed - collateral;
         return 0;
     }
@@ -153,11 +159,12 @@ contract Kocok is ReentrancyGuard {
     /// @notice TUGAS 2 (mudah). Ketua membuat grup baru.
     /// @dev Langkah:
     ///      1. revert InvalidParams kalau: size < MIN_MEMBERS atau > MAX_MEMBERS, contribution == 0,
-    ///         minCollateral < contribution, period == 0, revealWindow == 0, feeBps > MAX_FEE_BPS
+    ///         minCollateral < contribution, period == 0, revealWindow == 0, feeBps > MAX_FEE_BPS,
+    ///         coverageBps < MIN_COVERAGE_BPS atau coverageBps > BPS
     ///      2. groupId = ++groupCount (id pertama = 1)
-    ///      3. isi Group di _groups[groupId]: creator, size, feeBps, status = Open, contribution,
-    ///         minCollateral, period, revealWindow
-    ///      4. emit GroupCreated
+    ///      3. isi Group di _groups[groupId]: creator, size, feeBps, coverageBps, status = Open,
+    ///         contribution, minCollateral, period, revealWindow
+    ///      4. emit GroupCreated (urutan argumen sama dengan deklarasi event)
     ///      Tes: forge test --mt createGroup
     function createGroup(
         uint8 size,
@@ -165,9 +172,10 @@ contract Kocok is ReentrancyGuard {
         uint256 minCollateral,
         uint32 period,
         uint32 revealWindow,
-        uint16 feeBps
+        uint16 feeBps,
+        uint16 coverageBps
     ) external returns (uint256 groupId) {
-        size; contribution; minCollateral; period; revealWindow; feeBps; groupId; // hapus saat mengisi
+        size; contribution; minCollateral; period; revealWindow; feeBps; coverageBps; groupId; // hapus saat mengisi
         revert("TUGAS 2 belum diisi");
     }
 
@@ -226,8 +234,8 @@ contract Kocok is ReentrancyGuard {
     ///      5. kalau tetap kosong: panggil _finish(groupId, g) lalu return
     ///      6. pemenang = kandidat[uint256(seed) % jumlahKandidat]
     ///      7. fee = pot * feeBps / BPS, payout = pot - fee
-    ///      8. unwonActive -= 1, lalu h = computeWithholding(unwonActive, contribution, collateral pemenang),
-    ///         dan kalau h > payout maka h = payout
+    ///      8. unwonActive -= 1, lalu h = computeWithholding(unwonActive, contribution, collateral pemenang,
+    ///         coverageBps grup), dan kalau h > payout maka h = payout
     ///      9. pemenang: won = true, wonRound = round, withheld += h. Reset pot = 0 dan seed = 0
     ///      10. transfer fee ke msg.sender (kalau > 0) dan payout - h ke pemenang (kalau > 0)
     ///      11. emit Drawn(groupId, round, pemenang, payout - h, h, fee, msg.sender, fallbackSeed)
@@ -282,6 +290,10 @@ contract Kocok is ReentrancyGuard {
             g.revealDeadline,
             g.pot
         );
+    }
+
+    function getCoverageBps(uint256 groupId) external view returns (uint16) {
+        return _groups[groupId].coverageBps;
     }
 
     function getMembers(uint256 groupId) external view returns (address[] memory) {

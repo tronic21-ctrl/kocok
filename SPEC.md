@@ -21,18 +21,33 @@ Kecerdasan agent ada di luar kontrak: menyarankan besar jaminan dari riwayat on-
    - Setelah `revealDeadline`, siapa pun memanggil `draw`.
 3. **Completed:** semua anggota aktif sudah menang. Anggota mengambil sisa jaminan dan tahanan lewat `withdraw`.
 
-## Jaminan berjalan
+## Jaminan berjalan dan coverage
+
+Ketua menentukan `coverageBps` saat membuat grup, antara 50% dan 100%. Angka ini terlihat oleh setiap orang sebelum bergabung, jadi semua anggota menyetujui tingkat risikonya.
 
 Saat anggota menang dan setelah itu masih ada `R` putaran yang harus ia bayar:
 
 ```
-H = max(0, R x c - g)
+bagian dijamin = coverage x R x c
+H = max(0, bagian dijamin - g)
 diterima langsung = pot - fee - H
 ```
 
-`H` ditahan kontrak dan **dipakai otomatis untuk membayar setoran berikutnya** kalau ia tidak menyetor sendiri. Kalau `H` habis, kekurangannya diambil dari jaminan `g`. Karena `H + g >= R x c`, setoran pemenang selalu tertutup walaupun ia kabur. Sisa `H` dan `g` dikembalikan di akhir.
+`H` ditahan kontrak dan **dipakai otomatis untuk membayar setoran berikutnya** kalau ia tidak menyetor sendiri. Kalau `H` habis, kekurangannya diambil dari jaminan `g`. Sisa `H` dan `g` dikembalikan di akhir.
 
-Catatan desain: dokumen rencana awalnya menyebut "melepas H bertahap tiap menyetor". Implementasi memakai H untuk membayar setoran secara otomatis. Arus uangnya sama, tapi kodenya lebih sederhana.
+Arti coverage, dengan contoh 5 orang, setoran 100, jaminan 100, menang putaran 1 (R = 4):
+
+| Coverage | H | Diterima | Sudah keluar | Kredit bersih | Risiko anggota lain |
+|---|---|---|---|---|---|
+| 100% | 300 | 200 | 200 | 0 | 0 |
+| 60% | 140 | 360 | 200 | 160 | maksimal 160 |
+
+- **Coverage 100%** adalah tabungan berkomitmen yang aman. Pemenang awal hanya menerima kembali uangnya sendiri, tanpa kredit. Secara umum, arus kas bersih pemenang saat menang adalah `-fee` di putaran berapa pun.
+- **Coverage di bawah 100%** memberi pemenang awal kredit sebesar `(100% - coverage) x R x c`. Kalau ia kabur, kerugian anggota jujur **tidak pernah melebihi kredit yang diberikan**, dan kerugian itu jatuh pada pemenang-pemenang terakhir lewat pot yang mengecil. Ini dibuktikan oleh tes `test_partialCoverage_runawayLossEqualsCreditGiven`.
+
+Batas bawah 50% (`MIN_COVERAGE_BPS`) menjaga agar risiko grup tetap terbatas.
+
+Roadmap (di luar MVP): coverage per anggota berdasarkan riwayat. Anggota baru mulai dari 100%, lalu agent mengusulkan coverage lebih rendah, artinya kredit lebih besar, setelah ia menyelesaikan siklus tanpa telat.
 
 ## Kocok bareng
 
@@ -58,8 +73,10 @@ Batas MVP yang diakui: anggota yang dikeluarkan sebelum menang mengurangi pot pu
 
 ## Tiga janji yang diuji (test/KocokInvariant.t.sol)
 
+Tes invariant dijalankan dua kali: untuk grup coverage 100% dan grup coverage 60%.
+
 1. Saldo token kontrak selalu sama dengan total kewajibannya (`groupLiabilities`). Kontrak tidak pernah membayar lebih dari kas.
-2. Setiap pemenang selalu punya `H + g` yang cukup untuk semua sisa setorannya.
+2. Dengan coverage 100%, setiap pemenang selalu punya `H + g` yang cukup untuk semua sisa setorannya. Dengan coverage di bawah 100%, janji ini sengaja tidak berlaku, karena selisihnya adalah kredit.
 3. Hitungan anggota yang belum menang selalu konsisten, dan tidak ada yang menang dua kali.
 
 ## Di luar MVP

@@ -17,6 +17,8 @@ abstract contract KocokBase is Test {
     uint32 internal constant REVEAL = 30 minutes;
     uint8 internal constant SIZE = 5;
     uint256 internal constant START_BALANCE = 10_000e6;
+    uint16 internal constant FULL = 10_000; // coverage 100%: tabungan aman, tanpa kredit
+    uint16 internal constant PARTIAL = 6_000; // coverage 60%: pemenang awal dapat kredit 40% dari sisa utangnya
 
     address internal keeper = makeAddr("keeper");
     address[] internal people;
@@ -36,12 +38,20 @@ abstract contract KocokBase is Test {
     // ---------------------------------------------------------------- helper
 
     function _create(uint16 feeBps) internal returns (uint256 id) {
+        id = _createWith(feeBps, FULL);
+    }
+
+    function _createWith(uint16 feeBps, uint16 coverageBps) internal returns (uint256 id) {
         vm.prank(people[0]);
-        id = kocok.createGroup(SIZE, C, G, PERIOD, REVEAL, feeBps);
+        id = kocok.createGroup(SIZE, C, G, PERIOD, REVEAL, feeBps, coverageBps);
     }
 
     function _createAndFill(uint16 feeBps) internal returns (uint256 id) {
-        id = _create(feeBps);
+        id = _createAndFillWith(feeBps, FULL);
+    }
+
+    function _createAndFillWith(uint16 feeBps, uint16 coverageBps) internal returns (uint256 id) {
+        id = _createWith(feeBps, coverageBps);
         for (uint256 i; i < SIZE; ++i) {
             vm.prank(people[i]);
             kocok.join(id, G);
