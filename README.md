@@ -53,7 +53,7 @@ forge coverage        # cek baris yang belum tercakup tes
 
 Aturan main:
 
-- **Satu tugas, satu commit.** Contoh: `git commit -m "feat: computeWithholding"`. Riwayat commit ini bukti untuk juri bahwa kodenya kamu tulis sendiri selama hackathon.
+- **Satu tugas, satu commit.** Contoh: `git commit -m "feat: computeWithholding"`. Riwayat commit ini menunjukkan ke juri bahwa kodenya dikerjakan bertahap selama hackathon.
 - **Jangan ubah file tes** supaya tesnya lulus. Kalau menurutmu tesnya salah, tanya dulu.
 - **Jangan salin kode** dari BanSOSChain, Papan Sayembara, atau TronicLens. Aturan QIE melarang kode daur ulang dari hackathon lain.
 - Tes untuk tugas yang belum dikerjakan akan gagal dengan pesan `TUGAS n belum diisi`. Itu normal.
