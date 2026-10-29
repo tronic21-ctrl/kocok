@@ -42,6 +42,8 @@ Arti coverage, dengan contoh 5 orang, setoran 100, jaminan 100, menang putaran 1
 | 100% | 300 | 200 | 200 | 0 | 0 |
 | 60% | 140 | 360 | 200 | 160 | maksimal 160 |
 
+Catatan: fee diabaikan (fee 0) supaya angkanya mudah dibaca.
+
 - **Coverage 100%** adalah tabungan berkomitmen yang aman. Pemenang awal hanya menerima kembali uangnya sendiri, tanpa kredit. Secara umum, arus kas bersih pemenang saat menang adalah `-fee` di putaran berapa pun.
 - **Coverage di bawah 100%** memberi pemenang awal kredit sebesar `(100% - coverage) x R x c`. Kalau ia kabur, kerugian anggota jujur **tidak pernah melebihi kredit yang diberikan**, dan kerugian itu jatuh pada pemenang-pemenang terakhir lewat pot yang mengecil. Ini dibuktikan oleh tes `test_partialCoverage_runawayLossEqualsCreditGiven`.
 

@@ -82,6 +82,21 @@ contract KocokTest is KocokBase {
         kocok.createGroup(SIZE, C, G, PERIOD, REVEAL, 0, 10_001); // coverage > 100%
     }
 
+    /// @dev Nilai tepat di batas harus DITERIMA. Menangkap kesalahan < lawan <=.
+    function test_createGroup_acceptsBoundaryValues() public {
+        kocok.createGroup(3, C, C, PERIOD, REVEAL, 0, FULL); // anggota minimal, jaminan = setoran
+        kocok.createGroup(20, C, G, PERIOD, REVEAL, 200, FULL); // anggota maksimal, fee tepat 2%
+        uint256 id = kocok.createGroup(SIZE, C, G, PERIOD, REVEAL, 0, 5_000); // coverage tepat 50%
+        assertEq(id, 3);
+        assertEq(kocok.groupCount(), 3);
+    }
+
+    function test_createGroup_emitsEventInDeclaredOrder() public {
+        vm.expectEmit(true, true, false, true, address(kocok));
+        emit Kocok.GroupCreated(1, people[0], SIZE, C, G, PERIOD, REVEAL, 100, PARTIAL);
+        _createWith(100, PARTIAL);
+    }
+
     // ============================================================ 3. join
 
     function test_join_locksCollateral() public {
