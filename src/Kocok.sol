@@ -210,8 +210,28 @@ contract Kocok is ReentrancyGuard {
     ///      Catatan: ubah storage DULU, baru transfer token (pola checks-effects-interactions).
     ///      Tes: forge test --mt join
     function join(uint256 groupId, uint256 collateral) external nonReentrant {
-        groupId; collateral; // hapus saat mengisi
-        revert("TUGAS 3 belum diisi");
+        Group storage g = _groups[groupId];
+        Member storage m = _members[groupId][msg.sender];
+        if (g.status != Status.Open) revert WrongStatus();
+        if (m.joined) revert AlreadyJoined();
+        if (g.members.length >= g.size) revert GroupFull();
+        if (collateral < g.minCollateral) revert CollateralTooLow();
+
+        m.joined = true;
+        m.collateral = collateral;
+        g.members.push(msg.sender);
+
+        bool full = g.members.length == g.size;
+        if (full) {
+            g.status = Status.Active;
+            g.round = 1;
+            g.unwonActive = g.size;
+            _setDeadlines(g);
+        }
+
+        token.safeTransferFrom(msg.sender, address(this), collateral);
+        emit Joined(groupId, msg.sender, collateral);
+        if (full) emit GroupStarted(groupId, g.contributeDeadline, g.revealDeadline);
     }
 
     /// @notice TUGAS 4 (sedang). Anggota menyetor untuk putaran berjalan.
