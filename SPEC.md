@@ -49,6 +49,8 @@ Catatan: fee diabaikan (fee 0) supaya angkanya mudah dibaca.
 
 Batas bawah 50% (`MIN_COVERAGE_BPS`) menjaga agar risiko grup tetap terbatas.
 
+Pembulatan: `bagian dijamin` dihitung dengan mengalikan semuanya dulu, lalu membagi `BPS` di akhir, sehingga hasilnya dibulatkan ke bawah paling banyak 1 satuan terkecil (0,000001 QUSDC) per kemenangan. Arah ini sedikit menguntungkan pemenang dan merupakan keputusan sadar: selisihnya bisa diabaikan, dan hanya terjadi saat coverage di bawah 100%, ketika grup memang sudah menanggung risiko kredit. Dengan coverage 100%, `R x c x 10_000 / 10_000` selalu habis dibagi, jadi janji `H + g >= R x c` tetap berlaku persis.
+
 Roadmap (di luar MVP): coverage per anggota berdasarkan riwayat. Anggota baru mulai dari 100%, lalu agent mengusulkan coverage lebih rendah, artinya kredit lebih besar, setelah ia menyelesaikan siklus tanpa telat.
 
 ## Kocok bareng
