@@ -175,8 +175,27 @@ contract Kocok is ReentrancyGuard {
         uint16 feeBps,
         uint16 coverageBps
     ) external returns (uint256 groupId) {
-        size; contribution; minCollateral; period; revealWindow; feeBps; coverageBps; groupId; // hapus saat mengisi
-        revert("TUGAS 2 belum diisi");
+        if (
+            size < MIN_MEMBERS || size > MAX_MEMBERS || contribution == 0 || minCollateral < contribution
+                || period == 0 || revealWindow == 0 || feeBps > MAX_FEE_BPS || coverageBps < MIN_COVERAGE_BPS
+                || coverageBps > BPS
+        ) revert InvalidParams();
+
+        groupId = ++groupCount;
+        Group storage g = _groups[groupId];
+        g.creator = msg.sender;
+        g.size = size;
+        g.feeBps = feeBps;
+        g.coverageBps = coverageBps;
+        g.status = Status.Open;
+        g.contribution = contribution;
+        g.minCollateral = minCollateral;
+        g.period = period;
+        g.revealWindow = revealWindow;
+
+        emit GroupCreated(
+            groupId, msg.sender, size, contribution, minCollateral, period, revealWindow, feeBps, coverageBps
+        );
     }
 
     /// @notice TUGAS 3 (sedang). Anggota bergabung dan mengunci jaminan.
