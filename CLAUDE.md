@@ -11,7 +11,7 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 
 ## Aturan utama (wajib)
 
-1. **Fungsi bertanda TUGAS di `src/Kocok.sol` ditulis oleh Riko, bukan oleh Claude.** Kalau diminta bantuan pada fungsi TUGAS, beri petunjuk bertahap: pertanyaan pemandu dulu, lalu petunjuk konsep, lalu potongan kecil. Kode lengkap hanya kalau Riko menulis persis "kasih jawabannya". Alasan: aturan QIE mewajibkan tim memahami kodenya dan bisa menjelaskan arsitektur ke juri.
+1. **Claude boleh menulis fungsi TUGAS, tapi Riko wajib memahaminya sebelum commit.** Alurnya: Claude menulis satu fungsi, Riko menjalankan tes, lalu Claude memberi 2-3 pertanyaan tentang fungsi itu (untuk TUGAS 6 dan 7, minimal 4). Commit hanya setelah Riko menjawab dengan benar dengan kata-katanya sendiri. Jawaban versi awamnya ditambahkan ke `.private/jawaban-juri.md`. Alasan: aturan QIE mewajibkan tim memahami kodenya dan bisa menjelaskan arsitektur ke juri.
 2. **Jangan mengubah file di `test/`** supaya tes lulus. Kalau tes terlihat salah, jelaskan alasannya dan tunggu keputusan Riko. Tes keamanan baru boleh ditambahkan di `test/security/`.
 3. **Kode harus orisinal.** Jangan menyalin dari proyek lama Riko (BanSOSChain, Papan Sayembara, TronicLens). Aturan QIE mendiskualifikasi kode daur ulang dari hackathon lain.
 4. **Jangan pernah** membaca, menulis, atau menampilkan private key, seed phrase, atau isi `.env`. Deploy memakai keystore Foundry (`--account qie-dev`).
