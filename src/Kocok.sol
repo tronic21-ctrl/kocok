@@ -244,8 +244,25 @@ contract Kocok is ReentrancyGuard {
     ///      4. tarik token sebesar contribution, emit Contributed
     ///      Tes: forge test --mt contribute
     function contribute(uint256 groupId, bytes32 commitment) external nonReentrant {
-        groupId; commitment; // hapus saat mengisi
-        revert("TUGAS 4 belum diisi");
+        Group storage g = _groups[groupId];
+        Member storage m = _members[groupId][msg.sender];
+        if (g.status != Status.Active) revert WrongStatus();
+        if (!m.joined) revert NotMember();
+        if (m.expelled) revert MemberExpelled();
+        if (block.timestamp > g.contributeDeadline) revert TooLate();
+        if (m.lastPaidRound == g.round) revert AlreadyPaid();
+
+        if (!m.won) {
+            if (commitment == bytes32(0)) revert MissingCommitment();
+            m.commitment = commitment;
+            m.commitRound = g.round;
+        }
+
+        m.lastPaidRound = g.round;
+        g.pot += g.contribution;
+
+        token.safeTransferFrom(msg.sender, address(this), g.contribution);
+        emit Contributed(groupId, g.round, msg.sender);
     }
 
     /// @notice TUGAS 5 (sedang). Anggota membuka angka rahasianya (kocok bareng).
