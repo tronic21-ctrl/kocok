@@ -2,6 +2,16 @@
 
 Status: kontrak selesai dan semua tes lulus, tapi **belum siap mainnet**. Ada tiga keputusan yang menunggu Riko (bagian 4) dan belum ada audit dari pihak luar. Lapisan 2 (agent dan indexer) belum dimulai.
 
+## Pembaruan setelah review pertama
+
+Angka dan temuan di bawah ditulis sebelum pembaruan ini.
+
+- **Temuan B diperbaiki dengan pola tarik.** `draw` hanya mencatat hadiah, lalu pemenang menariknya lewat `claim`. Hadiah yang belum diklaim ikut terbawa saat `withdraw`. Bukti: `test_blockedWinner_groupKeepsRunning`, yang menggantikan tes lama yang membuktikan bug ini.
+- **Empat tes lama gagal** dan menunggu keputusan Riko, karena mengecek saldo pemenang tepat setelah `draw`: `test_draw_firstWinnerGets200AndWithholds300`, `test_draw_partialCoverageGivesCredit`, `test_earlyWinnerRunsAway_groupStaysWhole`, `test_partialCoverage_runawayLossEqualsCreditGiven`. Skenario yang sama dengan `claim` lulus di `test/KocokClaim.t.sol`.
+- **`leave` diterima.** Tes penolakan setelah grup aktif: `test_leave_revertsAfterGroupStarted`.
+- **Demo anvil tersedia:** `bash script/demo-anvil.sh`.
+- **Temuan A dan C** masih menunggu keputusan Riko. Simulasi temuan C: `test/security/KocokSybilSimulation.t.sol` dan `script/simulasi_denda.py`.
+
 ## 1. Ringkasan bahasa awam
 
 Kocok adalah arisan yang uangnya dipegang kontrak, bukan ketua.
@@ -164,7 +174,7 @@ Membantu dari luar: mengingatkan jatuh tempo, menjelaskan kejadian dengan bahasa
 
 **9. Apakah uang bisa terkunci di kontrak?**
 
-Selama grup belum penuh, anggota bisa keluar dan mengambil jaminannya. Setelah berjalan, siapa pun bisa memanggil undian saat waktunya tiba, dan grup pasti selesai dalam jumlah putaran tertentu, bahkan kalau semua orang berhenti menyetor. Satu hal masih kami periksa: kalau token bisa memblokir alamat pemenang, undian bisa tertahan.
+Selama grup belum penuh, anggota bisa keluar dan mengambil jaminannya. Setelah berjalan, siapa pun bisa memanggil undian saat waktunya tiba, dan grup pasti selesai dalam jumlah putaran tertentu, bahkan kalau semua orang berhenti menyetor. Kalau token memblokir alamat seorang pemenang, hanya penarikan dia yang gagal, karena hadiah dicatat dulu lalu ditarik sendiri. Yang belum kami periksa: kalau penerbit token menghentikan semua transfer, kontrak ikut berhenti sampai token jalan lagi.
 
 **10. Seberapa yakin kontraknya aman?**
 
