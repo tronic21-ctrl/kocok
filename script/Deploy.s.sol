@@ -10,6 +10,7 @@ import {MockQUSDC} from "../test/mocks/MockQUSDC.sol";
 contract Deploy is Script {
     function run() external {
         address tokenAddress = vm.envOr("QUSDC_ADDRESS", address(0));
+        require(block.chainid != 1990 || tokenAddress != address(0), "Mainnet wajib mengisi QUSDC_ADDRESS");
 
         vm.startBroadcast();
         if (tokenAddress == address(0)) {
