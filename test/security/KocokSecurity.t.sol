@@ -152,9 +152,8 @@ contract KocokSecurityTest is KocokBase {
         assertEq(_lastWinner(), people[3], "penyerang menang setelah menahan alamat keduanya");
     }
 
-    /// @dev TEMUAN TOKEN. Kalau token bisa memblokir penerima dan pemenang diblokir,
-    ///      draw selalu gagal dan seluruh uang grup terkunci.
-    function test_blockedWinner_freezesGroup() public {
+    /// @dev Pemenang yang diblokir token tidak boleh menghentikan grup. Hanya penarikannya sendiri yang gagal.
+    function test_blockedWinner_groupKeepsRunning() public {
         BlacklistQUSDC token = new BlacklistQUSDC();
         qusdc = token;
         kocok = new Kocok(token);
@@ -164,25 +163,29 @@ contract KocokSecurityTest is KocokBase {
             token.approve(address(kocok), type(uint256).max);
         }
         uint256 id = _createAndFill(0);
-        for (uint256 i; i < SIZE; ++i) {
-            bytes32 com = kocok.computeCommitment(_secret(people[i], 1), people[i], id, 1);
-            vm.prank(people[i]);
-            kocok.contribute(id, com);
-        }
-        (uint64 cdl, uint64 rdl) = _deadlines(id);
-        vm.warp(cdl + 1);
-        vm.prank(people[2]);
-        kocok.reveal(id, _secret(people[2], 1)); // satu-satunya kandidat
         token.setBlocked(people[2]);
 
-        vm.warp(rdl + 1);
-        vm.expectRevert("alamat diblokir");
-        kocok.draw(id);
+        assertEq(_playRound(id, _allMask(), 1 << 2), people[2], "yang diblokir menang putaran 1");
+        assertEq(_round(id), 2, "grup lanjut ke putaran 2");
+        for (uint256 r = 1; r < SIZE; ++r) {
+            _playRound(id, _allMask(), _allMask());
+        }
+        assertEq(uint8(_status(id)), uint8(Kocok.Status.Completed));
 
-        vm.warp(rdl + 30 days);
+        for (uint256 i; i < SIZE; ++i) {
+            if (i == 2) continue;
+            vm.prank(people[i]);
+            kocok.withdraw(id);
+            assertEq(token.balanceOf(people[i]), START_BALANCE, "anggota lain tetap impas");
+        }
+
+        vm.startPrank(people[2]);
         vm.expectRevert("alamat diblokir");
-        kocok.draw(id);
-        assertEq(uint8(_status(id)), uint8(Kocok.Status.Active));
-        assertEq(token.balanceOf(address(kocok)), SIZE * (G + C), "uang semua anggota tertahan");
+        kocok.claim(id);
+        vm.expectRevert("alamat diblokir");
+        kocok.withdraw(id);
+        vm.stopPrank();
+        assertEq(token.balanceOf(address(kocok)), 600e6, "uang yang diblokir tersimpan: hadiah 200, tahanan 300, jaminan 100");
+        assertEq(token.balanceOf(address(kocok)), kocok.groupLiabilities(id));
     }
 }

@@ -56,6 +56,7 @@ contract Kocok is ReentrancyGuard {
         uint16 missCount;
         uint256 collateral; // g yang tersisa
         uint256 withheld; // H yang tersisa
+        uint256 claimable; // hadiah yang bisa ditarik pemenang lewat claim
         bytes32 commitment;
     }
 
@@ -94,7 +95,7 @@ contract Kocok is ReentrancyGuard {
         uint256 indexed groupId,
         uint8 indexed round,
         address indexed winner,
-        uint256 paidNow,
+        uint256 toClaim,
         uint256 withheld,
         uint256 fee,
         address keeper,
@@ -102,6 +103,7 @@ contract Kocok is ReentrancyGuard {
     );
     event NextRound(uint256 indexed groupId, uint8 round, uint64 contributeDeadline, uint64 revealDeadline);
     event GroupCompleted(uint256 indexed groupId);
+    event Claimed(uint256 indexed groupId, address indexed member, uint256 amount);
     event Withdrawn(uint256 indexed groupId, address indexed member, uint256 amount);
 
     // ---------------------------------------------------------------- error
@@ -327,7 +329,7 @@ contract Kocok is ReentrancyGuard {
     ///      8. unwonActive -= 1, lalu h = computeWithholding(unwonActive, contribution, collateral pemenang,
     ///         coverageBps grup), dan kalau h > payout maka h = payout
     ///      9. pemenang: won = true, wonRound = round, withheld += h. Reset pot = 0 dan seed = 0
-    ///      10. transfer fee ke msg.sender (kalau > 0) dan payout - h ke pemenang (kalau > 0)
+    ///      10. catat payout - h di claimable pemenang (pola tarik), transfer fee ke msg.sender (kalau > 0)
     ///      11. emit Drawn(groupId, round, pemenang, payout - h, h, fee, msg.sender, fallbackSeed)
     ///      12. kalau unwonActive == 0: _finish. Kalau tidak: round + 1, _setDeadlines, emit NextRound
     ///      Tes: forge test --mt "draw|earlyWinner|preWinDefaulter|fullCycle", lalu forge test (semua, termasuk invariant)
@@ -355,10 +357,22 @@ contract Kocok is ReentrancyGuard {
         _payWinner(groupId, g, round, candidates[uint256(seed) % count], fallbackSeed);
     }
 
-    /// @notice TUGAS 8 (mudah). Ambil sisa jaminan dan tahanan setelah arisan selesai.
+    /// @notice Pemenang menarik hadiahnya, kapan saja setelah menang.
+    /// @dev Pola tarik: kalau token memblokir pemenang, hanya penarikan dia yang gagal, grup tetap berjalan.
+    function claim(uint256 groupId) external nonReentrant {
+        Member storage m = _members[groupId][msg.sender];
+        uint256 amount = m.claimable;
+        if (amount == 0) revert NothingToWithdraw();
+
+        m.claimable = 0;
+        token.safeTransfer(msg.sender, amount);
+        emit Claimed(groupId, msg.sender, amount);
+    }
+
+    /// @notice TUGAS 8 (mudah). Ambil sisa jaminan, tahanan, dan hadiah yang belum diklaim setelah arisan selesai.
     /// @dev Langkah:
     ///      1. status Completed (WrongStatus), joined (NotMember)
-    ///      2. amount = collateral + withheld, harus > 0 (NothingToWithdraw)
+    ///      2. amount = collateral + withheld + claimable, harus > 0 (NothingToWithdraw)
     ///      3. nolkan keduanya DULU, baru transfer amount, emit Withdrawn
     ///      Tes: forge test --mt withdraw
     function withdraw(uint256 groupId) external nonReentrant {
@@ -367,11 +381,12 @@ contract Kocok is ReentrancyGuard {
         if (g.status != Status.Completed) revert WrongStatus();
         if (!m.joined) revert NotMember();
 
-        uint256 amount = m.collateral + m.withheld;
+        uint256 amount = m.collateral + m.withheld + m.claimable;
         if (amount == 0) revert NothingToWithdraw();
 
         m.collateral = 0;
         m.withheld = 0;
+        m.claimable = 0;
         token.safeTransfer(msg.sender, amount);
         emit Withdrawn(groupId, msg.sender, amount);
     }
@@ -429,7 +444,7 @@ contract Kocok is ReentrancyGuard {
         total = g.pot;
         for (uint256 i; i < g.members.length; ++i) {
             Member storage m = _members[groupId][g.members[i]];
-            total += m.collateral + m.withheld;
+            total += m.collateral + m.withheld + m.claimable;
         }
     }
 
@@ -512,7 +527,8 @@ contract Kocok is ReentrancyGuard {
         }
     }
 
-    /// @dev Semua catatan dan event selesai dulu, transfer token paling akhir (checks-effects-interactions).
+    /// @dev Hadiah hanya dicatat, pemenang menariknya lewat claim. Fee tetap dikirim langsung karena
+    ///      penerimanya pemanggil sendiri: kalau pemanggil diblokir, orang lain masih bisa memanggil draw.
     function _payWinner(uint256 groupId, Group storage g, uint8 round, address winner, bool fallbackSeed) internal {
         Member storage w = _members[groupId][winner];
         uint256 fee = g.pot * g.feeBps / BPS;
@@ -525,6 +541,7 @@ contract Kocok is ReentrancyGuard {
         w.won = true;
         w.wonRound = round;
         w.withheld += h;
+        w.claimable += payout - h;
         g.pot = 0;
         g.seed = 0;
         emit Drawn(groupId, round, winner, payout - h, h, fee, msg.sender, fallbackSeed);
@@ -538,7 +555,6 @@ contract Kocok is ReentrancyGuard {
         }
 
         if (fee > 0) token.safeTransfer(msg.sender, fee);
-        if (payout > h) token.safeTransfer(winner, payout - h);
     }
 
     /// @dev Sudah jadi. Menutup grup. Kalau masih ada pot tanpa pemenang (kasus langka setelah

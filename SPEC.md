@@ -7,7 +7,7 @@ Arisan on-chain dengan dua mekanisme inti: **jaminan berjalan** dan **kocok bare
 | Peran | Yang bisa dilakukan |
 |---|---|
 | Ketua | Membuat grup (`createGroup`). Tidak otomatis jadi anggota, harus `join` juga. |
-| Anggota | `join`, `contribute`, `reveal`, `withdraw`. |
+| Anggota | `join`, `leave`, `contribute`, `reveal`, `claim`, `withdraw`. |
 | Keeper (biasanya agent) | Memanggil `draw` setelah waktunya, dibayar fee maksimal 2% dari pot. Siapa pun boleh memanggil `draw`, jadi agent tidak punya kuasa yang tidak dimiliki orang lain. |
 
 Kecerdasan agent ada di luar kontrak: menyarankan besar jaminan dari riwayat on-chain, mengingatkan jatuh tempo, menjelaskan kejadian dalam bahasa sehari-hari, dan memanggil `draw` tepat waktu.
@@ -30,14 +30,16 @@ Saat anggota menang dan setelah itu masih ada `R` putaran yang harus ia bayar:
 ```
 bagian dijamin = coverage x R x c
 H = max(0, bagian dijamin - g)
-diterima langsung = pot - fee - H
+bisa diklaim = pot - fee - H
 ```
+
+Hadiah tidak dikirim saat `draw`. Kontrak mencatatnya, lalu pemenang menariknya sendiri lewat `claim` kapan saja. Kalau token memblokir alamat pemenang, hanya penarikan dia yang gagal dan grup tetap berjalan. Hadiah yang belum diklaim ikut terbawa saat `withdraw`.
 
 `H` ditahan kontrak dan **dipakai otomatis untuk membayar setoran berikutnya** kalau ia tidak menyetor sendiri. Kalau `H` habis, kekurangannya diambil dari jaminan `g`. Sisa `H` dan `g` dikembalikan di akhir.
 
 Arti coverage, dengan contoh 5 orang, setoran 100, jaminan 100, menang putaran 1 (R = 4):
 
-| Coverage | H | Diterima | Sudah keluar | Kredit bersih | Risiko anggota lain |
+| Coverage | H | Bisa diklaim | Sudah keluar | Kredit bersih | Risiko anggota lain |
 |---|---|---|---|---|---|
 | 100% | 300 | 200 | 200 | 0 | 0 |
 | 60% | 140 | 360 | 200 | 160 | maksimal 160 |
@@ -87,4 +89,4 @@ Tes invariant dijalankan dua kali: untuk grup coverage 100% dan grup coverage 60
 
 ## Di luar MVP
 
-Mode lelang, verifikasi QIE ID, nama `.qie`, dan pemutaran dana untuk imbal hasil sengaja tidak dibuat dulu.
+Mode lelang, verifikasi QIE ID (solusi jangka panjang untuk satu orang dengan banyak alamat), nama `.qie`, dan pemutaran dana untuk imbal hasil sengaja tidak dibuat dulu.
