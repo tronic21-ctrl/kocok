@@ -14,7 +14,7 @@ Kecerdasan agent ada di luar kontrak: menyarankan besar jaminan dari riwayat on-
 
 ## Siklus grup
 
-1. **Open:** grup dibuat, anggota bergabung dan mengunci jaminan `g` (minimal `minCollateral`, yang minimal sama dengan satu setoran `c`). Tiap anggota boleh mengunci lebih dari minimal.
+1. **Open:** grup dibuat, anggota bergabung dan mengunci jaminan `g` (minimal `minCollateral`, yang minimal sama dengan satu setoran `c`). Tiap anggota boleh mengunci lebih dari minimal. Selama grup belum penuh, anggota boleh keluar lewat `leave` dan jaminannya kembali utuh, supaya uang tidak terkunci kalau grup tidak pernah penuh.
 2. **Active:** saat anggota penuh, putaran 1 dimulai. Setiap putaran punya dua fase:
    - **Fase setor** sampai `contributeDeadline`: anggota membayar `c`. Yang belum menang wajib menyertakan komitmen angka rahasia.
    - **Fase buka** sampai `revealDeadline`: yang belum menang membuka angka rahasianya.
@@ -59,7 +59,9 @@ Roadmap (di luar MVP): coverage per anggota berdasarkan riwayat. Anggota baru mu
 2. Di fase buka, ia mengirim `secret`. Kontrak menggabungkan semua rahasia jadi `seed`.
 3. Pemenang = `kandidat[seed % jumlahKandidat]`. Kandidat hanya yang sudah membuka angkanya.
 
-Sifat penting: yang tidak membuka angka tidak ikut diundi. Jadi menahan angka tidak pernah bisa membuat diri sendiri menang. Paling jauh hanya mengubah siapa orang lain yang menang.
+Sifat penting: yang tidak membuka angka tidak ikut diundi. Jadi kalau satu orang hanya memegang satu alamat, menahan angka tidak bisa membuat dirinya menang. Paling jauh hanya mengubah siapa orang lain yang menang.
+
+Batas MVP yang diakui: orang yang memegang dua alamat atau lebih di grup yang sama, atau beberapa anggota yang bersekongkol, bisa memilih alamat mana yang membuka angka dan mengarahkan undian ke pihaknya sendiri. Ini dibuktikan oleh tes `test_sybilPair_steersWinnerToItselfByWithholding`.
 
 Komitmen mengikat alamat pemiliknya, jadi tidak bisa disalin orang lain.
 
