@@ -308,8 +308,27 @@ contract Kocok is ReentrancyGuard {
     ///      12. kalau unwonActive == 0: _finish. Kalau tidak: round + 1, _setDeadlines, emit NextRound
     ///      Tes: forge test --mt "draw|earlyWinner|preWinDefaulter|fullCycle", lalu forge test (semua, termasuk invariant)
     function draw(uint256 groupId) external nonReentrant {
-        groupId; // hapus saat mengisi
-        revert("TUGAS 7 belum diisi");
+        Group storage g = _groups[groupId];
+        if (g.status != Status.Active) revert WrongStatus();
+        if (block.timestamp <= g.revealDeadline) revert TooEarly();
+
+        uint8 round = g.round;
+        _settleDues(groupId, g, round);
+
+        (address[] memory candidates, uint256 count) = _collectCandidates(groupId, g, round, true);
+        bytes32 seed = g.seed;
+        bool fallbackSeed;
+        if (count == 0) {
+            (candidates, count) = _collectCandidates(groupId, g, round, false);
+            seed = keccak256(abi.encodePacked(blockhash(block.number - 1), groupId, round));
+            fallbackSeed = true;
+        }
+        if (count == 0) {
+            _finish(groupId, g);
+            return;
+        }
+
+        _payWinner(groupId, g, round, candidates[uint256(seed) % count], fallbackSeed);
     }
 
     /// @notice TUGAS 8 (mudah). Ambil sisa jaminan dan tahanan setelah arisan selesai.
@@ -442,6 +461,50 @@ contract Kocok is ReentrancyGuard {
             g.pot += fromWithheld + fromCollateral;
             emit DueCovered(groupId, round, account, fromWithheld, fromCollateral);
         }
+    }
+
+    /// @dev Anggota yang belum menang dan tidak dikeluarkan. Kalau onlyRevealed, hanya yang sudah membuka angka.
+    function _collectCandidates(uint256 groupId, Group storage g, uint8 round, bool onlyRevealed)
+        internal
+        view
+        returns (address[] memory candidates, uint256 count)
+    {
+        candidates = new address[](g.members.length);
+        for (uint256 i; i < g.members.length; ++i) {
+            Member storage m = _members[groupId][g.members[i]];
+            if (m.won || m.expelled) continue;
+            if (onlyRevealed && m.revealedRound != round) continue;
+            candidates[count++] = g.members[i];
+        }
+    }
+
+    /// @dev Semua catatan dan event selesai dulu, transfer token paling akhir (checks-effects-interactions).
+    function _payWinner(uint256 groupId, Group storage g, uint8 round, address winner, bool fallbackSeed) internal {
+        Member storage w = _members[groupId][winner];
+        uint256 fee = g.pot * g.feeBps / BPS;
+        uint256 payout = g.pot - fee;
+
+        g.unwonActive -= 1;
+        uint256 h = computeWithholding(g.unwonActive, g.contribution, w.collateral, g.coverageBps);
+        if (h > payout) h = payout;
+
+        w.won = true;
+        w.wonRound = round;
+        w.withheld += h;
+        g.pot = 0;
+        g.seed = 0;
+        emit Drawn(groupId, round, winner, payout - h, h, fee, msg.sender, fallbackSeed);
+
+        if (g.unwonActive == 0) {
+            _finish(groupId, g);
+        } else {
+            g.round = round + 1;
+            _setDeadlines(g);
+            emit NextRound(groupId, g.round, g.contributeDeadline, g.revealDeadline);
+        }
+
+        if (fee > 0) token.safeTransfer(msg.sender, fee);
+        if (payout > h) token.safeTransfer(winner, payout - h);
     }
 
     /// @dev Sudah jadi. Menutup grup. Kalau masih ada pot tanpa pemenang (kasus langka setelah
