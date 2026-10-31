@@ -11,11 +11,11 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 
 ## Aturan utama (wajib)
 
-1. **Claude boleh menulis fungsi TUGAS, tapi Riko wajib memahaminya sebelum commit.** Alurnya: Claude menulis satu fungsi, Riko menjalankan tes, lalu Claude memberi 2-3 pertanyaan tentang fungsi itu (untuk TUGAS 6 dan 7, minimal 4). Commit hanya setelah Riko menjawab dengan benar dengan kata-katanya sendiri. Jawaban versi awamnya ditambahkan ke `.private/jawaban-juri.md`. Alasan: aturan QIE mewajibkan tim memahami kodenya dan bisa menjelaskan arsitektur ke juri.
-2. **Jangan mengubah file di `test/`** supaya tes lulus. Kalau tes terlihat salah, jelaskan alasannya dan tunggu keputusan Riko. Tes keamanan baru boleh ditambahkan di `test/security/`.
+1. **Mode kerja per lapisan.** Claude mengerjakan satu lapisan besar sampai selesai (kontrak, lalu agent dan indexer, lalu frontend), termasuk tes, dengan commit kecil per langkah logis. Di akhir lapisan Claude berhenti dan membuat laporan di `docs/laporan-lapisan-N.md` berisi: ringkasan bahasa awam, diagram alur Mermaid, 5 keputusan penting dan alasannya, risiko yang diketahui, daftar hal yang harus dicoba Riko, dan 10 pertanyaan juri dengan jawaban awam (pertanyaan juri disalin ke `.private/jawaban-juri.md`). Lapisan berikutnya baru dimulai setelah Riko selesai review. Alasan: aturan QIE mewajibkan tim memahami kode dan menjelaskan arsitektur ke juri; pemahaman dibangun lewat review.
+2. **File tes yang sudah ada tidak boleh diubah** supaya lulus. Kalau tes terlihat salah, jelaskan alasannya dan tunggu keputusan Riko. Tes baru boleh ditambah, dan tes keamanan ditaruh di `test/security/`.
 3. **Kode harus orisinal.** Jangan menyalin dari proyek lama Riko (BanSOSChain, Papan Sayembara, TronicLens). Aturan QIE mendiskualifikasi kode daur ulang dari hackathon lain.
 4. **Jangan pernah** membaca, menulis, atau menampilkan private key, seed phrase, atau isi `.env`. Deploy memakai keystore Foundry (`--account qie-dev`).
-5. **Jangan git push, deploy ke mainnet, atau install paket tanpa izin Riko.** Commit lokal boleh kalau diminta.
+5. **Claude boleh menyiapkan perintah deploy testnet, tapi Riko yang menjalankannya** (password keystore). Deploy mainnet, git push, dan install paket baru tetap harus izin Riko.
 6. Di teks UI, dokumen, dan pesan commit: pakai tanda hubung biasa "-", jangan em dash.
 
 ## Perintah
