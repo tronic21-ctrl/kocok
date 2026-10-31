@@ -25,6 +25,7 @@ Hasil terakhir:
 | Invariant lama, coverage 60% | tidak jalan, karena 60% ditolak tabel coverage |
 | Coverage `src/Kocok.sol` | baris 92,44%, cabang 75,68% |
 | Ukuran kontrak | 23.254 byte dari batas 24.576 byte |
+| Gas `draw` terbesar, 20 anggota | sekitar 640 ribu, termasuk pelunasan utang (diukur dengan `--isolate`) |
 | Demo anvil | 5 putaran selesai, saldo kontrak akhir 0 |
 
 Revert di invariant lama terjadi karena handler lama mencoba membuka amplop untuk anggota antrean yang menyetor, dan itu memang ditolak. Handler baru di `test/KocokQueueInvariant.t.sol` sudah tahu aturan ini.
