@@ -7,8 +7,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 /// @title Kocok - arisan on-chain dengan jaminan berjalan dan kocok bareng
 /// @notice Uang dipegang kontrak. Tidak ada admin. Pemanggil draw (biasanya agent) dibayar fee kecil.
-/// @dev KERANGKA. Fungsi bertanda "TUGAS" masih kosong. Isi sesuai urutan nomor tugas,
-///      jalankan tesnya, lanjut ke tugas berikutnya setelah hijau. Lihat README.md dan SPEC.md.
+/// @dev Aturan lengkapnya ada di SPEC.md. Nomor TUGAS di komentar mengikuti tabel di README.md.
 contract Kocok is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -79,6 +78,7 @@ contract Kocok is ReentrancyGuard {
         uint16 coverageBps
     );
     event Joined(uint256 indexed groupId, address indexed member, uint256 collateral);
+    event Left(uint256 indexed groupId, address indexed member, uint256 collateral);
     event GroupStarted(uint256 indexed groupId, uint64 contributeDeadline, uint64 revealDeadline);
     event Contributed(uint256 indexed groupId, uint8 indexed round, address indexed member);
     event Revealed(uint256 indexed groupId, uint8 indexed round, address indexed member);
@@ -232,6 +232,30 @@ contract Kocok is ReentrancyGuard {
         token.safeTransferFrom(msg.sender, address(this), collateral);
         emit Joined(groupId, msg.sender, collateral);
         if (full) emit GroupStarted(groupId, g.contributeDeadline, g.revealDeadline);
+    }
+
+    /// @notice Keluar dari grup yang belum mulai dan mengambil kembali jaminan.
+    /// @dev Tanpa fungsi ini, jaminan terkunci selamanya kalau grup tidak pernah penuh,
+    ///      karena withdraw hanya berlaku saat Completed dan tidak ada admin.
+    function leave(uint256 groupId) external nonReentrant {
+        Group storage g = _groups[groupId];
+        Member storage m = _members[groupId][msg.sender];
+        if (g.status != Status.Open) revert WrongStatus();
+        if (!m.joined) revert NotMember();
+
+        uint256 amount = m.collateral;
+        uint256 last = g.members.length - 1;
+        for (uint256 i; i <= last; ++i) {
+            if (g.members[i] == msg.sender) {
+                g.members[i] = g.members[last];
+                break;
+            }
+        }
+        g.members.pop();
+        delete _members[groupId][msg.sender];
+
+        token.safeTransfer(msg.sender, amount);
+        emit Left(groupId, msg.sender, amount);
     }
 
     /// @notice TUGAS 4 (sedang). Anggota menyetor untuk putaran berjalan.
