@@ -12,8 +12,9 @@ Model:
   Pot yang mengecil setelah dia kabur tidak dihitung, sehingga angkanya batas atas.
 - Pada coverage 100%, kredit selalu 0.
 
-Cara pakai: python3 script/simulasi_denda.py
+Cara pakai: python3 script/simulasi_denda.py [--tabel]
 """
+import sys
 from functools import lru_cache
 from itertools import product
 from math import comb
@@ -85,7 +86,34 @@ def break_even(members, attackers, coverage):
     return high
 
 
+def min_coverage_bps(members, fine=C):
+    """Coverage terkecil, dibulatkan ke atas ke 1%, supaya dua atau tiga alamat tidak untung pada denda ini."""
+    needed = 5_000
+    for attackers in (2, 3):
+        if attackers >= members:
+            continue
+        low, high = 0, 10_000  # gain(high) = 0, coverage 100% tidak memberi kredit
+        while high - low > 1:
+            mid = (low + high) // 2
+            gain = solve(members, attackers, mid / 10_000, fine) - fair(members, attackers, mid / 10_000)
+            if gain > 1e-7:
+                low = mid
+            else:
+                high = mid
+        needed = max(needed, high)
+    return (needed + 99) // 100 * 100
+
+
+def coverage_table():
+    print("Coverage minimal per ukuran grup, denda 1 setoran (dipakai di Kocok.minCoverageBps)")
+    for members in range(3, 21):
+        print(f"{members:3} anggota: {min_coverage_bps(members):6} bps")
+
+
 def main():
+    if "--tabel" in sys.argv:
+        coverage_table()
+        return
     fines_pct = (0, 10, 25, 50, 100)
     print("Keuntungan tambahan penyerang per siklus, dalam QUSDC (setoran 100, jaminan 100)")
     print("Keuntungan tambahan = hasil memilih kombinasi - hasil kalau semua alamat dibuka")

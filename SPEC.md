@@ -19,11 +19,13 @@ Kecerdasan agent ada di luar kontrak: menyarankan besar jaminan dari riwayat on-
    - **Fase setor** sampai `contributeDeadline`: anggota membayar `c`. Yang belum menang wajib menyertakan komitmen angka rahasia.
    - **Fase buka** sampai `revealDeadline`: yang belum menang membuka angka rahasianya.
    - Setelah `revealDeadline`, siapa pun memanggil `draw`.
-3. **Completed:** semua anggota aktif sudah menang. Anggota mengambil sisa jaminan dan tahanan lewat `withdraw`.
+3. **Completed:** semua anggota aktif sudah menang. Utang antaranggota dilunasi, lalu anggota mengambil sisa jaminan, tahanan, dan hadiah lewat `withdraw`.
 
 ## Jaminan berjalan dan coverage
 
-Ketua menentukan `coverageBps` saat membuat grup, antara 50% dan 100%. Angka ini terlihat oleh setiap orang sebelum bergabung, jadi semua anggota menyetujui tingkat risikonya.
+Ketua menentukan `coverageBps` saat membuat grup, antara batas minimal untuk ukuran grup itu (`minCoverageBps`) dan 100%. Angka ini terlihat oleh setiap orang sebelum bergabung, jadi semua anggota menyetujui tingkat risikonya.
+
+**Default yang direkomendasikan: coverage 100%.** Di coverage ini tidak ada kredit yang bisa dibawa kabur, jadi memegang banyak alamat tidak memberi untung uang, dan tidak ada denda membuka amplop.
 
 Saat anggota menang dan setelah itu masih ada `R` putaran yang harus ia bayar:
 
@@ -42,14 +44,18 @@ Arti coverage, dengan contoh 5 orang, setoran 100, jaminan 100, menang putaran 1
 | Coverage | H | Bisa diklaim | Sudah keluar | Kredit bersih | Risiko anggota lain |
 |---|---|---|---|---|---|
 | 100% | 300 | 200 | 200 | 0 | 0 |
-| 60% | 140 | 360 | 200 | 160 | maksimal 160 |
+| 70% | 180 | 320 | 200 | 120 | maksimal 120 |
 
 Catatan: fee diabaikan (fee 0) supaya angkanya mudah dibaca.
 
 - **Coverage 100%** adalah tabungan berkomitmen yang aman. Pemenang awal hanya menerima kembali uangnya sendiri, tanpa kredit. Secara umum, arus kas bersih pemenang saat menang adalah `-fee` di putaran berapa pun.
 - **Coverage di bawah 100%** memberi pemenang awal kredit sebesar `(100% - coverage) x R x c`. Kalau ia kabur, kerugian anggota jujur **tidak pernah melebihi kredit yang diberikan**, dan kerugian itu jatuh pada pemenang-pemenang terakhir lewat pot yang mengecil. Ini dibuktikan oleh tes `test_partialCoverage_runawayLossEqualsCreditGiven`.
 
-Batas bawah 50% (`MIN_COVERAGE_BPS`) menjaga agar risiko grup tetap terbatas.
+Batas coverage minimal per ukuran grup dihitung oleh `script/simulasi_denda.py --tabel`, supaya memegang dua atau tiga alamat tidak menguntungkan pada denda membuka amplop sebesar 1 setoran:
+
+| Anggota | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Minimal (%) | 50 | 58 | 64 | 69 | 73 | 76 | 79 | 81 | 83 | 84 | 85 | 86 | 87 | 88 | 89 | 89 | 90 | 91 |
 
 Pembulatan: `bagian dijamin` dihitung dengan mengalikan semuanya dulu, lalu membagi `BPS` di akhir, sehingga hasilnya dibulatkan ke bawah paling banyak 1 satuan terkecil (0,000001 QUSDC) per kemenangan. Arah ini sedikit menguntungkan pemenang dan merupakan keputusan sadar: selisihnya bisa diabaikan, dan hanya terjadi saat coverage di bawah 100%, ketika grup memang sudah menanggung risiko kredit. Dengan coverage 100%, `R x c x 10_000 / 10_000` selalu habis dibagi, jadi janji `H + g >= R x c` tetap berlaku persis.
 
@@ -63,7 +69,9 @@ Roadmap (di luar MVP): coverage per anggota berdasarkan riwayat. Anggota baru mu
 
 Sifat penting: yang tidak membuka angka tidak ikut diundi. Jadi kalau satu orang hanya memegang satu alamat, menahan angka tidak bisa membuat dirinya menang. Paling jauh hanya mengubah siapa orang lain yang menang.
 
-Batas MVP yang diakui: orang yang memegang dua alamat atau lebih di grup yang sama, atau beberapa anggota yang bersekongkol, bisa memilih alamat mana yang membuka angka dan mengarahkan undian ke pihaknya sendiri. Ini dibuktikan oleh tes `test_sybilPair_steersWinnerToItselfByWithholding`.
+Batas MVP yang diakui: orang yang memegang dua alamat atau lebih di grup yang sama, atau beberapa anggota yang bersekongkol, bisa memilih alamat mana yang membuka angka dan mengarahkan undian ke pihaknya sendiri. Ini dibuktikan oleh tes `test_sybilPair_steersWinnerToItselfByWithholding`. Peluang menang dua alamat di grup 5 orang naik dari 40% ke sekitar 66% (`test/security/KocokSybilSimulation.t.sol`). Solusi jangka panjangnya verifikasi QIE ID.
+
+**Denda tidak membuka amplop.** Hanya di grup dengan coverage di bawah 100%, anggota yang menyerahkan amplop tapi tidak membukanya didenda 1 setoran. Denda diambil dari jaminan, dan kekurangannya menjadi utang yang ditagih saat grup selesai, supaya menghabiskan jaminan lebih dulu tidak membuat denda gratis. Denda dibagi ke anggota lain yang tidak didenda, kecuali pemenang putaran itu, supaya penyerang tidak mendapat kembali denda alamat keduanya. Denda tidak berlaku kalau tidak ada satu pun yang membuka amplop. Karena anggota jujur yang lupa juga kena, agent wajib mengingatkan anggota untuk membuka amplop.
 
 Komitmen mengikat alamat pemiliknya, jadi tidak bisa disalin orang lain.
 
@@ -75,17 +83,45 @@ Saat `draw`, setiap anggota yang belum membayar putaran ini ditutup dengan uruta
 
 1. Dari tahanan `H` (normal untuk pemenang, tidak dihitung telat).
 2. Dari jaminan `g` (dihitung telat, `missCount` naik).
-3. Kalau jaminan tidak cukup dan anggota **belum menang**: ia dikeluarkan (`expelled`), sisa jaminannya masuk pot, dan ia tidak bisa menang lagi.
+3. Kalau jaminan tidak cukup dan anggota **belum menang**: ia masuk **antrean terakhir**, selama antrean belum penuh.
+4. Kalau antrean sudah penuh, ia dikeluarkan (`expelled`), sisa jaminannya masuk pot, dan ia tidak bisa menang lagi.
 
-Batas MVP yang diakui: anggota yang dikeluarkan sebelum menang mengurangi pot putaran-putaran berikutnya sebesar `c` per putaran. Mitigasinya: jaminan minimal satu setoran (satu kali telat tertutup penuh), dan agent menyarankan jaminan lebih besar untuk anggota berisiko.
+### Antrean terakhir
+
+Batas antrean adalah `size / 2` anggota, dibulatkan ke bawah. Anggota yang antre:
+
+- tidak dikeluarkan, tapi tidak ikut undian, tidak ikut cadangan `blockhash`, dan tidak ikut mengocok,
+- menang otomatis setelah semua anggota lain menang, yang lebih dulu antre menang lebih dulu,
+- boleh menyetor lagi supaya utangnya tidak bertambah, tapi tetap di antrean,
+- hadiahnya baru bisa ditarik setelah grup selesai.
+
+Setoran yang ia lewatkan membuat pot pemenang putaran itu menyusut, jadi dicatat sebagai utangnya kepada pemenang tersebut. Saat grup selesai, utang dan piutang orang yang sama saling menghapus, lalu pemilik piutang dibayar dari dana yang berutang.
+
+**Denda antrean: 10% setoran per putaran yang dilewatkan (`MISS_FINE_BPS`).** Angka ini **asumsi yang akan divalidasi ke pengguna**, bukan hasil data lapangan. Denda hanya berlaku untuk anggota yang masuk antrean, ditagih paling akhir, tidak melebihi sisa dananya, dan dibagi sebanding piutang ke anggota yang menanggung. Kalau tidak ada yang menanggung, denda dibagi rata ke anggota yang tidak antre dan tidak dikeluarkan.
+
+Contoh 5 orang, setoran 100, jaminan 100, coverage 100%, fee 0:
+
+| Kejadian | Yang macet | Anggota lain |
+|---|---|---|
+| A menyetor 3 kali, macet di putaran 4 dan 5 | A rugi 20 | masing-masing untung 5 |
+| A menyetor 1 kali, lalu macet | A rugi 40 | dua pemenang yang menanggung masing-masing untung 20 |
+| A dan B menyetor 1 kali, lalu macet | A rugi sekitar 6,67, B rugi 40 | E yang menanggung paling banyak untung sekitar 46,67 |
+
+Batas yang diakui:
+
+- **Dengan coverage 100%, piutang selalu tertutup.** Tes `test_queueLimit_debtsCoveredForEverySize` memeriksa kasus terburuk untuk semua ukuran grup, dan tes fuzz memeriksa pola macet acak.
+- **Dengan coverage di bawah 100%, piutang bisa tidak tertagih penuh** kalau beberapa pemenang kabur membawa kredit. Tes `test_queuePartial_runawayCreditCanLeaveDebtUncovered` menunjukkan 72 tidak tertagih di grup 5 orang dengan hanya satu orang antre. Sumbernya kredit, bukan panjang antrean, jadi batas antrean tidak memperbaikinya. Sisa yang tidak tertagih dihapus dan dicatat di `getUncoveredDebt`.
+- **Pemenang menunggu.** Pemenang di putaran yang potnya menyusut baru menerima sisanya saat grup selesai.
+- Anggota yang melewati batas antrean tetap kehilangan uangnya menurut aturan lama, dan pot putaran berikutnya mengecil sebesar `c` per putaran. Mitigasinya: agent menyarankan jaminan lebih besar untuk anggota berisiko.
 
 ## Tiga janji yang diuji (test/KocokInvariant.t.sol)
 
 Tes invariant dijalankan dua kali: untuk grup coverage 100% dan grup coverage 60%.
 
 1. Saldo token kontrak selalu sama dengan total kewajibannya (`groupLiabilities`). Kontrak tidak pernah membayar lebih dari kas.
-2. Dengan coverage 100%, setiap pemenang selalu punya `H + g` yang cukup untuk semua sisa setorannya. Dengan coverage di bawah 100%, janji ini sengaja tidak berlaku, karena selisihnya adalah kredit.
+2. Dengan coverage 100%, setiap pemenang yang tidak antre selalu punya `H + g` yang cukup untuk semua sisa setorannya. Setoran pemenang yang antre dicatat sebagai utang (`owedRounds` mengembalikan 0). Dengan coverage di bawah 100%, janji ini sengaja tidak berlaku, karena selisihnya adalah kredit.
 3. Hitungan anggota yang belum menang selalu konsisten, dan tidak ada yang menang dua kali.
+4. Saat grup Completed, tidak ada utang atau piutang tersisa (`test/KocokQueueInvariant.t.sol`).
 
 ## Di luar MVP
 

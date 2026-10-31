@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Demo satu siklus penuh Kocok di anvil: 5 anggota, setoran 100, jaminan 100, fee 1%, coverage 100%.
+# Demo satu siklus penuh Kocok di anvil: 5 anggota, setoran 100, jaminan 100, fee 1%, coverage 100% (default yang direkomendasikan).
 # Cara pakai: bash script/demo-anvil.sh
 # Tidak memakai private key. Akun bawaan anvil dipakai lewat mode --unlocked.
 set -euo pipefail
@@ -52,7 +52,7 @@ skip_time() {
 # Bagian ke-n dari keluaran getMember: 1 joined, 2 won, ...
 member_field() {
   cast call --rpc-url "$RPC" "$KOCOK" \
-    "getMember(uint256,address)((bool,bool,bool,uint8,uint8,uint8,uint8,uint16,uint256,uint256,uint256,bytes32))" \
+    "getMember(uint256,address)((bool,bool,bool,uint8,uint8,uint8,uint8,uint8,uint16,uint256,uint256,uint256,uint256,uint256,bytes32))" \
     "$GROUP" "$1" | tr -d '() ' | cut -d, -f"$2" | awk '{print $1}'
 }
 
@@ -109,8 +109,8 @@ for (( round = 1; round <= SIZE; round++ )); do
     m="${MEMBERS[$i]}"
     if [ -z "${WON[$m]:-}" ] && [ "$(member_field "$m" 2)" = "true" ]; then
       WON[$m]=1
-      prize=$(member_field "$m" 11)
-      held=$(member_field "$m" 10)
+      prize=$(member_field "$m" 12)
+      held=$(member_field "$m" 11)
       echo "Pemenang: anggota $(( i + 1 )). Bisa diklaim $(qusdc "$prize"), ditahan $(qusdc "$held") QUSDC."
       if [ "$prize" != "0" ]; then send "$m" "$KOCOK" "claim(uint256)" "$GROUP"; fi
     fi

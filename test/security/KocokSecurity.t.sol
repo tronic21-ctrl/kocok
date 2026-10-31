@@ -75,7 +75,7 @@ contract KocokSecurityTest is KocokBase {
         uint256 total;
         for (uint256 i; i < SIZE; ++i) {
             Kocok.Member memory m = kocok.getMember(id, people[i]);
-            if (m.collateral + m.withheld > 0) {
+            if (m.collateral + m.withheld + m.claimable > 0) {
                 vm.prank(people[i]);
                 kocok.withdraw(id);
             }
@@ -85,29 +85,32 @@ contract KocokSecurityTest is KocokBase {
         assertEq(total, START_BALANCE * SIZE, "uang tidak hilang dan tidak bertambah");
     }
 
-    /// @dev TEMUAN EKONOMI. Anggota yang rajin menyetor 3 kali lalu macet di 2 putaran terakhir
-    ///      kehilangan SEMUA uangnya (400), dan anggota lain justru untung dari kemalangannya.
-    function test_lateDefaulter_losesEverythingAndOthersProfit() public {
+    /// @dev Perilaku baru temuan ekonomi: anggota yang rajin menyetor 3 kali lalu macet di 2 putaran terakhir
+    ///      masuk antrean terakhir dan hanya rugi sebesar denda. Uang lain kembali kepadanya.
+    function test_lateDefaulter_onlyLosesFine() public {
         uint256 id = _createAndFill(0);
         uint256 allButFirst = _allMask() & ~uint256(1);
         for (uint256 r; r < 3; ++r) {
             _playRound(id, _allMask(), allButFirst); // setor, tapi belum beruntung (tidak ikut undian)
         }
         _playRound(id, allButFirst, allButFirst); // putaran 4: macet, ditutup jaminan
-        _playRound(id, allButFirst, allButFirst); // putaran 5: macet lagi, dikeluarkan
+        assertEq(_playRound(id, allButFirst, allButFirst), people[0], "putaran 5: macet lagi, menang dari antrean");
 
-        Kocok.Member memory victim = kocok.getMember(id, people[0]);
-        assertTrue(victim.expelled);
-        assertFalse(victim.won);
+        Kocok.Member memory m = kocok.getMember(id, people[0]);
+        assertFalse(m.expelled);
+        assertEq(m.deferredRound, 5);
+        assertEq(m.missCount, 2);
         assertEq(uint8(_status(id)), uint8(Kocok.Status.Completed));
-        assertEq(victim.collateral + victim.withheld, 0, "tidak ada yang bisa ditarik");
-        assertEq(qusdc.balanceOf(people[0]), START_BALANCE - 400e6, "rugi 400: 3 setoran + jaminan");
 
-        for (uint256 i = 1; i < SIZE; ++i) {
+        for (uint256 i; i < SIZE; ++i) {
             vm.prank(people[i]);
             kocok.withdraw(id);
-            assertEq(qusdc.balanceOf(people[i]), START_BALANCE + 100e6, "anggota lain untung 100");
         }
+        assertEq(qusdc.balanceOf(people[0]), START_BALANCE - 20e6, "rugi 2 x 10% setoran");
+        for (uint256 i = 1; i < SIZE; ++i) {
+            assertEq(qusdc.balanceOf(people[i]), START_BALANCE + 5e6, "denda dibagi rata karena tidak ada piutang");
+        }
+        assertEq(qusdc.balanceOf(address(kocok)), 0);
     }
 
     /// @dev TEMUAN UNDIAN. Satu orang dengan dua alamat bisa mengubah hasil undian ke alamatnya sendiri

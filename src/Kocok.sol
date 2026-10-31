@@ -16,7 +16,7 @@ contract Kocok is ReentrancyGuard {
     uint256 public constant MAX_MEMBERS = 20;
     uint256 public constant MAX_FEE_BPS = 200; // maksimal 2% dari pot
     uint256 public constant BPS = 10_000;
-    uint256 public constant MIN_COVERAGE_BPS = 5_000; // tutupan minimal 50% dari sisa utang pemenang
+    uint256 public constant MISS_FINE_BPS = 1_000; // denda antrean: 10% setoran per putaran yang dilewatkan. Asumsi, lihat SPEC.md
 
     // ---------------------------------------------------------------- tipe data
     enum Status {
@@ -33,6 +33,7 @@ contract Kocok is ReentrancyGuard {
         uint8 unwonActive; // anggota aktif yang belum dapat giliran
         uint16 feeBps;
         uint16 coverageBps; // berapa persen sisa utang pemenang yang dijamin (10_000 = 100%)
+        uint8 deferredCount; // anggota yang sedang antre, maksimal size / 2
         Status status;
         uint256 contribution; // c
         uint256 minCollateral; // batas bawah jaminan gabung
@@ -42,6 +43,7 @@ contract Kocok is ReentrancyGuard {
         uint64 revealDeadline;
         uint256 pot; // uang terkumpul di putaran berjalan
         bytes32 seed; // gabungan angka rahasia yang sudah dibuka
+        uint256 uncoveredDebt; // piutang yang tidak tertagih saat grup selesai
         address[] members;
     }
 
@@ -53,10 +55,13 @@ contract Kocok is ReentrancyGuard {
         uint8 lastPaidRound;
         uint8 commitRound;
         uint8 revealedRound;
+        uint8 deferredRound; // putaran saat masuk antrean terakhir, 0 kalau tidak antre
         uint16 missCount;
         uint256 collateral; // g yang tersisa
         uint256 withheld; // H yang tersisa
         uint256 claimable; // hadiah yang bisa ditarik pemenang lewat claim
+        uint256 debt; // utang ke anggota lain, dilunasi saat grup selesai
+        uint256 credit; // piutang dari anggota lain, dibayar saat grup selesai
         bytes32 commitment;
     }
 
@@ -91,6 +96,9 @@ contract Kocok is ReentrancyGuard {
         uint256 fromCollateral
     );
     event Expelled(uint256 indexed groupId, uint8 indexed round, address indexed member, uint256 forfeited);
+    event Deferred(uint256 indexed groupId, uint8 indexed round, address indexed member);
+    event RevealFined(uint256 indexed groupId, uint8 indexed round, address indexed member, uint256 fromCollateral, uint256 toDebt);
+    event DebtsSettled(uint256 indexed groupId, uint256 paid, uint256 uncovered, uint256 fines);
     event Drawn(
         uint256 indexed groupId,
         uint8 indexed round,
@@ -162,7 +170,7 @@ contract Kocok is ReentrancyGuard {
     /// @dev Langkah:
     ///      1. revert InvalidParams kalau: size < MIN_MEMBERS atau > MAX_MEMBERS, contribution == 0,
     ///         minCollateral < contribution, period == 0, revealWindow == 0, feeBps > MAX_FEE_BPS,
-    ///         coverageBps < MIN_COVERAGE_BPS atau coverageBps > BPS
+    ///         coverageBps < minCoverageBps(size) atau coverageBps > BPS
     ///      2. groupId = ++groupCount (id pertama = 1)
     ///      3. isi Group di _groups[groupId]: creator, size, feeBps, coverageBps, status = Open,
     ///         contribution, minCollateral, period, revealWindow
@@ -179,7 +187,7 @@ contract Kocok is ReentrancyGuard {
     ) external returns (uint256 groupId) {
         if (
             size < MIN_MEMBERS || size > MAX_MEMBERS || contribution == 0 || minCollateral < contribution
-                || period == 0 || revealWindow == 0 || feeBps > MAX_FEE_BPS || coverageBps < MIN_COVERAGE_BPS
+                || period == 0 || revealWindow == 0 || feeBps > MAX_FEE_BPS || coverageBps < minCoverageBps(size)
                 || coverageBps > BPS
         ) revert InvalidParams();
 
@@ -278,7 +286,8 @@ contract Kocok is ReentrancyGuard {
         if (block.timestamp > g.contributeDeadline) revert TooLate();
         if (m.lastPaidRound == g.round) revert AlreadyPaid();
 
-        if (!m.won) {
+        // yang antre boleh menyetor lagi supaya utangnya tidak bertambah, tapi tidak ikut mengocok
+        if (!m.won && m.deferredRound == 0) {
             if (commitment == bytes32(0)) revert MissingCommitment();
             m.commitment = commitment;
             m.commitRound = g.round;
@@ -306,7 +315,7 @@ contract Kocok is ReentrancyGuard {
         if (g.status != Status.Active) revert WrongStatus();
         if (block.timestamp <= g.contributeDeadline) revert TooEarly();
         if (block.timestamp > g.revealDeadline) revert TooLate();
-        if (!m.joined || m.won || m.expelled || m.commitRound != g.round) revert NotCandidate();
+        if (!m.joined || m.won || m.expelled || m.deferredRound != 0 || m.commitRound != g.round) revert NotCandidate();
         if (m.revealedRound == g.round) revert AlreadyRevealed();
         if (computeCommitment(secret, msg.sender, groupId, g.round) != m.commitment) revert BadReveal();
 
@@ -339,28 +348,25 @@ contract Kocok is ReentrancyGuard {
         if (block.timestamp <= g.revealDeadline) revert TooEarly();
 
         uint8 round = g.round;
-        _settleDues(groupId, g, round);
+        uint256[] memory shortfalls = _settleDues(groupId, g, round);
 
-        (address[] memory candidates, uint256 count) = _collectCandidates(groupId, g, round, true);
-        bytes32 seed = g.seed;
-        bool fallbackSeed;
-        if (count == 0) {
-            (candidates, count) = _collectCandidates(groupId, g, round, false);
-            seed = keccak256(abi.encodePacked(blockhash(block.number - 1), groupId, round));
-            fallbackSeed = true;
-        }
-        if (count == 0) {
+        (address winner, bool fallbackSeed) = _pickWinner(groupId, g, round);
+        if (winner == address(0)) {
             _finish(groupId, g);
             return;
         }
 
-        _payWinner(groupId, g, round, candidates[uint256(seed) % count], fallbackSeed);
+        _recordShortfalls(groupId, g, winner, shortfalls);
+        if (!fallbackSeed) _fineNonRevealers(groupId, g, round, winner);
+        _payWinner(groupId, g, round, winner, fallbackSeed);
     }
 
     /// @notice Pemenang menarik hadiahnya, kapan saja setelah menang.
     /// @dev Pola tarik: kalau token memblokir pemenang, hanya penarikan dia yang gagal, grup tetap berjalan.
     function claim(uint256 groupId) external nonReentrant {
         Member storage m = _members[groupId][msg.sender];
+        // hadiah yang antre atau berutang menunggu pelunasan saat grup selesai
+        if ((m.deferredRound != 0 || m.debt > 0) && _groups[groupId].status != Status.Completed) revert WrongStatus();
         uint256 amount = m.claimable;
         if (amount == 0) revert NothingToWithdraw();
 
@@ -426,6 +432,24 @@ contract Kocok is ReentrancyGuard {
         );
     }
 
+    /// @notice Coverage terkecil per ukuran grup, supaya memegang banyak alamat tidak menguntungkan
+    ///         pada denda tidak membuka amplop sebesar 1 setoran. Dihitung oleh script/simulasi_denda.py --tabel.
+    function minCoverageBps(uint256 size) public pure returns (uint256) {
+        if (size < MIN_MEMBERS || size > MAX_MEMBERS) return BPS;
+        uint16[18] memory table = [
+            5000, 5800, 6400, 6900, 7300, 7600, 7900, 8100, 8300, 8400, 8500, 8600, 8700, 8800, 8900, 8900, 9000, 9100
+        ];
+        return table[size - MIN_MEMBERS];
+    }
+
+    function getDeferredCount(uint256 groupId) external view returns (uint8) {
+        return _groups[groupId].deferredCount;
+    }
+
+    function getUncoveredDebt(uint256 groupId) external view returns (uint256) {
+        return _groups[groupId].uncoveredDebt;
+    }
+
     function getCoverageBps(uint256 groupId) external view returns (uint16) {
         return _groups[groupId].coverageBps;
     }
@@ -444,15 +468,16 @@ contract Kocok is ReentrancyGuard {
         total = g.pot;
         for (uint256 i; i < g.members.length; ++i) {
             Member storage m = _members[groupId][g.members[i]];
-            total += m.collateral + m.withheld + m.claimable;
+            total += m.collateral + m.withheld + m.claimable; // debt dan credit bukan uang, jadi tidak dihitung
         }
     }
 
     /// @notice Berapa putaran lagi yang masih harus dibayar anggota (termasuk putaran berjalan jika belum bayar).
+    /// @dev Anggota yang antre mengembalikan 0: setoran yang ia lewatkan dicatat sebagai debt, bukan dijamin tahanan.
     function owedRounds(uint256 groupId, address account) public view returns (uint256) {
         Group storage g = _groups[groupId];
         Member storage m = _members[groupId][account];
-        if (g.status != Status.Active || !m.joined || m.expelled) return 0;
+        if (g.status != Status.Active || !m.joined || m.expelled || m.deferredRound != 0) return 0;
         uint256 r = g.unwonActive;
         if (m.lastPaidRound == g.round && r > 0) r -= 1;
         return r;
@@ -470,16 +495,16 @@ contract Kocok is ReentrancyGuard {
     ///      1. ambil dari withheld dulu: fromWithheld = min(withheld, contribution)
     ///      2. sisa due = contribution - fromWithheld
     ///      3. kalau due > 0: missCount += 1, lalu ambil dari collateral
-    ///         - kalau collateral cukup: fromCollateral = due
-    ///         - kalau tidak cukup: ambil semua collateral. Kalau anggota BELUM menang:
-    ///           expelled = true, unwonActive -= 1, pot += yang diambil, lastPaidRound = round,
-    ///           emit Expelled, lanjut ke anggota berikutnya (continue)
-    ///      4. lastPaidRound = round, pot += fromWithheld + fromCollateral, emit DueCovered
+    ///      4. kalau collateral kurang dan anggota belum menang: masuk antrean terakhir selama antrean
+    ///         belum penuh (size / 2). Kalau penuh: expelled, unwonActive -= 1, pot += yang diambil,
+    ///         lastPaidRound = round, emit Expelled, lanjut ke anggota berikutnya (continue)
+    ///      5. lastPaidRound = round, pot += fromWithheld + fromCollateral, emit DueCovered
     ///      Kenapa withheld dulu? Karena tahanan H memang disiapkan untuk membayar setoran pemenang.
     ///      Ini bukan "telat bayar", jadi missCount hanya naik kalau sampai menyentuh jaminan.
-    ///      Tes: belum bisa dites sendiri karena dipanggil dari draw. Dites bersama TUGAS 7.
-    function _settleDues(uint256 groupId, Group storage g, uint8 round) internal {
+    /// @return shortfalls kekurangan setoran anggota yang antre, sejajar dengan g.members
+    function _settleDues(uint256 groupId, Group storage g, uint8 round) internal returns (uint256[] memory shortfalls) {
         uint256 c = g.contribution;
+        shortfalls = new uint256[](g.members.length);
         for (uint256 i; i < g.members.length; ++i) {
             address account = g.members[i];
             Member storage m = _members[groupId][account];
@@ -495,14 +520,22 @@ contract Kocok is ReentrancyGuard {
                 fromCollateral = m.collateral < due ? m.collateral : due;
                 m.collateral -= fromCollateral;
 
-                if (fromCollateral < due && !m.won) {
-                    uint256 forfeited = fromWithheld + fromCollateral;
-                    m.expelled = true;
-                    g.unwonActive -= 1;
-                    g.pot += forfeited;
-                    m.lastPaidRound = round;
-                    emit Expelled(groupId, round, account, forfeited);
-                    continue;
+                if (fromCollateral < due) {
+                    if (!m.won && m.deferredRound == 0) {
+                        if (g.deferredCount >= g.size / 2) {
+                            uint256 forfeited = fromWithheld + fromCollateral;
+                            m.expelled = true;
+                            g.unwonActive -= 1;
+                            g.pot += forfeited;
+                            m.lastPaidRound = round;
+                            emit Expelled(groupId, round, account, forfeited);
+                            continue;
+                        }
+                        m.deferredRound = round;
+                        g.deferredCount += 1;
+                        emit Deferred(groupId, round, account);
+                    }
+                    if (m.deferredRound != 0) shortfalls[i] = due - fromCollateral;
                 }
             }
 
@@ -510,6 +543,205 @@ contract Kocok is ReentrancyGuard {
             g.pot += fromWithheld + fromCollateral;
             emit DueCovered(groupId, round, account, fromWithheld, fromCollateral);
         }
+    }
+
+    /// @dev Urutan: yang membuka amplop, lalu cadangan blockhash, lalu antrean. Yang antre tidak pernah ikut undian.
+    function _pickWinner(uint256 groupId, Group storage g, uint8 round)
+        internal
+        view
+        returns (address winner, bool fallbackSeed)
+    {
+        (address[] memory candidates, uint256 count) = _collectCandidates(groupId, g, round, true);
+        if (count > 0) return (candidates[uint256(g.seed) % count], false);
+
+        (candidates, count) = _collectCandidates(groupId, g, round, false);
+        if (count > 0) {
+            bytes32 seed = keccak256(abi.encodePacked(blockhash(block.number - 1), groupId, round));
+            return (candidates[uint256(seed) % count], true);
+        }
+
+        return (_nextInQueue(groupId, g), false);
+    }
+
+    /// @dev Yang paling dulu antre menang lebih dulu. Kalau sama, urutan bergabung.
+    function _nextInQueue(uint256 groupId, Group storage g) internal view returns (address next) {
+        uint8 earliest = type(uint8).max;
+        for (uint256 i; i < g.members.length; ++i) {
+            Member storage m = _members[groupId][g.members[i]];
+            if (m.won || m.expelled || m.deferredRound == 0 || m.deferredRound >= earliest) continue;
+            earliest = m.deferredRound;
+            next = g.members[i];
+        }
+    }
+
+    /// @dev Setoran yang dilewatkan anggota antre membuat pot pemenang menyusut, jadi menjadi piutang pemenang itu.
+    function _recordShortfalls(uint256 groupId, Group storage g, address winner, uint256[] memory shortfalls) internal {
+        uint256 total;
+        for (uint256 i; i < shortfalls.length; ++i) {
+            if (shortfalls[i] == 0 || g.members[i] == winner) continue;
+            _members[groupId][g.members[i]].debt += shortfalls[i];
+            total += shortfalls[i];
+        }
+        _members[groupId][winner].credit += total;
+    }
+
+    /// @dev Grup dengan coverage di bawah 100%: yang menyerahkan amplop tapi tidak membukanya didenda 1 setoran.
+    ///      Denda diambil dari jaminan, kekurangannya menjadi utang. Pemenang putaran ini tidak ikut menerima,
+    ///      supaya penyerang tidak mendapat kembali denda alamat keduanya saat alamat pertamanya menang.
+    function _fineNonRevealers(uint256 groupId, Group storage g, uint8 round, address winner) internal {
+        if (g.coverageBps == BPS) return;
+        (bool[] memory fined, uint256 collected, uint256 owed) = _chargeRevealFines(groupId, g, round);
+        if (collected + owed > 0) _shareRevealFines(groupId, g, winner, fined, collected, owed);
+    }
+
+    function _chargeRevealFines(uint256 groupId, Group storage g, uint8 round)
+        internal
+        returns (bool[] memory fined, uint256 collected, uint256 owed)
+    {
+        fined = new bool[](g.members.length);
+        for (uint256 i; i < fined.length; ++i) {
+            Member storage m = _members[groupId][g.members[i]];
+            if (m.won || m.expelled || m.deferredRound != 0) continue;
+            if (m.commitRound != round || m.revealedRound == round) continue;
+
+            uint256 fromCollateral = m.collateral < g.contribution ? m.collateral : g.contribution;
+            uint256 toDebt = g.contribution - fromCollateral;
+            m.collateral -= fromCollateral;
+            m.debt += toDebt;
+            fined[i] = true;
+            collected += fromCollateral;
+            owed += toDebt;
+            emit RevealFined(groupId, round, g.members[i], fromCollateral, toDebt);
+        }
+    }
+
+    function _shareRevealFines(
+        uint256 groupId,
+        Group storage g,
+        address winner,
+        bool[] memory fined,
+        uint256 collected,
+        uint256 owed
+    ) internal {
+        uint256 receivers;
+        for (uint256 i; i < fined.length; ++i) {
+            if (_receivesFine(_members[groupId][g.members[i]], fined[i], g.members[i] == winner)) receivers++;
+        }
+        if (receivers == 0) {
+            // semua anggota lain ikut didenda, jadi dendanya jatuh ke pemenang
+            _members[groupId][winner].collateral += collected;
+            _members[groupId][winner].credit += owed;
+            return;
+        }
+
+        // penerima terakhir mengambil sisa pembagian supaya tidak ada yang tertinggal
+        for (uint256 i; i < fined.length; ++i) {
+            Member storage m = _members[groupId][g.members[i]];
+            if (!_receivesFine(m, fined[i], g.members[i] == winner)) continue;
+            uint256 collectedShare = collected / receivers;
+            uint256 owedShare = owed / receivers;
+            m.collateral += collectedShare;
+            m.credit += owedShare;
+            collected -= collectedShare;
+            owed -= owedShare;
+            receivers--;
+        }
+    }
+
+    function _receivesFine(Member storage m, bool fined, bool isWinner) internal view returns (bool) {
+        return !fined && !isWinner && !m.expelled;
+    }
+
+    /// @dev Melunasi semua utang saat grup selesai. Uang dikumpulkan dari yang berutang, utang dan piutang orang
+    ///      yang sama saling menghapus, lalu pemilik piutang dibayar. Denda antrean ditagih paling akhir.
+    function _settleDebts(uint256 groupId, Group storage g) internal {
+        uint256 length = g.members.length;
+        uint256[] memory credits = new uint256[](length);
+        uint256 pool;
+        uint256 uncovered;
+        uint256 totalCredit;
+        for (uint256 i; i < length; ++i) {
+            Member storage m = _members[groupId][g.members[i]];
+            uint256 remaining = m.debt - _takeFunds(m, m.debt);
+            pool += m.debt - remaining;
+            uint256 netted = remaining < m.credit ? remaining : m.credit;
+            uncovered += remaining - netted;
+            credits[i] = m.credit;
+            m.credit -= netted;
+            m.debt = 0;
+            totalCredit += m.credit;
+        }
+
+        uint256 paid;
+        address firstCreditor;
+        for (uint256 i; i < length; ++i) {
+            Member storage m = _members[groupId][g.members[i]];
+            if (m.credit == 0) continue;
+            uint256 share = totalCredit == pool ? m.credit : m.credit * pool / totalCredit;
+            m.claimable += share;
+            paid += share;
+            m.credit = 0;
+            if (firstCreditor == address(0)) firstCreditor = g.members[i];
+        }
+        if (pool > paid) _members[groupId][firstCreditor].claimable += pool - paid;
+
+        g.uncoveredDebt = uncovered;
+        uint256 fines = _collectQueueFines(groupId, g, credits);
+        emit DebtsSettled(groupId, pool, uncovered, fines);
+    }
+
+    /// @dev Mengambil uang dari sisa dana anggota, urutan: hadiah, tahanan, jaminan.
+    function _takeFunds(Member storage m, uint256 amount) internal returns (uint256 taken) {
+        uint256 part = m.claimable < amount ? m.claimable : amount;
+        m.claimable -= part;
+        taken = part;
+        part = m.withheld < amount - taken ? m.withheld : amount - taken;
+        m.withheld -= part;
+        taken += part;
+        part = m.collateral < amount - taken ? m.collateral : amount - taken;
+        m.collateral -= part;
+        taken += part;
+    }
+
+    /// @dev Denda dibagi sebanding piutang, ke anggota yang menanggung. Kalau tidak ada yang menanggung,
+    ///      dibagi rata ke anggota yang tidak antre dan tidak dikeluarkan. Denda tidak melebihi sisa dana.
+    function _collectQueueFines(uint256 groupId, Group storage g, uint256[] memory credits)
+        internal
+        returns (uint256 fines)
+    {
+        uint256 length = g.members.length;
+        uint256 totalWeight;
+        for (uint256 i; i < length; ++i) {
+            totalWeight += credits[i];
+        }
+        bool equalSplit = totalWeight == 0;
+        if (equalSplit) {
+            for (uint256 i; i < length; ++i) {
+                Member storage m = _members[groupId][g.members[i]];
+                if (m.deferredRound == 0 && !m.expelled) {
+                    credits[i] = 1;
+                    totalWeight++;
+                }
+            }
+        }
+        if (totalWeight == 0) return 0;
+
+        for (uint256 i; i < length; ++i) {
+            Member storage m = _members[groupId][g.members[i]];
+            if (m.deferredRound == 0) continue;
+            fines += _takeFunds(m, uint256(m.missCount) * g.contribution * MISS_FINE_BPS / BPS);
+        }
+
+        uint256 given;
+        address first;
+        for (uint256 i; i < length; ++i) {
+            if (credits[i] == 0) continue;
+            uint256 share = fines * credits[i] / totalWeight;
+            _members[groupId][g.members[i]].claimable += share;
+            given += share;
+            if (first == address(0)) first = g.members[i];
+        }
+        if (fines > given) _members[groupId][first].claimable += fines - given;
     }
 
     /// @dev Anggota yang belum menang dan tidak dikeluarkan. Kalau onlyRevealed, hanya yang sudah membuka angka.
@@ -521,7 +753,7 @@ contract Kocok is ReentrancyGuard {
         candidates = new address[](g.members.length);
         for (uint256 i; i < g.members.length; ++i) {
             Member storage m = _members[groupId][g.members[i]];
-            if (m.won || m.expelled) continue;
+            if (m.won || m.expelled || m.deferredRound != 0) continue;
             if (onlyRevealed && m.revealedRound != round) continue;
             candidates[count++] = g.members[i];
         }
@@ -582,6 +814,7 @@ contract Kocok is ReentrancyGuard {
                 g.pot = 0;
             }
         }
+        _settleDebts(groupId, g);
         emit GroupCompleted(groupId);
     }
 }
