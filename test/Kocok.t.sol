@@ -254,6 +254,8 @@ contract KocokTest is KocokBase {
     function test_draw_firstWinnerGets200AndWithholds300() public {
         uint256 id = _createAndFill(0);
         address winner = _playRound(id, _allMask(), _allMask());
+        vm.prank(winner);
+        kocok.claim(id);
         Kocok.Member memory w = kocok.getMember(id, winner);
         assertTrue(w.won);
         assertEq(w.wonRound, 1);
@@ -321,6 +323,8 @@ contract KocokTest is KocokBase {
     function test_earlyWinnerRunsAway_groupStaysWhole() public {
         uint256 id = _createAndFill(0);
         address runner = _playRound(id, _allMask(), _allMask());
+        vm.prank(runner);
+        kocok.claim(id);
         uint256 runnerIdx;
         for (uint256 i; i < SIZE; ++i) if (people[i] == runner) runnerIdx = i;
         uint256 withoutRunner = _allMask() & ~(uint256(1) << runnerIdx);
@@ -367,6 +371,8 @@ contract KocokTest is KocokBase {
     function test_draw_partialCoverageGivesCredit() public {
         uint256 id = _createAndFillWith(0, PARTIAL);
         address winner = _playRound(id, _allMask(), _allMask());
+        vm.prank(winner);
+        kocok.claim(id);
         assertEq(kocok.getMember(id, winner).withheld, 140e6, "tahan 60% x 400 - 100");
         // sudah keluar 200 (setoran + jaminan), menerima 360: kredit bersih 160 = 40% x 400
         assertEq(qusdc.balanceOf(winner), START_BALANCE - G - C + 360e6);
@@ -376,6 +382,8 @@ contract KocokTest is KocokBase {
     function test_partialCoverage_runawayLossEqualsCreditGiven() public {
         uint256 id = _createAndFillWith(0, PARTIAL);
         address runner = _playRound(id, _allMask(), _allMask());
+        vm.prank(runner);
+        kocok.claim(id);
         uint256 runnerIdx;
         for (uint256 i; i < SIZE; ++i) if (people[i] == runner) runnerIdx = i;
         uint256 withoutRunner = _allMask() & ~(uint256(1) << runnerIdx);
