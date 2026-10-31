@@ -41,7 +41,7 @@ contract KocokClaimTest is KocokBase {
         address winner = _playRound(id, _allMask(), _allMask());
         vm.prank(winner);
         kocok.claim(id);
-        assertEq(qusdc.balanceOf(winner), START_BALANCE - G - C + 360e6);
+        assertEq(qusdc.balanceOf(winner), START_BALANCE - G - C + 320e6);
     }
 
     /// @dev Skenario pemenang kabur, sekarang pemenangnya menarik hadiah dulu sebelum kabur.
@@ -70,8 +70,8 @@ contract KocokClaimTest is KocokBase {
         for (uint256 i; i < SIZE; ++i) {
             if (people[i] != runner) honestNet += int256(qusdc.balanceOf(people[i])) - int256(START_BALANCE);
         }
-        assertEq(honestNet, -160e6, "rugi anggota jujur = kredit");
-        assertEq(int256(qusdc.balanceOf(runner)) - int256(START_BALANCE), 160e6, "yang kabur membawa kreditnya");
+        assertEq(honestNet, -120e6, "rugi anggota jujur = kredit");
+        assertEq(int256(qusdc.balanceOf(runner)) - int256(START_BALANCE), 120e6, "yang kabur membawa kreditnya");
         assertEq(qusdc.balanceOf(address(kocok)), 0);
     }
 

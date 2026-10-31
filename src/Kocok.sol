@@ -472,8 +472,10 @@ contract Kocok is ReentrancyGuard {
         }
     }
 
-    /// @notice Berapa putaran lagi yang masih harus dibayar anggota (termasuk putaran berjalan jika belum bayar).
-    /// @dev Anggota yang antre mengembalikan 0: setoran yang ia lewatkan dicatat sebagai debt, bukan dijamin tahanan.
+    /// @notice Berapa putaran lagi yang setorannya harus dijamin tahanan dan jaminan anggota ini
+    ///         (termasuk putaran berjalan jika belum bayar).
+    /// @dev Anggota yang antre mengembalikan 0: jaminannya sudah habis, jadi setoran yang ia lewatkan
+    ///      dicatat di debt dan dilunasi dari hadiahnya. Nilai 0 bukan berarti ia tidak punya kewajiban.
     function owedRounds(uint256 groupId, address account) public view returns (uint256) {
         Group storage g = _groups[groupId];
         Member storage m = _members[groupId][account];

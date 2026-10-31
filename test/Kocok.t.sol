@@ -24,9 +24,9 @@ contract KocokTest is KocokBase {
 
     /// @dev Coverage 60%: hanya 60% sisa utang yang dijamin. Sisanya kredit untuk pemenang.
     function test_computeWithholding_partialCoverageLeavesCredit() public view {
-        assertEq(kocok.computeWithholding(4, C, G, PARTIAL), 140e6, "60% x 400 - 100");
-        assertEq(kocok.computeWithholding(2, C, G, PARTIAL), 20e6, "60% x 200 - 100");
-        assertEq(kocok.computeWithholding(1, C, G, PARTIAL), 0, "60% x 100 < jaminan");
+        assertEq(kocok.computeWithholding(4, C, G, PARTIAL), 180e6, "70% x 400 - 100");
+        assertEq(kocok.computeWithholding(2, C, G, PARTIAL), 40e6, "70% x 200 - 100");
+        assertEq(kocok.computeWithholding(1, C, G, PARTIAL), 0, "70% x 100 < jaminan");
     }
 
     /// @dev Inti jaminan berjalan: tahanan + jaminan selalu menutup bagian sisa utang yang dijamin, tidak lebih.
@@ -86,7 +86,7 @@ contract KocokTest is KocokBase {
     function test_createGroup_acceptsBoundaryValues() public {
         kocok.createGroup(3, C, C, PERIOD, REVEAL, 0, FULL); // anggota minimal, jaminan = setoran
         kocok.createGroup(20, C, G, PERIOD, REVEAL, 200, FULL); // anggota maksimal, fee tepat 2%
-        uint256 id = kocok.createGroup(SIZE, C, G, PERIOD, REVEAL, 0, 5_000); // coverage tepat 50%
+        uint256 id = kocok.createGroup(SIZE, C, G, PERIOD, REVEAL, 0, 6_400); // coverage tepat di batas 5 anggota
         assertEq(id, 3);
         assertEq(kocok.groupCount(), 3);
     }
@@ -351,34 +351,53 @@ contract KocokTest is KocokBase {
         }
     }
 
-    /// @dev Edge paling serius: kabur sebelum pernah menang. Putaran 1 ditutup jaminan, putaran 2 dikeluarkan.
-    function test_preWinDefaulter_isExpelled() public {
+    /// @dev Edge paling serius: kabur sebelum pernah menang. Putaran 1 ditutup jaminan, putaran 2 masuk antrean terakhir.
+    function test_preWinDefaulter_goesToQueue() public {
         uint256 id = _createAndFill(0);
         // pastikan anggota 1 tidak menang di putaran 1: hanya anggota 2 yang membuka angka
         uint256 allButFirst = _allMask() & ~uint256(1);
         _playRound(id, allButFirst, 1 << 1);
-        assertFalse(kocok.getMember(id, people[0]).expelled);
+        assertEq(kocok.getMember(id, people[0]).deferredRound, 0, "putaran 1 masih tertutup jaminan");
 
         _playRound(id, allButFirst, allButFirst);
         Kocok.Member memory m = kocok.getMember(id, people[0]);
-        assertTrue(m.expelled);
+        assertFalse(m.expelled);
+        assertEq(m.deferredRound, 2);
         assertEq(m.missCount, 2);
         (,,, uint8 unwon,,,,,,,) = kocok.getGroup(id);
-        assertEq(unwon, 2, "5 - 2 pemenang - 1 dikeluarkan");
+        assertEq(unwon, 3, "5 - 2 pemenang, yang antre tetap dihitung");
     }
 
-    /// @dev Coverage 60%: pemenang putaran 1 dapat kredit nyata, bukan hanya uangnya sendiri.
+    /// @dev Antrean grup 5 orang maksimal 2. Orang ketiga yang kehabisan jaminan tetap dikeluarkan.
+    function test_preWinDefaulter_overQueueLimitIsExpelled() public {
+        uint256 id = _createAndFill(0);
+        uint256 honest = (1 << 3) | (1 << 4);
+        _playRound(id, _allMask(), 1 << 3);
+        _playRound(id, honest, 1 << 4);
+        _playRound(id, honest, honest);
+
+        assertEq(kocok.getMember(id, people[0]).deferredRound, 3);
+        assertEq(kocok.getMember(id, people[1]).deferredRound, 3);
+        Kocok.Member memory third = kocok.getMember(id, people[2]);
+        assertTrue(third.expelled);
+        assertEq(third.deferredRound, 0);
+        assertEq(third.collateral, 0);
+        (,,, uint8 unwon,,,,,,,) = kocok.getGroup(id);
+        assertEq(unwon, 1, "5 - 3 pemenang (termasuk 1 dari antrean) - 1 dikeluarkan");
+    }
+
+    /// @dev Coverage 70%: pemenang putaran 1 dapat kredit nyata, bukan hanya uangnya sendiri.
     function test_draw_partialCoverageGivesCredit() public {
         uint256 id = _createAndFillWith(0, PARTIAL);
         address winner = _playRound(id, _allMask(), _allMask());
         vm.prank(winner);
         kocok.claim(id);
-        assertEq(kocok.getMember(id, winner).withheld, 140e6, "tahan 60% x 400 - 100");
-        // sudah keluar 200 (setoran + jaminan), menerima 360: kredit bersih 160 = 40% x 400
-        assertEq(qusdc.balanceOf(winner), START_BALANCE - G - C + 360e6);
+        assertEq(kocok.getMember(id, winner).withheld, 180e6, "tahan 70% x 400 - 100");
+        // sudah keluar 200 (setoran + jaminan), menerima 320: kredit bersih 120 = 30% x 400
+        assertEq(qusdc.balanceOf(winner), START_BALANCE - G - C + 320e6);
     }
 
-    /// @dev Coverage 60% dan pemenang pertama kabur: kerugian anggota jujur tidak melebihi kredit yang diberikan.
+    /// @dev Coverage 70% dan pemenang pertama kabur: kerugian anggota jujur tidak melebihi kredit yang diberikan.
     function test_partialCoverage_runawayLossEqualsCreditGiven() public {
         uint256 id = _createAndFillWith(0, PARTIAL);
         address runner = _playRound(id, _allMask(), _allMask());
@@ -402,8 +421,8 @@ contract KocokTest is KocokBase {
             }
             honestNet += int256(qusdc.balanceOf(people[i])) - int256(START_BALANCE);
         }
-        assertEq(honestNet, -160e6, "rugi anggota jujur = kredit 40% x 400 yang tidak dijamin");
-        assertEq(int256(qusdc.balanceOf(runner)) - int256(START_BALANCE), 160e6, "yang kabur membawa kreditnya");
+        assertEq(honestNet, -120e6, "rugi anggota jujur = kredit 30% x 400 yang tidak dijamin");
+        assertEq(int256(qusdc.balanceOf(runner)) - int256(START_BALANCE), 120e6, "yang kabur membawa kreditnya");
         assertEq(qusdc.balanceOf(address(kocok)), 0);
     }
 

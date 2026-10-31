@@ -124,10 +124,10 @@ contract KocokInvariantTest is Test {
     }
 }
 
-/// @notice Versi coverage 60%: ada kredit, jadi janji 2 sengaja tidak berlaku. Janji 1 dan 3 tetap wajib.
+/// @notice Versi coverage 69%, batas tabel untuk 6 anggota: ada kredit, jadi janji 2 sengaja tidak berlaku. Janji 1 dan 3 tetap wajib.
 contract KocokInvariantPartialTest is KocokInvariantTest {
     function coverage() internal pure override returns (uint16) {
-        return 6_000;
+        return 6_900;
     }
 
     function invariant_winnersAlwaysCovered() public view override {}

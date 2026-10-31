@@ -18,7 +18,7 @@ abstract contract KocokBase is Test {
     uint8 internal constant SIZE = 5;
     uint256 internal constant START_BALANCE = 10_000e6;
     uint16 internal constant FULL = 10_000; // coverage 100%: tabungan aman, tanpa kredit
-    uint16 internal constant PARTIAL = 6_000; // coverage 60%: pemenang awal dapat kredit 40% dari sisa utangnya
+    uint16 internal constant PARTIAL = 7_000; // coverage 70%: pemenang awal dapat kredit 30% dari sisa utangnya
 
     address internal keeper = makeAddr("keeper");
     address[] internal people;

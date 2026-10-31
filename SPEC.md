@@ -49,7 +49,9 @@ Arti coverage, dengan contoh 5 orang, setoran 100, jaminan 100, menang putaran 1
 Catatan: fee diabaikan (fee 0) supaya angkanya mudah dibaca.
 
 - **Coverage 100%** adalah tabungan berkomitmen yang aman. Pemenang awal hanya menerima kembali uangnya sendiri, tanpa kredit. Secara umum, arus kas bersih pemenang saat menang adalah `-fee` di putaran berapa pun.
-- **Coverage di bawah 100%** memberi pemenang awal kredit sebesar `(100% - coverage) x R x c`. Kalau ia kabur, kerugian anggota jujur **tidak pernah melebihi kredit yang diberikan**, dan kerugian itu jatuh pada pemenang-pemenang terakhir lewat pot yang mengecil. Ini dibuktikan oleh tes `test_partialCoverage_runawayLossEqualsCreditGiven`.
+- **Coverage di bawah 100%** memberi pemenang awal kredit sebesar `(100% - coverage) x R x c`. Kalau ia kabur, kerugian itu jatuh pada pemenang-pemenang terakhir lewat pot yang mengecil. Tes `test_partialCoverage_runawayLossEqualsCreditGiven` menunjukkan kerugiannya persis sebesar kredit kalau satu pemenang kabur.
+
+**Batas kerugian, di luar fee.** Anggota yang selalu menyetor dan selalu membuka amplop tidak rugi lebih dari total kredit semua anggota yang berhenti menyetor, dengan kredit = `R x c - H - g` saat menang. Batas ini memakai total, jadi kalau beberapa orang kabur, satu pemenang terakhir bisa menanggung lebih dari kredit satu orang. Anggota jujur yang lupa membuka amplop bisa rugi lebih besar, tapi tidak lebih dari batas tadi ditambah dendanya sendiri. Batas ini diperiksa dengan tes fuzz di `test/security/KocokCreditLoss.t.sol` (3.000 skenario acak saat ditulis), jadi ini hasil uji, bukan bukti matematis.
 
 Batas coverage minimal per ukuran grup dihitung oleh `script/simulasi_denda.py --tabel`, supaya memegang dua atau tiga alamat tidak menguntungkan pada denda membuka amplop sebesar 1 setoran:
 
