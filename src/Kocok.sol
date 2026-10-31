@@ -275,8 +275,18 @@ contract Kocok is ReentrancyGuard {
     ///      6. revealedRound = round, g.seed = keccak256(abi.encodePacked(g.seed, secret)), emit Revealed
     ///      Tes: forge test --mt reveal
     function reveal(uint256 groupId, bytes32 secret) external {
-        groupId; secret; // hapus saat mengisi
-        revert("TUGAS 5 belum diisi");
+        Group storage g = _groups[groupId];
+        Member storage m = _members[groupId][msg.sender];
+        if (g.status != Status.Active) revert WrongStatus();
+        if (block.timestamp <= g.contributeDeadline) revert TooEarly();
+        if (block.timestamp > g.revealDeadline) revert TooLate();
+        if (!m.joined || m.won || m.expelled || m.commitRound != g.round) revert NotCandidate();
+        if (m.revealedRound == g.round) revert AlreadyRevealed();
+        if (computeCommitment(secret, msg.sender, groupId, g.round) != m.commitment) revert BadReveal();
+
+        m.revealedRound = g.round;
+        g.seed = keccak256(abi.encodePacked(g.seed, secret));
+        emit Revealed(groupId, g.round, msg.sender);
     }
 
     /// @notice TUGAS 7 (paling sulit, kerjakan setelah TUGAS 6). Undian dan pembayaran pot.
