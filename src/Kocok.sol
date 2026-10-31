@@ -411,8 +411,37 @@ contract Kocok is ReentrancyGuard {
     ///      Ini bukan "telat bayar", jadi missCount hanya naik kalau sampai menyentuh jaminan.
     ///      Tes: belum bisa dites sendiri karena dipanggil dari draw. Dites bersama TUGAS 7.
     function _settleDues(uint256 groupId, Group storage g, uint8 round) internal {
-        groupId; g; round; // hapus saat mengisi
-        revert("TUGAS 6 belum diisi");
+        uint256 c = g.contribution;
+        for (uint256 i; i < g.members.length; ++i) {
+            address account = g.members[i];
+            Member storage m = _members[groupId][account];
+            if (m.expelled || m.lastPaidRound == round) continue;
+
+            uint256 fromWithheld = m.withheld < c ? m.withheld : c;
+            m.withheld -= fromWithheld;
+
+            uint256 due = c - fromWithheld;
+            uint256 fromCollateral;
+            if (due > 0) {
+                m.missCount += 1;
+                fromCollateral = m.collateral < due ? m.collateral : due;
+                m.collateral -= fromCollateral;
+
+                if (fromCollateral < due && !m.won) {
+                    uint256 forfeited = fromWithheld + fromCollateral;
+                    m.expelled = true;
+                    g.unwonActive -= 1;
+                    g.pot += forfeited;
+                    m.lastPaidRound = round;
+                    emit Expelled(groupId, round, account, forfeited);
+                    continue;
+                }
+            }
+
+            m.lastPaidRound = round;
+            g.pot += fromWithheld + fromCollateral;
+            emit DueCovered(groupId, round, account, fromWithheld, fromCollateral);
+        }
     }
 
     /// @dev Sudah jadi. Menutup grup. Kalau masih ada pot tanpa pemenang (kasus langka setelah
