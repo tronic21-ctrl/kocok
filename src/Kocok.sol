@@ -338,8 +338,18 @@ contract Kocok is ReentrancyGuard {
     ///      3. nolkan keduanya DULU, baru transfer amount, emit Withdrawn
     ///      Tes: forge test --mt withdraw
     function withdraw(uint256 groupId) external nonReentrant {
-        groupId; // hapus saat mengisi
-        revert("TUGAS 8 belum diisi");
+        Group storage g = _groups[groupId];
+        Member storage m = _members[groupId][msg.sender];
+        if (g.status != Status.Completed) revert WrongStatus();
+        if (!m.joined) revert NotMember();
+
+        uint256 amount = m.collateral + m.withheld;
+        if (amount == 0) revert NothingToWithdraw();
+
+        m.collateral = 0;
+        m.withheld = 0;
+        token.safeTransfer(msg.sender, amount);
+        emit Withdrawn(groupId, msg.sender, amount);
     }
 
     // ================================================================ view (sudah jadi)
