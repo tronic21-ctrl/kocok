@@ -17,6 +17,7 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 4. **Jangan pernah** membaca, menulis, atau menampilkan private key, seed phrase, atau isi `.env`. Deploy memakai keystore Foundry (`--account qie-dev`).
 5. **Claude boleh menyiapkan perintah deploy testnet, tapi Riko yang menjalankannya** (password keystore). Deploy mainnet, git push, dan install paket baru tetap harus izin Riko.
 6. Di teks UI, dokumen, dan pesan commit: pakai tanda hubung biasa "-", jangan em dash.
+7. **Lapisan baru hanya dimulai kalau Riko menulis "mulai lapisan N".** Perubahan aturan bukan perintah untuk mulai bekerja.
 
 ## Perintah
 
