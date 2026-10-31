@@ -1,6 +1,6 @@
 # Laporan Lapisan 1: Kontrak
 
-Status: kontrak selesai, tapi **belum siap mainnet**. Sembilan tes lama masih merah dan menunggu keputusan Riko (bagian 5), dan belum ada audit dari pihak luar. Lapisan 2 baru dimulai kalau Riko menulis "mulai lapisan 2".
+Status: kontrak selesai dan **dibekukan**: tidak ada fitur baru, hanya perbaikan bug. Semua tes lulus, tapi kontrak **belum siap mainnet**, karena belum diaudit, belum diuji di testnet, dan kontrak QUSDC asli belum diperiksa. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
 
 ## 1. Ringkasan bahasa awam
 
@@ -19,16 +19,16 @@ Hasil terakhir:
 
 | Yang diukur | Hasil |
 |---|---|
-| Semua tes | 77 lulus, 9 gagal (8 tes dan 1 setUp, semuanya tes lama, lihat bagian 5) |
+| Semua tes | 91 lulus, 0 gagal |
 | Invariant antrean, coverage 100% dan 69% | 256 runs, 0 revert, semua lulus |
-| Invariant lama, coverage 100% | 256 runs, lulus, 117-122 revert dari 7.680 panggilan |
-| Invariant lama, coverage 60% | tidak jalan, karena 60% ditolak tabel coverage |
-| Coverage `src/Kocok.sol` | baris 92,44%, cabang 75,68% |
+| Invariant lama, coverage 100% dan 69% | 256 runs, lulus, 93-135 revert dari 7.680 panggilan |
+| Batas kerugian anggota jujur | lulus 3.000 skenario acak saat diuji khusus, 256 skenario di tes biasa |
+| Coverage `src/Kocok.sol` | baris 93,00%, cabang 75,68% |
 | Ukuran kontrak | 23.254 byte dari batas 24.576 byte |
 | Gas `draw` terbesar, 20 anggota | sekitar 640 ribu, termasuk pelunasan utang (diukur dengan `--isolate`) |
 | Demo anvil | 5 putaran selesai, saldo kontrak akhir 0 |
 
-Revert di invariant lama terjadi karena handler lama mencoba membuka amplop untuk anggota antrean yang menyetor, dan itu memang ditolak. Handler baru di `test/KocokQueueInvariant.t.sol` sudah tahu aturan ini.
+Revert di invariant lama terjadi karena handler lama mencoba membuka amplop untuk anggota antrean yang menyetor, dan itu memang ditolak. Handler baru di `test/KocokQueueInvariant.t.sol` sudah tahu aturan ini. Di versi coverage 69%, `invariant_winnersAlwaysCovered` dan `invariant_noUncoveredDebt` sengaja kosong, karena kedua janji itu memang tidak berlaku saat ada kredit. Lulusnya dua baris itu tidak membuktikan apa-apa.
 
 ## 2. Diagram alur
 
@@ -81,10 +81,11 @@ flowchart TD
 4. **Denda amplop tidak diberikan ke pemenang putaran itu (keputusan saya).** Kalau masuk pot, penyerang mendapat kembali denda alamat keduanya saat alamat pertamanya menang, dan hitungan tabel coverage jadi salah. Kekurangan denda menjadi utang, karena tanpa itu penyerang cukup menghabiskan jaminan dulu supaya dendanya gratis.
 5. **Pola tarik untuk hadiah (keputusan Riko).** `draw` hanya mencatat hadiah. Fee keeper tetap dikirim langsung, karena kalau pemanggil diblokir, orang lain masih bisa memanggil `draw`.
 
-Saya juga mengubah `owedRounds` supaya mengembalikan 0 untuk anggota antrean. Invariant lama "pemenang selalu tertutup" memakai fungsi ini, dan setoran anggota antrean sekarang dicatat sebagai utang, bukan dijamin tahanan. Ini perubahan kontrak yang ikut membuat tes lama itu lulus, jadi tolong ditinjau. Janjinya tetap utuh untuk anggota yang tidak antre.
+**Kenapa `owedRounds` bernilai 0 untuk anggota antrean.** Sekarang fungsi ini menjawab "berapa putaran lagi yang setorannya harus dijamin tahanan dan jaminan orang ini". Anggota antrean sudah kehabisan jaminan, jadi tidak ada lagi yang menjamin setorannya di muka. Kewajibannya tidak hilang: setiap setoran yang ia lewatkan dicatat di `debt` miliknya dan di `credit` pemenang yang menanggung, lalu dilunasi dari hadiahnya di `_settleDebts`. Janji "tertutup" tetap utuh untuk anggota lain, sedangkan anggota antrean memakai jaminan yang berbeda: hadiahnya sendiri, yang terkunci sampai utangnya lunas. Lapisan 2 harus membaca `deferredRound` dan `debt`, dan tidak boleh menampilkan `owedRounds = 0` sebagai "tidak punya kewajiban".
 
 ## 4. Risiko yang diketahui
 
+- **Batas kerugian anggota jujur hanya hasil uji, dan lebih sempit dari kalimat lama.** Kalimat lama "tidak pernah melebihi kredit yang diberikan" terlalu kuat dan sudah diperbaiki di SPEC. Di luar fee, anggota yang selalu menyetor dan membuka amplop tidak rugi lebih dari **total** kredit semua yang berhenti menyetor. Satu pemenang terakhir bisa menanggung lebih dari kredit satu orang. Anggota jujur yang lupa membuka amplop bisa rugi lebih besar, sebesar dendanya. Ini diperiksa fuzz di `test/security/KocokCreditLoss.t.sol`, bukan bukti matematis.
 - **Piutang bisa tidak tertagih penuh di coverage di bawah 100%.** Dengan coverage 100%, piutang selalu tertutup di semua ukuran grup 3-20, dibuktikan oleh `test_queueLimit_debtsCoveredForEverySize` dan fuzz. Dengan coverage 64%, `test_queuePartial_runawayCreditCanLeaveDebtUncovered` menunjukkan 72 tidak tertagih, padahal hanya satu orang antre. Sumbernya kredit pemenang yang kabur, jadi **menurunkan batas antrean tidak memperbaikinya**. Karena itu batasnya tetap `size / 2`, dan sisa yang tidak tertagih dicatat di `getUncoveredDebt`.
 - **Denda antrean bisa tidak tertagih penuh.** Denda tidak melebihi sisa dana. Dengan jaminan minimal, anggota yang berhenti sejak awal di grup besar punya denda lebih besar dari uangnya, misalnya 12 putaran x 10 = 120 dari dana 100.
 - **Denda 10% adalah asumsi.** Belum divalidasi ke pengguna.
@@ -97,26 +98,13 @@ Saya juga mengubah `owedRounds` supaya mengembalikan 0 untuk anggota antrean. In
 - **Ukuran kontrak tinggal sekitar 1,3 KB dari batas.** Penambahan fitur di kontrak berikutnya harus hati-hati.
 - **Siapa pun bisa `join` grup mana pun.**
 - **Cadangan `blockhash` lemah**, dan grup menunggu sampai ada yang memanggil `draw`.
-- **Perlu dicek, bukan kesimpulan hukum:** denda dan piutang antaranggota bisa dibaca sebagai pinjaman dengan biaya. Cek ke aturan OJK dan Bank Indonesia sebelum klaim bisnis dibuat.
+- **Regulasi OJK dan Bank Indonesia belum dicek, dan sengaja tidak dikerjakan sekarang.** Denda dan piutang antaranggota, juga kredit di coverage di bawah 100%, bisa dibaca sebagai pinjaman dengan biaya. Dana yang dipegang kontrak dan pemakaian token juga bisa menyentuh aturan lain. Belum ada kesimpulan hukum.
 - **RPC QIE testnet menolak koneksi** saat dicek pada 31 Oktober 2026. Validasi lapangan juga belum dilakukan.
 
-## 5. Yang harus dicoba dan diputuskan Riko
-
-**Keputusan: tes lama yang merah.** Semuanya tidak saya ubah.
-
-| Tes | Sebab |
-|---|---|
-| `test_createGroup_storesParams`, `test_createGroup_emitsEventInDeclaredOrder`, `test_draw_partialCoverageGivesCredit`, `test_partialCoverage_runawayLossEqualsCreditGiven`, `test_claim_partialCoverageGivesCredit`, `test_claim_partialCoverageRunawayLossEqualsCredit` | memakai `PARTIAL` 60% di grup 5 orang, minimalnya 64% |
-| `test_createGroup_acceptsBoundaryValues` | memakai coverage 50% di grup 5 orang |
-| `setUp` di `KocokInvariantPartialTest` | memakai 60% di grup 6 orang, minimalnya 69% |
-| `test_preWinDefaulter_isExpelled` | anggota ini sekarang masuk antrean, bukan dikeluarkan |
-
-Usulan: ubah `PARTIAL` menjadi 70% dengan angkanya (tahanan 180, klaim 320, kredit 120), pakai 64% di tes batas, pakai 69% di invariant lama, dan ubah tes `preWinDefaulter` supaya mengunci perilaku antrean. Ini mengubah angka di assertion, jadi perlu izin Riko.
-
-**Yang dicoba:**
+## 5. Yang harus dicoba Riko
 
 1. Jalankan demo: `bash script/demo-anvil.sh`.
-2. Jalankan tes dan baca hasilnya: `forge test --mt "queue|revealFine|minCoverage" -vv`.
+2. Jalankan tes dan baca hasilnya: `forge test --mt "queue|revealFine|minCoverage|preWinDefaulter" -vv`.
 3. Baca `_settleDues`, `_pickWinner`, `_settleDebts`, dan `_collectQueueFines` di [src/Kocok.sol](../src/Kocok.sol). Coba jelaskan contoh A dan B macet bersama dengan kata-katamu sendiri.
 4. Deploy ke testnet. Perintah ini memakai keystore, jadi kamu yang menjalankan:
 
@@ -155,7 +143,7 @@ Dia bisa memilih akun mana yang membuka amplop setelah melihat angka orang lain.
 
 **7. Kenapa pemenang tidak langsung menerima semua hadiahnya?**
 
-Karena dia masih punya kewajiban setoran. Bagian yang ditahan menjamin kewajiban itu, dan sisanya kembali di akhir kalau dia menyetor sendiri. Grup bisa memilih tingkat jaminan. Di 100%, risikonya nol tapi tidak ada pinjaman untuk pemenang awal. Di bawah 100%, pemenang awal mendapat modal lebih besar, dan grup sadar menanggung sebagian risikonya.
+Karena dia masih punya kewajiban setoran. Bagian yang ditahan menjamin kewajiban itu, dan sisanya kembali di akhir kalau dia menyetor sendiri. Grup bisa memilih tingkat jaminan. Di 100%, risikonya nol tapi tidak ada pinjaman untuk pemenang awal. Di bawah 100%, pemenang awal mendapat modal lebih besar, dan grup sadar menanggung sebagian risikonya. Kalau pemenang kabur membawa pinjaman itu, anggota yang selalu tertib menanggung kerugian, paling besar sebesar total pinjaman yang dibawa kabur menurut tes kami.
 
 **8. Apa peran AI di Kocok?**
 
