@@ -1,6 +1,6 @@
 # Laporan Lapisan 1: Kontrak
 
-Status: kontrak dibekukan, tapi **ada bug uang yang terbuka dan belum diperbaiki**. Tiga tes di `test/security/KocokHonestLoss.t.sol` sengaja dibiarkan merah sampai Riko memutuskan (bagian 4). Kontrak **belum siap mainnet**: belum diaudit, belum diuji di testnet, dan kontrak QUSDC asli belum diperiksa. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
+Status: kontrak dibekukan, tapi **ada bug uang yang terbuka dan belum diperbaiki**. Lima tes sengaja dibiarkan merah sampai Riko memutuskan (bagian 4). Kontrak **belum siap mainnet**: belum diaudit, belum diuji di testnet, dan kontrak QUSDC asli belum diperiksa. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
 
 ## 1. Ringkasan bahasa awam
 
@@ -19,8 +19,8 @@ Hasil terakhir:
 
 | Yang diukur | Hasil |
 |---|---|
-| Semua tes | 94 lulus, 3 gagal (bug terbuka, bagian 4) |
-| Invariant antrean, coverage 100% dan 69% | 256 runs, 0 revert, semua lulus |
+| Semua tes | 93 lulus, 5 gagal (bug terbuka, bagian 4) |
+| Invariant antrean, coverage 100% dan 69% | 256 runs, lulus kecuali `invariant_noUncoveredDebt` di coverage 100% |
 | Invariant lama, coverage 100% dan 69% | 256 runs, lulus, 93-135 revert dari 7.680 panggilan |
 | Batas kerugian anggota jujur | lulus 3.000 skenario acak saat diuji khusus, 256 skenario di tes biasa |
 | Coverage `src/Kocok.sol` | baris 93,00%, cabang 75,68% |
@@ -100,17 +100,25 @@ Contoh: `test_repro_honestLosesMoreThanFee_18members`, 18 anggota, setoran 100, 
 | 5 | kabur | 10 | 900 | **600** | 0 | 900 |
 | 6 | selalu tertib | 9 | 800 | **600** | 0 | 900 |
 
-Hasilnya: **300 QUSDC piutang tidak tertagih, dan anggota yang selalu tertib rugi 9,73 QUSDC walaupun fee 0.** Contoh kedua, `test_repro_uncoveredDebt_14members`: 14 anggota, 100 QUSDC tidak tertagih.
+Hasilnya: **300 QUSDC piutang tidak tertagih, dan anggota yang selalu tertib rugi 9,73 QUSDC walaupun fee 0.** Contoh lain: `test_repro_uncoveredDebt_14members` (14 anggota, 100 QUSDC tidak tertagih, fee 0) dan `test_repro_uncoveredDebt_6members` (6 anggota, 3 QUSDC tidak tertagih, fee 1%).
+
+Lima tes yang merah:
+
+- `test_repro_honestLosesMoreThanFee_18members`
+- `test_repro_uncoveredDebt_14members`
+- `test_repro_uncoveredDebt_6members`
+- `testFuzz_honestLosesAtMostFee_lateRunners`
+- `invariant_noUncoveredDebt` di `KocokQueueInvariantTest`. Run 256 sebelumnya lulus hanya karena urutan acaknya tidak menyentuh kasus ini.
 
 Penyebabnya: pemenang di putaran 3-5 tahanannya terpotong, lalu berhenti menyetor. Setoran yang tidak tertutup tidak dicatat sebagai utang karena mereka tidak antre, padahal piutang mereka (900) tetap dibayar penuh saat grup selesai.
 
-Batasnya, menurut pencarian saya: contoh terkecil yang ditemukan untuk piutang tidak tertutup adalah 14 anggota, dan untuk anggota tertib rugi lebih dari fee adalah 18 anggota. Pencarian itu tidak menyeluruh, jadi grup yang lebih kecil belum terbukti aman. Skenarionya butuh lebih dari separuh grup berhenti sekaligus.
+Batasnya, menurut pencarian saya: piutang tidak tertutup sudah muncul di 6 anggota. Anggota tertib rugi lebih dari fee baru saya temukan di 18 anggota ke atas, tapi pencariannya tidak menyeluruh, jadi grup yang lebih kecil **belum terbukti aman**. Semua contoh ini butuh banyak anggota berhenti sekaligus.
 
 Kandidat perbaikan, belum dicoba: mencatat setoran yang tidak tertutup milik pemenang biasa sebagai utang juga, supaya menghapus piutangnya sendiri. Ini perbaikan bug menurut aturan 8, tapi menunggu izin Riko.
 
 ### Cabang yang belum tercakup tes
 
-Cabang tercakup 56 dari 74. Delapan belas sisanya:
+Cabang `src/Kocok.sol` tercakup 56 dari 74. Delapan belas sisanya:
 
 | Baris | Kode | Menyangkut uang |
 |---|---|---|

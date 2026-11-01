@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Vm} from "forge-std/Vm.sol";
 import {Kocok} from "../../src/Kocok.sol";
 import {KocokBase} from "../KocokBase.t.sol";
+import {KocokQueueHandler} from "../KocokQueueInvariant.t.sol";
 
 /// @notice Coverage 100%: anggota yang selalu menyetor dan selalu membuka amplop tidak pernah rugi lebih dari fee
 ///         saat ia menang. Pemain lain: kabur setelah menang, berhenti di putaran tertentu, atau lupa membuka amplop.
@@ -59,6 +60,31 @@ contract KocokHonestLossTest is KocokBase {
     function test_repro_uncoveredDebt_14members() public {
         earlyStopMode = true;
         _play(14, 0, 13_824, 511, bytes32(uint256(1)));
+    }
+
+    /// @dev Urutan yang ditemukan invariant: 6 anggota, fee 1%, jaminan minimal, coverage 100%.
+    ///      Pemenang putaran 2 seharusnya ditahan 300, tapi pot hanya cukup untuk 198.
+    ///      GAGAL saat ditulis: 3 QUSDC tidak tertagih. Tidak ada anggota yang selalu tertib di urutan ini.
+    function test_repro_uncoveredDebt_6members() public {
+        vm.prank(people[0]);
+        uint256 id = kocok.createGroup(6, C, C, 1 hours, 30 minutes, 100, FULL);
+        address[] memory all = new address[](6);
+        for (uint256 i; i < 6; ++i) {
+            all[i] = makeAddr(string.concat("anggota", vm.toString(i + 1)));
+            qusdc.mint(all[i], START_BALANCE);
+            vm.startPrank(all[i]);
+            qusdc.approve(address(kocok), type(uint256).max);
+            kocok.join(id, C);
+            vm.stopPrank();
+        }
+        KocokQueueHandler handler = new KocokQueueHandler(kocok, id, all);
+        handler.playRound(1, 13048, 1800);
+        handler.playRound(0, 429559944667932325467653928311241482385083088986228468700473208900388763556, 6262268782663389563522861726889878178777218055061535559135215);
+        handler.playRound(2334242702416470903224746419719365011494, 420690734069845988103446070565494381463565672729726646499, 343204801427079516944710339742259194632070446582049021139563584);
+        handler.playRound(0, 9835, 100000000);
+        handler.playRound(14025443404274493902, 1061259669120908311035678137244402741760740829230262, 462714686392607026294812043);
+        assertEq(uint8(_status(id)), uint8(Kocok.Status.Completed));
+        assertEq(kocok.getUncoveredDebt(id), 0, "piutang tidak tertutup");
     }
 
     /// @dev Kasus pasti untuk semua ukuran grup: lebih dari separuh grup berhenti sejak putaran 2, sebagian dikeluarkan.
