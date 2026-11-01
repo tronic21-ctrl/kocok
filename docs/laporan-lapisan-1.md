@@ -1,6 +1,6 @@
 # Laporan Lapisan 1: Kontrak
 
-Status: kontrak selesai dan **dibekukan**: tidak ada fitur baru, hanya perbaikan bug. Semua tes lulus, tapi kontrak **belum siap mainnet**, karena belum diaudit, belum diuji di testnet, dan kontrak QUSDC asli belum diperiksa. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
+Status: kontrak dibekukan, tapi **ada bug uang yang terbuka dan belum diperbaiki**. Tiga tes di `test/security/KocokHonestLoss.t.sol` sengaja dibiarkan merah sampai Riko memutuskan (bagian 4). Kontrak **belum siap mainnet**: belum diaudit, belum diuji di testnet, dan kontrak QUSDC asli belum diperiksa. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
 
 ## 1. Ringkasan bahasa awam
 
@@ -19,7 +19,7 @@ Hasil terakhir:
 
 | Yang diukur | Hasil |
 |---|---|
-| Semua tes | 91 lulus, 0 gagal |
+| Semua tes | 94 lulus, 3 gagal (bug terbuka, bagian 4) |
 | Invariant antrean, coverage 100% dan 69% | 256 runs, 0 revert, semua lulus |
 | Invariant lama, coverage 100% dan 69% | 256 runs, lulus, 93-135 revert dari 7.680 panggilan |
 | Batas kerugian anggota jujur | lulus 3.000 skenario acak saat diuji khusus, 256 skenario di tes biasa |
@@ -85,8 +85,52 @@ flowchart TD
 
 ## 4. Risiko yang diketahui
 
-- **Batas kerugian anggota jujur hanya hasil uji, dan lebih sempit dari kalimat lama.** Kalimat lama "tidak pernah melebihi kredit yang diberikan" terlalu kuat dan sudah diperbaiki di SPEC. Di luar fee, anggota yang selalu menyetor dan membuka amplop tidak rugi lebih dari **total** kredit semua yang berhenti menyetor. Satu pemenang terakhir bisa menanggung lebih dari kredit satu orang. Anggota jujur yang lupa membuka amplop bisa rugi lebih besar, sebesar dendanya. Ini diperiksa fuzz di `test/security/KocokCreditLoss.t.sol`, bukan bukti matematis.
-- **Piutang bisa tidak tertagih penuh di coverage di bawah 100%.** Dengan coverage 100%, piutang selalu tertutup di semua ukuran grup 3-20, dibuktikan oleh `test_queueLimit_debtsCoveredForEverySize` dan fuzz. Dengan coverage 64%, `test_queuePartial_runawayCreditCanLeaveDebtUncovered` menunjukkan 72 tidak tertagih, padahal hanya satu orang antre. Sumbernya kredit pemenang yang kabur, jadi **menurunkan batas antrean tidak memperbaikinya**. Karena itu batasnya tetap `size / 2`, dan sisa yang tidak tertagih dicatat di `getUncoveredDebt`.
+### Bug terbuka: tahanan terpotong saat pot kecil
+
+Klaim saya sebelumnya bahwa piutang selalu tertutup di coverage 100% **salah**. Tes lama hanya memeriksa orang yang berhenti sejak putaran 2, tanpa pemenang yang kabur belakangan.
+
+Contoh: `test_repro_honestLosesMoreThanFee_18members`, 18 anggota, setoran 100, jaminan 100, fee 0, coverage 100%. Dua belas orang berhenti setelah putaran 1, lima orang kabur setelah menang, dan satu orang selalu tertib.
+
+| Putaran | Pemenang | Sisa putaran | Seharusnya ditahan | Ditahan | Bisa diklaim | Piutang |
+|---|---|---|---|---|---|---|
+| 1 | kabur | 17 | 1.600 | 1.600 | 200 | 0 |
+| 2 | kabur | 16 | 1.500 | 1.500 | 300 | 0 |
+| 3 | kabur | 12 | 1.100 | **600** | 0 | 900 |
+| 4 | kabur | 11 | 1.000 | **600** | 0 | 900 |
+| 5 | kabur | 10 | 900 | **600** | 0 | 900 |
+| 6 | selalu tertib | 9 | 800 | **600** | 0 | 900 |
+
+Hasilnya: **300 QUSDC piutang tidak tertagih, dan anggota yang selalu tertib rugi 9,73 QUSDC walaupun fee 0.** Contoh kedua, `test_repro_uncoveredDebt_14members`: 14 anggota, 100 QUSDC tidak tertagih.
+
+Penyebabnya: pemenang di putaran 3-5 tahanannya terpotong, lalu berhenti menyetor. Setoran yang tidak tertutup tidak dicatat sebagai utang karena mereka tidak antre, padahal piutang mereka (900) tetap dibayar penuh saat grup selesai.
+
+Batasnya, menurut pencarian saya: contoh terkecil yang ditemukan untuk piutang tidak tertutup adalah 14 anggota, dan untuk anggota tertib rugi lebih dari fee adalah 18 anggota. Pencarian itu tidak menyeluruh, jadi grup yang lebih kecil belum terbukti aman. Skenarionya butuh lebih dari separuh grup berhenti sekaligus.
+
+Kandidat perbaikan, belum dicoba: mencatat setoran yang tidak tertutup milik pemenang biasa sebagai utang juga, supaya menghapus piutangnya sendiri. Ini perbaikan bug menurut aturan 8, tapi menunggu izin Riko.
+
+### Cabang yang belum tercakup tes
+
+Cabang tercakup 56 dari 74. Delapan belas sisanya:
+
+| Baris | Kode | Menyangkut uang |
+|---|---|---|
+| 354 | `draw`: tidak ada pemenang, langsung tutup grup | **Ya** |
+| 729 | `_collectQueueFines`: tidak ada penerima denda | **Ya** |
+| 798, 801, 803, 809, 811 | `_finish`: membagi pot tanpa pemenang | **Ya** |
+| 283, 285 | `contribute`: grup tidak aktif, anggota dikeluarkan | Penjaga |
+| 347 | `draw`: grup tidak aktif | Penjaga |
+| 388 | `withdraw`: bukan anggota | Penjaga |
+| 315, 317, 319 | `reveal`: grup tidak aktif, terlambat, sudah membuka | Tidak, tapi memengaruhi undian |
+| 227 | `join`: grup penuh | Tidak |
+| 438 | `minCoverageBps`: ukuran di luar batas | Tidak |
+| 482, 484 | `owedRounds` | Tidak |
+
+Catatan: baris 354 dan `_finish` kemungkinan sudah tidak bisa dicapai sejak ada antrean, karena orang pertama yang macet selalu antre, bukan dikeluarkan, sehingga selalu ada pemenang. Ini penalaran saya, belum dibuktikan. Baris 227 juga tidak bisa dicapai, karena grup penuh sudah berstatus aktif. `owedRounds` sebenarnya dipanggil tes invariant, tapi `forge coverage` tidak menghitung panggilan itu.
+
+### Risiko lain
+
+- **Batas kerugian anggota jujur hanya hasil uji, dan lebih sempit dari kalimat lama.** Bug terbuka di atas juga berpengaruh di sini, karena pemenang yang tahanannya terpotong tidak tercatat punya kredit besar dalam hitungan kredit yang dibawa kabur. Kalimat lama "tidak pernah melebihi kredit yang diberikan" terlalu kuat dan sudah diperbaiki di SPEC. Di luar fee, anggota yang selalu menyetor dan membuka amplop tidak rugi lebih dari **total** kredit semua yang berhenti menyetor. Satu pemenang terakhir bisa menanggung lebih dari kredit satu orang. Anggota jujur yang lupa membuka amplop bisa rugi lebih besar, sebesar dendanya. Ini diperiksa fuzz di `test/security/KocokCreditLoss.t.sol`, bukan bukti matematis.
+- **Piutang bisa tidak tertagih penuh di coverage di bawah 100%, walaupun tahanan tidak terpotong.** Dengan coverage 64%, `test_queuePartial_runawayCreditCanLeaveDebtUncovered` menunjukkan 72 tidak tertagih, padahal hanya satu orang antre. Sumbernya kredit pemenang yang kabur, jadi **menurunkan batas antrean tidak memperbaikinya**. Karena itu batasnya tetap `size / 2`, dan sisa yang tidak tertagih dicatat di `getUncoveredDebt`.
 - **Denda antrean bisa tidak tertagih penuh.** Denda tidak melebihi sisa dana. Dengan jaminan minimal, anggota yang berhenti sejak awal di grup besar punya denda lebih besar dari uangnya, misalnya 12 putaran x 10 = 120 dari dana 100.
 - **Denda 10% adalah asumsi.** Belum divalidasi ke pengguna.
 - **Anggota jujur yang lupa membuka amplop kena denda 1 setoran** di grup coverage di bawah 100%. **Agent Lapisan 2 wajib mengingatkan anggota membuka amplop.** Di coverage 100% tidak ada denda.
@@ -127,7 +171,7 @@ Tetap aman. Ketua tidak pernah memegang uang dan tidak bisa mengubah aturan sete
 
 **3. Kalau pemenang awal kabur setelah menerima uang?**
 
-Di mode aman penuh, anggota lain tidak rugi. Sebagian hadiahnya sudah ditahan, dan setiap setoran yang dia lewatkan dipotong otomatis dari tahanan, lalu dari jaminannya. Tes kami menunjukkan semua anggota lain kembali impas.
+Di mode aman penuh, anggota lain tidak rugi dalam keadaan normal. Sebagian hadiahnya sudah ditahan, dan setiap setoran yang dia lewatkan dipotong otomatis dari tahanan, lalu dari jaminannya. Tes kami menunjukkan semua anggota lain kembali impas. Kami juga menemukan satu kasus ekstrem di grup besar: kalau lebih dari separuh grup berhenti sekaligus lalu pemenang berikutnya kabur, jaminannya bisa kurang. Ini kami catat terbuka sampai diperbaiki.
 
 **4. Kalau ada anggota yang macet, tidak bisa setor lagi?**
 

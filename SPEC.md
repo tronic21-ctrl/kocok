@@ -25,7 +25,7 @@ Kecerdasan agent ada di luar kontrak: menyarankan besar jaminan dari riwayat on-
 
 Ketua menentukan `coverageBps` saat membuat grup, antara batas minimal untuk ukuran grup itu (`minCoverageBps`) dan 100%. Angka ini terlihat oleh setiap orang sebelum bergabung, jadi semua anggota menyetujui tingkat risikonya.
 
-**Default yang direkomendasikan: coverage 100%.** Di coverage ini tidak ada kredit yang bisa dibawa kabur, jadi memegang banyak alamat tidak memberi untung uang, dan tidak ada denda membuka amplop.
+**Default yang direkomendasikan: coverage 100%.** Di coverage ini pemenang tidak mendapat kredit dalam keadaan normal, jadi memegang banyak alamat tidak memberi untung uang, dan tidak ada denda membuka amplop. Ada satu pengecualian yang belum diperbaiki, lihat "Masalah terbuka" di bagian antrean.
 
 Saat anggota menang dan setelah itu masih ada `R` putaran yang harus ia bayar:
 
@@ -111,9 +111,10 @@ Contoh 5 orang, setoran 100, jaminan 100, coverage 100%, fee 0:
 
 Batas yang diakui:
 
-- **Dengan coverage 100%, piutang selalu tertutup.** Tes `test_queueLimit_debtsCoveredForEverySize` memeriksa kasus terburuk untuk semua ukuran grup, dan tes fuzz memeriksa pola macet acak.
+- **Dengan coverage 100%, piutang tertutup selama pemenang tidak kabur saat potnya kecil.** Tes `test_queueLimit_debtsCoveredForEverySize` memeriksa pola macet tanpa pemenang yang kabur, untuk semua ukuran grup. Pengecualiannya ada di "Masalah terbuka".
 - **Dengan coverage di bawah 100%, piutang bisa tidak tertagih penuh** kalau beberapa pemenang kabur membawa kredit. Tes `test_queuePartial_runawayCreditCanLeaveDebtUncovered` menunjukkan 72 tidak tertagih di grup 5 orang dengan hanya satu orang antre. Sumbernya kredit, bukan panjang antrean, jadi batas antrean tidak memperbaikinya. Sisa yang tidak tertagih dihapus dan dicatat di `getUncoveredDebt`.
 - **Pemenang menunggu.** Pemenang di putaran yang potnya menyusut baru menerima sisanya saat grup selesai.
+- **Masalah terbuka, belum diperbaiki.** Kalau antrean penuh dan banyak orang berhenti, pot bisa lebih kecil dari tahanan yang seharusnya, sehingga tahanan terpotong (`if (h > payout)`). Pemenang itu lalu bisa berhenti menyetor, dan setoran yang tidak tertutup tidak dicatat sebagai utang, padahal piutangnya tetap dibayar. Akibatnya, walaupun coverage 100%: piutang orang lain tidak tertutup, dan anggota yang selalu tertib bisa rugi lebih dari fee. Tes `test_repro_honestLosesMoreThanFee_18members` dan `test_repro_uncoveredDebt_14members` masih gagal karena masalah ini.
 - Anggota yang melewati batas antrean tetap kehilangan uangnya menurut aturan lama, dan pot putaran berikutnya mengecil sebesar `c` per putaran. Mitigasinya: agent menyarankan jaminan lebih besar untuk anggota berisiko.
 
 ## Tiga janji yang diuji (test/KocokInvariant.t.sol)
@@ -121,7 +122,7 @@ Batas yang diakui:
 Tes invariant dijalankan dua kali: untuk grup coverage 100% dan grup coverage 60%.
 
 1. Saldo token kontrak selalu sama dengan total kewajibannya (`groupLiabilities`). Kontrak tidak pernah membayar lebih dari kas.
-2. Dengan coverage 100%, setiap pemenang yang tidak antre selalu punya `H + g` yang cukup untuk semua sisa setorannya. Setoran pemenang yang antre dicatat sebagai utang (`owedRounds` mengembalikan 0). Dengan coverage di bawah 100%, janji ini sengaja tidak berlaku, karena selisihnya adalah kredit.
+2. Dengan coverage 100%, setiap pemenang yang tidak antre punya `H + g` yang cukup untuk semua sisa setorannya, kecuali saat tahanannya terpotong karena pot kecil (lihat "Masalah terbuka"). Tes invariant hanya memakai 6 anggota, jadi kasus itu tidak muncul di sana. Setoran pemenang yang antre dicatat sebagai utang (`owedRounds` mengembalikan 0). Dengan coverage di bawah 100%, janji ini sengaja tidak berlaku, karena selisihnya adalah kredit.
 3. Hitungan anggota yang belum menang selalu konsisten, dan tidak ada yang menang dua kali.
 4. Saat grup Completed, tidak ada utang atau piutang tersisa (`test/KocokQueueInvariant.t.sol`).
 
