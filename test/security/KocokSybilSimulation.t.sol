@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 
 /// @notice Simulasi peluang menang satu orang yang memegang beberapa alamat dan membuka amplop paling akhir.
-///         Rumus seed dan pemilihan pemenang sama dengan reveal dan draw: seed = keccak(seed, secret), lalu seed % kandidat.
+///         Rumus seed dan pemilihan pemenang sama dengan reveal dan draw: seed ^= hash rahasia dan alamat, lalu seed % kandidat.
 ///         Setiap kombinasi alamat yang dibuka dicoba, dan penyerang menang kalau ada satu kombinasi yang memilih alamatnya.
 ///         Jalankan: forge test --mc KocokSybilSimulationTest -vv
 contract KocokSybilSimulationTest is Test {
@@ -59,14 +59,14 @@ contract KocokSybilSimulationTest is Test {
         uint256 scenario = members * 100 + attackers;
         bytes32 seed;
         for (uint256 i; i < honest; ++i) {
-            seed = _hash(seed, _secret(HONEST, scenario, t, i));
+            seed ^= _secret(HONEST, scenario, t, i);
         }
         for (uint256 mask; mask < (1 << attackers); ++mask) {
             bytes32 s = seed;
             uint256 revealed;
             for (uint256 a; a < attackers; ++a) {
                 if ((mask >> a) & 1 == 0) continue;
-                s = _hash(s, _secret(ATTACKER, scenario, t, a));
+                s ^= _secret(ATTACKER, scenario, t, a);
                 revealed++;
             }
             // alamat penyerang berada setelah anggota jujur di daftar kandidat

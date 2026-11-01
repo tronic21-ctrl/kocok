@@ -16,6 +16,9 @@ contract Kocok is ReentrancyGuard {
     uint256 public constant MAX_MEMBERS = 20;
     uint256 public constant MAX_FEE_BPS = 200; // maksimal 2% dari pot
     uint256 public constant BPS = 10_000;
+    uint256 public constant MIN_PERIOD = 1 hours; // fase setor minimal, supaya anggota sempat bertindak
+    uint256 public constant MIN_REVEAL_WINDOW = 30 minutes; // fase buka minimal
+    uint256 public constant MAX_PHASE = 90 days; // batas atas tiap fase, supaya uang tidak terkunci lama
     uint256 public constant MISS_FINE_BPS = 1_000; // denda antrean: 10% setoran per putaran yang dilewatkan. Asumsi, lihat SPEC.md
 
     // ---------------------------------------------------------------- tipe data
@@ -130,6 +133,7 @@ contract Kocok is ReentrancyGuard {
     error AlreadyRevealed();
     error BadReveal();
     error NothingToWithdraw();
+    error TransferShortfall();
 
     constructor(IERC20 token_) {
         token = token_;
@@ -169,7 +173,8 @@ contract Kocok is ReentrancyGuard {
     /// @notice TUGAS 2 (mudah). Ketua membuat grup baru.
     /// @dev Langkah:
     ///      1. revert InvalidParams kalau: size < MIN_MEMBERS atau > MAX_MEMBERS, contribution == 0,
-    ///         minCollateral < contribution, period == 0, revealWindow == 0, feeBps > MAX_FEE_BPS,
+    ///         minCollateral < contribution, period di luar MIN_PERIOD sampai MAX_PHASE,
+    ///         revealWindow di luar MIN_REVEAL_WINDOW sampai MAX_PHASE, feeBps > MAX_FEE_BPS,
     ///         coverageBps < minCoverageBps(size) atau coverageBps > BPS
     ///      2. groupId = ++groupCount (id pertama = 1)
     ///      3. isi Group di _groups[groupId]: creator, size, feeBps, coverageBps, status = Open,
@@ -187,7 +192,8 @@ contract Kocok is ReentrancyGuard {
     ) external returns (uint256 groupId) {
         if (
             size < MIN_MEMBERS || size > MAX_MEMBERS || contribution == 0 || minCollateral < contribution
-                || period == 0 || revealWindow == 0 || feeBps > MAX_FEE_BPS || coverageBps < minCoverageBps(size)
+                || period < MIN_PERIOD || period > MAX_PHASE || revealWindow < MIN_REVEAL_WINDOW
+                || revealWindow > MAX_PHASE || feeBps > MAX_FEE_BPS || coverageBps < minCoverageBps(size)
                 || coverageBps > BPS
         ) revert InvalidParams();
 
@@ -239,7 +245,7 @@ contract Kocok is ReentrancyGuard {
             _setDeadlines(g);
         }
 
-        token.safeTransferFrom(msg.sender, address(this), collateral);
+        _pull(collateral);
         emit Joined(groupId, msg.sender, collateral);
         if (full) emit GroupStarted(groupId, g.contributeDeadline, g.revealDeadline);
     }
@@ -296,7 +302,7 @@ contract Kocok is ReentrancyGuard {
         m.lastPaidRound = g.round;
         g.pot += g.contribution;
 
-        token.safeTransferFrom(msg.sender, address(this), g.contribution);
+        _pull(g.contribution);
         emit Contributed(groupId, g.round, msg.sender);
     }
 
@@ -307,7 +313,8 @@ contract Kocok is ReentrancyGuard {
     ///      3. anggota harus joined, belum menang, tidak expelled, dan commitRound == round (NotCandidate)
     ///      4. belum pernah buka di putaran ini (AlreadyRevealed)
     ///      5. computeCommitment(secret, msg.sender, groupId, round) harus sama dengan commitment (BadReveal)
-    ///      6. revealedRound = round, g.seed = keccak256(abi.encodePacked(g.seed, secret)), emit Revealed
+    ///      6. revealedRound = round, g.seed ^= keccak256(abi.encodePacked(secret, msg.sender)), emit Revealed.
+    ///         XOR membuat hasil tidak bergantung pada urutan buka, dan alamat mencegah rahasia yang sama saling menghapus
     ///      Tes: forge test --mt reveal
     function reveal(uint256 groupId, bytes32 secret) external {
         Group storage g = _groups[groupId];
@@ -320,7 +327,7 @@ contract Kocok is ReentrancyGuard {
         if (computeCommitment(secret, msg.sender, groupId, g.round) != m.commitment) revert BadReveal();
 
         m.revealedRound = g.round;
-        g.seed = keccak256(abi.encodePacked(g.seed, secret));
+        g.seed ^= keccak256(abi.encodePacked(secret, msg.sender));
         emit Revealed(groupId, g.round, msg.sender);
     }
 
@@ -487,6 +494,13 @@ contract Kocok is ReentrancyGuard {
 
     // ================================================================ internal
 
+    /// @dev Menolak token yang memotong biaya, supaya uang yang dicatat sama dengan uang yang benar-benar masuk.
+    function _pull(uint256 amount) internal {
+        uint256 balanceBefore = token.balanceOf(address(this));
+        token.safeTransferFrom(msg.sender, address(this), amount);
+        if (token.balanceOf(address(this)) < balanceBefore + amount) revert TransferShortfall();
+    }
+
     function _setDeadlines(Group storage g) internal {
         g.contributeDeadline = uint64(block.timestamp) + g.period;
         g.revealDeadline = g.contributeDeadline + g.revealWindow;
@@ -591,27 +605,40 @@ contract Kocok is ReentrancyGuard {
     /// @dev Grup dengan coverage di bawah 100%: yang menyerahkan amplop tapi tidak membukanya didenda 1 setoran.
     ///      Denda diambil dari jaminan, kekurangannya menjadi utang. Pemenang putaran ini tidak ikut menerima,
     ///      supaya penyerang tidak mendapat kembali denda alamat keduanya saat alamat pertamanya menang.
+    ///      Kalau tidak ada penerima, denda batal, supaya pembuka tunggal tidak mengambil denda semua orang.
     function _fineNonRevealers(uint256 groupId, Group storage g, uint8 round, address winner) internal {
         if (g.coverageBps == BPS) return;
-        (bool[] memory fined, uint256 collected, uint256 owed) = _chargeRevealFines(groupId, g, round);
-        if (collected + owed > 0) _shareRevealFines(groupId, g, winner, fined, collected, owed);
+
+        bool[] memory fined = _findNonRevealers(groupId, g, round);
+        uint256 receivers;
+        for (uint256 i; i < fined.length; ++i) {
+            if (_receivesFine(_members[groupId][g.members[i]], fined[i], g.members[i] == winner)) receivers++;
+        }
+        if (receivers == 0) return;
+
+        (uint256 collected, uint256 owed) = _chargeRevealFines(groupId, g, round, fined);
+        if (collected + owed > 0) _shareRevealFines(groupId, g, winner, fined, collected, owed, receivers);
     }
 
-    function _chargeRevealFines(uint256 groupId, Group storage g, uint8 round)
-        internal
-        returns (bool[] memory fined, uint256 collected, uint256 owed)
-    {
+    function _findNonRevealers(uint256 groupId, Group storage g, uint8 round) internal view returns (bool[] memory fined) {
         fined = new bool[](g.members.length);
         for (uint256 i; i < fined.length; ++i) {
             Member storage m = _members[groupId][g.members[i]];
-            if (m.won || m.expelled || m.deferredRound != 0) continue;
-            if (m.commitRound != round || m.revealedRound == round) continue;
+            fined[i] = !m.won && !m.expelled && m.deferredRound == 0 && m.commitRound == round && m.revealedRound != round;
+        }
+    }
 
+    function _chargeRevealFines(uint256 groupId, Group storage g, uint8 round, bool[] memory fined)
+        internal
+        returns (uint256 collected, uint256 owed)
+    {
+        for (uint256 i; i < fined.length; ++i) {
+            if (!fined[i]) continue;
+            Member storage m = _members[groupId][g.members[i]];
             uint256 fromCollateral = m.collateral < g.contribution ? m.collateral : g.contribution;
             uint256 toDebt = g.contribution - fromCollateral;
             m.collateral -= fromCollateral;
             m.debt += toDebt;
-            fined[i] = true;
             collected += fromCollateral;
             owed += toDebt;
             emit RevealFined(groupId, round, g.members[i], fromCollateral, toDebt);
@@ -624,19 +651,9 @@ contract Kocok is ReentrancyGuard {
         address winner,
         bool[] memory fined,
         uint256 collected,
-        uint256 owed
+        uint256 owed,
+        uint256 receivers
     ) internal {
-        uint256 receivers;
-        for (uint256 i; i < fined.length; ++i) {
-            if (_receivesFine(_members[groupId][g.members[i]], fined[i], g.members[i] == winner)) receivers++;
-        }
-        if (receivers == 0) {
-            // semua anggota lain ikut didenda, jadi dendanya jatuh ke pemenang
-            _members[groupId][winner].collateral += collected;
-            _members[groupId][winner].credit += owed;
-            return;
-        }
-
         // penerima terakhir mengambil sisa pembagian supaya tidak ada yang tertinggal
         for (uint256 i; i < fined.length; ++i) {
             Member storage m = _members[groupId][g.members[i]];

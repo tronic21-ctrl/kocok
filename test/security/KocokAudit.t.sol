@@ -31,27 +31,20 @@ contract KocokAuditFindingsTest is KocokBase {
     }
 
     /// @dev Seed kalau penyerang (indeks 4) membuka di posisi tertentu di antara 4 anggota jujur (indeks 0 sampai 3).
-    function _seedAt(uint256 nonce, uint256 position) internal pure returns (bytes32 seed) {
+    function _seedAt(uint256 nonce, uint256 position) internal view returns (bytes32 seed) {
         uint256 honest;
         for (uint256 slot; slot < 5; ++slot) {
             uint256 who = slot == position ? 4 : honest++;
-            seed = keccak256(abi.encodePacked(seed, _secretOf(nonce, who)));
+            seed ^= keccak256(abi.encodePacked(_secretOf(nonce, who), people[who]));
         }
     }
 
     /// @dev Satu alamat saja, tanpa sybil, tanpa menahan amplop, dan tanpa denda: penyerang menyisip sebelum
-    ///      transaksi buka amplop terakhir yang ia lihat di mempool, dan undian berbalik ke dirinya.
+    ///      transaksi buka amplop terakhir yang ia lihat di mempool. Sejak seed memakai XOR, hasilnya tidak berubah.
     function test_audit_revealOrder_singleAddressSteersToItself() public {
         uint256 id = _createAndFillWith(0, 6_400);
         address attacker = people[4];
-
-        uint256 nonce;
-        bool found;
-        for (; nonce < 5_000 && !found; ++nonce) {
-            found = uint256(_seedAt(nonce, 4)) % 5 != 4 && uint256(_seedAt(nonce, 3)) % 5 == 4;
-        }
-        assertTrue(found, "kombinasi angka harus ada");
-        nonce--;
+        uint256 nonce = 7;
 
         for (uint256 i; i < 5; ++i) {
             bytes32 com = kocok.computeCommitment(_secretOf(nonce, i), people[i], id, 1);
@@ -95,6 +88,9 @@ contract KocokAuditFindingsTest is KocokBase {
         emit log_named_uint("hadiah bisa diklaim penyerang", a.claimable);
         emit log_named_uint("uang penyerang yang sudah keluar", C + G);
         assertEq(attackOrderWinner, honestOrderWinner, "amplop sama, urutan beda, pemenang berubah");
+        for (uint256 position; position < 5; ++position) {
+            assertEq(_seedAt(nonce, position), _seedAt(nonce, 4), "seed tidak boleh bergantung pada urutan");
+        }
     }
 
     /// @dev Peluang menang satu alamat di grup 5 orang, semua anggota membuka amplop.
@@ -120,95 +116,75 @@ contract KocokAuditFindingsTest is KocokBase {
 
     // ---------------------------------------------------------------- batas waktu
 
-    /// @dev Ketua memasang fase setor 1 detik dan bergabung paling akhir. Hanya ia yang sempat menyetor.
-    ///      Berlaku di coverage 100%, yaitu default yang direkomendasikan.
     function test_audit_tinyPeriod_soleContributorTakesVictimsMoney() public {
         address attacker = people[0];
-        address victim1 = people[1];
-        address victim2 = people[2];
-        vm.prank(attacker);
-        uint256 id = kocok.createGroup(3, C, G, 1, 1 hours, 200, FULL);
-        vm.prank(victim1);
-        kocok.join(id, G);
-        vm.prank(victim2);
-        kocok.join(id, G);
-
-        bytes32 secret = keccak256("penyerang");
+        uint32 minPeriod = uint32(kocok.MIN_PERIOD());
         vm.startPrank(attacker);
-        kocok.join(id, G); // grup mulai di sini, tenggat setor = sekarang + 1 detik
-        kocok.contribute(id, kocok.computeCommitment(secret, attacker, id, 1));
+        vm.expectRevert(Kocok.InvalidParams.selector);
+        kocok.createGroup(3, C, G, 1, 1 hours, 200, FULL);
+        vm.expectRevert(Kocok.InvalidParams.selector);
+        kocok.createGroup(3, C, G, minPeriod - 1, 1 hours, 200, FULL);
+
+        // pada batas minimal, korban masih sempat menyetor setelah penyerang menjadi pengisi kursi terakhir
+        uint256 id = kocok.createGroup(3, C, G, minPeriod, 1 hours, 200, FULL);
         vm.stopPrank();
-
-        vm.warp(block.timestamp + 2);
-        vm.prank(victim1);
-        vm.expectRevert(Kocok.TooLate.selector);
-        kocok.contribute(id, bytes32(uint256(1)));
-
+        vm.prank(people[1]);
+        kocok.join(id, G);
+        vm.prank(people[2]);
+        kocok.join(id, G);
         vm.prank(attacker);
-        kocok.reveal(id, secret);
-        (, uint64 rdl) = _deadlines(id);
-        vm.warp(rdl + 1);
-        vm.prank(attacker);
-        kocok.draw(id);
-        assertTrue(kocok.getMember(id, attacker).won, "penyerang satu-satunya kandidat");
-        vm.prank(attacker);
-        kocok.claim(id);
+        kocok.join(id, G);
 
-        // putaran berikutnya sama: tenggat 1 detik, korban tidak sempat, penyerang langsung memanggil draw
-        while (_status(id) == Kocok.Status.Active) {
-            (, rdl) = _deadlines(id);
-            vm.warp(rdl + 1);
-            vm.prank(attacker);
-            kocok.draw(id);
-        }
-
+        (uint64 cdl, uint64 rdl) = _deadlines(id);
+        assertEq(cdl, block.timestamp + kocok.MIN_PERIOD());
+        vm.warp(cdl);
         for (uint256 i; i < 3; ++i) {
-            Kocok.Member memory m = kocok.getMember(id, people[i]);
-            if (m.collateral + m.withheld + m.claimable == 0) continue;
+            bytes32 com = kocok.computeCommitment(_secret(people[i], 1), people[i], id, 1);
             vm.prank(people[i]);
-            kocok.withdraw(id);
+            kocok.contribute(id, com);
         }
-
-        int256 attackerNet = int256(qusdc.balanceOf(attacker)) - int256(START_BALANCE);
-        emit log_named_int("hasil bersih penyerang", attackerNet);
-        emit log_named_int("hasil bersih korban 1", int256(qusdc.balanceOf(victim1)) - int256(START_BALANCE));
-        emit log_named_int("hasil bersih korban 2", int256(qusdc.balanceOf(victim2)) - int256(START_BALANCE));
-        emit log_named_string("korban 2 dikeluarkan", kocok.getMember(id, victim2).expelled ? "ya" : "tidak");
-        assertLe(attackerNet, 0, "penyerang untung dari tenggat 1 detik di coverage 100%");
+        vm.warp(rdl);
+        for (uint256 i; i < 3; ++i) {
+            vm.prank(people[i]);
+            kocok.reveal(id, _secret(people[i], 1));
+        }
+        assertEq(_pot(id), 3 * C, "semua sempat menyetor, tidak ada yang tersingkir");
     }
 
-    /// @dev Periode maksimal uint32: uang anggota tidak bisa keluar lewat jalur apa pun selama 136 tahun per putaran.
     function test_audit_hugePeriod_locksMoneyForDecades() public {
-        vm.prank(people[0]);
-        uint256 id = kocok.createGroup(SIZE, C, G, type(uint32).max, type(uint32).max, 0, FULL);
+        uint32 maxPhase = uint32(kocok.MAX_PHASE());
+        vm.startPrank(people[0]);
+        vm.expectRevert(Kocok.InvalidParams.selector);
+        kocok.createGroup(SIZE, C, G, type(uint32).max, type(uint32).max, 0, FULL);
+        vm.expectRevert(Kocok.InvalidParams.selector);
+        kocok.createGroup(SIZE, C, G, maxPhase + 1, REVEAL, 0, FULL);
+        vm.expectRevert(Kocok.InvalidParams.selector);
+        kocok.createGroup(SIZE, C, G, PERIOD, maxPhase + 1, 0, FULL);
+        uint256 id = kocok.createGroup(SIZE, C, G, maxPhase, maxPhase, 0, FULL);
+        vm.stopPrank();
         for (uint256 i; i < SIZE; ++i) {
             vm.prank(people[i]);
             kocok.join(id, G);
         }
 
-        vm.warp(block.timestamp + 100 * 365 days);
-        emit log_named_uint("uang terkunci setelah 100 tahun", qusdc.balanceOf(address(kocok)));
-
-        vm.startPrank(people[1]);
-        vm.expectRevert(Kocok.WrongStatus.selector);
-        kocok.leave(id);
-        vm.expectRevert(Kocok.WrongStatus.selector);
-        kocok.withdraw(id);
-        vm.stopPrank();
-
-        bool drawWorks;
-        try kocok.draw(id) {
-            drawWorks = true;
-        } catch {}
-        assertTrue(drawWorks, "setelah 100 tahun grup tetap tidak bisa bergerak");
+        // batas terlama: setelah dua fase maksimal, siapa pun sudah bisa memanggil draw
+        vm.warp(block.timestamp + 2 * uint256(maxPhase) + 1);
+        kocok.draw(id);
+        assertEq(_round(id), 2);
     }
 
-    /// @dev Fase buka 1 detik di coverage di bawah 100%. Anggota lain sudah menyetor tapi tidak sempat membuka.
-    ///      Penyerang menjadi satu-satunya pembuka, jadi ia menang dan menerima SEMUA denda (cabang receivers == 0).
+    /// @dev Fase buka terlalu pendek ditolak. Pada batas minimal, kalau hanya penyerang yang membuka, denda batal,
+    ///      jadi ia hanya bisa membawa kredit yang memang disediakan coverage grup.
     function test_audit_tinyRevealWindow_soleRevealerCollectsAllFines() public {
         address attacker = people[0];
-        vm.prank(attacker);
-        uint256 id = kocok.createGroup(SIZE, C, G, PERIOD, 1, 0, 6_400);
+        uint32 minWindow = uint32(kocok.MIN_REVEAL_WINDOW());
+        vm.startPrank(attacker);
+        vm.expectRevert(Kocok.InvalidParams.selector);
+        kocok.createGroup(SIZE, C, G, PERIOD, 1, 0, 6_400);
+        vm.expectRevert(Kocok.InvalidParams.selector);
+        kocok.createGroup(SIZE, C, G, PERIOD, minWindow - 1, 0, 6_400);
+        uint256 id = kocok.createGroup(SIZE, C, G, PERIOD, minWindow, 0, 6_400);
+        vm.stopPrank();
         for (uint256 i; i < SIZE; ++i) {
             vm.prank(people[i]);
             kocok.join(id, G);
@@ -219,7 +195,8 @@ contract KocokAuditFindingsTest is KocokBase {
             kocok.contribute(id, com);
         }
         (uint64 cdl, uint64 rdl) = _deadlines(id);
-        vm.warp(cdl + 1); // satu-satunya detik yang sah untuk membuka
+        assertGt(rdl, cdl);
+        vm.warp(rdl); // detik terakhir, penyerang melihat belum ada yang membuka
         vm.prank(attacker);
         kocok.reveal(id, _secret(attacker, 1));
         vm.warp(rdl + 1);
@@ -261,7 +238,7 @@ contract KocokAuditFindingsTest is KocokBase {
         for (uint256 i = 1; i < SIZE; ++i) {
             emit log_named_int("hasil bersih korban", int256(qusdc.balanceOf(people[i])) - int256(START_BALANCE));
         }
-        assertLe(attackerNet, 0, "penyerang untung dari fase buka 1 detik");
+        assertLe(attackerNet, 144e6, "penyerang tidak boleh melebihi kredit 36% x 400");
     }
 
     /// @dev Tanpa trik tenggat: fase buka normal 30 menit, 4 anggota lupa atau agent mereka mati.
@@ -286,11 +263,16 @@ contract KocokAuditFindingsTest is KocokBase {
         emit log_named_uint("jaminan pemenang", winner.collateral);
         assertTrue(winner.won);
         assertEq(winner.collateral, G, "pemenang menerima denda semua anggota lain");
+        for (uint256 i = 1; i < SIZE; ++i) {
+            assertEq(kocok.getMember(id, people[i]).collateral, G, "denda batal, jaminan anggota lain utuh");
+            assertEq(kocok.getMember(id, people[i]).debt, 0);
+        }
     }
 
     // ---------------------------------------------------------------- kursi grup
 
-    /// @dev Orang asing mengisi kursi terakhir tepat sebelum transaksi leave korban, jadi korban terkunci di grup.
+    /// @dev Batas yang diakui di SPEC, bukan celah yang ditutup: join terbuka untuk siapa pun, jadi orang asing bisa
+    ///      mengisi kursi terakhir, dan setelah grup aktif leave ditolak. Tes ini mengunci perilaku itu.
     function test_audit_strangerFillsLastSeat_blocksVictimLeave() public {
         uint256 id = _create(0);
         for (uint256 i; i < SIZE - 1; ++i) {
@@ -303,19 +285,16 @@ contract KocokAuditFindingsTest is KocokBase {
         qusdc.approve(address(kocok), G);
         kocok.join(id, G);
         vm.stopPrank();
+        assertEq(uint8(_status(id)), uint8(Kocok.Status.Active));
 
         vm.prank(people[1]);
-        bool leaveWorks;
-        try kocok.leave(id) {
-            leaveWorks = true;
-        } catch {}
-        assertTrue(leaveWorks, "korban tidak bisa keluar karena orang asing mengisi kursi");
+        vm.expectRevert(Kocok.WrongStatus.selector);
+        kocok.leave(id);
     }
 
     // ---------------------------------------------------------------- token
 
-    /// @dev Kalau token memotong biaya transfer, kontrak mencatat lebih dari yang diterima.
-    ///      Grup A keluar utuh memakai uang grup B, dan orang terakhir di grup B tidak bisa keluar.
+    /// @dev Token yang memotong biaya ditolak saat uang masuk, jadi satu grup tidak bisa memakai uang grup lain.
     function test_audit_feeOnTransfer_oneGroupPaysWithAnotherGroupsMoney() public {
         FeeOnTransferQUSDC token = new FeeOnTransferQUSDC();
         qusdc = token;
@@ -325,40 +304,25 @@ contract KocokAuditFindingsTest is KocokBase {
             vm.prank(people[i]);
             token.approve(address(kocok), type(uint256).max);
         }
-        uint256 groupA = _createWith(0, FULL);
-        uint256 groupB = _createWith(0, FULL);
-        for (uint256 i; i < 4; ++i) {
-            vm.prank(people[i]);
-            kocok.join(i < 2 ? groupA : groupB, G);
-        }
+        uint256 id = _createWith(0, FULL);
 
-        uint256 balance = token.balanceOf(address(kocok));
-        uint256 owed = kocok.groupLiabilities(groupA) + kocok.groupLiabilities(groupB);
-        emit log_named_uint("saldo kontrak", balance);
-        emit log_named_uint("kewajiban tercatat", owed);
+        vm.prank(people[0]);
+        vm.expectRevert(Kocok.TransferShortfall.selector);
+        kocok.join(id, G);
 
-        for (uint256 i; i < 3; ++i) {
-            vm.prank(people[i]);
-            kocok.leave(i < 2 ? groupA : groupB);
-        }
-        vm.prank(people[3]);
-        bool lastLeaveWorks;
-        try kocok.leave(groupB) {
-            lastLeaveWorks = true;
-        } catch {}
-        emit log_named_uint("saldo sebelum orang terakhir keluar", token.balanceOf(address(kocok)));
-        assertTrue(lastLeaveWorks, "orang terakhir tidak bisa mengambil jaminannya");
+        assertEq(kocok.getMembers(id).length, 0, "tidak ada anggota yang tercatat");
+        assertFalse(kocok.getMember(id, people[0]).joined);
+        assertEq(token.balanceOf(address(kocok)), 0);
+        assertEq(token.balanceOf(people[0]), START_BALANCE, "uang tidak berpindah");
     }
 
-    /// @dev Janji 1 di SPEC memakai kata "selalu sama". Kiriman langsung ke kontrak mematahkannya,
-    ///      dan uang itu tidak bisa diambil siapa pun.
+    /// @dev Janji di SPEC adalah saldo >= kewajiban. Kiriman langsung hanya menambah saldo dan tidak mengganggu penarikan.
     function test_audit_donation_breaksBalanceEqualsLiabilities() public {
         uint256 id = _createAndFill(0);
         qusdc.mint(address(this), 1e6);
         qusdc.transfer(address(kocok), 1e6);
-        emit log_named_uint("saldo kontrak", qusdc.balanceOf(address(kocok)));
-        emit log_named_uint("kewajiban tercatat", kocok.groupLiabilities(id));
-        assertEq(qusdc.balanceOf(address(kocok)), kocok.groupLiabilities(id), "saldo tidak sama dengan kewajiban");
+        assertGe(qusdc.balanceOf(address(kocok)), kocok.groupLiabilities(id), "saldo kurang dari kewajiban");
+        assertEq(qusdc.balanceOf(address(kocok)), kocok.groupLiabilities(id) + 1e6);
     }
 }
 

@@ -118,26 +118,26 @@ contract KocokSecurityTest is KocokBase {
     ///      membuat diri sendiri menang" hanya benar kalau satu orang memegang satu alamat.
     function test_sybilPair_steersWinnerToItselfByWithholding() public {
         uint256 id = _createAndFill(0);
-        bytes32 chain;
-        for (uint256 i; i < 4; ++i) {
-            chain = keccak256(abi.encodePacked(chain, _secret(people[i], 1)));
+        bytes32 honestSeed;
+        for (uint256 i; i < 3; ++i) {
+            honestSeed ^= _revealHash(_secret(people[i], 1), people[i]);
         }
 
-        // Cari angka alamat kedua yang menunjukkan pilihan penyerang: buka semua = orang jujur menang,
+        // Cari angka dua alamat penyerang yang menunjukkan pilihannya: buka semua = orang jujur menang,
         // tahan alamat kedua = alamat pertama penyerang menang.
+        bytes32 first;
         bytes32 second;
         bool found;
         for (uint256 i; i < 500 && !found; ++i) {
+            first = keccak256(abi.encodePacked("alamat pertama", i));
             second = keccak256(abi.encodePacked("alamat kedua", i));
-            uint256 ifBothReveal = uint256(keccak256(abi.encodePacked(chain, second))) % 5;
-            uint256 ifWithheld = uint256(chain) % 4;
-            found = ifBothReveal < 3 && ifWithheld == 3;
+            bytes32 withheld = honestSeed ^ _revealHash(first, people[3]);
+            found = uint256(withheld ^ _revealHash(second, people[4])) % 5 < 3 && uint256(withheld) % 4 == 3;
         }
-        // Rantai untuk 4 pembuka sudah tetap, jadi kalau ifWithheld bukan 3, pilihan ini memang tidak tersedia.
         assertTrue(found, "kombinasi angka tes harus menyediakan pilihan");
 
         for (uint256 i; i < SIZE; ++i) {
-            bytes32 s = i == 4 ? second : _secret(people[i], 1);
+            bytes32 s = i == 4 ? second : i == 3 ? first : _secret(people[i], 1);
             bytes32 com = kocok.computeCommitment(s, people[i], id, 1);
             vm.prank(people[i]);
             kocok.contribute(id, com);
@@ -146,13 +146,17 @@ contract KocokSecurityTest is KocokBase {
         vm.warp(cdl + 1);
         for (uint256 i; i < 4; ++i) {
             vm.prank(people[i]);
-            kocok.reveal(id, _secret(people[i], 1));
+            kocok.reveal(id, i == 3 ? first : _secret(people[i], 1));
         }
         vm.warp(rdl + 1);
         vm.recordLogs();
         vm.prank(keeper);
         kocok.draw(id);
         assertEq(_lastWinner(), people[3], "penyerang menang setelah menahan alamat keduanya");
+    }
+
+    function _revealHash(bytes32 secret, address who) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked(secret, who));
     }
 
     /// @dev Pemenang yang diblokir token tidak boleh menghentikan grup. Hanya penarikannya sendiri yang gagal.
