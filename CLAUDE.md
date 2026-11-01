@@ -15,7 +15,7 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 2. **File tes yang sudah ada tidak boleh diubah** supaya lulus. Kalau tes terlihat salah, jelaskan alasannya dan tunggu keputusan Riko. Tes baru boleh ditambah, dan tes keamanan ditaruh di `test/security/`.
 3. **Kode harus orisinal.** Jangan menyalin dari proyek lama Riko (BanSOSChain, Papan Sayembara, TronicLens). Aturan QIE mendiskualifikasi kode daur ulang dari hackathon lain.
 4. **Jangan pernah** membaca, menulis, atau menampilkan private key, seed phrase, atau isi `.env`. Deploy memakai keystore Foundry (`--account qie-dev`).
-5. **Claude boleh menyiapkan perintah deploy testnet, tapi Riko yang menjalankannya** (password keystore). Deploy mainnet, git push, dan install paket baru tetap harus izin Riko.
+5. **Claude tidak pernah menjalankan git push.** Push selalu dilakukan Riko secara manual. Claude boleh menyiapkan perintah deploy testnet, tapi Riko yang menjalankannya (password keystore). Deploy mainnet dan install paket baru tetap harus izin Riko.
 6. Di teks UI, dokumen, dan pesan commit: pakai tanda hubung biasa "-", jangan em dash.
 7. **Lapisan baru hanya dimulai kalau Riko menulis "mulai lapisan N".** Perubahan aturan bukan perintah untuk mulai bekerja.
 8. **Kontrak dibekukan.** Tidak ada fitur baru di `src/Kocok.sol`, hanya perbaikan bug. Lapisan 2 dan seterusnya bekerja di luar kontrak.
