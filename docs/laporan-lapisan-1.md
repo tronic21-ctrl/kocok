@@ -1,6 +1,6 @@
 # Laporan Lapisan 1: Kontrak
 
-Status: kontrak dibekukan, dan bug uang yang ditemukan fuzz sudah diperbaiki. Masih ada **satu tes merah** yang menunggu keputusan Riko (bagian 4). Kontrak **belum siap mainnet**: belum diaudit, belum diuji di testnet, dan kontrak QUSDC asli belum diperiksa. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
+Status: kontrak dibekukan, tapi **audit security-reviewer menemukan masalah uang yang belum diperbaiki dan menunggu keputusan Riko** (bagian 4). Kontrak **belum siap mainnet**: belum diaudit pihak luar, belum diuji di testnet, dan kontrak QUSDC asli belum diperiksa. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
 
 ## 1. Ringkasan bahasa awam
 
@@ -19,10 +19,12 @@ Hasil terakhir:
 
 | Yang diukur | Hasil |
 |---|---|
-| Semua tes, versi biasa | 105 lulus, 1 gagal (bagian 4) |
-| Semua fuzz, 3 seed, 1.000 runs | 9 tes, semua lulus |
-| Semua invariant, 3 seed, 1.000 runs, depth 50 | 18 pemeriksaan per seed, semua lulus |
-| Coverage `src/Kocok.sol` | baris 93,00%, cabang 79,45% (58 dari 73) |
+| Semua tes sebelum audit | 116 lulus, 0 gagal |
+| Tes pembukti audit (`KocokAuditFindingsTest`) | 9 gagal, artinya celahnya terbukti |
+| Tes pertahanan dan fuzz audit | 5 lulus |
+| Semua fuzz, 3 seed, 1.000 runs | 12 tes, semua lulus |
+| Semua invariant, 3 seed, 1.000 runs, depth 50 | 18 pemeriksaan per seed, semua lulus (sebelum tes jaminan acak dan penjaga ditambahkan, kontrak sama) |
+| Coverage `src/Kocok.sol` | baris 93,28%, cabang 84,93% (62 dari 73) |
 | Ukuran kontrak | 23.227 byte dari batas 24.576 byte |
 | Gas `draw` terbesar, 20 anggota | sekitar 640 ribu, termasuk pelunasan utang (diukur dengan `--isolate`) |
 | Demo anvil | 5 putaran selesai, saldo kontrak akhir 0 |
@@ -84,6 +86,31 @@ flowchart TD
 
 ## 4. Risiko yang diketahui
 
+### Temuan audit security-reviewer, belum diperbaiki
+
+Semua angka dari `test/security/KocokAudit.t.sol`. Di file itu, tes yang gagal berarti celahnya terbukti.
+
+| No | Temuan | Tingkat | Uang | Contoh angka |
+|---|---|---|---|---|
+| 1 | `createGroup` tidak membatasi lama minimal fase setor dan buka, jadi ketua bisa membuat korban tidak sempat | Tinggi | Ya, juga di coverage 100% | 3 orang, coverage 100%: ketua +122, korban -22 dan -100 |
+| 2 | Pembuka tunggal menerima semua denda, padahal SPEC mengecualikan pemenang | Tinggi | Ya, coverage di bawah 100% | 5 orang, coverage 64%: jaminan pemenang 100 jadi 500 |
+| 3 | Urutan buka amplop mengubah seed, jadi satu alamat bisa mengarahkan undian tanpa kena denda | Sedang | Ya di bawah 100%, di 100% hanya giliran | 5 orang: dari 19% ke 38% kalau melihat 1 transaksi terakhir |
+| 4 | Tidak ada batas lama maksimal fase, jadi uang bisa terkunci | Sedang | Terkunci, bukan dicuri | 500 QUSDC masih terkunci setelah 100 tahun |
+| 5 | Token yang memotong biaya transfer membuat satu grup memakai uang grup lain | Rendah, kritis kalau QUSDC begitu | Ya | potongan 1%: saldo 396, kewajiban 400, penarik terakhir gagal |
+| 6 | Orang asing bisa mengisi kursi terakhir sebelum `leave` korban masuk | Rendah | Tidak langsung | korban terbawa satu siklus |
+| 7 | Token yang dikirim langsung membuat saldo lebih besar dari kewajiban | Info | Hanya uang pengirim | saldo 501, kewajiban 500 |
+
+Batas bukti:
+
+- Temuan 1 di tes memakai fase 1 detik dan satu timestamp. Blok QIE mainnet sekitar 3,6 detik, jadi serangan nyata butuh fase puluhan detik atau kontrak pembantu.
+- Temuan 3 terbukti untuk efek urutan, tapi apakah mempool QIE bisa dilihat penyerang belum terbukti. Kalimat SPEC "paling jauh hanya mengubah siapa orang lain yang menang" tidak benar kalau mempool terlihat, dan asumsi tabel coverage perlu ditinjau.
+- Temuan 5 baru dengan token tiruan. Kontrak QUSDC asli belum diperiksa.
+- Temuan 2 sebelumnya saya sebut "kasus langka". Itu terlalu lunak, karena penyerang cukup menunggu sampai detik terakhir.
+
+Dugaan yang belum dibuktikan: cadangan `blockhash` bisa sering terpakai kalau jendela buka tidak berisi blok, penahanan transaksi buka amplop saat tenggat, urutan pelunasan yang sedikit berbeda dari kalimat SPEC saat ada utang tak tertagih, dan perebutan fee keeper.
+
+Pertahanan yang lulus: pemanggil `draw` tidak bisa mengubah pemenang kalau ada yang membuka amplop, komitmen tidak bisa disalin atau dipakai ulang, antar-grup terisolasi, dan fuzz kekacauan saldo lulus 1.000 runs pada satu seed.
+
 ### Bug tahanan terpotong: sudah diperbaiki
 
 Klaim saya sebelumnya bahwa piutang selalu tertutup di coverage 100% salah. Saat banyak orang berhenti, pot bisa lebih kecil dari tahanan yang seharusnya, jadi tahanan terpotong. Pemenang itu lalu berhenti menyetor, dan setoran yang tidak tertutup tidak tercatat sebagai utang, padahal piutangnya tetap dibayar penuh. Contohnya, di grup 18 orang, anggota yang selalu tertib rugi 9,73 QUSDC walaupun fee 0, dan 300 QUSDC piutang tidak tertagih.
@@ -92,7 +119,8 @@ Perbaikannya satu baris di `_settleDues`: kekurangan setoran setiap pemenang sek
 
 **Janji "anggota tertib di coverage 100% tidak rugi lebih dari fee" sekarang lulus tanpa syarat jumlah macet.** Penjelasannya: setiap kekurangan setoran menjadi piutang pemenang putaran itu, jadi yang ia terima sama dengan setoran semua anggota aktif dikurangi fee, dan itu tidak kurang dari total setorannya sendiri. Orang yang berutang selalu punya cukup dana setelah utang dan piutangnya saling hapus. Ini penalaran dan hasil uji, bukan bukti formal. Batasnya:
 
-- Skenario di tes kerugian memakai jaminan minimal. Jaminan yang berbeda-beda hanya diuji di invariant lama 6 anggota.
+- Skenario sudah termasuk jaminan acak, dari minimal sampai 5 kali setoran.
+- Janji ini mengandaikan anggota sempat menyetor dan membuka amplop. Temuan audit 1 menunjukkan ketua bisa membuatnya tidak sempat.
 - Janji itu soal jumlah uang di akhir. Anggota yang menanggung pot kecil tetap menunggu sisa uangnya sampai grup selesai.
 - Tidak berlaku kalau token bermasalah, misalnya penerbit menghentikan transfer.
 
@@ -100,33 +128,30 @@ Hasil per seed, fuzz 1.000 runs dan invariant 1.000 runs dengan depth 50:
 
 | Seed | Fuzz | Invariant |
 |---|---|---|
-| 1 | 9 dari 9 lulus | 18 dari 18 lulus |
-| 20261101 | 9 dari 9 lulus | 18 dari 18 lulus |
-| 3735928559 | 9 dari 9 lulus | 18 dari 18 lulus |
+| 1 | 12 dari 12 lulus | 18 dari 18 lulus |
+| 20261101 | 12 dari 12 lulus | 18 dari 18 lulus |
+| 3735928559 | 12 dari 12 lulus | 18 dari 18 lulus |
 
-Komentar `forge-config` di dalam tes mengalahkan `FOUNDRY_FUZZ_RUNS`, jadi run seed pertama saya hanya menjalankan 64-256 runs untuk beberapa fuzz. Run di tabel sudah dengan komentar itu dicopot sementara. Sembilan dari 18 invariant adalah versi coverage 69%. Dua di antaranya sengaja kosong (`invariant_winnersAlwaysCovered` dan `invariant_noUncoveredDebt`), jadi lulusnya tidak membuktikan apa-apa.
+Komentar `forge-config` di dalam tes sudah dihapus karena mengalahkan profil, jadi jumlah runs sekarang hanya diatur di `foundry.toml`. Perintah `FOUNDRY_PROFILE=stress` ada di README. Sembilan dari 18 invariant adalah versi coverage 69%. Dua di antaranya sengaja kosong (`invariant_winnersAlwaysCovered` dan `invariant_noUncoveredDebt`), jadi lulusnya tidak membuktikan apa-apa.
 
-### Tes yang masih merah
+### Pemenang kabur tanpa menarik hadiah
 
-`test_queuePartial_runawayCreditCanLeaveDebtUncovered` mengharapkan ada utang tak tertagih, tapi di tes itu pemenang yang kabur tidak menarik hadiahnya, jadi setelah perbaikan hadiah itu menutup utangnya dan hasilnya 0. Ini bukan bug. Tes `test_queuePartial_claimedCreditLeavesDebtUncovered` sudah menguji maksud yang sama dengan benar. Usulan: hapus tes lama atau tambahkan `claim` di dalamnya, menunggu keputusan Riko.
+`test_queuePartial_unclaimedCreditCoversOwnDebt` menguji cabang ini: hadiah yang belum ditarik menutup utang pemiliknya sendiri, jadi utang tak tertagih 0. Kasus hadiah yang sudah ditarik ada di `test_queuePartial_claimedCreditLeavesDebtUncovered`.
 
 ### Cabang yang belum tercakup tes
 
-Cabang `src/Kocok.sol` tercakup 58 dari 73. Lima belas sisanya:
+Cabang `src/Kocok.sol` tercakup 62 dari 73. Sebelas sisanya:
 
 | Baris | Kode | Menyangkut uang | Status |
 |---|---|---|---|
 | 354 | `draw`: tidak ada pemenang | **Ya** | tidak bisa dicapai |
 | 730 | `_collectQueueFines`: tidak ada penerima denda | **Ya** | tidak bisa dicapai |
 | 799, 802, 804, 810, 812 | `_finish`: membagi pot tanpa pemenang | **Ya** | tidak bisa dicapai |
-| 283, 285 | `contribute`: grup tidak aktif, anggota dikeluarkan | Penjaga | belum dites |
-| 347 | `draw`: grup tidak aktif | Penjaga | belum dites |
-| 388 | `withdraw`: bukan anggota | Penjaga | belum dites |
 | 227 | `join`: grup penuh | Tidak | tidak bisa dicapai, grup penuh sudah aktif |
 | 438 | `minCoverageBps`: ukuran di luar batas | Tidak | `createGroup` menolak lebih dulu |
 | 482, 484 | `owedRounds` | Tidak | dipanggil invariant, tapi tidak dihitung coverage |
 
-Penjaga `reveal` (grup tidak aktif, terlambat, membuka dua kali) sekarang tercakup di `test/KocokRevealGuards.t.sol`.
+Penjaga `reveal` tercakup di `test/KocokRevealGuards.t.sol`, dan penjaga `contribute`, `draw`, dan `withdraw` di `test/KocokGuards.t.sol`.
 
 **Kenapa baris 354, 730, dan `_finish` tidak bisa dicapai.** Kodenya tidak dihapus. Tes `test/security/KocokUnreachable.t.sol` mencoba mencapainya dengan pola acak (1.000 runs per seed) dan dengan kasus semua anggota berhenti di semua ukuran grup, dan tidak pernah berhasil. Alasannya:
 
@@ -149,7 +174,7 @@ Ini penalaran ditambah uji, bukan bukti formal.
 - **Cara dua alamat tetap ada.** Dengan denda, cara ini tidak menguntungkan secara uang menurut model. Mengarahkan giliran karena alasan bukan uang tetap bisa, dan solusi jangka panjangnya QIE ID.
 - **Penerima denda amplop saat semua didenda.** Kalau semua anggota lain ikut didenda, dendanya jatuh ke pemenang. Ini kasus langka, tapi di grup kecil yang banyak lupa nilainya bisa besar.
 - **Kontrak QUSDC asli belum diperiksa.** Kalau penerbit menghentikan semua transfer, kontrak ikut berhenti. Pola tarik hanya menolong untuk blokir per alamat.
-- **Kontrak belum diaudit**, dan baru diuji dengan token tiruan.
+- **Kontrak belum diaudit pihak luar**, dan baru diuji dengan token tiruan. Review security-reviewer bukan pengganti audit.
 - **Ukuran kontrak tinggal sekitar 1,3 KB dari batas.** Penambahan fitur di kontrak berikutnya harus hati-hati.
 - **Siapa pun bisa `join` grup mana pun.**
 - **Cadangan `blockhash` lemah**, dan grup menunggu sampai ada yang memanggil `draw`.
