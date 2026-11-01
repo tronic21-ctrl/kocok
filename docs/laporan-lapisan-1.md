@@ -87,7 +87,7 @@ flowchart TD
 
 ### Temuan baru dari review perubahan, belum diperbaiki
 
-Semua angka memakai setoran 100 dan jaminan 100. Di `test/security/KocokAuditReview.t.sol`, tes yang gagal berarti celahnya terbukti. Saya menjalankan ulang filenya dan membaca tes temuan A, B, dan C. Temuan 1 dan 2 berlaku di kontrak asli. Sebagian angka temuan 3 berasal dari model.
+Semua angka memakai setoran 100 dan jaminan 100. Di `test/security/KocokAuditReview.t.sol`, tes yang gagal berarti celahnya terbukti. Saya menjalankan ulang filenya, lalu membaca tes temuan A dan B serta skrip model temuan C. Temuan A dan B terjadi di kontrak asli. Di temuan C, pengembalian denda terjadi di kontrak asli, sedangkan untung per siklus dan coverage impas berasal dari model.
 
 | No | Temuan | Tingkat | Uang | Contoh angka |
 |---|---|---|---|---|
