@@ -11,7 +11,6 @@ contract KocokUnreachableTest is KocokBase {
     bytes32 internal constant DRAWN = keccak256("Drawn(uint256,uint8,address,uint256,uint256,uint256,address,bool)");
 
     /// @dev Pola setor dan buka amplop acak per anggota per putaran, grup kecil supaya antrean cepat penuh.
-    /// forge-config: default.fuzz.runs = 256
     function testFuzz_everyDrawHasWinner(uint8 sizeRaw, bool full, bytes32 entropy) public {
         _playAll(uint8(bound(sizeRaw, 3, 8)), full, entropy, 2);
     }

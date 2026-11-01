@@ -8,6 +8,8 @@ import {KocokBase} from "../KocokBase.t.sol";
 ///         Pemain: jujur (selalu menyetor), kabur (berhenti setelah menang), dan macet (berhenti di putaran tertentu).
 ///         Anggota jujur yang lupa membuka amplop boleh rugi lebih dari kredit, tapi tidak lebih dari kredit + dendanya.
 contract KocokCreditLossTest is KocokBase {
+    bool internal randomCollateralMode;
+
     struct Game {
         uint256 id;
         address[] all;
@@ -19,13 +21,11 @@ contract KocokCreditLossTest is KocokBase {
     }
 
     /// @dev Semua anggota jujur selalu membuka amplop, coverage di batas tabel, ada kabur dan antrean.
-    /// forge-config: default.fuzz.runs = 128
     function testFuzz_honestLossWithinCredit(uint8 sizeRaw, uint256 runners, uint256 stoppers, bytes32 entropy) public {
         _check(uint8(bound(sizeRaw, 3, 20)), runners, stoppers, 0, entropy);
     }
 
     /// @dev Sama, tapi anggota jujur kadang lupa membuka amplop. Yang tidak pernah lupa tetap terlindungi.
-    /// forge-config: default.fuzz.runs = 128
     function testFuzz_honestLossWithForgetting(
         uint8 sizeRaw,
         uint256 runners,
@@ -34,6 +34,14 @@ contract KocokCreditLossTest is KocokBase {
         bytes32 entropy
     ) public {
         _check(uint8(bound(sizeRaw, 3, 20)), runners, stoppers, forgetful, entropy);
+    }
+
+    /// @dev Setiap anggota mengunci jaminan acak, dari minimal sampai 5 kali setoran.
+    function testFuzz_honestLossWithinCredit_randomCollateral(uint8 sizeRaw, uint256 runners, uint256 stoppers, bytes32 entropy)
+        public
+    {
+        randomCollateralMode = true;
+        _check(uint8(bound(sizeRaw, 3, 20)), runners, stoppers, 0, entropy);
     }
 
     function _check(uint8 size, uint256 runners, uint256 stoppers, uint256 forgetful, bytes32 entropy) internal {
@@ -51,7 +59,9 @@ contract KocokCreditLossTest is KocokBase {
             qusdc.mint(game.all[i], START_BALANCE);
             vm.startPrank(game.all[i]);
             qusdc.approve(address(kocok), type(uint256).max);
-            kocok.join(game.id, G);
+            uint256 collateral = G;
+            if (randomCollateralMode) collateral += uint256(keccak256(abi.encode(entropy, "jaminan", i))) % (4 * C + 1);
+            kocok.join(game.id, collateral);
             vm.stopPrank();
         }
 

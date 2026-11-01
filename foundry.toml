@@ -13,6 +13,15 @@ runs = 256
 depth = 30
 fail_on_revert = false
 
+# Uji berat: FOUNDRY_PROFILE=stress forge test --fuzz-seed <angka>
+[profile.stress.fuzz]
+runs = 1000
+
+[profile.stress.invariant]
+runs = 1000
+depth = 50
+fail_on_revert = false
+
 [rpc_endpoints]
 qie_testnet = "https://rpc1testnet.qie.digital"
 qie_mainnet = "https://evm-rpc.qie.digital"

@@ -58,6 +58,16 @@ Aturan main:
 - **Jangan salin kode** dari BanSOSChain, Papan Sayembara, atau TronicLens. Aturan QIE melarang kode daur ulang dari hackathon lain.
 - Tes untuk tugas yang belum dikerjakan akan gagal dengan pesan `TUGAS n belum diisi`. Itu normal.
 
+Uji berat dengan 1.000 runs dan depth 50, sekitar 20 menit per seed di laptop 4 GB. Jalankan dengan beberapa seed berbeda, dan jangan buka banyak aplikasi lain:
+
+```bash
+FOUNDRY_PROFILE=stress forge test --fuzz-seed 1
+FOUNDRY_PROFILE=stress forge test --fuzz-seed 20261101
+FOUNDRY_PROFILE=stress forge test --fuzz-seed 3735928559
+```
+
+Foundry menyimpan urutan yang pernah gagal di `cache/invariant/failures`, lalu mengulangnya di run berikutnya. Jumlah runs diatur hanya di `foundry.toml`. Jangan menambah komentar `forge-config` di tes, karena komentar itu mengalahkan profil.
+
 Setelah satu tugas hijau, coba jelaskan dengan kata-katamu sendiri kenapa kodenya benar. Itu latihan untuk sesi tanya jawab juri.
 
 ## 3. Tahap 0: tes deploy ke QIE testnet

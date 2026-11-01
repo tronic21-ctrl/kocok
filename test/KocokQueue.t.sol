@@ -176,7 +176,6 @@ contract KocokQueueTest is KocokBase {
     }
 
     /// @dev Pola macet acak untuk ukuran grup acak, coverage 100%.
-    /// forge-config: default.fuzz.runs = 64
     function testFuzz_queueLimit_debtsCovered(uint8 sizeRaw, uint16 feeRaw, uint256 stopMask, bytes32 entropy) public {
         uint8 size = uint8(bound(sizeRaw, 3, 20));
         _runToEnd(size, uint16(bound(feeRaw, 0, 200)), FULL, stopMask, entropy);
@@ -184,16 +183,14 @@ contract KocokQueueTest is KocokBase {
 
     /// @dev Coverage di batas tabel: kredit pemenang yang kabur bisa membuat utang antrean tidak tertagih penuh.
     ///      Uang tetap utuh dan tidak ada piutang tersisa, tapi sebagian bisa dihapus (getUncoveredDebt).
-    /// forge-config: default.fuzz.runs = 64
     function testFuzz_queuePartial_settlesAndKeepsMoney(uint8 sizeRaw, uint256 stopMask, bytes32 entropy) public {
         uint8 size = uint8(bound(sizeRaw, 3, 20));
         _runToEnd(size, 100, uint16(kocok.minCoverageBps(size)), stopMask, entropy);
     }
 
-    /// @dev Temuan: di coverage di bawah 100%, pemenang yang kabur membawa kredit, sehingga pot pemenang antrean menyusut
-    ///      tanpa ada yang bisa ditagih. Utangnya tidak tertagih penuh, walaupun batas antrean tidak dilewati.
-    ///      Sumbernya kredit, bukan panjang antrean, jadi menurunkan batas antrean tidak memperbaikinya.
-    function test_queuePartial_runawayCreditCanLeaveDebtUncovered() public {
+    /// @dev Pemenang yang kabur tanpa menarik hadiahnya: hadiah yang masih di kontrak menutup utangnya sendiri,
+    ///      jadi tidak ada utang yang dihapus. Kasus yang hadiahnya sudah ditarik ada di tes berikutnya.
+    function test_queuePartial_unclaimedCreditCoversOwnDebt() public {
         uint256 id = _createAndFillWith(0, 6_400);
         uint256 active = _allMask();
         uint256 queued = 1 << 0; // satu orang saja yang antre, jauh di bawah batas 2
@@ -208,8 +205,7 @@ contract KocokQueueTest is KocokBase {
         }
         assertEq(uint8(_status(id)), uint8(Kocok.Status.Completed));
         assertEq(kocok.getDeferredCount(id), 1);
-        assertGt(kocok.getUncoveredDebt(id), 0, "ada utang yang dihapus");
-        emit log_named_uint("utang tidak tertagih", kocok.getUncoveredDebt(id));
+        assertEq(kocok.getUncoveredDebt(id), 0, "hadiah yang belum ditarik menutup utang pemiliknya");
 
         for (uint256 i; i < SIZE; ++i) {
             assertEq(kocok.getMember(id, people[i]).debt, 0);

@@ -20,8 +20,8 @@ contract KocokHonestLossTest is KocokBase {
     }
 
     bool internal earlyStopMode;
+    bool internal randomCollateralMode;
 
-    /// forge-config: default.fuzz.runs = 256
     function testFuzz_honestLosesAtMostFee(uint8 sizeRaw, uint16 feeRaw, uint256 runners, uint256 stoppers, bytes32 entropy)
         public
     {
@@ -29,7 +29,6 @@ contract KocokHonestLossTest is KocokBase {
     }
 
     /// @dev Banyak yang berhenti, supaya antrean sering penuh dan ada yang dikeluarkan.
-    /// forge-config: default.fuzz.runs = 256
     function testFuzz_honestLosesAtMostFee_crowdedQueue(uint8 sizeRaw, uint16 feeRaw, uint256 runners, bytes32 entropy) public {
         uint8 size = uint8(bound(sizeRaw, 3, 20));
         // 3 dari 4 anggota berhenti, sisanya jujur atau kabur setelah menang
@@ -38,7 +37,6 @@ contract KocokHonestLossTest is KocokBase {
     }
 
     /// @dev Menyasar tahanan yang terpotong: antrean penuh sejak awal, lalu pemenang berikutnya kabur saat pot kecil.
-    /// forge-config: default.fuzz.runs = 256
     function testFuzz_honestLosesAtMostFee_lateRunners(uint8 sizeRaw, uint16 feeRaw, uint256 picks, bytes32 entropy) public {
         uint8 size = uint8(bound(sizeRaw, 6, 20));
         uint256 stopping = uint256(size) * 2 / 3;
@@ -46,6 +44,34 @@ contract KocokHonestLossTest is KocokBase {
         // yang tidak berhenti: sebagian kabur setelah menang, minimal satu tetap jujur
         uint256 runners = (picks << stopping) & (((uint256(1) << size) - 1) >> 1);
         earlyStopMode = true;
+        _play(size, uint16(bound(feeRaw, 0, 200)), runners, stoppers, entropy);
+    }
+
+    /// @dev Setiap anggota mengunci jaminan acak, dari minimal sampai 5 kali setoran.
+    function testFuzz_honestLosesAtMostFee_randomCollateral(
+        uint8 sizeRaw,
+        uint16 feeRaw,
+        uint256 runners,
+        uint256 stoppers,
+        bytes32 entropy
+    ) public {
+        randomCollateralMode = true;
+        _play(uint8(bound(sizeRaw, 3, 20)), uint16(bound(feeRaw, 0, 200)), runners, stoppers, entropy);
+    }
+
+    /// @dev Jaminan acak pada jalur tahanan terpotong: banyak yang berhenti, lalu pemenang berikutnya kabur.
+    function testFuzz_honestLosesAtMostFee_randomCollateral_lateRunners(
+        uint8 sizeRaw,
+        uint16 feeRaw,
+        uint256 picks,
+        bytes32 entropy
+    ) public {
+        uint8 size = uint8(bound(sizeRaw, 6, 20));
+        uint256 stopping = uint256(size) * 2 / 3;
+        uint256 stoppers = (uint256(1) << stopping) - 1;
+        uint256 runners = (picks << stopping) & (((uint256(1) << size) - 1) >> 1);
+        earlyStopMode = true;
+        randomCollateralMode = true;
         _play(size, uint16(bound(feeRaw, 0, 200)), runners, stoppers, entropy);
     }
 
@@ -119,7 +145,7 @@ contract KocokHonestLossTest is KocokBase {
             qusdc.mint(game.all[i], START_BALANCE);
             vm.startPrank(game.all[i]);
             qusdc.approve(address(kocok), type(uint256).max);
-            kocok.join(game.id, G);
+            kocok.join(game.id, randomCollateralMode ? _randomCollateral(entropy, i) : G);
             vm.stopPrank();
         }
 
@@ -141,6 +167,10 @@ contract KocokHonestLossTest is KocokBase {
             assertGe(net, -int256(game.feeBorne[i]), "anggota jujur rugi lebih dari fee");
         }
         assertEq(kocok.getUncoveredDebt(game.id), 0, "piutang tidak tertutup");
+    }
+
+    function _randomCollateral(bytes32 entropy, uint256 i) internal pure returns (uint256) {
+        return G + uint256(keccak256(abi.encode(entropy, "jaminan", i))) % (4 * C + 1);
     }
 
     function _isHonest(Game memory game, uint256 i) internal pure returns (bool) {
