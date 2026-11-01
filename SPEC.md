@@ -19,6 +19,8 @@ Kecerdasan agent ada di luar kontrak: menyarankan besar jaminan dari riwayat on-
    - **Fase setor** sampai `contributeDeadline`: anggota membayar `c`. Yang belum menang wajib menyertakan komitmen angka rahasia.
    - **Fase buka** sampai `revealDeadline`: yang belum menang membuka angka rahasianya.
    - Setelah `revealDeadline`, siapa pun memanggil `draw`.
+
+   Batas lama fase, diperiksa di `createGroup`: fase setor 1 jam sampai 90 hari, fase buka 30 menit sampai 90 hari. Batas bawah hanya mencegah fase yang mustahil diikuti, bukan angka yang nyaman. **Frontend wajib memakai default beberapa hari dan memberi peringatan kalau fase di bawah 24 jam**, karena anggota yang tidak sempat bertindak tetap kena akibatnya. Batas atas membatasi lama uang terkunci: paling lama sekitar 10 tahun untuk grup 20 orang (20 putaran x 180 hari), jadi anggota tetap harus membaca lama fase sebelum bergabung.
 3. **Completed:** semua anggota aktif sudah menang. Utang antaranggota dilunasi, lalu anggota mengambil sisa jaminan, tahanan, dan hadiah lewat `withdraw`.
 
 ## Jaminan berjalan dan coverage
@@ -53,7 +55,7 @@ Catatan: fee diabaikan (fee 0) supaya angkanya mudah dibaca.
 
 **Batas kerugian, di luar fee.** Anggota yang selalu menyetor dan selalu membuka amplop tidak rugi lebih dari total kredit semua anggota yang berhenti menyetor, dengan kredit = `R x c - H - g` saat menang. Batas ini memakai total, jadi kalau beberapa orang kabur, satu pemenang terakhir bisa menanggung lebih dari kredit satu orang. Anggota jujur yang lupa membuka amplop bisa rugi lebih besar, tapi tidak lebih dari batas tadi ditambah dendanya sendiri. Batas ini diperiksa dengan tes fuzz di `test/security/KocokCreditLoss.t.sol` (1.000 skenario per tes di 3 seed, dengan pemenang yang menarik hadiahnya secepat mungkin), jadi ini hasil uji, bukan bukti matematis. Karena utang yang tidak tertagih dibagi sebanding piutang, kerugian bisa jatuh pada anggota yang menanggung pot kecil, bukan hanya pemenang terakhir.
 
-Batas coverage minimal per ukuran grup dihitung oleh `script/simulasi_denda.py --tabel`, supaya memegang dua atau tiga alamat tidak menguntungkan pada denda membuka amplop sebesar 1 setoran:
+Batas coverage minimal per ukuran grup dihitung oleh `script/simulasi_denda.py --tabel`, supaya memegang dua atau tiga alamat tidak menguntungkan pada denda membuka amplop sebesar 1 setoran. Tabel ini dihitung ulang setelah seed berganti ke XOR (`--xor`), dan hasilnya tidak berubah, karena selisihnya masih di dalam derau simulasi:
 
 | Anggota | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -66,14 +68,14 @@ Roadmap (di luar MVP): coverage per anggota berdasarkan riwayat. Anggota baru mu
 ## Kocok bareng
 
 1. Saat menyetor, anggota yang belum menang mengirim `commitment = keccak256(secret, alamat, groupId, round)`.
-2. Di fase buka, ia mengirim `secret`. Kontrak menggabungkan semua rahasia jadi `seed`.
+2. Di fase buka, ia mengirim `secret`. Kontrak menggabungkan semua rahasia jadi `seed` dengan XOR: `seed ^= keccak256(secret, alamat)`. Hasilnya tidak bergantung pada urutan buka, dan alamat di dalam hash mencegah dua rahasia yang sama saling menghapus.
 3. Pemenang = `kandidat[seed % jumlahKandidat]`. Kandidat hanya yang sudah membuka angkanya.
 
-Sifat penting: yang tidak membuka angka tidak ikut diundi. Jadi kalau satu orang hanya memegang satu alamat, menahan angka tidak bisa membuat dirinya menang. Paling jauh hanya mengubah siapa orang lain yang menang.
+Sifat penting: yang tidak membuka angka tidak ikut diundi, dan urutan buka tidak mengubah hasil. Jadi kalau satu orang hanya memegang satu alamat, menahan angka atau menunggu transaksi orang lain tidak bisa menaikkan peluang dirinya menang. Paling jauh hanya mengubah siapa orang lain yang menang.
 
-Batas MVP yang diakui: orang yang memegang dua alamat atau lebih di grup yang sama, atau beberapa anggota yang bersekongkol, bisa memilih alamat mana yang membuka angka dan mengarahkan undian ke pihaknya sendiri. Ini dibuktikan oleh tes `test_sybilPair_steersWinnerToItselfByWithholding`. Peluang menang dua alamat di grup 5 orang naik dari 40% ke sekitar 66% (`test/security/KocokSybilSimulation.t.sol`). Solusi jangka panjangnya verifikasi QIE ID.
+Batas MVP yang diakui: orang yang memegang dua alamat atau lebih di grup yang sama, atau beberapa anggota yang bersekongkol, bisa memilih alamat mana yang membuka angka dan mengarahkan undian ke pihaknya sendiri. Ini dibuktikan oleh tes `test_sybilPair_steersWinnerToItselfByWithholding`. Peluang menang dua alamat di grup 5 orang naik dari 40% ke sekitar 66% (`test/security/KocokSybilSimulation.t.sol`, angka sesudah XOR). Solusi jangka panjangnya verifikasi QIE ID.
 
-**Denda tidak membuka amplop.** Hanya di grup dengan coverage di bawah 100%, anggota yang menyerahkan amplop tapi tidak membukanya didenda 1 setoran. Denda diambil dari jaminan, dan kekurangannya menjadi utang yang ditagih saat grup selesai, supaya menghabiskan jaminan lebih dulu tidak membuat denda gratis. Denda dibagi ke anggota lain yang tidak didenda, kecuali pemenang putaran itu, supaya penyerang tidak mendapat kembali denda alamat keduanya. Denda tidak berlaku kalau tidak ada satu pun yang membuka amplop. Karena anggota jujur yang lupa juga kena, agent wajib mengingatkan anggota untuk membuka amplop.
+**Denda tidak membuka amplop.** Hanya di grup dengan coverage di bawah 100%, anggota yang menyerahkan amplop tapi tidak membukanya didenda 1 setoran. Denda diambil dari jaminan, dan kekurangannya menjadi utang yang ditagih saat grup selesai, supaya menghabiskan jaminan lebih dulu tidak membuat denda gratis. Denda dibagi ke anggota lain yang tidak didenda, kecuali pemenang putaran itu, supaya penyerang tidak mendapat kembali denda alamat keduanya. Denda tidak berlaku kalau tidak ada satu pun yang membuka amplop. **Denda juga batal untuk semua orang kalau tidak ada penerima**, yaitu kalau semua anggota selain pemenang ikut didenda, antre, atau dikeluarkan, supaya pembuka tunggal tidak mengambil denda semua orang. Karena anggota jujur yang lupa juga kena, agent wajib mengingatkan anggota untuk membuka amplop.
 
 Komitmen mengikat alamat pemiliknya, jadi tidak bisa disalin orang lain.
 
@@ -117,11 +119,24 @@ Batas yang diakui:
 - **Pemenang menunggu.** Pemenang di putaran yang potnya menyusut baru menerima sisanya saat grup selesai.
 - Anggota yang melewati batas antrean tetap kehilangan uangnya menurut aturan lama, dan pot putaran berikutnya mengecil sebesar `c` per putaran. Mitigasinya: agent menyarankan jaminan lebih besar untuk anggota berisiko.
 
-## Tiga janji yang diuji (test/KocokInvariant.t.sol)
+## Token
 
-Tes invariant dijalankan dua kali: untuk grup coverage 100% dan grup coverage 60%.
+Kontrak hanya memakai satu token, yang ditetapkan saat deploy. `join` dan `contribute` memeriksa saldo sebelum dan sesudah transfer, dan menolak dengan `TransferShortfall` kalau yang masuk kurang dari jumlah yang dicatat. Jadi token yang memotong biaya transfer tidak bisa membuat satu grup memakai uang grup lain. Cek ini hanya di uang masuk.
 
-1. Saldo token kontrak selalu sama dengan total kewajibannya (`groupLiabilities`). Kontrak tidak pernah membayar lebih dari kas.
+Hasil pemeriksaan baca saja QUSDC mainnet `0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5`: sumber terverifikasi, bukan proxy, 6 desimal, tanpa biaya transfer, tanpa jeda, tanpa daftar hitam.
+
+**Asumsi kepercayaan yang tidak bisa ditutup kontrak Kocok.** Pemegang `VAULT_ROLE` QUSDC bisa mencetak token dan membakar token dari alamat mana pun tanpa izin, termasuk dari kontrak Kocok. Saat diperiksa, peran itu hanya dipegang QUSDVault (`0xdc20f1fee9e03184ddabcce96f01e3c570e43d45`), yang kodenya tidak bisa membakar token orang lain. Tetapi admin QUSDC adalah satu dompet biasa (`0xe1acec6312eb701d4a14de700ccec8dee17a8d28`) yang bisa memberikan peran itu ke siapa pun. Kalau saldo Kocok dibakar, saldo jadi lebih kecil dari kewajiban dan sebagian penarikan gagal. Ini perlu diperiksa ulang sebelum deploy mainnet. Cadangan WUSDC di balik QUSDC belum diperiksa.
+
+## Hal yang diterima apa adanya
+
+- **`join` terbuka untuk siapa pun.** Orang asing bisa mengisi kursi terakhir sebelum transaksi `leave` seorang anggota masuk. Grup langsung aktif, `leave` ditolak, dan anggota itu terbawa satu siklus. Uangnya tidak hilang karena ini, tapi terkunci sampai grup selesai. Ditutup di tes `test_audit_strangerFillsLastSeat_blocksVictimLeave` sebagai perilaku yang disadari, bukan sebagai perbaikan.
+- **Token yang dikirim langsung ke kontrak tidak bisa diambil kembali.** Tidak ada fungsi untuk menariknya, dan tidak ada yang berhak atasnya. Rugi hanya untuk pengirim, tidak untuk anggota. Karena itu janji kontrak adalah saldo paling sedikit sebesar kewajiban, bukan selalu sama persis.
+
+## Janji yang diuji (test/KocokInvariant.t.sol)
+
+Tes invariant dijalankan dua kali: untuk grup coverage 100% dan grup coverage 69%.
+
+1. Saldo token kontrak selalu lebih besar atau sama dengan total kewajibannya (`groupLiabilities`), jadi saldo ≥ kewajiban. Kontrak tidak pernah membayar lebih dari kas. Skenario invariant tidak mengirim token langsung, jadi di sana keduanya sama persis.
 2. Dengan coverage 100%, setiap pemenang yang tidak antre punya `H + g` yang cukup untuk semua sisa setorannya, kecuali saat tahanannya terpotong karena pot kecil. Kekurangan itu dan setoran pemenang yang antre dicatat sebagai utang (`owedRounds` mengembalikan 0 untuk yang antre). Dengan coverage di bawah 100%, janji ini sengaja tidak berlaku, karena selisihnya adalah kredit.
 3. Hitungan anggota yang belum menang selalu konsisten, dan tidak ada yang menang dua kali.
 4. Saat grup Completed, tidak ada utang atau piutang tersisa (`test/KocokQueueInvariant.t.sol`).
