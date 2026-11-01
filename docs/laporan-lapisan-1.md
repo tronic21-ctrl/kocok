@@ -104,7 +104,7 @@ Hasil per seed, fuzz 1.000 runs dan invariant 1.000 runs dengan depth 50:
 | 20261101 | 9 dari 9 lulus | 18 dari 18 lulus |
 | 3735928559 | 9 dari 9 lulus | 18 dari 18 lulus |
 
-Komentar `forge-config` di dalam tes mengalahkan `FOUNDRY_FUZZ_RUNS`, jadi run seed pertama saya hanya menjalankan 64-256 runs untuk beberapa fuzz. Run di tabel sudah dengan komentar itu dicopot sementara. Enam dari 18 invariant adalah versi coverage 69%. Dua di antaranya sengaja kosong (`invariant_winnersAlwaysCovered` dan `invariant_noUncoveredDebt`), jadi lulusnya tidak membuktikan apa-apa.
+Komentar `forge-config` di dalam tes mengalahkan `FOUNDRY_FUZZ_RUNS`, jadi run seed pertama saya hanya menjalankan 64-256 runs untuk beberapa fuzz. Run di tabel sudah dengan komentar itu dicopot sementara. Sembilan dari 18 invariant adalah versi coverage 69%. Dua di antaranya sengaja kosong (`invariant_winnersAlwaysCovered` dan `invariant_noUncoveredDebt`), jadi lulusnya tidak membuktikan apa-apa.
 
 ### Tes yang masih merah
 
