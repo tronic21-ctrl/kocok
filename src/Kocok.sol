@@ -503,7 +503,7 @@ contract Kocok is ReentrancyGuard {
     ///      5. lastPaidRound = round, pot += fromWithheld + fromCollateral, emit DueCovered
     ///      Kenapa withheld dulu? Karena tahanan H memang disiapkan untuk membayar setoran pemenang.
     ///      Ini bukan "telat bayar", jadi missCount hanya naik kalau sampai menyentuh jaminan.
-    /// @return shortfalls kekurangan setoran anggota yang antre, sejajar dengan g.members
+    /// @return shortfalls kekurangan setoran yang menjadi utang, sejajar dengan g.members
     function _settleDues(uint256 groupId, Group storage g, uint8 round) internal returns (uint256[] memory shortfalls) {
         uint256 c = g.contribution;
         shortfalls = new uint256[](g.members.length);
@@ -537,7 +537,8 @@ contract Kocok is ReentrancyGuard {
                         g.deferredCount += 1;
                         emit Deferred(groupId, round, account);
                     }
-                    if (m.deferredRound != 0) shortfalls[i] = due - fromCollateral;
+                    // termasuk pemenang biasa yang tahanan dan jaminannya habis: menjadi utangnya, dipotong dari piutangnya
+                    shortfalls[i] = due - fromCollateral;
                 }
             }
 
@@ -576,7 +577,7 @@ contract Kocok is ReentrancyGuard {
         }
     }
 
-    /// @dev Setoran yang dilewatkan anggota antre membuat pot pemenang menyusut, jadi menjadi piutang pemenang itu.
+    /// @dev Setoran yang tidak tertutup membuat pot pemenang menyusut, jadi menjadi piutang pemenang itu.
     function _recordShortfalls(uint256 groupId, Group storage g, address winner, uint256[] memory shortfalls) internal {
         uint256 total;
         for (uint256 i; i < shortfalls.length; ++i) {

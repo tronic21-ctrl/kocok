@@ -50,13 +50,13 @@ contract KocokHonestLossTest is KocokBase {
     }
 
     /// @dev Contoh terkecil yang ditemukan: 12 orang berhenti setelah putaran 1, 5 kabur setelah menang, 1 jujur.
-    ///      GAGAL saat ditulis: anggota jujur rugi 9,73 QUSDC walaupun fee 0. Kontrak belum diperbaiki.
+    ///      Sebelum perbaikan: anggota jujur rugi 9,73 QUSDC walaupun fee 0.
     function test_repro_honestLosesMoreThanFee_18members() public {
         earlyStopMode = true;
         _play(18, 0, 253_952, 4_095, bytes32(uint256(1)));
     }
 
-    /// @dev Contoh terkecil piutang tidak tertutup. GAGAL saat ditulis: 100 QUSDC tidak tertagih.
+    /// @dev Contoh piutang tidak tertutup. Sebelum perbaikan: 100 QUSDC tidak tertagih.
     function test_repro_uncoveredDebt_14members() public {
         earlyStopMode = true;
         _play(14, 0, 13_824, 511, bytes32(uint256(1)));
@@ -64,7 +64,7 @@ contract KocokHonestLossTest is KocokBase {
 
     /// @dev Urutan yang ditemukan invariant: 6 anggota, fee 1%, jaminan minimal, coverage 100%.
     ///      Pemenang putaran 2 seharusnya ditahan 300, tapi pot hanya cukup untuk 198.
-    ///      GAGAL saat ditulis: 3 QUSDC tidak tertagih. Tidak ada anggota yang selalu tertib di urutan ini.
+    ///      Sebelum perbaikan: 3 QUSDC tidak tertagih. Tidak ada anggota yang selalu tertib di urutan ini.
     function test_repro_uncoveredDebt_6members() public {
         vm.prank(people[0]);
         uint256 id = kocok.createGroup(6, C, C, 1 hours, 30 minutes, 100, FULL);
@@ -185,6 +185,19 @@ contract KocokHonestLossTest is KocokBase {
         vm.prank(keeper);
         kocok.draw(game.id);
         _recordFee(game);
+        _claimIfDishonest(game);
+    }
+
+    /// @dev Yang tidak tertib menarik hadiahnya secepat mungkin, supaya uang itu tidak bisa menutup utangnya nanti.
+    function _claimIfDishonest(Game memory game) internal {
+        for (uint256 i; i < game.all.length; ++i) {
+            if (_isHonest(game, i)) continue;
+            Kocok.Member memory m = kocok.getMember(game.id, game.all[i]);
+            if (m.claimable == 0) continue;
+            if ((m.deferredRound != 0 || m.debt > 0) && _status(game.id) != Kocok.Status.Completed) continue;
+            vm.prank(game.all[i]);
+            kocok.claim(game.id);
+        }
     }
 
     function _roundOf(uint256 id) internal view returns (uint8) {

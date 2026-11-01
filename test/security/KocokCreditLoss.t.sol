@@ -126,5 +126,18 @@ contract KocokCreditLossTest is KocokBase {
             uint256 secured = m.withheld + m.collateral;
             if (!_isHonest(game, i) && owed > secured) credit = owed - secured;
         }
+        _claimIfDishonest(game);
+    }
+
+    /// @dev Yang tidak tertib menarik hadiahnya secepat mungkin, supaya uang itu tidak bisa menutup utangnya nanti.
+    function _claimIfDishonest(Game memory game) internal {
+        for (uint256 i; i < game.all.length; ++i) {
+            if (_isHonest(game, i)) continue;
+            Kocok.Member memory m = kocok.getMember(game.id, game.all[i]);
+            if (m.claimable == 0) continue;
+            if ((m.deferredRound != 0 || m.debt > 0) && _status(game.id) != Kocok.Status.Completed) continue;
+            vm.prank(game.all[i]);
+            kocok.claim(game.id);
+        }
     }
 }

@@ -226,6 +226,28 @@ contract KocokQueueTest is KocokBase {
         return mask;
     }
 
+    /// @dev Di coverage di bawah 100%, pemenang yang menarik hadiah lalu kabur meninggalkan utang yang tidak bisa ditagih.
+    ///      Uang tetap utuh, dan kerugiannya persis sebesar kredit yang dibawa kabur.
+    function test_queuePartial_claimedCreditLeavesDebtUncovered() public {
+        uint256 id = _createAndFillWith(0, 7_000);
+        address runner = _playRound(id, _allMask(), _allMask());
+        vm.prank(runner);
+        kocok.claim(id);
+        uint256 others = _without(_allMask(), runner);
+        for (uint256 r = 1; r < SIZE; ++r) {
+            _playRound(id, others, others);
+        }
+        assertEq(kocok.getUncoveredDebt(id), 120e6, "kredit 30% x 400 tidak tertagih");
+
+        int256 honestNet;
+        _withdrawAll(id);
+        for (uint256 i; i < SIZE; ++i) {
+            if (people[i] != runner) honestNet += _net(i);
+        }
+        assertEq(honestNet, -120e6);
+        assertEq(qusdc.balanceOf(address(kocok)), 0);
+    }
+
     /// @param stopMask anggota yang berhenti menyetor sejak putaran 2
     function _runToEnd(uint8 size, uint16 fee, uint16 coverage, uint256 stopMask, bytes32 entropy) internal {
         vm.prank(people[0]);
