@@ -92,6 +92,8 @@ Langkah ini bisa dilakukan **sekarang**, sebelum tugas apa pun selesai. Tujuanny
 
 5. Catat alamat `MockQUSDC` dan `Kocok` yang tercetak, lalu cek di explorer testnet: https://testnet.qie.digital
 
+   Di testnet, fase setor minimal 1 jam dan fase buka minimal 30 menit, supaya demo cepat. Nilainya bisa diganti dengan variabel `MIN_PERIOD` dan `MIN_REVEAL_WINDOW` (dalam detik).
+
 Info jaringan:
 
 | Jaringan | RPC | Chain ID |
@@ -99,8 +101,10 @@ Info jaringan:
 | QIE testnet | https://rpc1testnet.qie.digital | 1983 |
 | QIE mainnet | https://evm-rpc.qie.digital | 1990 |
 
-Di mainnet nanti, deploy dengan alamat QUSDC asli yang sudah diverifikasi:
+Di mainnet nanti, deploy dengan alamat QUSDC asli yang sudah diverifikasi. Default mainnet adalah fase setor minimal 24 jam dan fase buka minimal 12 jam, dan skrip menolak nilai yang lebih kecil:
 
 ```bash
-QUSDC_ADDRESS=0x... forge script script/Deploy.s.sol --rpc-url qie_mainnet --account qie-dev --broadcast
+QUSDC_ADDRESS=0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5 forge script script/Deploy.s.sol --rpc-url qie_mainnet --account qie-dev --broadcast
 ```
+
+Sebelum deploy mainnet, periksa ulang siapa yang memegang peran admin dan `VAULT_ROLE` di QUSDC (lihat bagian Token di SPEC), dan mulai dengan jumlah kecil.
