@@ -11,6 +11,7 @@ Model:
 - Keuntungan = kredit pemenang: uang yang dibawa kabur kalau dia berhenti menyetor setelah menang.
   Pot yang mengecil setelah dia kabur tidak dihitung, sehingga angkanya batas atas.
 - Pada coverage 100%, kredit selalu 0.
+- Denda batal kalau yang membuka lebih sedikit dari yang menahan, sama dengan kontrak. Anggota jujur selalu membuka.
 
 Cara pakai: python3 script/simulasi_denda.py [--tabel | --xor]
 """
@@ -28,6 +29,13 @@ def credit(members, coverage, won_round):
     remaining = members - won_round
     held = max(0.0, coverage * remaining * C - G)
     return max(0.0, remaining * C - held - G)
+
+
+def fine_paid(fine, own, honest, opened_own):
+    withheld = own - opened_own
+    if honest + opened_own < withheld:
+        return 0.0
+    return fine * withheld
 
 
 def solve(members, attackers, coverage, fine):
@@ -52,7 +60,7 @@ def solve(members, attackers, coverage, fine):
             for s, is_own in zip(options, outcome):
                 p_own = s / (honest + s)
                 probability *= p_own if is_own else 1 - p_own
-                payoff = (win if is_own else lose) - fine * (own - s)
+                payoff = (win if is_own else lose) - fine_paid(fine, own, honest, s)
                 best = payoff if best is None else max(best, payoff)
             total += probability * best
         return total
@@ -152,7 +160,7 @@ def _simulate_xor(members, attackers, coverage, fine, trials, rng):
             for s, is_own in zip(options, outcome):
                 p_own = s / (honest + s)
                 probability *= p_own if is_own else 1 - p_own
-                payoff = (win if is_own else lose) - fine * (own - s)
+                payoff = (win if is_own else lose) - fine_paid(fine, own, honest, s)
                 best = payoff if best is None else max(best, payoff)
             total += probability * best
         return total
@@ -179,7 +187,7 @@ def _simulate_xor(members, attackers, coverage, fine, trials, rng):
                         seed ^= hashes[i]
                         opened += 1
                 is_own = seed % (honest + opened) >= honest
-                paid = fine * (own - opened)
+                paid = fine_paid(fine, own, honest, opened)
                 payoff = (win if is_own else lose) - paid
                 if best is None or payoff > best:
                     best, best_won, best_fine = payoff, is_own, paid
