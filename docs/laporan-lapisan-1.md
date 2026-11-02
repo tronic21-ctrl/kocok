@@ -1,6 +1,6 @@
 # Laporan Lapisan 1: Kontrak
 
-Status: temuan review kedua A, B, dan D sudah diperbaiki sesuai keputusan Riko, dan temuan C dicatat sebagai risiko terbuka. Kontrak dinilai terhadap model ancaman tertulis di SPEC. Review ketiga atas perubahan itu tidak menemukan temuan tinggi. Dua temuan (sedang dan rendah) dicatat di bagian 4. Kontrak **belum siap mainnet**: belum diaudit pihak luar dan belum diuji di testnet. Admin QUSDC adalah satu dompet biasa, jadi mainnet hanya dengan jumlah kecil. Target tutup Lapisan 1: 4 November. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
+Status: temuan review kedua A, B, dan D sudah diperbaiki sesuai keputusan Riko, dan temuan C dicatat sebagai risiko terbuka. Kontrak dinilai terhadap model ancaman tertulis di SPEC. Review ketiga atas perubahan itu tidak menemukan temuan tinggi. Dua temuannya (sedang dan rendah) diterima Riko sebagai risiko terbuka. **Lapisan 1 ditutup.** Kontrak **belum siap mainnet**: belum diaudit pihak luar dan belum diuji di testnet. Admin QUSDC adalah satu dompet biasa, jadi mainnet hanya dengan jumlah kecil. Target tutup Lapisan 1: 4 November. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
 
 ## 1. Ringkasan bahasa awam
 
@@ -118,7 +118,7 @@ Tabel `minCoverageBps` dihitung ulang dengan aturan denda batal yang baru (`pyth
 **Perubahan di file tes lama.** Ini perlu kamu ketahui karena aturan nomor 2:
 
 - Constructor sekarang butuh 3 argumen, jadi baris `new Kocok(...)` di `KocokBase`, `KocokInvariant`, `KocokQueueInvariant`, `KocokSecurity`, dan `KocokAudit` ditambah `1 hours, 30 minutes`. Tidak ada asersi yang berubah.
-- `test_sybilPair_steersWinnerToItselfByWithholding` dan `KocokSybilSimulation` meniru rumus pemilihan pemenang. Rumus tirunya saya ganti ke rumus baru, mengikuti izinmu saat seed XOR, dan angka harapan serta asersinya tidak berubah. Kalau menurutmu izin itu tidak berlaku untuk perubahan ini, bilang saja, dan saya kembalikan.
+- `test_sybilPair_steersWinnerToItselfByWithholding` dan `KocokSybilSimulation` meniru rumus pemilihan pemenang. Rumus tirunya saya ganti supaya sama dengan rumus kontrak sekarang (XOR, lalu hash sebelum modulo). Angka harapan dan asersinya tidak berubah. Riko sudah memberi izin untuk perubahan ini, dan setelah izin itu kedua file dijalankan ulang: `KocokSecurity` 5 dari 5 lulus, `KocokSybilSimulation` 5 dari 5 lulus.
 - Di `KocokAuditReview` (file review yang dibuat agent), 11 tes ditangani sesuai keputusanmu. Tujuh tes celah tertutup sekarang lulus, dan empat tes risiko terbuka diganti nama menjadi `test_openRisk_`. Tes pertahanan `test_review_cancelOnlyPossibleInRoundOne` sekarang salah karena aturan baru, jadi saya ganti menjadi `test_review_fineCancelledWhenOpenersAreMinority_anyRound`. Tes pembantu yang meniru rumus juga ikut diganti. Tidak ada tes yang dihapus.
 
 Tes baru di `test/KocokDeploy.t.sol` memeriksa constructor, fase minimal di `createGroup`, default testnet dan mainnet, dan penolakan mainnet di skrip deploy.
@@ -129,8 +129,8 @@ Security-reviewer hanya memeriksa diff 0d09950. Tesnya ada di `test/security/Koc
 
 | No | Temuan | Tingkat | Model | Status |
 |---|---|---|---|---|
-| R3-1 | Penyerang dua alamat bisa menahan amplop tanpa denda kalau anggota jujur yang lupa lebih banyak dari anggota jujur yang membuka | sedang | dilindungi (dua alamat) | Dicatat, tidak diperbaiki |
-| R3-2 | Batas 24 jam dan 12 jam di mainnet hanya dijaga skrip deploy, bukan oleh kode kontrak | rendah | tepi "ketua curang lewat parameter" | Dicatat, tidak diperbaiki |
+| R3-1 | Penyerang dua alamat bisa menahan amplop tanpa denda kalau anggota jujur yang lupa lebih banyak dari anggota jujur yang membuka | sedang | dilindungi (dua alamat) | Diterima Riko sebagai risiko terbuka. Penangkal di Lapisan 2 dan 3 |
+| R3-2 | Batas 24 jam dan 12 jam di mainnet hanya dijaga skrip deploy, bukan oleh kode kontrak | rendah | tepi "ketua curang lewat parameter" | Risiko terbuka. Frontend hanya mengenali alamat resmi |
 
 **R3-1 lebih rinci.** Celah ini muncul dari aturan B. Contoh di grup 5 orang, putaran 1:
 
@@ -149,7 +149,13 @@ Saya menilainya sedang, bukan tinggi, karena tiga alasan:
 
 Tapi kondisi pemicunya cocok dengan pengguna sasaran yang mungkin hanya memeriksa HP sekali sehari, jadi jangan dianggap mustahil. Model `simulasi_denda.py` menganggap semua anggota jujur membuka amplop, jadi tabel coverage belum memperhitungkan kasus ini.
 
-Ada dua arah perbaikan kalau nanti kamu mau:
+**Keputusan Riko: R3-1 diterima sebagai risiko terbuka.** Kontrak tidak diubah. Penangkalnya ada di luar kontrak, dengan cara membuat anggota jujur jarang lupa membuka amplop:
+
+- **Lapisan 2:** agent mengingatkan anggota untuk membuka amplop selama fase buka.
+- **Lapisan 3:** frontend otomatis membuka amplop saat anggota membuka aplikasi. Rahasianya disimpan di perangkat anggota.
+- **Lapisan 5:** kasus anggota jujur yang lupa ditambahkan ke `script/simulasi_denda.py`. Ini tidak dikerjakan sekarang.
+
+Dua arah perbaikan di kontrak yang sempat dipertimbangkan, dan tidak dipilih:
 
 - Tambahkan anggota jujur yang lupa ke model, lalu terima risikonya secara tertulis.
 - Ubah syarat batal supaya penahan tetap didenda, tapi dendanya tidak dibagikan ke alamat lain. Ini perubahan kontrak, dan sisa ruang hanya 467 byte.
@@ -264,18 +270,50 @@ Ini penalaran ditambah uji, bukan bukti formal.
 - **Regulasi OJK dan Bank Indonesia belum dicek, dan sengaja tidak dikerjakan sekarang.** Denda dan piutang antaranggota, juga kredit di coverage di bawah 100%, bisa dibaca sebagai pinjaman dengan biaya. Dana yang dipegang kontrak dan pemakaian token juga bisa menyentuh aturan lain. Belum ada kesimpulan hukum.
 - **RPC QIE testnet menolak koneksi** saat dicek pada 31 Oktober 2026. Validasi lapangan juga belum dilakukan.
 
+### Ditunda ke lapisan berikutnya
+
+| Lapisan | Pekerjaan | Asal |
+|---|---|---|
+| 2 | Agent mengingatkan anggota membuka amplop selama fase buka | R3-1 |
+| 3 | Frontend otomatis membuka amplop saat aplikasi dibuka, rahasia disimpan di perangkat anggota | R3-1 |
+| 3 | Frontend hanya mengenali alamat Kocok resmi, dan menampilkan `MIN_PERIOD` dan `MIN_REVEAL_WINDOW` | R3-2 |
+| 3 | Default fase beberapa hari, peringatan kalau fase buka kurang dari 24 jam, dan durasi total grup | temuan A, temuan 4 lama |
+| 5 | Tambahkan anggota jujur yang lupa membuka amplop ke `script/simulasi_denda.py`, lalu periksa ulang tabel coverage | R3-1 |
+
+### Deploy testnet resmi
+
+Fase minimal 1 jam (3600 detik) dan 30 menit (1800 detik). Skrip memakai nilai ini sebagai default testnet. Di perintah ini nilainya ditulis langsung supaya jelas tercatat. Token yang dipakai `MockQUSDC`, karena QUSDC tidak ada di testnet. Kamu yang menjalankan semua perintah ini, karena perlu password keystore.
+
+```bash
+# 1. Pastikan RPC mengarah ke testnet (harus 1983)
+cast chain-id --rpc-url qie_testnet
+
+# 2. Simulasi tanpa broadcast
+MIN_PERIOD=3600 MIN_REVEAL_WINDOW=1800 \
+  forge script script/Deploy.s.sol --rpc-url qie_testnet --account qie-dev
+
+# 3. Deploy sungguhan
+MIN_PERIOD=3600 MIN_REVEAL_WINDOW=1800 \
+  forge script script/Deploy.s.sol --rpc-url qie_testnet --account qie-dev --broadcast
+
+# 4. Periksa hasilnya (ganti <KOCOK> dengan alamat dari log "Kocok:")
+cast call <KOCOK> "MIN_PERIOD()(uint256)" --rpc-url qie_testnet          # 3600
+cast call <KOCOK> "MIN_REVEAL_WINDOW()(uint256)" --rpc-url qie_testnet   # 1800
+cast call <KOCOK> "token()(address)" --rpc-url qie_testnet               # sama dengan log "MockQUSDC:"
+```
+
+Catatan:
+
+- Kalau muncul error soal EIP-1559 atau fee, ulangi langkah 3 dengan tambahan `--legacy`.
+- Pastikan `QUSDC_ADDRESS` tidak terisi, baik di shell (`echo $QUSDC_ADDRESS` harus kosong) maupun di `.env`, karena Foundry membaca `.env` otomatis. Kalau terisi, skrip memakai token itu dan tidak membuat `MockQUSDC`. Isi `.env` tidak saya baca, jadi ini kamu yang memeriksa.
+- Setelah deploy, catat alamat Kocok dan MockQUSDC di README. Itu alamat resmi testnet yang nanti dipakai Lapisan 2 dan 3.
+
 ## 5. Yang harus dicoba Riko
 
 1. Jalankan demo: `bash script/demo-anvil.sh`.
 2. Jalankan tes dan baca hasilnya: `forge test --mt "queue|revealFine|minCoverage|preWinDefaulter" -vv`.
 3. Baca `_settleDues`, `_pickWinner`, `_settleDebts`, dan `_collectQueueFines` di [src/Kocok.sol](../src/Kocok.sol). Coba jelaskan contoh A dan B macet bersama dengan kata-katamu sendiri.
-4. Deploy ke testnet. Perintah ini memakai keystore, jadi kamu yang menjalankan:
-
-   ```bash
-   forge script script/Deploy.s.sol --rpc-url qie_testnet --account qie-dev --broadcast
-   ```
-
-   Kalau muncul error soal EIP-1559 atau fee, ulangi dengan tambahan `--legacy`.
+4. Deploy testnet resmi, dengan fase setor minimal 1 jam dan fase buka minimal 30 menit. Perintah ini memakai keystore, jadi kamu yang menjalankan. Lihat bagian "Deploy testnet resmi" di bawah.
 5. Jalankan `forge test --mt "minPhases|openRisk" -vv`. Bandingkan hasil penyerang dengan batas mainnet, lalu baca angka risiko terbuka tiga alamat.
 6. Jalankan `forge test --match-path test/security/KocokChangeReview.t.sol -vv`, lalu coba jelaskan kenapa B di R3-1 tidak didenda.
 7. Jalankan `forge test --mc KocokDeployTest`, lalu baca `phaseMinimums` di [script/Deploy.s.sol](../script/Deploy.s.sol). Coba jelaskan kenapa batas fase dipasang di constructor, bukan sebagai konstanta.
