@@ -1,6 +1,6 @@
 # Laporan Lapisan 1: Kontrak
 
-Status: temuan review kedua A, B, dan D sudah diperbaiki sesuai keputusan Riko, dan temuan C dicatat sebagai risiko terbuka. Kontrak dinilai terhadap model ancaman tertulis di SPEC. Hasil review ketiga ada di bagian 4. Kontrak **belum siap mainnet**: belum diaudit pihak luar dan belum diuji di testnet. Admin QUSDC adalah satu dompet biasa, jadi mainnet hanya dengan jumlah kecil. Target tutup Lapisan 1: 4 November. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
+Status: temuan review kedua A, B, dan D sudah diperbaiki sesuai keputusan Riko, dan temuan C dicatat sebagai risiko terbuka. Kontrak dinilai terhadap model ancaman tertulis di SPEC. Review ketiga atas perubahan itu tidak menemukan temuan tinggi. Dua temuan (sedang dan rendah) dicatat di bagian 4. Kontrak **belum siap mainnet**: belum diaudit pihak luar dan belum diuji di testnet. Admin QUSDC adalah satu dompet biasa, jadi mainnet hanya dengan jumlah kecil. Target tutup Lapisan 1: 4 November. Lapisan 2 bekerja di luar kontrak, dan baru dimulai kalau Riko menulis "mulai lapisan 2".
 
 ## 1. Ringkasan bahasa awam
 
@@ -90,7 +90,7 @@ flowchart TD
 Mulai review kedua, kontrak dinilai terhadap model ancaman di SPEC.
 
 - **Dilindungi:** satu anggota curang, ketua curang lewat parameter, pemanggil `draw`, dan orang luar. Satu orang dengan dua alamat saya masukkan ke "satu anggota curang", karena menurut model tabel cara itu tidak untung uang.
-- **Risiko terbuka:** satu orang dengan tiga alamat atau lebih, dan admin QUSDC.
+- **Risiko terbuka:** satu orang dengan tiga alamat atau lebih, admin QUSDC, dan dua catatan review ketiga (R3-1 dan R3-2).
 - **Aturan berhenti:** hanya temuan tingkat tinggi di dalam daftar "dilindungi" yang boleh menahan penutupan Lapisan 1. Yang lain cukup dicatat.
 
 ### Temuan review kedua: status
@@ -122,6 +122,51 @@ Tabel `minCoverageBps` dihitung ulang dengan aturan denda batal yang baru (`pyth
 - Di `KocokAuditReview` (file review yang dibuat agent), 11 tes ditangani sesuai keputusanmu. Tujuh tes celah tertutup sekarang lulus, dan empat tes risiko terbuka diganti nama menjadi `test_openRisk_`. Tes pertahanan `test_review_cancelOnlyPossibleInRoundOne` sekarang salah karena aturan baru, jadi saya ganti menjadi `test_review_fineCancelledWhenOpenersAreMinority_anyRound`. Tes pembantu yang meniru rumus juga ikut diganti. Tidak ada tes yang dihapus.
 
 Tes baru di `test/KocokDeploy.t.sol` memeriksa constructor, fase minimal di `createGroup`, default testnet dan mainnet, dan penolakan mainnet di skrip deploy.
+
+### Review ketiga: perubahan 0d09950
+
+Security-reviewer hanya memeriksa diff 0d09950. Tesnya ada di `test/security/KocokChangeReview.t.sol`, 5 tes, semuanya lulus. Saya sudah membaca tes on-chain-nya dan menjalankannya ulang.
+
+| No | Temuan | Tingkat | Model | Status |
+|---|---|---|---|---|
+| R3-1 | Penyerang dua alamat bisa menahan amplop tanpa denda kalau anggota jujur yang lupa lebih banyak dari anggota jujur yang membuka | sedang | dilindungi (dua alamat) | Dicatat, tidak diperbaiki |
+| R3-2 | Batas 24 jam dan 12 jam di mainnet hanya dijaga skrip deploy, bukan oleh kode kontrak | rendah | tepi "ketua curang lewat parameter" | Dicatat, tidak diperbaiki |
+
+**R3-1 lebih rinci.** Celah ini muncul dari aturan B. Contoh di grup 5 orang, putaran 1:
+
+1. Penyerang punya alamat A dan B. Satu anggota jujur membuka amplop, dua lupa.
+2. Penyerang menunggu sampai akhir fase buka, lalu menghitung siapa pemenangnya untuk tiga pilihan: buka keduanya, hanya A, atau hanya B.
+3. Kalau ia hanya membuka satu alamat, yang membuka 2 dan yang menahan 3, jadi denda batal.
+4. Akibatnya ketiga pilihan itu gratis.
+
+Peluang menangnya naik dari 2/3 ke sekitar 11/12, menurut perhitungan dengan rumus kontrak. Sebelum 0d09950, menahan amplop selalu kena denda 1 setoran.
+
+Saya menilainya sedang, bukan tinggi, karena tiga alasan:
+
+- Penyerang tidak bisa membuat anggota jujur lupa. Ia hanya bisa memanfaatkan kalau itu terjadi.
+- Yang ia dapat hanya giliran lebih awal, bukan uang orang lain. Di coverage 100% (default) giliran awal tidak menghasilkan untung.
+- Di bawah 100% untungnya dibatasi kredit. Perkiraan reviewer sekitar 36 QUSDC per kejadian di coverage 64%, dan angka ini belum dibuktikan tes.
+
+Tapi kondisi pemicunya cocok dengan pengguna sasaran yang mungkin hanya memeriksa HP sekali sehari, jadi jangan dianggap mustahil. Model `simulasi_denda.py` menganggap semua anggota jujur membuka amplop, jadi tabel coverage belum memperhitungkan kasus ini.
+
+Ada dua arah perbaikan kalau nanti kamu mau:
+
+- Tambahkan anggota jujur yang lupa ke model, lalu terima risikonya secara tertulis.
+- Ubah syarat batal supaya penahan tetap didenda, tapi dendanya tidak dibagikan ke alamat lain. Ini perubahan kontrak, dan sisa ruang hanya 467 byte.
+
+**R3-2 lebih rinci.** Siapa pun bisa men-deploy bytecode yang sama di mainnet dengan fase 1 detik, dan kodenya tetap terverifikasi di explorer. Janji batas 24 jam dan 12 jam berlaku untuk alamat resmi kita, bukan untuk setiap salinan. Penanganan tanpa mengubah kontrak: frontend hanya mengenali alamat resmi dan menampilkan `MIN_PERIOD` dan `MIN_REVEAL_WINDOW` dari kontrak.
+
+Yang diperiksa dan aman:
+
+- Hitungan `opened` dan `withheld` tidak memasukkan pemenang lama, anggota antrean, atau anggota yang dikeluarkan.
+- Aturan batal hanya bisa mengurangi denda, tidak menambah.
+- Saldo tetap sama dengan kewajiban saat denda batal.
+- Rumus seed baru tidak memakai data pemanggil `draw`.
+- Constructor menolak 0 dan nilai di atas 90 hari.
+
+Nama tes yang mengunci perilaku ini: `test_openRisk_twoAddr_freeWithholdWhenHonestForget`, `test_openRisk_twoAddr_winProbabilityWithFreeOptions`, dan `test_openRisk_mainnetFloorOnlyInScript`. Nama aslinya dari reviewer berawalan `test_change_finding`. Saya mengganti namanya supaya cocok dengan aturanmu untuk risiko terbuka. File ini baru, jadi ini bukan perubahan tes lama.
+
+Menurut aturan berhenti, tidak ada temuan tinggi di dalam model ancaman. Jadi review ini tidak menahan penutupan Lapisan 1.
 
 ### Temuan audit pertama: status
 
@@ -232,8 +277,9 @@ Ini penalaran ditambah uji, bukan bukti formal.
 
    Kalau muncul error soal EIP-1559 atau fee, ulangi dengan tambahan `--legacy`.
 5. Jalankan `forge test --mt "minPhases|openRisk" -vv`. Bandingkan hasil penyerang dengan batas mainnet, lalu baca angka risiko terbuka tiga alamat.
-6. Jalankan `forge test --mc KocokDeployTest`, lalu baca `phaseMinimums` di [script/Deploy.s.sol](../script/Deploy.s.sol). Coba jelaskan kenapa batas fase dipasang di constructor, bukan sebagai konstanta.
-7. Tanyakan ke calon pengguna: "Terakhir kali ada anggota yang tidak bisa setor, apa yang terjadi pada uang dan gilirannya, dan menurutmu itu adil?"
+6. Jalankan `forge test --match-path test/security/KocokChangeReview.t.sol -vv`, lalu coba jelaskan kenapa B di R3-1 tidak didenda.
+7. Jalankan `forge test --mc KocokDeployTest`, lalu baca `phaseMinimums` di [script/Deploy.s.sol](../script/Deploy.s.sol). Coba jelaskan kenapa batas fase dipasang di constructor, bukan sebagai konstanta.
+8. Tanyakan ke calon pengguna: "Terakhir kali ada anggota yang tidak bisa setor, apa yang terjadi pada uang dan gilirannya, dan menurutmu itu adil?"
 
 ## 6. 10 pertanyaan juri
 
@@ -243,7 +289,7 @@ Arisan di blockchain. Cara mainnya sama seperti arisan biasa: setor bersama, diu
 
 **2. Kalau ketuanya kabur, uang anggota bagaimana?**
 
-Tetap aman. Ketua tidak pernah memegang uang dan tidak bisa mengubah aturan setelah grup dibuat. Tugasnya hanya membuka grup. Ketua juga tidak bisa membuat batas waktu yang terlalu pendek supaya anggota tidak sempat menyetor. Di mainnet, kontrak menolak waktu setor di bawah 24 jam dan waktu membuka amplop di bawah 12 jam, dan aplikasi kami memberi default beberapa hari.
+Tetap aman. Ketua tidak pernah memegang uang dan tidak bisa mengubah aturan setelah grup dibuat. Tugasnya hanya membuka grup. Ketua juga tidak bisa membuat batas waktu yang terlalu pendek supaya anggota tidak sempat menyetor. Kontrak resmi kami di mainnet dipasang dengan batas minimal 24 jam untuk menyetor dan 12 jam untuk membuka amplop, dan aplikasi kami memberi default beberapa hari. Orang lain bisa memasang salinan kontrak dengan batas lebih pendek, jadi aplikasi kami hanya mengenali alamat resmi.
 
 **3. Kalau pemenang awal kabur setelah menerima uang?**
 
@@ -259,7 +305,7 @@ Seperti amplop tertutup. Semua orang mengunci angka rahasianya dulu, baru amplop
 
 **6. Bagaimana kalau satu orang curang memakai dua akun di grup yang sama?**
 
-Dia bisa memilih akun mana yang membuka amplop setelah melihat angka orang lain. Simulasi kami menunjukkan peluangnya memenangkan satu putaran di grup 5 orang naik dari 40% ke sekitar 66%. Tapi di arisan semua orang tetap dapat giliran, jadi keuntungan uangnya hanya ada kalau pemenang awal mendapat pinjaman lalu kabur. Karena itu default kami jaminan penuh, tanpa pinjaman, sehingga cara ini tidak memberi untung uang. Di grup yang memilih memberi pinjaman, akun yang tidak membuka amplop didenda satu setoran, dan besar pinjaman dibatasi menurut ukuran grup, sehingga menurut hitungan kami cara dua akun ini rugi. Satu orang dengan tiga akun atau lebih masih bisa untung di grup kecil yang memberi pinjaman. Ini kami catat terbuka sebagai risiko yang belum kami tutup. Solusi jangka panjangnya verifikasi identitas dengan QIE ID.
+Dia bisa memilih akun mana yang membuka amplop setelah melihat angka orang lain. Simulasi kami menunjukkan peluangnya memenangkan satu putaran di grup 5 orang naik dari 40% ke sekitar 66%. Tapi di arisan semua orang tetap dapat giliran, jadi keuntungan uangnya hanya ada kalau pemenang awal mendapat pinjaman lalu kabur. Karena itu default kami jaminan penuh, tanpa pinjaman, sehingga cara ini tidak memberi untung uang. Di grup yang memilih memberi pinjaman, akun yang tidak membuka amplop didenda satu setoran, dan besar pinjaman dibatasi menurut ukuran grup, sehingga menurut hitungan kami cara dua akun ini rugi. Pengecualiannya: kalau anggota yang lupa membuka amplop lebih banyak dari yang membuka, denda dibatalkan supaya tidak dipanen, dan saat itu akun kedua bisa menahan amplop tanpa denda. Kasus ini juga kami catat terbuka. Satu orang dengan tiga akun atau lebih masih bisa untung di grup kecil yang memberi pinjaman. Ini kami catat terbuka sebagai risiko yang belum kami tutup. Solusi jangka panjangnya verifikasi identitas dengan QIE ID.
 
 **7. Kenapa pemenang tidak langsung menerima semua hadiahnya?**
 

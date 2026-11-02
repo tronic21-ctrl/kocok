@@ -32,6 +32,9 @@ Satu orang dengan **dua alamat** diperlakukan sebagai satu anggota curang. Ia ma
 - **Satu orang dengan tiga alamat atau lebih**, termasuk beberapa anggota yang bersekongkol. Di grup kecil dengan coverage di bawah 100%, cara ini masih bisa untung (lihat tabel coverage). Solusi jangka panjangnya verifikasi QIE ID.
 - **Admin QUSDC** bisa memberi seseorang kuasa mencetak token dan membakar token dari alamat mana pun, termasuk saldo Kocok (lihat bagian Token). Karena itu mainnet hanya dipakai dengan jumlah kecil.
 
+- **Dua alamat saat anggota jujur banyak yang lupa membuka.** Kalau anggota jujur yang lupa lebih banyak dari anggota jujur yang membuka, penyerang dua alamat bisa memilih membuka satu atau dua alamatnya tanpa denda, karena denda batal. Peluangnya mengarahkan giliran naik (contoh 5 orang: dari 2/3 ke sekitar 11/12). Yang didapat hanya giliran awal, dan untung uangnya dibatasi kredit. Model tabel coverage menganggap semua anggota jujur membuka, jadi kasus ini belum masuk tabel.
+- **Batas fase mainnet hanya di skrip deploy.** Bytecode yang sama bisa di-deploy dengan fase 1 detik. Batas 24 jam dan 12 jam hanya berlaku untuk alamat resmi Kocok, jadi frontend hanya mengenali alamat resmi dan menampilkan `MIN_PERIOD` dan `MIN_REVEAL_WINDOW`.
+
 Hal lain yang diterima apa adanya ada di bagian "Hal yang diterima apa adanya".
 
 ## Siklus grup
