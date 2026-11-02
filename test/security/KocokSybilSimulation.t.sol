@@ -4,7 +4,8 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 
 /// @notice Simulasi peluang menang satu orang yang memegang beberapa alamat dan membuka amplop paling akhir.
-///         Rumus seed dan pemilihan pemenang sama dengan reveal dan draw: seed ^= hash rahasia dan alamat, lalu seed % kandidat.
+///         Rumus seed dan pemilihan pemenang sama dengan reveal dan draw: seed ^= hash rahasia dan alamat, lalu
+///         keccak256(seed) % kandidat.
 ///         Setiap kombinasi alamat yang dibuka dicoba, dan penyerang menang kalau ada satu kombinasi yang memilih alamatnya.
 ///         Jalankan: forge test --mc KocokSybilSimulationTest -vv
 contract KocokSybilSimulationTest is Test {
@@ -70,7 +71,7 @@ contract KocokSybilSimulationTest is Test {
                 revealed++;
             }
             // alamat penyerang berada setelah anggota jujur di daftar kandidat
-            if (uint256(s) % (honest + revealed) < honest) continue;
+            if (uint256(_hashOne(s)) % (honest + revealed) < honest) continue;
             attack = true;
             if (mask == (1 << attackers) - 1) fair = true;
         }
@@ -79,6 +80,14 @@ contract KocokSybilSimulationTest is Test {
     /// @dev Angka rahasia tiruan untuk satu percobaan, tanpa alokasi memori supaya simulasi tidak kehabisan gas.
     function _secret(bytes32 tag, uint256 scenario, uint256 trial, uint256 index) internal pure returns (bytes32) {
         return _hash(_hash(tag, bytes32(scenario)), _hash(bytes32(trial), bytes32(index)));
+    }
+
+    /// @dev Sama dengan keccak256(abi.encode(a)), tanpa alokasi memori.
+    function _hashOne(bytes32 a) internal pure returns (bytes32 out) {
+        assembly {
+            mstore(0x00, a)
+            out := keccak256(0x00, 0x20)
+        }
     }
 
     function _hash(bytes32 a, bytes32 b) internal pure returns (bytes32 out) {

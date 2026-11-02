@@ -132,7 +132,7 @@ contract KocokSecurityTest is KocokBase {
             first = keccak256(abi.encodePacked("alamat pertama", i));
             second = keccak256(abi.encodePacked("alamat kedua", i));
             bytes32 withheld = honestSeed ^ _revealHash(first, people[3]);
-            found = uint256(withheld ^ _revealHash(second, people[4])) % 5 < 3 && uint256(withheld) % 4 == 3;
+            found = _pick(withheld ^ _revealHash(second, people[4])) % 5 < 3 && _pick(withheld) % 4 == 3;
         }
         assertTrue(found, "kombinasi angka tes harus menyediakan pilihan");
 
@@ -159,11 +159,16 @@ contract KocokSecurityTest is KocokBase {
         return keccak256(abi.encodePacked(secret, who));
     }
 
+    /// @dev Sama dengan _pickWinner: seed hasil XOR di-hash sekali lagi sebelum modulo.
+    function _pick(bytes32 seed) internal pure returns (uint256) {
+        return uint256(keccak256(abi.encode(seed)));
+    }
+
     /// @dev Pemenang yang diblokir token tidak boleh menghentikan grup. Hanya penarikannya sendiri yang gagal.
     function test_blockedWinner_groupKeepsRunning() public {
         BlacklistQUSDC token = new BlacklistQUSDC();
         qusdc = token;
-        kocok = new Kocok(token);
+        kocok = new Kocok(token, 1 hours, 30 minutes);
         for (uint256 i; i < SIZE; ++i) {
             token.mint(people[i], START_BALANCE);
             vm.prank(people[i]);

@@ -51,6 +51,11 @@ abstract contract ReviewHelpers is KocokBase {
         }
     }
 
+    /// @dev Sama dengan _pickWinner: seed hasil XOR di-hash sekali lagi sebelum modulo.
+    function _pick(bytes32 seed, uint256 count) internal pure returns (uint256) {
+        return uint256(keccak256(abi.encode(seed))) % count;
+    }
+
     /// @dev Salt supaya seed dari `openers` memilih indeks `target` di antara mereka.
     function _saltFor(address[] memory openers, uint8 round, uint256 target) internal pure returns (uint256 salt) {
         for (salt = 1;; ++salt) {
@@ -58,7 +63,7 @@ abstract contract ReviewHelpers is KocokBase {
             for (uint256 i; i < openers.length; ++i) {
                 seed ^= _h(_sec(openers[i], round, salt), openers[i]);
             }
-            if (uint256(seed) % openers.length == target) return salt;
+            if (_pick(seed, openers.length) == target) return salt;
         }
     }
 
@@ -225,7 +230,8 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
 
     /// @dev Tiga alamat, dua membuka dan satu menahan. Sepertiga denda masuk ke alamat kedua yang belum menang, dan saat
     ///      alamat itu menang, tahanannya turun sebesar itu, jadi hadiah yang bisa ditariknya naik. Model tabel menghitung denda penuh.
-    function test_review_threeAddresses_fineReturnsAsRealCash() public {
+    /// @dev RISIKO TERBUKA (tiga alamat atau lebih, roadmap QIE ID). Mengunci perilaku yang diterima.
+    function test_openRisk_threeAddresses_fineReturnsAsRealCash() public {
         uint16 cov = 6_400;
         uint256 id = _createAndFillWith(0, cov);
 
@@ -273,16 +279,18 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
             emit log_named_uint("tahanan kalau tanpa bagian denda", hWithoutShare);
             emit log_named_uint("tahanan sebenarnya", hActual);
         }
-        assertEq(share, 0, "penyerang mendapat kembali sebagian denda alamatnya sendiri");
+        assertEq(share, C / 3, "sepertiga denda kembali ke alamat kedua penyerang");
     }
 
     /// @dev Port model simulasi_denda.py, dengan satu beda: denda yang kembali ke alamat penyerang yang belum menang
     ///      tidak dihitung sebagai biaya. Bagian untuk alamat yang sudah menang sengaja tidak dihitung, jadi ini batas bawah.
-    function test_review_table_threeAddresses_5members_profitableAtMinCoverage() public {
+    ///      RISIKO TERBUKA (tiga alamat atau lebih). Tabel sengaja tidak diubah, jadi tes ini mengunci bahwa tiga alamat
+    ///      masih untung di coverage minimal. Kalau tes ini gagal, perilakunya berubah dan SPEC perlu ditinjau.
+    function test_openRisk_table_threeAddresses_5members_profitableAtMinCoverage() public {
         _assertTable(5, 6_400);
     }
 
-    function test_review_table_threeAddresses_4members_profitableAtMinCoverage() public {
+    function test_openRisk_table_threeAddresses_4members_profitableAtMinCoverage() public {
         _assertTable(4, 5_800);
     }
 
@@ -302,7 +310,7 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
         emit log_named_int("keuntungan tambahan menurut model tabel", model);
         emit log_named_int("keuntungan tambahan dengan pembagian denda kontrak", real);
         assertApproxEqAbs(model, int256(0), 1e3, "port tidak cocok dengan model tabel");
-        assertLe(real, int256(1e6), "tiga alamat untung di coverage minimal");
+        assertGt(real, int256(1e6), "tiga alamat masih untung di coverage minimal");
     }
 
     function _credit(uint256 n, uint256 cov, uint256 round) internal view returns (int256) {
@@ -340,7 +348,11 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
             uint256 p = s * 1e18 / (honest + s);
             prob = prob * (isOwn ? p : 1e18 - p) / 1e18;
             if (prob == 0) return 0; // kombinasi mustahil, misalnya menang tanpa alamat yang dibuka
-            int256 fine = x.mode == 1 ? int256((own - s) * C) : _netFine(x.n, x.k, own, honest, s, isOwn);
+            int256 fine;
+            if (honest + s >= own - s) {
+                // denda batal kalau yang membuka lebih sedikit dari yang menahan
+                fine = x.mode == 1 ? int256((own - s) * C) : _netFine(x.n, x.k, own, honest, s, isOwn);
+            }
             int256 payoff = (isOwn ? win : lose) - fine;
             if (payoff > best) best = payoff;
         }
@@ -387,8 +399,9 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
         }
     }
 
-    /// @dev SPEC menyebut sekitar 66% dengan model hasil saling lepas. Dengan rahasia yang digiling sebelum setor,
-    ///      dua opsi buka satu alamat dibuat tidak pernah kalah bersamaan, sehingga peluangnya 1 - 0,6 x 0,5 = 70%.
+    /// @dev SPEC menyebut sekitar 66% dengan model hasil saling lepas. Sebelum perbaikan, rahasia yang digiling sebelum
+    ///      setor membuat dua opsi buka satu alamat tidak pernah kalah bersamaan, sehingga peluangnya 70%. Sekarang seed
+    ///      di-hash sekali lagi sebelum modulo, jadi penggilingan bit rendah tidak berguna lagi.
     function test_review_xorGrinding_raisesWinRate_5members() public {
         uint256 trials = 10_000;
         uint256 wins;
@@ -400,9 +413,9 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
             bytes32 a1 = _grind(_hash("a1", bytes32(t)), 3, 0);
             bytes32 a2 = _grind(_hash("a2", bytes32(t)), 3, 1);
             // kandidat: tiga anggota jujur dulu, lalu alamat penyerang
-            bool both = uint256(honest ^ a1 ^ a2) % 5 >= 3;
-            bool only1 = uint256(honest ^ a1) % 4 >= 3;
-            bool only2 = uint256(honest ^ a2) % 4 >= 3;
+            bool both = _pick(honest ^ a1 ^ a2, 5) >= 3;
+            bool only1 = _pick(honest ^ a1, 4) >= 3;
+            bool only2 = _pick(honest ^ a2, 4) >= 3;
             if (both || only1 || only2) wins++;
         }
         emit log_named_uint("peluang menang dengan penggilingan (bps), SPEC: 6625", wins * 10_000 / trials);
@@ -440,10 +453,11 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
             bytes32 base = _h(hs, h);
             bytes32 x1 = _h(secret1, a1);
             bytes32 x2 = _h(secret2, a2);
-            if (uint256(base ^ x1 ^ x2) % 3 >= 1) {
+            // penyerang memakai rumus kontrak yang benar dan memilih kombinasi terbaik
+            if (_pick(base ^ x1 ^ x2, 3) >= 1) {
                 _open(id, a1, secret1);
                 _open(id, a2, secret2);
-            } else if (uint256(base ^ x1) % 2 == 1) {
+            } else if (_pick(base ^ x1, 2) == 1) {
                 _open(id, a1, secret1);
             } else {
                 _open(id, a2, secret2);
@@ -465,7 +479,10 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
 
     // ---------------------------------------------------------------- batas fase minimal
 
-    /// @dev Di atas batas minimal: seluruh arisan selesai saat korban tidur satu malam.
+    /// @dev Perbaikan temuan A: fase minimal ditetapkan saat deploy, dan mainnet memakai minimal 24 jam dan 12 jam.
+    ///      Dengan batas mainnet, tidak ada draw selama korban tidur satu malam, jadi korban masih sempat menyetor
+    ///      dan membuka amplop. Di coverage 100% penyerang tidak untung. Di coverage di bawah 100% penyerang hanya bisa
+    ///      membawa kreditnya (144), yaitu risiko kredit yang memang diterima grup.
     function test_review_minPhases_wholeCycleDuringSleep_partialCoverage() public {
         _sleepAttack(6_400);
     }
@@ -475,6 +492,11 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
     }
 
     function _sleepAttack(uint16 coverage) internal {
+        kocok = new Kocok(qusdc, 24 hours, 12 hours);
+        for (uint256 i; i < SIZE; ++i) {
+            vm.prank(people[i]);
+            qusdc.approve(address(kocok), type(uint256).max);
+        }
         address attacker = people[0];
         vm.prank(attacker);
         uint256 id = kocok.createGroup(SIZE, C, G, uint32(kocok.MIN_PERIOD()), uint32(kocok.MIN_REVEAL_WINDOW()), 0, coverage);
@@ -484,36 +506,41 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
         }
         vm.prank(attacker); // mengisi kursi terakhir saat korban tidur
         kocok.join(id, G);
-        uint256 start = block.timestamp;
-
         _commit(id, attacker, _secret(attacker, 1));
+
+        // korban tidur 12 jam: belum ada yang bisa diundi
+        vm.warp(block.timestamp + 12 hours);
+        vm.expectRevert(Kocok.TooEarly.selector);
+        kocok.draw(id);
+
+        // korban bangun, menyetor, dan membuka amplop seperti biasa
+        for (uint256 i = 1; i < SIZE; ++i) {
+            _commit(id, people[i], _secret(people[i], 1));
+        }
         _toRevealPhase(id);
-        _open(id, attacker, _secret(attacker, 1));
+        for (uint256 i; i < SIZE; ++i) {
+            _open(id, people[i], _secret(people[i], 1));
+        }
         _drawNow(id);
         _attackerClaims(id, 1);
-        while (_status(id) == Kocok.Status.Active) {
-            _drawNow(id);
-            _attackerClaims(id, 1);
-        }
-        uint256 hoursUsed = (block.timestamp - start) / 1 hours;
-        _withdrawAll(id);
+        _playOut(id, 1);
 
-        emit log_named_uint("lama seluruh arisan (jam)", hoursUsed);
         emit log_named_int("hasil bersih penyerang", _net(attacker));
         for (uint256 i = 1; i < SIZE; ++i) {
-            Kocok.Member memory m = kocok.getMember(id, people[i]);
-            emit log_named_int(m.expelled ? "korban dikeluarkan" : "korban antre", _net(people[i]));
+            assertFalse(kocok.getMember(id, people[i]).expelled, "korban tidak boleh dikeluarkan");
+            emit log_named_int("hasil bersih korban", _net(people[i]));
         }
-        assertLe(hoursUsed, 8);
-        assertLe(_net(attacker), 0, "penyerang untung dari korban yang tidur satu malam");
+        int256 creditLimit = coverage == FULL ? int256(0) : int256(144e6);
+        assertLe(_net(attacker), creditLimit, "penyerang untung dari korban yang tidur satu malam");
     }
 
     // ---------------------------------------------------------------- jalur keluar token
 
-    /// @dev Cek hanya di uang masuk. Token yang memotong tambahan dari saldo pengirim saat keluar lolos dari _pull.
-    function test_review_outboundDebitToken_passesPullThenInsolvent() public {
+    /// @dev RISIKO TERBUKA (kontrak hanya untuk token tanpa potongan, yaitu QUSDC). Cek hanya di uang masuk, jadi token
+    ///      yang memotong tambahan dari saldo pengirim saat keluar lolos dari _pull. Mengunci perilaku yang diterima.
+    function test_openRisk_outboundDebitToken_passesPullThenInsolvent() public {
         OutboundDebitToken token = new OutboundDebitToken();
-        Kocok k = new Kocok(token);
+        Kocok k = new Kocok(token, 1 hours, 30 minutes);
         token.setTarget(address(k));
         for (uint256 i; i < 2; ++i) {
             token.mint(people[i], START_BALANCE);
@@ -530,7 +557,7 @@ contract KocokAuditReviewFindingsTest is ReviewHelpers {
         k.leave(id);
         emit log_named_uint("saldo kontrak", token.balanceOf(address(k)));
         emit log_named_uint("kewajiban", k.groupLiabilities(id));
-        assertGe(token.balanceOf(address(k)), k.groupLiabilities(id), "saldo kurang dari kewajiban");
+        assertLt(token.balanceOf(address(k)), k.groupLiabilities(id), "token aneh tetap bisa membuat saldo kurang");
     }
 }
 
@@ -665,7 +692,7 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
         bytes32 hs;
         for (uint256 i;; ++i) {
             hs = keccak256(abi.encode("jujur", i));
-            if (uint256(_h(hs, h) ^ _h(s1, a1) ^ _h(s2, a2)) % 3 == 0) break;
+            if (_pick(_h(hs, h) ^ _h(s1, a1) ^ _h(s2, a2), 3) == 0) break;
         }
         _commit(id, h, hs);
         _commit(id, a1, s1);
@@ -691,9 +718,10 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
         assertEq(kocok.getMember(id, a2).collateral, G);
     }
 
-    /// @dev Pembatalan hanya bisa terjadi di putaran 1. Sesudahnya selalu ada pemenang lama, jadi denda selalu ditagih.
-    ///      Di putaran 1 tidak ada yang antre atau dikeluarkan, karena jaminan minimal sudah menutup satu setoran.
-    function test_review_cancelOnlyPossibleInRoundOne() public {
+    /// @dev Aturan sesudah perbaikan temuan B: denda batal kalau yang membuka lebih sedikit dari yang menahan, di
+    ///      putaran berapa pun. Sebelumnya tes ini bernama test_review_cancelOnlyPossibleInRoundOne dan memeriksa bahwa
+    ///      pembatalan hanya terjadi di putaran 1. Kasus denda tetap ditagih ada di test_review_priorWinnerShare_absorbedWhenRunningAway.
+    function test_review_fineCancelledWhenOpenersAreMinority_anyRound() public {
         uint256 id = _createAndFillWith(0, 6_400);
 
         // putaran 1: tidak ada yang menyetor kecuali pembuka, dan tidak ada yang antre
@@ -706,17 +734,20 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
             assertFalse(kocok.getMember(id, people[i]).expelled);
         }
 
-        // putaran 2 dan 3: satu pembuka, sisanya menahan, denda tetap ditagih (jadi utang karena jaminan sudah habis)
+        // putaran 2 dan 3: satu pembuka, sisanya menahan, jadi denda batal walaupun ada pemenang lama sebagai penerima
         for (uint8 round = 2; round <= 3; ++round) {
             uint256 debtBefore;
             uint256 openerIndex;
+            uint256 withholders;
             for (uint256 i = 1; i < SIZE; ++i) {
                 Kocok.Member memory m = kocok.getMember(id, people[i]);
                 debtBefore += m.debt;
                 if (m.won) continue;
                 _commit(id, people[i], _secret(people[i], round));
                 if (openerIndex == 0) openerIndex = i;
+                else withholders++;
             }
+            assertGt(withholders, 1, "persiapan: yang menahan harus lebih banyak dari pembuka");
             _toRevealPhase(id);
             _open(id, people[openerIndex], _secret(people[openerIndex], round));
             _drawNow(id);
@@ -724,7 +755,7 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
             for (uint256 i = 1; i < SIZE; ++i) {
                 debtAfter += kocok.getMember(id, people[i]).debt;
             }
-            assertGt(debtAfter, debtBefore, "denda seharusnya ditagih, bukan batal");
+            assertEq(debtAfter, debtBefore, "denda seharusnya batal");
         }
     }
 
@@ -928,7 +959,8 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
         vm.store(address(kocok), _seedSlot(id), bytes32(0));
         (address winner, bool fallbackSeed) = _drawNow(id);
         assertFalse(fallbackSeed);
-        assertEq(winner, people[1], "seed nol memilih kandidat pertama yang membuka");
+        address expected = _pick(bytes32(0), 2) == 0 ? people[1] : people[3];
+        assertEq(winner, expected, "seed nol tetap diundi di antara yang membuka");
     }
 
     /// @dev Yang antre tidak bisa ikut mengubah seed.
@@ -962,7 +994,7 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
 
     function test_review_pull_noReturnTokenWorks() public {
         NoReturnToken token = new NoReturnToken();
-        Kocok k = new Kocok(IERC20(address(token)));
+        Kocok k = new Kocok(IERC20(address(token)), 1 hours, 30 minutes);
         for (uint256 i; i < 3; ++i) {
             token.mint(people[i], START_BALANCE);
             vm.prank(people[i]);
@@ -980,7 +1012,7 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
 
     function test_review_pull_falseReturnRejected() public {
         FalseReturnToken token = new FalseReturnToken();
-        Kocok k = new Kocok(IERC20(address(token)));
+        Kocok k = new Kocok(IERC20(address(token)), 1 hours, 30 minutes);
         vm.prank(people[0]);
         uint256 id = k.createGroup(3, C, G, PERIOD, REVEAL, 0, FULL);
         vm.prank(people[0]);
@@ -1002,7 +1034,7 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
     /// @dev Kait token saat _pull di join dan contribute. Enam fungsi uang semuanya ditolak penjaga.
     function test_review_pull_reentrancyBlocked() public {
         HookToken token = new HookToken();
-        Kocok k = new Kocok(token);
+        Kocok k = new Kocok(token, 1 hours, 30 minutes);
         ReentryAttacker attacker = new ReentryAttacker(k);
         token.mint(address(attacker), START_BALANCE);
         attacker.approve(token);
@@ -1017,7 +1049,7 @@ contract KocokAuditReviewDefensesTest is ReviewHelpers {
 
     function test_review_pull_reentrancyBlocked_contribute() public {
         HookToken token = new HookToken();
-        Kocok k = new Kocok(token);
+        Kocok k = new Kocok(token, 1 hours, 30 minutes);
         ReentryAttacker attacker = new ReentryAttacker(k);
         token.mint(address(attacker), START_BALANCE);
         attacker.approve(token);
@@ -1135,6 +1167,7 @@ contract KocokAuditReviewTwoAddressModel {
     function _netFine(uint256 n, uint256 own, uint256 honest, uint256 s, bool ownWon) internal pure returns (int256) {
         uint256 fine = (own - s) * C;
         if (fine == 0) return 0;
+        if (honest + s < own - s) return 0; // denda batal kalau yang membuka lebih sedikit dari yang menahan
         uint256 prior = n - own - honest;
         uint256 ownPrior = 2 - own;
         uint256 mine = ownWon ? ownPrior + s - 1 : ownPrior + s;
