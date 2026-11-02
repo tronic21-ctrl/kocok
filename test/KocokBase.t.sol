@@ -25,7 +25,7 @@ abstract contract KocokBase is Test {
 
     function setUp() public virtual {
         qusdc = new MockQUSDC();
-        kocok = new Kocok(qusdc);
+        kocok = new Kocok(qusdc, 1 hours, 30 minutes);
         for (uint256 i; i < SIZE; ++i) {
             address p = makeAddr(string.concat("anggota", vm.toString(i + 1)));
             people.push(p);

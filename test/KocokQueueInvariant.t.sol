@@ -87,7 +87,7 @@ contract KocokQueueInvariantTest is Test {
 
     function setUp() public {
         qusdc = new MockQUSDC();
-        kocok = new Kocok(qusdc);
+        kocok = new Kocok(qusdc, 1 hours, 30 minutes);
         vm.prank(address(0xC0FFEE));
         id = kocok.createGroup(SIZE, C, C, 1 hours, 30 minutes, 100, coverage());
         for (uint256 i; i < SIZE; ++i) {

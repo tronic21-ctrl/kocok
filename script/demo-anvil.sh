@@ -58,7 +58,7 @@ member_field() {
 
 echo "== Deploy =="
 TOKEN=$(deploy test/mocks/MockQUSDC.sol:MockQUSDC)
-KOCOK=$(deploy src/Kocok.sol:Kocok "$TOKEN")
+KOCOK=$(deploy src/Kocok.sol:Kocok "$TOKEN" 3600 1800)
 echo "MockQUSDC: $TOKEN"
 echo "Kocok    : $KOCOK"
 

@@ -298,7 +298,7 @@ contract KocokAuditFindingsTest is KocokBase {
     function test_audit_feeOnTransfer_oneGroupPaysWithAnotherGroupsMoney() public {
         FeeOnTransferQUSDC token = new FeeOnTransferQUSDC();
         qusdc = token;
-        kocok = new Kocok(token);
+        kocok = new Kocok(token, 1 hours, 30 minutes);
         for (uint256 i; i < 4; ++i) {
             token.mint(people[i], START_BALANCE);
             vm.prank(people[i]);
