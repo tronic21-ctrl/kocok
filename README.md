@@ -101,6 +101,16 @@ Info jaringan:
 | QIE testnet | https://rpc1testnet.qie.digital | 1983 |
 | QIE mainnet | https://evm-rpc.qie.digital | 1990 |
 
+Alamat resmi testnet, dideploy di blok 9542807 dengan fase setor minimal 1 jam (3600 detik) dan fase buka minimal 30 menit (1800 detik):
+
+| Kontrak | Alamat |
+|---|---|
+| Kocok | `0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A` |
+| MockQUSDC | `0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4` |
+| Deployer | `0x3E484f4F1A82a17f1fa3EaBcE5559E1955a8926F` |
+
+Explorer: https://testnet.qie.digital/address/0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A
+
 Di mainnet nanti, deploy dengan alamat QUSDC asli yang sudah diverifikasi. Default mainnet adalah fase setor minimal 24 jam dan fase buka minimal 12 jam, dan skrip menolak nilai yang lebih kecil:
 
 ```bash

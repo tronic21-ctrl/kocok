@@ -25,6 +25,7 @@ Hasil terakhir:
 | Ukuran kontrak | 24.109 byte dari batas 24.576 byte, sisa 467 byte |
 | Gas `draw` terbesar, 20 anggota | sekitar 640 ribu, termasuk pelunasan utang (diukur dengan `--isolate`) |
 | Demo anvil | selesai, saldo kontrak akhir 0 |
+| Deploy testnet resmi | Kocok `0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A`, blok 9542807, fase 3600 dan 1800 detik. Verifikasi explorer ditunda sampai repo publik |
 
 Semua angka di atas untuk commit 0d09950. `forge test` hijau, tidak ada tes yang sengaja gagal.
 
@@ -307,6 +308,51 @@ Catatan:
 - Kalau muncul error soal EIP-1559 atau fee, ulangi langkah 3 dengan tambahan `--legacy`.
 - Pastikan `QUSDC_ADDRESS` tidak terisi, baik di shell (`echo $QUSDC_ADDRESS` harus kosong) maupun di `.env`, karena Foundry membaca `.env` otomatis. Kalau terisi, skrip memakai token itu dan tidak membuat `MockQUSDC`. Isi `.env` tidak saya baca, jadi ini kamu yang memeriksa.
 - Setelah deploy, catat alamat Kocok dan MockQUSDC di README. Itu alamat resmi testnet yang nanti dipakai Lapisan 2 dan 3.
+
+**Hasil deploy (3 November).** Riko men-deploy di blok 9542807, lalu memeriksa dengan `cast call`: `MIN_PERIOD` 3600, `MIN_REVEAL_WINDOW` 1800, dan `token` sama dengan MockQUSDC. Alamat resmi testnet:
+
+| Kontrak | Alamat |
+|---|---|
+| Kocok | `0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A` |
+| MockQUSDC | `0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4` |
+| Deployer | `0x3E484f4F1A82a17f1fa3EaBcE5559E1955a8926F` |
+
+Saya juga membandingkan bytecode pembuatan di explorer dengan hasil `forge build` lokal. Sumber `src/Kocok.sol` dari commit 0d09950, forge 1.7.1, solc 0.8.24. Keduanya sama persis, termasuk hash metadata, untuk Kocok dan MockQUSDC. 96 byte terakhir bytecode Kocok sama dengan constructor args di bawah.
+
+### Verifikasi di explorer (ditunda)
+
+**Jangan dijalankan sekarang.** Verifikasi memublikasikan kode sumber di explorer, jadi langkah ini menunggu repo dibuka ke publik. Kamu yang menjalankan.
+
+Explorer testnet QIE adalah Blockscout (versi backend 7.0.2), jadi verifier-nya `blockscout`, tanpa API key.
+
+```bash
+# Kocok: constructor(token, minPeriod, minRevealWindow) = (MockQUSDC, 3600, 1800)
+forge verify-contract 0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A src/Kocok.sol:Kocok \
+  --rpc-url qie_testnet \
+  --verifier blockscout --verifier-url https://testnet.qie.digital/api/ \
+  --compiler-version 0.8.24 \
+  --constructor-args 0x0000000000000000000000001c39f68bc1d7eef1401d6b2581c683df933814f40000000000000000000000000000000000000000000000000000000000000e100000000000000000000000000000000000000000000000000000000000000708 \
+  --watch
+
+# MockQUSDC: constructor tanpa argumen
+forge verify-contract 0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4 test/mocks/MockQUSDC.sol:MockQUSDC \
+  --rpc-url qie_testnet \
+  --verifier blockscout --verifier-url https://testnet.qie.digital/api/ \
+  --compiler-version 0.8.24 \
+  --watch
+```
+
+Constructor args itu bisa dibuat ulang dengan perintah ini. Hasilnya harus sama persis:
+
+```bash
+cast abi-encode "constructor(address,uint256,uint256)" 0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4 3600 1800
+```
+
+Syarat supaya verifikasi cocok:
+
+- Jalankan dari kode yang sama dengan saat deploy: `src/Kocok.sol` seperti di commit 0d09950, dan `foundry.toml` tidak berubah. Kalau nanti ada perbaikan bug di kontrak, verifikasi dari checkout commit lama, misalnya lewat `git worktree add ../kocok-deploy f2adc10`.
+- Versi solc dikunci di `foundry.toml` (0.8.24), jadi versi forge yang berbeda seharusnya tidak masalah.
+- Setelah berhasil, halaman `https://testnet.qie.digital/address/0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A` menampilkan tab kode yang terverifikasi.
 
 ## 5. Yang harus dicoba Riko
 
