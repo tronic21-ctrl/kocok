@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.foundry/keystores/**)",
+      "Read(~/.config/kocok/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(~/.foundry/keystores/**)",
+      "Edit(~/.config/kocok/**)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Bash(*.foundry/keystores*)",
+      "Bash(*.config/kocok*)",
+      "Bash(*/.env*)",
+      "Bash(* .env*)"
+    ]
+  }
+}
