@@ -1,0 +1,21 @@
+{
+  "name": "kocok-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keeper, indexer, pengingat, dan penjelas untuk kontrak Kocok",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "viem": "2.57.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "6.0.3"
+  }
+}

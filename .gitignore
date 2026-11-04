@@ -15,3 +15,6 @@ node_modules/
 # catatan pribadi dan rencana strategi
 CLAUDE.local.md
 .private/
+
+# data lokal agent (sqlite, log)
+agent/data/
