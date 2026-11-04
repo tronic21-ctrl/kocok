@@ -1,0 +1,131 @@
+// Jadwal dan teks pengingat. Fungsi murni: tidak ada jaringan, tidak ada LLM. Teksnya template tetap,
+// jadi tidak ada teks dari luar yang bisa masuk ke pesan.
+import { formatUnits } from "viem";
+import type { GroupRow, MemberRow } from "../indexer/queries.ts";
+
+export type Kind = "setor" | "buka" | "menang" | "antre";
+
+export interface Reminder {
+  groupId: number;
+  round: number;
+  address: string;
+  kind: Kind;
+  slot: number; // 0 = awal fase, 1 = sepertiga waktu tersisa
+  text: string;
+}
+
+const ACTIVE = 2;
+const COMPLETED = 3;
+const FULL_COVERAGE = 10_000;
+const DECIMALS = 6; // QUSDC
+
+export function qusdc(amount: string | bigint): string {
+  return `${formatUnits(BigInt(amount), DECIMALS)} QUSDC`;
+}
+
+/** Jam WIT (Maluku), karena pengguna sasaran ada di Kei dan Kota Tual. */
+export function wit(unixSeconds: number): string {
+  return (
+    new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jayapura",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(unixSeconds * 1000)) + " WIT"
+  );
+}
+
+function slotFor(now: number, start: number, end: number): number | undefined {
+  if (now < start || now > end) return undefined;
+  const third = Math.floor((end - start) / 3);
+  return end - now <= third ? 1 : 0;
+}
+
+/** Sama persis dengan himpunan yang didenda di _findNonRevealers. Inilah sasaran pengingat buka amplop (R3-1). */
+export function wouldBeFined(m: MemberRow, round: number): boolean {
+  return !m.won && !m.expelled && m.deferredRound === 0 && m.commitRound === round && m.revealedRound !== round;
+}
+
+export function dueReminders(g: GroupRow, members: MemberRow[], now: number): Reminder[] {
+  const out: Reminder[] = [];
+  const base = { groupId: g.id };
+  const tag = `Kocok grup #${g.id}`;
+
+  if (g.status === ACTIVE) {
+    // fase setor: dari awal putaran sampai contributeDeadline
+    const setorStart = g.period ? g.contributeDeadline - g.period : g.contributeDeadline - 1;
+    const setorSlot = slotFor(now, setorStart, g.contributeDeadline);
+    if (setorSlot !== undefined) {
+      for (const m of members) {
+        if (m.expelled || m.lastPaidRound === g.round) continue;
+        const akibat = m.won
+          ? "Kalau tidak menyetor, setoran diambil dari tahananmu."
+          : m.deferredRound !== 0
+            ? "Kamu sedang antre. Menyetor membuat utangmu tidak bertambah."
+            : "Kalau tidak menyetor, setoran diambil dari jaminanmu.";
+        out.push({
+          ...base,
+          round: g.round,
+          address: m.address,
+          kind: "setor",
+          slot: setorSlot,
+          text:
+            `${tag}, putaran ${g.round}: setoran ${qusdc(g.contribution)} belum masuk. ` +
+            `Batas setor ${wit(g.contributeDeadline)}. ${akibat}`,
+        });
+      }
+    }
+
+    // fase buka amplop: setelah contributeDeadline sampai revealDeadline
+    const bukaSlot = now > g.contributeDeadline ? slotFor(now, g.contributeDeadline, g.revealDeadline) : undefined;
+    if (bukaSlot !== undefined) {
+      const akibat =
+        g.coverageBps < FULL_COVERAGE
+          ? `Kalau tidak dibuka, kamu tidak ikut undian dan didenda 1 setoran (${qusdc(g.contribution)}).`
+          : "Kalau tidak dibuka, kamu tidak ikut undian putaran ini.";
+      for (const m of members) {
+        if (!wouldBeFined(m, g.round)) continue;
+        out.push({
+          ...base,
+          round: g.round,
+          address: m.address,
+          kind: "buka",
+          slot: bukaSlot,
+          text: `${tag}, putaran ${g.round}: amplopmu belum dibuka. Buka sebelum ${wit(g.revealDeadline)}. ${akibat}`,
+        });
+      }
+    }
+  }
+
+  if (g.status === ACTIVE || g.status === COMPLETED) {
+    for (const m of members) {
+      if (m.won && BigInt(m.claimable) > 0n) {
+        out.push({
+          ...base,
+          round: m.wonRound,
+          address: m.address,
+          kind: "menang",
+          slot: 0,
+          text:
+            `${tag}: kamu dapat giliran di putaran ${m.wonRound}. ` +
+            `Bisa ditarik sekarang ${qusdc(m.claimable)}` +
+            (BigInt(m.withheld) > 0n ? `, ditahan ${qusdc(m.withheld)} untuk menjamin setoran berikutnya.` : "."),
+        });
+      }
+      if (m.deferredRound !== 0) {
+        out.push({
+          ...base,
+          round: m.deferredRound,
+          address: m.address,
+          kind: "antre",
+          slot: 0,
+          text:
+            `${tag}: jaminanmu habis di putaran ${m.deferredRound}, jadi kamu pindah ke antrean terakhir. ` +
+            `Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.`,
+        });
+      }
+    }
+  }
+  return out;
+}
