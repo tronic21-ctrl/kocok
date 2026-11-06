@@ -1,0 +1,43 @@
+// Lembar fakta untuk AI. Isinya hanya data on-chain dari indexer dan aturan kontrak yang tetap.
+// Tidak memuat chat id, username, atau nama Telegram.
+import type { Db } from "../indexer/db.ts";
+import { qusdc } from "../pengingat/jadwal.ts";
+import { summariesFor } from "../ringkasan.ts";
+
+export const ATURAN = `Aturan Kocok (kontrak, tidak bisa diubah ketua):
+- Setiap anggota menitipkan jaminan saat bergabung. Setiap putaran semua menyetor jumlah yang sama.
+- Pemenang dipilih dari anggota yang menyetor dan membuka amplop (angka rahasia). Yang tidak membuka tidak ikut undian.
+- Pemenang menerima pot dikurangi fee. Sebagian ditahan (tahanan) untuk menjamin setoran sisanya:
+  tahanan = coverage x sisa putaran x setoran - jaminan, minimal 0. Coverage 100% berarti semua sisa setoran dijamin.
+- Kalau anggota tidak menyetor, setorannya diambil dari tahanan, lalu dari jaminan.
+- Anggota yang belum menang dan jaminannya habis pindah ke antrean terakhir: tetap dapat giliran paling akhir,
+  setoran yang terlewat menjadi utang dan dipotong dari hadiahnya, ditambah denda 10% setoran per putaran terlewat.
+- Antrean dibatasi setengah grup. Yang melewati batas dikeluarkan.
+- Di grup dengan coverage di bawah 100%, yang menyerahkan amplop tapi tidak membukanya didenda 1 setoran.
+- Utang dan piutang antaranggota dilunasi saat grup selesai, lalu setiap orang menarik sisa uangnya.
+- Tidak ada admin. Agent tidak bisa memindahkan uang siapa pun.`;
+
+export interface FactSheet {
+  text: string;
+  /** Alamat yang boleh muncul di jawaban AI. Alamat lain dianggap mencurigakan. */
+  addresses: Set<string>;
+}
+
+export function buildFacts(db: Db, addresses: string[]): FactSheet {
+  const items = summariesFor(db, addresses);
+  const allowed = new Set<string>(addresses.map((a) => a.toLowerCase()));
+  const blocks = items.map(({ group: g, member: m, text }) => {
+    allowed.add(g.creator.toLowerCase());
+    return [
+      text,
+      `- Setoran per putaran: ${qusdc(g.contribution)}, jaminan minimal: ${qusdc(g.minCollateral)}`,
+      `- Coverage grup: ${g.coverageBps / 100}%, fee: ${g.feeBps / 100}%`,
+      `- Anggota yang belum dapat giliran: ${g.unwonActive}, sedang antre: ${g.deferredCount}`,
+      `- Putaran terlewat oleh anggota ini: ${m.missCount}`,
+    ].join("\n");
+  });
+  return {
+    text: blocks.length ? blocks.join("\n\n") : "Anggota ini belum ikut grup mana pun.",
+    addresses: allowed,
+  };
+}

@@ -67,6 +67,9 @@ CREATE TABLE IF NOT EXISTS pending_links (
   chat_id TEXT PRIMARY KEY, address TEXT NOT NULL, nonce TEXT NOT NULL, expires_at INTEGER NOT NULL
 );
 
+-- Pemakaian penjelas AI per hari, untuk batas per chat dan batas harian total.
+CREATE TABLE IF NOT EXISTS ai_usage (day TEXT NOT NULL, chat_id TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (day, chat_id));
+
 CREATE TABLE IF NOT EXISTS reminders_sent (
   group_id INTEGER NOT NULL,
   round INTEGER NOT NULL,
