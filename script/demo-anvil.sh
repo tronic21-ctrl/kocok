@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Demo satu siklus penuh Kocok di anvil: 5 anggota, setoran 100, jaminan 100, fee 1%, coverage 100% (default yang direkomendasikan).
 # Cara pakai: bash script/demo-anvil.sh
+#        AGENT=1 bash script/demo-anvil.sh   (draw dilakukan keeper agent, pengingat dan indexer ikut jalan)
 # Tidak memakai private key. Akun bawaan anvil dipakai lewat mode --unlocked.
 set -euo pipefail
 
@@ -17,9 +18,18 @@ REVEAL=1800
 FEE_BPS=100
 COVERAGE_BPS=10000
 
+AGENT="${AGENT:-0}"
+API_PORT="${API_PORT:-8788}"
+AGENT_DIR=""
+PIDS=()
+
 anvil --port "$PORT" --silent &
-ANVIL_PID=$!
-trap 'kill "$ANVIL_PID" 2>/dev/null || true' EXIT
+PIDS+=($!)
+cleanup() {
+  for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
+  if [ -n "$AGENT_DIR" ]; then rm -rf "$AGENT_DIR"; fi
+}
+trap cleanup EXIT
 for _ in $(seq 1 50); do
   cast chain-id --rpc-url "$RPC" >/dev/null 2>&1 && break
   sleep 0.2
@@ -50,6 +60,27 @@ skip_time() {
   cast rpc --rpc-url "$RPC" evm_mine >/dev/null
 }
 # Bagian ke-n dari keluaran getMember: 1 joined, 2 won, ...
+group_round() {
+  cast call --rpc-url "$RPC" "$KOCOK" \
+    "getGroup(uint256)(address,uint8,uint8,uint8,uint16,uint8,uint256,uint256,uint64,uint64,uint256)" "$GROUP" \
+    | sed -n 3p
+}
+group_status() {
+  cast call --rpc-url "$RPC" "$KOCOK" \
+    "getGroup(uint256)(address,uint8,uint8,uint8,uint16,uint8,uint256,uint256,uint64,uint64,uint256)" "$GROUP" \
+    | sed -n 6p
+}
+# Menunggu keeper agent memanggil draw: putaran berganti atau grup selesai.
+wait_for_keeper() {
+  local before="$1"
+  for _ in $(seq 1 120); do
+    if [ "$(group_round)" != "$before" ] || [ "$(group_status)" = "3" ]; then return 0; fi
+    sleep 0.5
+  done
+  echo "Keeper agent tidak memanggil draw dalam 60 detik. Log keeper:" >&2
+  tail -20 "$AGENT_DIR/keeper.log" >&2
+  exit 1
+}
 member_field() {
   cast call --rpc-url "$RPC" "$KOCOK" \
     "getMember(uint256,address)((bool,bool,bool,uint8,uint8,uint8,uint8,uint8,uint16,uint256,uint256,uint256,uint256,uint256,bytes32))" \
@@ -61,6 +92,20 @@ TOKEN=$(deploy test/mocks/MockQUSDC.sol:MockQUSDC)
 KOCOK=$(deploy src/Kocok.sol:Kocok "$TOKEN" 3600 1800)
 echo "MockQUSDC: $TOKEN"
 echo "Kocok    : $KOCOK"
+
+if [ "$AGENT" = "1" ]; then
+  # agent butuh Node dari nvm; skrip ini tetap bisa jalan tanpa agent
+  # shellcheck disable=SC1091
+  source scripts/dev-env.sh
+  AGENT_DIR=$(mktemp -d)
+  (cd agent && exec node src/keeper/main.ts --network anvil --kocok "$KOCOK" --rpc "$RPC" --unlocked-from "$KEEPER" --max-gas-gwei 10) \
+    >"$AGENT_DIR/keeper.log" 2>&1 &
+  PIDS+=($!)
+  (cd agent && exec node src/layanan.ts --network anvil --kocok "$KOCOK" --rpc "$RPC" --kanal konsol \
+    --port "$API_PORT" --db "$AGENT_DIR/anvil.sqlite") >"$AGENT_DIR/layanan.log" 2>&1 &
+  PIDS+=($!)
+  echo "Agent    : keeper dan layanan berjalan, log di $AGENT_DIR"
+fi
 
 echo
 echo "== Grup: 5 anggota, setoran 100, jaminan 100, fee 1% =="
@@ -95,15 +140,26 @@ for (( round = 1; round <= SIZE; round++ )); do
   echo "Semua menyetor. Amplop tertutup diserahkan."
 
   skip_time $(( PERIOD + 1 ))
+  if [ "$AGENT" = "1" ]; then sleep 2; fi # beri waktu layanan mengirim pengingat buka amplop
   for i in "${!MEMBERS[@]}"; do
     m="${MEMBERS[$i]}"
     [ -n "${WON[$m]:-}" ] && continue
+    # mode agent: anggota 5 lupa membuka amplop di putaran 1, supaya pengingat buka amplop terlihat
+    if [ "$AGENT" = "1" ] && [ "$round" = "1" ] && [ "$i" = "4" ]; then
+      echo "Anggota 5 lupa membuka amplop."
+      continue
+    fi
     send "$m" "$KOCOK" "reveal(uint256,bytes32)" "$GROUP" "$(cast keccak "demo-$i-$round")"
   done
   echo "Amplop dibuka."
 
   skip_time $(( REVEAL + 1 ))
-  send "$KEEPER" "$KOCOK" "draw(uint256)" "$GROUP"
+  if [ "$AGENT" = "1" ]; then
+    wait_for_keeper "$round"
+    echo "Keeper agent memanggil draw."
+  else
+    send "$KEEPER" "$KOCOK" "draw(uint256)" "$GROUP"
+  fi
 
   for i in "${!MEMBERS[@]}"; do
     m="${MEMBERS[$i]}"
@@ -116,6 +172,24 @@ for (( round = 1; round <= SIZE; round++ )); do
     fi
   done
 done
+
+if [ "$AGENT" = "1" ]; then
+  echo
+  echo "== Pemeriksaan agent =="
+  sleep 2
+  (cd agent && node scripts/cek-indexer.ts --network anvil --kocok "$KOCOK" --rpc "$RPC" \
+    --api "http://127.0.0.1:$API_PORT" --group "$GROUP")
+  draws=$(grep -c '"draw berhasil"' "$AGENT_DIR/keeper.log" || true)
+  echo "Draw oleh keeper agent: $draws dari $SIZE putaran"
+  [ "$draws" = "$SIZE" ] || { echo "Jumlah draw keeper tidak sesuai" >&2; exit 1; }
+  if grep -q 'amplopmu belum dibuka' "$AGENT_DIR/layanan.log"; then
+    echo "Pengingat buka amplop terkirim:"
+    grep 'amplopmu belum dibuka' "$AGENT_DIR/layanan.log" | head -1 | sed 's/.*"pesan":"\([^"]*\)".*/  \1/'
+  else
+    echo "Pengingat buka amplop tidak ditemukan" >&2
+    exit 1
+  fi
+fi
 
 echo
 echo "== Selesai, semua menarik sisa uangnya =="
