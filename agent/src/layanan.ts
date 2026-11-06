@@ -6,14 +6,17 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { erc20Abi, getAddress, parseUnits } from "viem";
 import { kocokAbi } from "./abi.ts";
 import { startApi } from "./api.ts";
 import { handleMessage } from "./bot.ts";
 import { chainTime, createChain } from "./chain.ts";
 import { args, sleep } from "./cli.ts";
+import { keeperFeeStatus, overdueDraws } from "./health.ts";
 import { loadConfig } from "./config.ts";
 import { getMeta, openDb } from "./indexer/db.ts";
 import { syncOnce } from "./indexer/indexer.ts";
+import { listGroups } from "./indexer/queries.ts";
 import { createLogger } from "./log.ts";
 import { createExplainer } from "./penjelas/penjelas.ts";
 import { consoleChannel, sendDueReminders, telegramChannel } from "./pengingat/kirim.ts";
@@ -24,15 +27,18 @@ const SECRET_DIR = join(homedir(), ".config", "kocok");
 const opt = args({
   network: { type: "string", default: "testnet" },
   kocok: { type: "string" },
+  token: { type: "string" }, // hanya untuk anvil
   rpc: { type: "string" },
   port: { type: "string", default: "8787" },
   db: { type: "string" },
   kanal: { type: "string" },
+  keeper: { type: "string" }, // alamat publik wallet keeper, untuk memantau fee QUSDC yang menumpuk
+  "batas-fee-qusdc": { type: "string", default: "50" },
   once: { type: "boolean", default: false },
 });
 
 const log = createLogger("layanan");
-const net = loadConfig({ network: opt.network!, kocok: opt.kocok, rpcUrls: opt.rpc ?? process.env.KOCOK_RPC_URLS });
+const net = loadConfig({ network: opt.network!, kocok: opt.kocok, token: opt.token, rpcUrls: opt.rpc ?? process.env.KOCOK_RPC_URLS });
 const kanal = opt.kanal ?? (net.name === "anvil" ? "konsol" : "telegram");
 if (kanal !== "telegram" && kanal !== "konsol") throw new Error("--kanal harus telegram atau konsol");
 
@@ -40,11 +46,36 @@ const dbPath = opt.db ?? fileURLToPath(new URL(`../data/${net.name}.sqlite`, imp
 const db = openDb(dbPath);
 const chain = createChain(net);
 
+// keeper dianggap terlambat kalau draw belum terjadi 2 menit setelah revealDeadline
+const DRAW_GRACE_SECONDS = 120;
+const keeperAddress = opt.keeper ? getAddress(opt.keeper) : undefined;
+const feeLimit = parseUnits(opt["batas-fee-qusdc"]!, 6);
+
 const status = {
   lastSyncAt: undefined as string | undefined,
   latestBlock: undefined as string | undefined,
   lastError: undefined as string | undefined,
+  drawTerlambat: [] as ReturnType<typeof overdueDraws>,
+  feeKeeper: undefined as ReturnType<typeof keeperFeeStatus> | undefined,
 };
+let lastFeeCheck = 0;
+
+async function checkKeeper(chainTimestamp: number) {
+  const overdue = overdueDraws(listGroups(db), chainTimestamp, DRAW_GRACE_SECONDS);
+  if (overdue.length > 0 && overdue.length !== status.drawTerlambat.length) {
+    log.warn("draw terlambat, periksa keeper", { grup: overdue });
+  }
+  status.drawTerlambat = overdue;
+
+  if (!keeperAddress || !net.token || Date.now() - lastFeeCheck < 60_000) return;
+  lastFeeCheck = Date.now();
+  const balance = await chain.client.readContract({ address: net.token, abi: erc20Abi, functionName: "balanceOf", args: [keeperAddress] });
+  const fee = keeperFeeStatus(keeperAddress, balance, feeLimit);
+  if (fee.lewatBatas && !status.feeKeeper?.lewatBatas) {
+    log.warn("fee QUSDC di wallet keeper melewati batas, pindahkan manual (lihat README)", fee);
+  }
+  status.feeKeeper = fee;
+}
 
 const anthropicKey = readSecretFile(join(SECRET_DIR, "anthropic_key"), log);
 const explainer = createExplainer({
@@ -116,6 +147,7 @@ async function mainLoop() {
       status.latestBlock = now.number.toString();
       status.lastSyncAt = new Date().toISOString();
       status.lastError = undefined;
+      await checkKeeper(Number(now.timestamp));
       await sendDueReminders(db, channel, Number(now.timestamp), log);
     } catch (err) {
       status.lastError = String(err).split("\n")[0]!.slice(0, 200);

@@ -101,8 +101,9 @@ if [ "$AGENT" = "1" ]; then
   (cd agent && exec node src/keeper/main.ts --network anvil --kocok "$KOCOK" --rpc "$RPC" --unlocked-from "$KEEPER" --max-gas-gwei 10) \
     >"$AGENT_DIR/keeper.log" 2>&1 &
   PIDS+=($!)
-  (cd agent && exec node src/layanan.ts --network anvil --kocok "$KOCOK" --rpc "$RPC" --kanal konsol \
-    --port "$API_PORT" --db "$AGENT_DIR/anvil.sqlite") >"$AGENT_DIR/layanan.log" 2>&1 &
+  # batas fee sengaja kecil (20 QUSDC) supaya peringatan fee keeper terlihat di demo
+  (cd agent && exec node src/layanan.ts --network anvil --kocok "$KOCOK" --token "$TOKEN" --rpc "$RPC" --kanal konsol \
+    --port "$API_PORT" --db "$AGENT_DIR/anvil.sqlite" --keeper "$KEEPER" --batas-fee-qusdc 20) >"$AGENT_DIR/layanan.log" 2>&1 &
   PIDS+=($!)
   echo "Agent    : keeper dan layanan berjalan, log di $AGENT_DIR"
 fi
@@ -182,6 +183,11 @@ if [ "$AGENT" = "1" ]; then
   draws=$(grep -c '"draw berhasil"' "$AGENT_DIR/keeper.log" || true)
   echo "Draw oleh keeper agent: $draws dari $SIZE putaran"
   [ "$draws" = "$SIZE" ] || { echo "Jumlah draw keeper tidak sesuai" >&2; exit 1; }
+  sleep 61 # pemeriksaan fee keeper di layanan berjalan paling sering sekali per menit
+  health=$(curl -s "http://127.0.0.1:$API_PORT/health")
+  echo "Health: draw terlambat $(echo "$health" | jq '.drawTerlambat | length') grup, fee keeper $(echo "$health" | jq -c '.feeKeeper')"
+  [ "$(echo "$health" | jq '.drawTerlambat | length')" = "0" ] || { echo "Ada draw terlambat" >&2; exit 1; }
+  [ "$(echo "$health" | jq '.feeKeeper.lewatBatas')" = "true" ] || { echo "Peringatan fee keeper tidak muncul" >&2; exit 1; }
   if grep -q 'amplopmu belum dibuka' "$AGENT_DIR/layanan.log"; then
     echo "Pengingat buka amplop terkirim:"
     grep 'amplopmu belum dibuka' "$AGENT_DIR/layanan.log" | head -1 | sed 's/.*"pesan":"\([^"]*\)".*/  \1/'
