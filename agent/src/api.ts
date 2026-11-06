@@ -34,5 +34,8 @@ export function startApi(opts: ApiOptions): Promise<Server> {
     }
     return send(404, { error: "tidak ada" });
   });
-  return new Promise((resolve) => server.listen(opts.port, "127.0.0.1", () => resolve(server)));
+  return new Promise((resolve, reject) => {
+    server.once("error", (err) => reject(new Error(`API tidak bisa dibuka di port ${opts.port}: ${err.message}`)));
+    server.listen(opts.port, "127.0.0.1", () => resolve(server));
+  });
 }
