@@ -118,3 +118,72 @@ QUSDC_ADDRESS=0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5 forge script script/Dep
 ```
 
 Sebelum deploy mainnet, periksa ulang siapa yang memegang peran admin dan `VAULT_ROLE` di QUSDC (lihat bagian Token di SPEC), dan mulai dengan jumlah kecil.
+
+## 4. Agent dan indexer (Lapisan 2)
+
+Folder `agent/` berisi dua proses yang sengaja dipisah:
+
+| Proses | Isi | Memegang kunci? |
+|---|---|---|
+| Keeper (`src/keeper/main.ts`) | Memanggil `draw` tepat setelah `revealDeadline`. Deterministik, tanpa LLM | Ya, wallet khusus keeper lewat keystore Foundry |
+| Layanan (`src/layanan.ts`) | Indexer, API baca saja di 127.0.0.1, pengingat Telegram, penjelas AI | Tidak |
+
+Semua perintah Node dan Foundry diawali `source scripts/dev-env.sh &&`, supaya Node dari nvm yang dipakai, bukan Node Windows.
+
+### Tes
+
+```bash
+source scripts/dev-env.sh && cd agent && npm ci && npm test && npm run typecheck
+cd .. && AGENT=1 bash script/demo-anvil.sh   # satu siklus penuh, draw oleh keeper agent
+```
+
+Peringatan `ExperimentalWarning: SQLite` dari Node itu normal.
+
+### Langkah untuk Riko sebelum menjalankan di testnet
+
+1. **Wallet keeper.** Buat wallet baru khusus keeper, bukan qie-dev. Perintah ini meminta password, lalu mencetak alamatnya:
+
+   ```bash
+   source scripts/dev-env.sh && cast wallet new ~/.foundry/keystores kocok-keeper
+   ```
+
+   Isi wallet itu dengan sedikit QIE testnet saja, misalnya 0,05 QIE dari faucet, lalu catat alamatnya di tabel alamat resmi di atas. Kunci tidak pernah ada di repo, `.env`, atau log. Keeper meminta password saat mulai, dan password itu hanya diteruskan ke `cast` lewat pipe.
+
+2. **Bot Telegram.** Buka chat dengan @BotFather, kirim `/newbot`, pilih nama dan username yang berakhiran `bot`, lalu salin token yang diberikan. Disarankan juga mengirim `/setjoingroups`, lalu pilih bot ini, lalu pilih `Disable`, supaya bot tidak bisa dimasukkan ke grup Telegram.
+
+3. **Menyimpan token.** Pakai editor, jangan `echo`, supaya token tidak masuk riwayat shell:
+
+   ```bash
+   mkdir -p ~/.config/kocok && chmod 700 ~/.config/kocok
+   nano ~/.config/kocok/telegram_token     # tempel token, simpan
+   chmod 600 ~/.config/kocok/telegram_token
+   ```
+
+4. **API key Anthropic (opsional).** Simpan dengan cara yang sama di `~/.config/kocok/anthropic_key`. Tanpa key, penjelas tetap jalan, tapi hanya menjawab dengan angka resmi dari template.
+
+### Menjalankan di testnet
+
+```bash
+# terminal 1: layanan baca (indexer, API, pengingat, bot)
+source scripts/dev-env.sh && cd agent && node src/layanan.ts --network testnet
+
+# terminal 2: keeper, password keystore diketik di sini
+source scripts/dev-env.sh && cd agent && node src/keeper/main.ts --network testnet --account kocok-keeper
+
+# terminal 3: cek kesehatan
+curl -s http://127.0.0.1:8787/health
+```
+
+Kalau RPC testnet menolak transaksi EIP-1559, jalankan keeper dengan tambahan `--legacy`. RPC yang dipakai adalah rpc1, rpc2, rpc4, dan rpc5. Kalau satu mati, agent pindah ke yang berikutnya. rpc3 ditolak oleh config.
+
+### Menautkan alamat ke Telegram
+
+1. Di chat pribadi dengan bot, kirim `/tautkan 0xAlamatmu`.
+2. Bot membalas sebuah pesan. Salin pesan itu persis, termasuk baris barunya, ke file `pesan.txt`.
+3. Tanda tangani pesan itu dengan wallet pemilik alamat, lalu kirim hasilnya ke bot dengan `/bukti 0x...`:
+
+   ```bash
+   source scripts/dev-env.sh && cast wallet sign --account <akun-anggota> "$(cat pesan.txt)"
+   ```
+
+Di Lapisan 3, langkah tanda tangan ini dilakukan oleh frontend.
