@@ -108,6 +108,9 @@ Alamat resmi testnet, dideploy di blok 9542807 dengan fase setor minimal 1 jam (
 | Kocok | `0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A` |
 | MockQUSDC | `0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4` |
 | Deployer | `0x3E484f4F1A82a17f1fa3EaBcE5559E1955a8926F` |
+| Keeper (wallet khusus, keystore `kocok-keeper`) | `0x1dF1322324d355F8AeFE588ffB659EcD57b57134` |
+
+Bot Telegram testnet: @kocok_arisan_bot
 
 Explorer: https://testnet.qie.digital/address/0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A
 
@@ -165,7 +168,7 @@ Peringatan `ExperimentalWarning: SQLite` dari Node itu normal.
 
 ```bash
 # terminal 1: layanan baca (indexer, API, pengingat, bot). --keeper berisi alamat publik wallet keeper
-source scripts/dev-env.sh && cd agent && node src/layanan.ts --network testnet --keeper <ALAMAT_KEEPER>
+source scripts/dev-env.sh && cd agent && node src/layanan.ts --network testnet --keeper 0x1dF1322324d355F8AeFE588ffB659EcD57b57134
 
 # terminal 2: keeper, password keystore diketik di sini
 source scripts/dev-env.sh && cd agent && node src/keeper/main.ts --network testnet --account kocok-keeper

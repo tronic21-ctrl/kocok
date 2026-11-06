@@ -1,14 +1,14 @@
 # Laporan Lapisan 2: Agent dan indexer
 
-Status: keeper, indexer, pengingat Telegram, dan penjelas AI sudah jadi di `agent/`. Semuanya dites di anvil, dan bagian yang hanya membaca sudah dijalankan di testnet. Kontrak tidak berubah. Keeper testnet belum dijalankan, karena butuh password keystore Riko. Security-reviewer menemukan 2 temuan sedang dan 8 rendah atau info, tanpa temuan tinggi. Atas keputusan Riko, R2-1 dan R2-2 diperbaiki, dan R2-3 ikut tertutup. R2-4 sampai R2-8 dikunci sebagai `openRisk`. R2-9 ditangani lewat `/health` dan langkah manual di README. Review keempat atas perbaikan itu menemukan 2 temuan sedang baru (K-1 dan K-2). Keduanya hanya muncul kalau ada ratusan sampai ribuan grup sampah, dan dicatat tanpa diperbaiki sesuai aturan berhenti. `npm test` merah karena 2 tes bukti itu. Rinciannya di bagian 4. Lapisan 3 baru dimulai kalau Riko menulis "mulai lapisan 3".
+Status: keeper, indexer, pengingat Telegram, dan penjelas AI sudah jadi di `agent/`. Semuanya dites di anvil, dan bagian yang hanya membaca sudah dijalankan di testnet. Kontrak tidak berubah. Wallet keeper testnet sudah dibuat Riko (`0x1dF1322324d355F8AeFE588ffB659EcD57b57134`, saldo 0,2 QIE), begitu juga bot @kocok_arisan_bot. Keeper testnet belum dijalankan, karena butuh password keystore Riko. Security-reviewer menemukan 2 temuan sedang dan 8 rendah atau info, tanpa temuan tinggi. Atas keputusan Riko, R2-1 dan R2-2 diperbaiki, dan R2-3 ikut tertutup. R2-4 sampai R2-8 dikunci sebagai `openRisk`. R2-9 ditangani lewat `/health` dan langkah manual di README. Review keempat atas perbaikan itu menemukan K-1 dan K-2, dan keduanya juga diperbaiki atas keputusan Riko. `npm test` hijau. **Lapisan 2 ditutup.** Temuan baru yang butuh serangan spam grup dicatat sebagai `openRisk` dan tidak diperbaiki lagi di lapisan ini. Lapisan 3 baru dimulai kalau Riko menulis "mulai lapisan 3".
 
 Hasil terakhir:
 
 | Yang diukur | Hasil |
 |---|---|
-| Tes agent (`cd agent && npm test`) | 56 dari 58 lulus. Termasuk tes integrasi di anvil, 11 tes reviewer kedua (5 di antaranya `openRisk`), tes baru untuk jeda coba ulang, grup macet, `/health`, dan bentuk signer, serta 4 tes kontrol review keempat. **2 tes sengaja gagal** sebagai bukti K-1 dan K-2 (`test/security/keeper-fix-review.test.ts`) |
+| Tes agent (`cd agent && npm test`) | 58 dari 58 lulus. Termasuk tes integrasi di anvil, 11 tes reviewer kedua (5 di antaranya `openRisk`), 6 tes reviewer keempat (bukti K-1 dan K-2 sekarang lulus tanpa diubah), dan tes untuk jeda coba ulang, grup macet, `/health`, serta bentuk signer |
 | Cek tipe (`npm run typecheck`) | bersih |
-| `AGENT=1 bash script/demo-anvil.sh` | 5 dari 5 draw dilakukan keeper agent. Pengingat buka amplop terkirim ke anggota yang lupa. Angka indexer cocok dengan `getMember` untuk 5 anggota. `/health`: draw terlambat 0, dan peringatan fee keeper muncul (25 QUSDC, di atas batas demo 20). Saldo kontrak akhir 0 |
+| `AGENT=1 bash script/demo-anvil.sh` | 5 dari 5 draw dilakukan keeper agent. Pengingat buka amplop terkirim ke anggota yang lupa. Angka indexer cocok dengan `getMember` untuk 5 anggota. `/health`: draw terlambat 0, dan peringatan fee keeper muncul (25 QUSDC, di atas batas demo 20). Saldo kontrak akhir 0. Di run terakhir `cast` sekali mencatat gagal mengambil blok dari anvil saat tahap penarikan, tapi semua transaksi berhasil dan saldo akhir benar. Dugaan saya, anvil sempat lambat karena tiga proses berjalan bersamaan |
 | `bash script/demo-anvil.sh` (tanpa agent) | tetap jalan, saldo kontrak akhir 0 |
 | Indexer di testnet | tersinkron dari blok 9542807 sampai blok terbaru (9603371 saat dicek ulang setelah perbaikan), tanpa warning. `drawTerlambat` kosong, `feeKeeper` terbaca |
 | RPC mati di testnet | RPC palsu yang mati ditaruh paling depan: 10 kali gagal, semua bacaan pindah ke rpc1, tanpa satu pun warning |
@@ -132,8 +132,8 @@ Security-reviewer memeriksa diff 79d5eb6..e0c9b06 saja. Tesnya ada di `agent/tes
 
 | No | Temuan | Tingkat | Model | Status |
 |---|---|---|---|---|
-| K-1 | Pemeriksaan receipt berjalan setelah giliran baca, dan dilewati kalau anggaran 40 panggilan sudah habis (`keeper.ts` baris 138). Dengan sekitar 1.500 grup Open sampah, giliran baca selalu menghabiskan anggaran, jadi draw yang hilang tidak pernah dicoba lagi dan tidak tercatat macet. Ini membuka lagi R2-1 dalam kondisi serangan | sedang | keeper terlambat | Dicatat, belum diperbaiki |
-| K-2 | Grup jatuh tempo dibaca tanpa batas jatah (baris 109). Kalau rem per jam habis (prasyarat R2-4), grup jatuh tempo menumpuk. Begitu jumlahnya 40 atau lebih, giliran baca berhenti, dan grup baru tidak pernah dibaca atau di-draw keeper. Ini lebih parah dari R2-4, yang hanya menunda | sedang | keeper terlambat | Dicatat, belum diperbaiki |
+| K-1 | Pemeriksaan receipt berjalan setelah giliran baca, dan dilewati kalau anggaran 40 panggilan sudah habis (`keeper.ts` baris 138). Dengan sekitar 1.500 grup Open sampah, giliran baca selalu menghabiskan anggaran, jadi draw yang hilang tidak pernah dicoba lagi dan tidak tercatat macet. Ini membuka lagi R2-1 dalam kondisi serangan | sedang | keeper terlambat | **Diperbaiki** (1950cba): receipt diperiksa langsung setelah grup inflight dibaca, sebelum grup lain. Tes bukti lulus tanpa diubah |
+| K-2 | Grup jatuh tempo dibaca tanpa batas jatah (baris 109). Kalau rem per jam habis (prasyarat R2-4), grup jatuh tempo menumpuk. Begitu jumlahnya 40 atau lebih, giliran baca berhenti, dan grup baru tidak pernah dibaca atau di-draw keeper. Ini lebih parah dari R2-4, yang hanya menunda | sedang | keeper terlambat | **Diperbaiki** (1950cba): grup jatuh tempo hanya boleh memakai separuh anggaran, dan separuhnya disisakan untuk giliran baca. Tes bukti lulus tanpa diubah |
 | I-1 | Cache tidak membuang grup Completed. Ukurannya dibatasi `groupCount`, dan setiap entri harus dibayar gas oleh penyerang | info | - | Dicatat |
 | I-2 | Percobaan ulang tidak menaikkan gas dan tidak memakai nonce yang sama, jadi bisa ditolak RPC kalau transaksi pertama masih tertahan di mempool. Draw ganda tidak merugikan, dan biayanya dibatasi rem per jam (tes kontrol lulus) | dugaan | - | Dicatat |
 | I-3 | Di `layanan.ts`, kegagalan `balanceOf` untuk fee keeper ikut melewatkan pengingat di putaran itu, paling sering sekali per menit | rendah | RPC | Dicatat |
@@ -148,11 +148,22 @@ Security-reviewer memeriksa diff 79d5eb6..e0c9b06 saja. Tesnya ada di `agent/tes
 
 **Dampak.** Uang grup tidak terpengaruh. Siapa pun tetap bisa memanggil `draw`, dan `drawTerlambat` di `/health` dihitung dari indexer tanpa batas baca, jadi grup yang terlambat tetap terlihat walau keeper terjebak K-1 atau K-2. Kedua temuan butuh penyerang yang membayar gas untuk ratusan sampai ribuan grup.
 
-**Saran saya.** Saya tidak memperbaikinya, karena aturan berhenti bilang temuan sedang cukup dicatat. Tapi K-1 membuat perbaikan R2-1 tidak lengkap dalam kondisi serangan, dan perbaikannya kecil dan seluruhnya di `keeper.ts`:
-- K-1: periksa receipt langsung setelah membaca grup inflight, sebelum grup lain dibaca.
-- K-2: sisakan jatah minimum untuk giliran baca, misalnya separuh anggaran, dan jangan membaca grup jatuh tempo melebihi sisa jatah rem per jam.
+**Keputusan Riko.**
+- K-1 dan K-2 diperbaiki, hanya di `keeper.ts`, dan kedua tes bukti lulus tanpa diubah.
+- Tidak ada review keamanan lagi untuk Lapisan 2.
+- Temuan baru yang butuh serangan spam grup dicatat sebagai `openRisk` dan tidak diperbaiki.
 
-Kedua tes bukti akan lulus tanpa diubah kalau perbaikan itu dibuat.
+### Spam grup (risiko terbuka)
+
+Gas QIE sangat murah (sekitar 7 wei per gas di testnet), jadi membuat ribuan grup sampah lewat `createGroup` hampir gratis. Kontrak tidak bisa menolak grup sampah tanpa mengubah aturan, dan kontrak dibekukan. Pertahanannya ada di luar kontrak, berlapis:
+
+1. Anggaran RPC per putaran keeper (40 panggilan), jadi spam tidak bisa membuat keeper kena batas RPC.
+2. Giliran baca dengan jatah minimum separuh anggaran, jadi grup baru tetap ditemukan walau grup jatuh tempo menumpuk.
+3. Receipt draw diperiksa lebih dulu, jadi draw yang hilang tetap dicoba lagi walau ada ribuan grup sampah.
+4. `drawTerlambat` di `/health` dihitung dari indexer tanpa batas baca, jadi grup yang terlambat tetap terlihat walau keeper kewalahan.
+5. `draw` terbuka untuk siapa pun. Di Lapisan 3 ada tombol "Kocok sekarang", jadi anggota bisa menekannya sendiri kalau keeper terlambat.
+
+Yang masih terbuka adalah R2-4. Grup sampah yang sungguh aktif masih bisa memakai jatah draw per jam, dan grup sungguhan menunggu giliran urut deadline. Membuat grup sampah aktif tidak gratis, karena grup itu harus penuh dan anggotanya menyetor jaminan.
 
 ### Risiko lain
 
@@ -226,3 +237,14 @@ Juru catat kami menyalin angka langsung dari kontrak, tidak menghitung ulang sen
 **10. Apa yang belum selesai?**
 
 Keeper belum pernah mengirim transaksi di testnet, karena belum ada grup aktif di sana. Siklus testnet penuh dengan dompet sungguhan akan dilakukan lewat aplikasi di lapisan berikutnya. Program juga masih berjalan di laptop, jadi kalau laptop tidur, pengingat dan undian tertunda. Tempat hosting diputuskan di lapisan 4.
+
+**11. Gas di QIE murah. Bagaimana kalau orang membuat ribuan grup palsu supaya keeper kewalahan?**
+
+Benar, gas QIE sangat murah, jadi membuat grup palsu juga murah. Karena itu keeper kami bekerja seperti kasir dengan nomor antrean:
+- Setiap putaran keeper hanya membaca sejumlah grup tertentu, jadi grup palsu tidak bisa membuatnya kehabisan napas.
+- Grup dibaca bergiliran, dan separuh jatah selalu disisakan untuk menemukan grup baru.
+- Undian yang tadi gagal selalu dicek lebih dulu.
+- Halaman pemantau kami menandai grup yang undiannya terlambat, dari data blockchain langsung.
+- Tombol undian terbuka untuk siapa pun. Di aplikasi nanti ada tombol "Kocok sekarang", jadi anggota bisa menekannya sendiri kalau keeper terlambat.
+
+Jadi grup palsu paling buruk hanya memperlambat keeper, tidak pernah menyentuh uang anggota.
