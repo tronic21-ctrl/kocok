@@ -6,7 +6,8 @@
 //   tidak ada receipt, atau receipt-nya revert, status grup dibaca ulang lalu draw dicoba lagi dengan jeda
 //   yang makin panjang. Grup yang macet ditulis ke log.
 // - Bacaan yang gagal untuk satu grup hanya melewatkan grup itu. Jumlah panggilan RPC per putaran dibatasi,
-//   dan grup dibaca bergiliran. Grup Active yang belum jatuh tempo tidak dibaca ulang, dan grup Open
+//   dan grup dibaca bergiliran dengan jatah minimum separuh anggaran. Receipt diperiksa sebelum giliran baca.
+//   Grup Active yang belum jatuh tempo tidak dibaca ulang, dan grup Open
 //   hanya dibaca ulang setiap beberapa menit, jadi grup sampah tidak bisa menghabiskan anggaran putaran.
 import type { Address } from "viem";
 import { kocokAbi } from "../abi.ts";
@@ -84,7 +85,8 @@ export async function tick(opts: KeeperOptions, state: KeeperState): Promise<num
 
   const now = await chainTime(client);
   const count = await readGroupCount(client, net.kocok);
-  let budget = opts.maxReadsPerTick ?? DEFAULT_MAX_READS_PER_TICK;
+  const maxReads = opts.maxReadsPerTick ?? DEFAULT_MAX_READS_PER_TICK;
+  let budget = maxReads;
   const fresh = new Map<bigint, GroupState>();
   let failedReads = 0;
 
@@ -101,24 +103,9 @@ export async function tick(opts: KeeperOptions, state: KeeperState): Promise<num
     }
   };
 
-  // 1. grup yang draw-nya sedang ditunggu, 2. grup yang sudah jatuh tempo (deadline tertua dulu)
+  // 1. grup yang draw-nya sedang ditunggu, lalu langsung periksa receipt-nya, sebelum grup lain sempat
+  //    menghabiskan anggaran (review K-1)
   for (const id of state.inflight.keys()) await read(id);
-  const due = [...state.cache.entries()]
-    .filter(([, c]) => c.status === Status.Active && now.timestamp > c.revealDeadline)
-    .sort(([, a], [, b]) => (a.revealDeadline < b.revealDeadline ? -1 : a.revealDeadline > b.revealDeadline ? 1 : 0));
-  for (const [id] of due) await read(id);
-
-  // 3. sisanya bergiliran
-  for (let scanned = 0n; scanned < count && budget > 0; scanned++) {
-    state.cursor = (state.cursor % count) + 1n;
-    const id = state.cursor;
-    const c = state.cache.get(id);
-    if (c?.status === Status.Active && now.timestamp <= c.revealDeadline) continue; // deadline sudah diketahui
-    if (c?.status === Status.Open && now.timestamp - c.readAt < OPEN_REFRESH_SECONDS) continue;
-    await read(id);
-  }
-  if (failedReads > 0) log.warn("sebagian grup gagal dibaca, dilewati di putaran ini", { gagal: failedReads });
-
   const markFailed = (id: bigint, p: PendingDraw, reason: string) => {
     p.hash = undefined;
     p.attempts++;
@@ -126,7 +113,6 @@ export async function tick(opts: KeeperOptions, state: KeeperState): Promise<num
     log.warn("draw macet, akan dicoba lagi", { groupId: id, round: p.round, attempts: p.attempts, reason, retryAtBlock: p.retryAtBlock });
   };
 
-  // periksa draw yang sedang ditunggu
   for (const [id, p] of state.inflight) {
     const g = fresh.get(id);
     if (!g) continue; // gagal dibaca, periksa di putaran berikutnya
@@ -148,6 +134,29 @@ export async function tick(opts: KeeperOptions, state: KeeperState): Promise<num
       markFailed(id, p, "receipt tidak ada");
     }
   }
+
+  // 2. grup yang sudah jatuh tempo (deadline tertua dulu), tapi separuh anggaran disisakan untuk giliran baca,
+  //    supaya tumpukan grup jatuh tempo tidak menghentikan penemuan grup baru (review K-2)
+  const reserveForScan = Math.floor(maxReads / 2);
+  const due = [...state.cache.entries()]
+    .filter(([, c]) => c.status === Status.Active && now.timestamp > c.revealDeadline)
+    .sort(([, a], [, b]) => (a.revealDeadline < b.revealDeadline ? -1 : a.revealDeadline > b.revealDeadline ? 1 : 0));
+  for (const [id] of due) {
+    if (budget <= reserveForScan) break;
+    await read(id);
+  }
+
+  // 3. sisanya bergiliran
+  for (let scanned = 0n; scanned < count && budget > 0; scanned++) {
+    state.cursor = (state.cursor % count) + 1n;
+    const id = state.cursor;
+    const c = state.cache.get(id);
+    if (c?.status === Status.Active && now.timestamp <= c.revealDeadline) continue; // deadline sudah diketahui
+    if (c?.status === Status.Open && now.timestamp - c.readAt < OPEN_REFRESH_SECONDS) continue;
+    await read(id);
+  }
+  if (failedReads > 0) log.warn("sebagian grup gagal dibaca, dilewati di putaran ini", { gagal: failedReads });
+
 
   await checkBalance(opts, state);
 
