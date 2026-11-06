@@ -164,8 +164,8 @@ Peringatan `ExperimentalWarning: SQLite` dari Node itu normal.
 ### Menjalankan di testnet
 
 ```bash
-# terminal 1: layanan baca (indexer, API, pengingat, bot)
-source scripts/dev-env.sh && cd agent && node src/layanan.ts --network testnet
+# terminal 1: layanan baca (indexer, API, pengingat, bot). --keeper berisi alamat publik wallet keeper
+source scripts/dev-env.sh && cd agent && node src/layanan.ts --network testnet --keeper <ALAMAT_KEEPER>
 
 # terminal 2: keeper, password keystore diketik di sini
 source scripts/dev-env.sh && cd agent && node src/keeper/main.ts --network testnet --account kocok-keeper
@@ -174,7 +174,26 @@ source scripts/dev-env.sh && cd agent && node src/keeper/main.ts --network testn
 curl -s http://127.0.0.1:8787/health
 ```
 
-Kalau RPC testnet menolak transaksi EIP-1559, jalankan keeper dengan tambahan `--legacy`. RPC yang dipakai adalah rpc1, rpc2, rpc4, dan rpc5. Kalau satu mati, agent pindah ke yang berikutnya. rpc3 ditolak oleh config.
+`/health` menampilkan `drawTerlambat`, yaitu grup yang belum di-draw 2 menit setelah `revealDeadline` (tanda keeper mati atau macet). Ia juga menampilkan `feeKeeper`, yaitu saldo QUSDC di wallet keeper dan apakah sudah melewati batas (bawaan 50 QUSDC, ubah dengan `--batas-fee-qusdc`).
+
+Kalau RPC testnet menolak transaksi EIP-1559, jalankan keeper dengan tambahan `--legacy`.
+
+### Memindahkan fee QUSDC dari wallet keeper
+
+Kontrak mengirim fee draw ke wallet keeper. Kalau kunci keeper bocor, fee yang menumpuk ikut hilang, jadi pindahkan secara berkala. Program keeper sengaja tidak bisa mentransfer token, jadi langkah ini manual:
+
+```bash
+source scripts/dev-env.sh
+# 1. hentikan keeper dulu (Ctrl+C), supaya nonce transaksi tidak bentrok
+# 2. cek saldo QUSDC keeper (6 desimal: 25000000 = 25 QUSDC)
+cast call 0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4 "balanceOf(address)(uint256)" <ALAMAT_KEEPER> --rpc-url qie_testnet
+# 3. pindahkan ke wallet tujuan, jumlah dalam satuan terkecil
+cast send 0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4 "transfer(address,uint256)" <ALAMAT_TUJUAN> <JUMLAH> \
+  --account kocok-keeper --rpc-url qie_testnet
+# 4. cek lagi saldonya, lalu jalankan keeper lagi
+```
+
+Di mainnet, ganti alamat token dengan QUSDC `0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5`, dan `qie_testnet` dengan `qie_mainnet`. RPC yang dipakai adalah rpc1, rpc2, rpc4, dan rpc5. Kalau satu mati, agent pindah ke yang berikutnya. rpc3 ditolak oleh config.
 
 ### Menautkan alamat ke Telegram
 
