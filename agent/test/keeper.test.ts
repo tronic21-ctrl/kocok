@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decide, RateLimit } from "../src/keeper/decide.ts";
+import { backoffBlocks, newKeeperState, stuckGroups, tick } from "../src/keeper/keeper.ts";
 import { createSigner } from "../src/keeper/signer.ts";
 import { Status, type GroupState } from "../src/kocok.ts";
 import { createLogger, setLogSink } from "../src/log.ts";
@@ -107,4 +108,61 @@ test("mode unlocked ditolak di luar anvil, nama akun aneh ditolak", () => {
       }),
     /tidak valid/,
   );
+});
+
+test("jeda coba lagi makin panjang: 0, 2, 4, ... paling lama 64 blok", () => {
+  assert.deepEqual([1, 2, 3, 4, 7, 10].map(backoffBlocks), [0n, 2n, 4n, 8n, 64n, 64n]);
+});
+
+test("draw yang terus revert dicoba lagi dengan jeda, dan grupnya tercatat macet di log", async () => {
+  let block = 100n;
+  const g = group(1n, Status.Active, 1000n);
+  const client = {
+    getBlock: async () => ({ number: block, timestamp: 2000n }),
+    readContract: async ({ functionName }: { functionName: string }) => {
+      if (functionName === "groupCount") return 1n;
+      return [g.creator, 5, 1, 5, 100, Status.Active, 1n, 1n, 800n, 1000n, 0n];
+    },
+    simulateContract: async () => ({}),
+    getGasPrice: async () => 1n,
+    waitForTransactionReceipt: async () => ({ status: "reverted", blockNumber: block }),
+    getTransactionReceipt: async () => ({ status: "reverted" }),
+    getBalance: async () => 10n ** 18n,
+  };
+  const sends: bigint[] = [];
+  const lines: string[] = [];
+  setLogSink((l) => lines.push(l));
+  const opts = {
+    net: { kocok: KOCOK } as never,
+    chain: { client, health: () => [], preferredUrls: () => ["http://127.0.0.1:1"] } as never,
+    signer: { address: async () => KOCOK, sendDraw: async (id: bigint) => (sends.push(id), `0x${"11".repeat(32)}` as const) },
+    keeper: KOCOK,
+    log: createLogger("keeper"),
+    maxGasPriceWei: 10n ** 9n,
+    minBalanceWei: 0n,
+    rateLimit: new RateLimit(100, 60 * 60_000),
+    receiptTimeoutMs: 10,
+  };
+  const state = newKeeperState();
+
+  await tick(opts, state); // percobaan 1 revert
+  await tick(opts, state); // jeda 0: percobaan 2 revert
+  assert.equal(sends.length, 2);
+  await tick(opts, state); // percobaan berikutnya baru boleh di blok 102
+  assert.equal(sends.length, 2, "masih dalam jeda 2 blok");
+  block = 102n;
+  await tick(opts, state);
+  assert.equal(sends.length, 3);
+  assert.deepEqual(stuckGroups(state).map((s) => [s.groupId, s.attempts]), [[1n, 3]]);
+  assert.ok(lines.some((l) => l.includes("grup dengan draw macet")));
+});
+
+test("penanda tangan hanya punya alamat dan draw, tidak ada fungsi transfer token", () => {
+  const signer = createSigner({
+    kocok: KOCOK,
+    chainId: 1983,
+    mode: { kind: "keystore", account: "kocok-keeper", password: "x" },
+    legacy: false,
+  });
+  assert.deepEqual(Object.keys(signer).sort(), ["address", "sendDraw"]);
 });

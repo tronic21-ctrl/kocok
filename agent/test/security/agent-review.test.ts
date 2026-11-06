@@ -2,6 +2,8 @@
 //
 // Konvensi: setiap tes menuliskan perilaku yang AMAN. Tes yang GAGAL berarti celahnya ada.
 // Tes bertanda [kontrol] adalah pemeriksaan yang diharapkan lulus (bukti tidak ada celah di titik itu).
+// Tes berawalan "openRisk:" mengunci perilaku yang diterima Riko sebagai risiko terbuka (R2-4 sampai R2-8).
+// Kalau celahnya nanti ditutup, tes itu akan gagal dan perlu diganti.
 //
 // Jalankan: cd agent && source ../scripts/dev-env.sh && node --test test/security/agent-review.test.ts
 import { after, test } from "node:test";
@@ -190,7 +192,7 @@ test("grup Open buatan penyerang (createGroup hanya butuh gas) tidak boleh dibac
   assert.ok(perTick <= 50, `500 grup sampah = ${perTick} panggilan RPC berurutan setiap ${4}s`);
 });
 
-test("grup sampah ber-fee 0 dengan deadline lebih tua tidak boleh menghabiskan jatah draw grup sungguhan", async () => {
+test("openRisk: R2-4 grup sampah ber-fee 0 dengan deadline lebih tua masih bisa menghabiskan jatah draw per jam", async () => {
   const groups: FakeGroup[] = [
     { id: 1n, status: Status.Active, round: 1, revealDeadline: 1000n, feeBps: 0, contribution: 1n },
     { id: 2n, status: Status.Active, round: 1, revealDeadline: 1001n, feeBps: 0, contribution: 1n },
@@ -199,12 +201,12 @@ test("grup sampah ber-fee 0 dengan deadline lebih tua tidak boleh menghabiskan j
   const { chain } = fakeChain(groups, 2000n, async () => ({ status: "success", blockNumber: 101n }));
   const sends: bigint[] = [];
   await tick(options(chain, fakeSigner(sends), new RateLimit(2, 60 * 60_000)), newKeeperState());
-  assert.ok(sends.includes(3n), `jatah habis untuk grup ${sends.join(", ")}, grup sungguhan (3) tertunda`);
+  assert.deepEqual(sends, [1n, 2n], "jatah 2 habis untuk grup sampah, grup sungguhan (3) tertunda ke jam berikutnya");
 });
 
 // ---------- 5. penjelas AI ----------
 
-test("saringan keluaran AI menolak tautan tanpa http, nomor WA, alamat 0X, dan ajakan frasa pemulihan", () => {
+test("openRisk: R2-5 saringan keluaran AI masih meloloskan tautan tanpa http, nomor WA, alamat 0X, dan frasa pemulihan", () => {
   const samples = [
     "Klaim bonus arisan di kocok-bonus.com sekarang",
     "Hubungi admin lewat wa.me/6281234567890",
@@ -213,10 +215,10 @@ test("saringan keluaran AI menolak tautan tanpa http, nomor WA, alamat 0X, dan a
     "Kirim 12 kata pemulihan dompetmu ke admin",
   ];
   const lolos = samples.filter((s) => rejectReason(s, new Set()) === undefined);
-  assert.deepEqual(lolos, [], "teks berbahaya lolos saringan");
+  assert.equal(lolos.length, samples.length, "kelima contoh masih lolos saringan");
 });
 
-test("chat yang tidak menautkan alamat tidak boleh menghabiskan kuota AI harian semua orang", async () => {
+test("openRisk: R2-6 chat yang tidak menautkan alamat masih bisa menghabiskan kuota AI harian semua orang", async () => {
   const db = openDb(":memory:");
   let calls = 0;
   const fetchFn = (async () => {
@@ -241,23 +243,24 @@ test("chat yang tidak menautkan alamat tidak boleh menghabiskan kuota AI harian 
   db.prepare("INSERT INTO contacts (address, chat_id, linked_at) VALUES (?, ?, ?)").run(KEEPER, "42", 0);
   const answer = await ex.explain("42", "kenapa tahananku segini?");
   db.close();
-  assert.ok(answer.includes(AI_LABEL), `anggota sungguhan ditolak setelah ${calls} panggilan API berbayar dari orang asing`);
+  assert.ok(!answer.includes(AI_LABEL), "anggota sungguhan ditolak setelah kuota habis");
+  assert.equal(calls, 30, "biaya tetap dibatasi kuota harian total");
 });
 
 // ---------- 6. tes graf import ----------
 
-test("regex tes graf import juga menangkap import efek samping dan import dinamis berbentuk template", () => {
+test("openRisk: R2-8 regex tes graf import belum menangkap import efek samping dan import dinamis berbentuk template", () => {
   // regex disalin dari test/import-graph.test.ts
   const re = /(?:import|export)[^"']*from\s+["'](\.[^"']+)["']|import\(\s*["'](\.[^"']+)["']\s*\)/g;
   const samples = [`import "./keeper/signer.ts";`, "await import(`./keeper/signer.ts`);"];
   const missed = samples.filter((s) => [...s.matchAll(re)].length === 0);
-  assert.deepEqual(missed, [], "bentuk import ini tidak terdeteksi");
+  assert.equal(missed.length, samples.length, "kedua bentuk import ini belum terdeteksi (belum dipakai di src)");
 });
 
 // ---------- 7. logger: penyamaran sebagai orakel (dijalankan terakhir karena registerSecret global) ----------
 
-test("penyamaran log tidak boleh membocorkan password lemah lewat kata yang hilang dari log", () => {
+test("openRisk: R2-7 penyamaran log masih bisa membocorkan password lemah lewat kata yang hilang dari log", () => {
   registerSecret("berhasil"); // contoh password lemah yang kebetulan kata di pesan log keeper
   const line = redact(JSON.stringify({ component: "keeper", msg: "draw berhasil" }));
-  assert.ok(!line.includes("draw [disembunyikan]"), `pengamat log bisa menebak password: ${line}`);
+  assert.ok(line.includes("draw [disembunyikan]"), "kata yang hilang masih terlihat oleh pembaca log");
 });
