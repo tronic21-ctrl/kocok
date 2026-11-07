@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contoh layar: Buka amplop (revisi Arah B)</title>
+<style>
+  :root {
+    --laut: #0b3d5c;
+    --koral: #ff6b4a;
+    --teks: #111827;
+    --teks-lembut: #4b5563;
+    --garis: #e5e7eb;
+    --latar: #ffffff;
+    --hijau: #15803d;
+    --perhatian: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #d1d5db;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--teks);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .keterangan { text-align: center; padding: 12px; color: #374151; font-size: 15px; }
+  .hp {
+    max-width: 400px;
+    margin: 0 auto 32px;
+    min-height: 800px;
+    background: var(--latar);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  /* bilah atas seperti aplikasi chat: kembali, nama grup, keterangan */
+  .bilah { background: var(--laut); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .kembali { font-size: 26px; line-height: 1; color: #fff; text-decoration: none; padding: 4px 6px; }
+  .bilah h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  .bilah p { margin: 0; font-size: 15px; opacity: 0.85; }
+
+  .isi { padding: 24px 20px 28px; }
+  .sisa { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.2; }
+  .batas { margin: 6px 0 24px; color: var(--teks-lembut); font-size: 17px; }
+
+  button.utama {
+    width: 100%;
+    min-height: 64px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--koral);
+    color: var(--teks);
+    font: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.utama:active { filter: brightness(0.95); }
+  .penjelasan { margin: 14px 0 12px; font-size: 17px; }
+  .peringatan { margin: 0 0 28px; font-size: 15px; color: var(--teks-lembut); }
+  .peringatan b { color: var(--teks); }
+
+  h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; }
+  .sub { margin: 0 0 8px; font-size: 15px; color: var(--teks-lembut); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--garis); }
+  li:last-child { border-bottom: 0; }
+  .inisial {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--garis); color: var(--teks-lembut);
+    display: grid; place-items: center; font-weight: 700; font-size: 17px; flex-shrink: 0;
+  }
+  .nama { flex: 1; min-width: 0; }
+  .nama b { display: block; font-weight: 600; }
+  .nama small { display: block; font-size: 14px; color: var(--teks-lembut); font-family: ui-monospace, monospace; }
+  .kamu .nama b { font-weight: 800; }
+  .kamu .inisial { background: var(--teks); color: #fff; }
+  .status { font-size: 16px; text-align: right; white-space: nowrap; }
+  .sudah { color: var(--hijau); font-weight: 600; }
+  .belum { color: var(--perhatian); font-weight: 700; }
+  .belum::before { content: "! "; }
+  .giliran { color: var(--teks); }
+</style>
+</head>
+<body>
+<p class="keterangan">Contoh layar "Buka amplop", revisi Arah B. Nama adalah nama panggilan yang disimpan di HP ini.</p>
+<main class="hp">
+  <header class="bilah">
+    <a class="kembali" href="#" aria-label="Kembali">&#8592;</a>
+    <div>
+      <h1>Arisan Ibu Langgur</h1>
+      <p>Grup 12, putaran 2 dari 5</p>
+    </div>
+  </header>
+
+  <section class="isi">
+    <p class="sisa">5 jam 20 menit lagi</p>
+    <p class="batas">Batas buka amplop: Sabtu, 14 November, pukul 14.00 WIT</p>
+
+    <button class="utama">Buka amplop</button>
+    <p class="penjelasan">Amplopmu sudah siap di HP ini. Tekan sekali, lalu setujui di dompet. Kalau tidak dibuka sebelum batas, kamu tidak ikut undian putaran ini.</p>
+    <p class="peringatan"><b>Penting:</b> jangan pernah menandatangani "Amplop Kocok" di situs lain.</p>
+
+    <h2>3 dari 4 sudah buka</h2>
+    <p class="sub">Mama Ani sudah dapat giliran, jadi tidak ikut undian putaran ini.</p>
+    <ul>
+      <li class="kamu">
+        <span class="inisial">K</span>
+        <span class="nama"><b>Kamu</b><small>0x7c2e...41af</small></span>
+        <span class="status belum">Belum buka</span>
+      </li>
+      <li>
+        <span class="inisial">MI</span>
+        <span class="nama"><b>Mama Ina</b><small>0x3a1f...09c2</small></span>
+        <span class="status sudah">Sudah buka</span>
+      </li>
+      <li>
+        <span class="inisial">KY</span>
+        <span class="nama"><b>Kak Yuli</b><small>0x91bd...7e30</small></span>
+        <span class="status sudah">Sudah buka</span>
+      </li>
+      <li>
+        <span class="inisial">IM</span>
+        <span class="nama"><b>Ibu Mery</b><small>0x5d04...c8a1</small></span>
+        <span class="status sudah">Sudah buka</span>
+      </li>
+      <li>
+        <span class="inisial">MA</span>
+        <span class="nama"><b>Mama Ani</b><small>0xe6a9...2b5d</small></span>
+        <span class="status giliran">Sudah dapat giliran</span>
+      </li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
