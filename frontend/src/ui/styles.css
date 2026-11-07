@@ -1,0 +1,111 @@
+/* Gaya Kocok: satu jenis huruf, bilah atas biru laut, satu tombol utama koral per layar, daftar dengan garis tipis.
+   Warna hanya untuk status dan tombol utama. Status tidak pernah dibedakan lewat warna saja. */
+:root {
+  --laut: #0b3d5c;
+  --koral: #ff6b4a;
+  --teks: #111827;
+  --teks-lembut: #4b5563;
+  --garis: #e5e7eb;
+  --latar: #ffffff;
+  --latar-abu: #f3f4f6;
+  --hijau: #15803d;
+  --perhatian: #b45309;
+  --merah: #b91c1c;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--latar); }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--teks);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+#root { max-width: 480px; margin: 0 auto; min-height: 100vh; }
+
+/* bilah atas */
+.bilah { background: var(--laut); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 2; }
+.bilah a.kembali { font-size: 26px; line-height: 1; color: #fff; text-decoration: none; padding: 4px 6px; }
+.bilah h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.bilah p { margin: 0; font-size: 15px; opacity: 0.85; }
+.merek { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; opacity: 0.9; }
+
+.isi { padding: 24px 20px 40px; }
+.isi > section + section { margin-top: 28px; }
+
+/* hitung mundur */
+.sisa { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.2; }
+.batas { margin: 6px 0 24px; color: var(--teks-lembut); font-size: 17px; }
+
+/* tombol */
+button { font: inherit; }
+button.utama {
+  width: 100%; min-height: 64px; border: 0; border-radius: 14px; background: var(--koral); color: var(--teks);
+  font-size: 22px; font-weight: 700; cursor: pointer; padding: 10px 16px;
+}
+button.utama:disabled { opacity: 0.5; cursor: default; }
+button.utama:active:not(:disabled) { filter: brightness(0.95); }
+button.kedua {
+  width: 100%; min-height: 56px; border: 1px solid var(--laut); border-radius: 14px; background: var(--latar); color: var(--laut);
+  font-size: 18px; font-weight: 600; cursor: pointer; padding: 8px 16px;
+}
+button.tautan { background: none; border: 0; color: var(--laut); font-weight: 600; text-decoration: underline; cursor: pointer; padding: 8px 0; min-height: 44px; }
+a { color: var(--laut); font-weight: 600; }
+
+.petunjuk { margin: 0 0 10px; font-size: 17px; color: var(--teks-lembut); }
+.akibat { margin: 12px 0 0; font-size: 17px; font-weight: 700; }
+.catatan { margin: 12px 0 0; font-size: 15px; color: var(--teks-lembut); }
+.catatan b { color: var(--teks); }
+
+/* daftar */
+h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; }
+.sub { margin: 0 0 8px; font-size: 15px; color: var(--teks-lembut); }
+ul.daftar { list-style: none; margin: 0; padding: 0; }
+ul.daftar li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--garis); }
+ul.daftar li:last-child { border-bottom: 0; }
+ul.daftar li.bisa-ditekan { cursor: pointer; }
+.inisial {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--garis); color: var(--teks-lembut);
+  display: grid; place-items: center; font-weight: 700; font-size: 16px; flex-shrink: 0;
+}
+.kamu .inisial { background: var(--teks); color: #fff; }
+.nama { flex: 1; min-width: 0; }
+.nama b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.kamu .nama b { font-weight: 800; }
+.nama small { display: block; font-size: 14px; color: var(--teks-lembut); font-family: ui-monospace, monospace; }
+.kanan { text-align: right; white-space: nowrap; font-size: 16px; }
+
+/* status: warna hanya pelengkap, teks selalu ada */
+.status-baik { color: var(--hijau); font-weight: 600; }
+.status-perhatian { color: var(--perhatian); font-weight: 700; }
+.status-biasa { color: var(--teks); }
+
+/* pesan */
+.pesan { padding: 12px 14px; border-radius: 12px; background: var(--latar-abu); margin: 16px 0 0; font-size: 16px; }
+.pesan.gagal { border-left: 4px solid var(--merah); }
+.pesan.peringatan { border-left: 4px solid var(--perhatian); }
+.pesan.berhasil { border-left: 4px solid var(--hijau); }
+.pesan p { margin: 0; }
+.pesan p + p { margin-top: 6px; }
+
+/* form */
+label.isian { display: block; margin: 0 0 18px; }
+label.isian > span { display: block; font-weight: 600; margin-bottom: 6px; }
+label.isian small { display: block; color: var(--teks-lembut); font-size: 15px; margin-top: 4px; }
+input[type="text"], input[type="number"], textarea {
+  width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 1px solid #9ca3af; border-radius: 12px; background: #fff; color: var(--teks);
+}
+textarea { min-height: 150px; font-family: ui-monospace, monospace; font-size: 15px; }
+.pilihan { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pilihan button { border: 1px solid #9ca3af; background: #fff; border-radius: 999px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+.pilihan button[aria-pressed="true"] { border-color: var(--laut); background: var(--laut); color: #fff; }
+details { margin: 8px 0 18px; }
+details summary { cursor: pointer; font-weight: 600; color: var(--laut); min-height: 44px; display: flex; align-items: center; }
+
+.baris-cari { display: flex; gap: 8px; }
+.baris-cari input { flex: 1; }
+.baris-cari button { width: auto; min-width: 110px; }
+.progres { font-size: 15px; color: var(--teks-lembut); margin: 6px 0; }
+.nilai { font-weight: 700; }
+.kecil { font-size: 15px; color: var(--teks-lembut); }

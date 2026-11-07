@@ -1,0 +1,189 @@
+// Keadaan bersama: client baca, dompet yang tersambung, penyimpanan perangkat, dan penjalan aksi.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Address, EIP1193Provider, PublicClient, WalletClient } from "viem";
+import { DompetTidakStabil, GalatAksi, type Konteks, type StatusLangkah } from "../chain/aksi.ts";
+import { buatClient } from "../chain/baca.ts";
+import { cariDompet, jaringanDompet, pindahJaringan, sambung, type InfoDompet } from "../chain/wallet.ts";
+import { JARINGAN, type Jaringan } from "../config.ts";
+import type { Penyimpanan } from "../logika/amplop.ts";
+import { terjemahkanGalat } from "../logika/galat.ts";
+
+/** localStorage kalau tersedia, kalau tidak (mode privat, dilarang browser) cukup di memori. */
+function buatPenyimpanan(): Penyimpanan {
+  const cadangan = new Map<string, string>();
+  return {
+    getItem(k) {
+      try {
+        return window.localStorage.getItem(k);
+      } catch {
+        return cadangan.get(k) ?? null;
+      }
+    },
+    setItem(k, v) {
+      try {
+        window.localStorage.setItem(k, v);
+      } catch {
+        cadangan.set(k, v);
+      }
+    },
+  };
+}
+
+export interface Dompet {
+  info: InfoDompet;
+  akun: Address;
+  wallet: WalletClient;
+  chainId: number;
+}
+
+interface NilaiApp {
+  j: Jaringan;
+  pub: PublicClient;
+  simpan: Penyimpanan;
+  dompet: Dompet | undefined;
+  pilihanDompet: InfoDompet[] | undefined;
+  pesanDompet: string | undefined;
+  sambungDompet: () => Promise<Dompet | undefined>;
+  pilihDompet: (info: InfoDompet | undefined) => void;
+  putus: () => void;
+}
+
+const AppKonteks = createContext<NilaiApp | undefined>(undefined);
+
+export function useApp(): NilaiApp {
+  const v = useContext(AppKonteks);
+  if (!v) throw new Error("useApp di luar AppProvider");
+  return v;
+}
+
+const KUNCI_DOMPET = "kocok:dompet-terakhir";
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const j = JARINGAN;
+  const pub = useMemo(() => buatClient(j), [j]);
+  const simpan = useMemo(buatPenyimpanan, []);
+  const [dompet, setDompet] = useState<Dompet | undefined>();
+  const [pilihanDompet, setPilihan] = useState<InfoDompet[] | undefined>();
+  const [pesanDompet, setPesan] = useState<string | undefined>();
+  const tungguPilihan = useRef<((info: InfoDompet | undefined) => void) | undefined>(undefined);
+
+  const pakai = useCallback(
+    async (info: InfoDompet): Promise<Dompet> => {
+      const { akun, wallet } = await sambung(info.provider, j);
+      const chainId = await jaringanDompet(info.provider);
+      const d = { info, akun, wallet, chainId };
+      setDompet(d);
+      simpan.setItem(KUNCI_DOMPET, info.id);
+      return d;
+    },
+    [j, simpan],
+  );
+
+  const sambungDompet = useCallback(async () => {
+    setPesan(undefined);
+    const daftar = await cariDompet();
+    if (daftar.length === 0) {
+      setPesan("Dompet tidak ditemukan. Buka halaman ini dari aplikasi dompet di HP (misalnya MetaMask atau OKX), atau pasang Rabby di browser laptop.");
+      return undefined;
+    }
+    let info: InfoDompet | undefined = daftar[0];
+    if (daftar.length > 1) {
+      setPilihan(daftar);
+      info = await new Promise<InfoDompet | undefined>((resolve) => (tungguPilihan.current = resolve));
+      setPilihan(undefined);
+    }
+    if (!info) return undefined;
+    try {
+      return await pakai(info);
+    } catch (err) {
+      setPesan(terjemahkanGalat(err));
+      return undefined;
+    }
+  }, [pakai]);
+
+  const pilihDompet = useCallback((info: InfoDompet | undefined) => tungguPilihan.current?.(info), []);
+  const putus = useCallback(() => setDompet(undefined), []);
+
+  // sambung ulang diam-diam kalau dompet yang sama sudah pernah diizinkan (eth_accounts tidak memunculkan jendela)
+  useEffect(() => {
+    const terakhir = simpan.getItem(KUNCI_DOMPET);
+    if (!terakhir) return;
+    void cariDompet().then(async (daftar) => {
+      const info = daftar.find((d) => d.id === terakhir);
+      if (!info) return;
+      const akun = (await info.provider.request({ method: "eth_accounts" })) as string[];
+      if (akun.length > 0) await pakai(info).catch(() => undefined);
+    });
+  }, [pakai, simpan]);
+
+  // ikuti perubahan akun dan jaringan di dompet
+  useEffect(() => {
+    const p = dompet?.info.provider as (EIP1193Provider & { removeListener?: (e: string, f: () => void) => void }) | undefined;
+    if (!p?.on) return;
+    const muatUlang = () => void pakai(dompet!.info).catch(() => setDompet(undefined));
+    p.on("accountsChanged", muatUlang);
+    p.on("chainChanged", muatUlang);
+    return () => {
+      p.removeListener?.("accountsChanged", muatUlang);
+      p.removeListener?.("chainChanged", muatUlang);
+    };
+  }, [dompet, pakai]);
+
+  const nilai = { j, pub, simpan, dompet, pilihanDompet, pesanDompet, sambungDompet, pilihDompet, putus };
+  return <AppKonteks.Provider value={nilai}>{children}</AppKonteks.Provider>;
+}
+
+export interface Penjalan {
+  status: StatusLangkah | undefined;
+  galat: string | undefined;
+  sibuk: boolean;
+  tidakStabil: boolean;
+  jalankan: (fn: (ctx: Konteks) => Promise<unknown>) => Promise<boolean>;
+  reset: () => void;
+}
+
+/** Menjalankan aksi: sambung dompet dulu kalau belum, pindah jaringan kalau salah, lalu melaporkan langkah. */
+export function usePenjalan(): Penjalan {
+  const app = useApp();
+  const [status, setStatus] = useState<StatusLangkah | undefined>();
+  const [galat, setGalat] = useState<string | undefined>();
+  const [sibuk, setSibuk] = useState(false);
+  const [tidakStabil, setTidakStabil] = useState(false);
+
+  const jalankan = useCallback(
+    async (fn: (ctx: Konteks) => Promise<unknown>) => {
+      setGalat(undefined);
+      setStatus(undefined);
+      setTidakStabil(false);
+      setSibuk(true);
+      try {
+        let d = app.dompet ?? (await app.sambungDompet());
+        if (!d) return false;
+        if (d.chainId !== app.j.chainId) {
+          await pindahJaringan(d.info.provider, app.j);
+          const chainBaru = await jaringanDompet(d.info.provider);
+          if (chainBaru !== app.j.chainId) throw new GalatAksi(`Pindahkan dompet ke ${app.j.label} dulu.`);
+          const baru = await sambung(d.info.provider, app.j);
+          d = { ...d, ...baru, chainId: chainBaru };
+        }
+        await fn({ pub: app.pub, wallet: d.wallet, akun: d.akun, j: app.j, simpan: app.simpan, lapor: setStatus });
+        return true;
+      } catch (err) {
+        if (err instanceof DompetTidakStabil) setTidakStabil(true);
+        setGalat(err instanceof GalatAksi ? err.message : terjemahkanGalat(err));
+        return false;
+      } finally {
+        setSibuk(false);
+      }
+    },
+    [app],
+  );
+
+  const reset = useCallback(() => {
+    setStatus(undefined);
+    setGalat(undefined);
+    setTidakStabil(false);
+  }, []);
+
+  return { status, galat, sibuk, tidakStabil, jalankan, reset };
+}

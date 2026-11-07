@@ -1,0 +1,147 @@
+// Komponen bersama dengan gaya yang sama di semua layar.
+import { useState, type ReactNode } from "react";
+import type { Address } from "viem";
+import type { StatusLangkah } from "../chain/aksi.ts";
+import type { Aksi } from "../logika/aturan.ts";
+import { singkatAlamat } from "../logika/format.ts";
+import { namaPanggilan, simpanNama } from "../logika/nama.ts";
+import type { StatusAnggota } from "../logika/tampilan.ts";
+import { useApp, type Penjalan } from "./konteks.tsx";
+
+export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: string; kembali?: boolean; merek?: boolean }) {
+  return (
+    <header className="bilah">
+      {kembali && (
+        <a className="kembali" href="#/" aria-label="Kembali ke beranda">
+          &#8592;
+        </a>
+      )}
+      <div>
+        {merek && <div className="merek">Kocok</div>}
+        <h1>{judul}</h1>
+        {sub && <p>{sub}</p>}
+      </div>
+    </header>
+  );
+}
+
+/** Satu tombol utama dengan petunjuk singkat di atas dan akibat tegas di bawah. */
+export function BlokAksi({ aksi, penjalan, onTekan }: { aksi: Aksi; penjalan: Penjalan; onTekan: () => void }) {
+  return (
+    <div>
+      <p className="petunjuk">{aksi.petunjuk}</p>
+      <button className={aksi.utama ? "utama" : "kedua"} disabled={penjalan.sibuk} onClick={onTekan}>
+        {penjalan.sibuk ? "Menunggu..." : aksi.label}
+      </button>
+      <p className="akibat">{aksi.akibat}</p>
+    </div>
+  );
+}
+
+const TEKS_KEADAAN: Record<StatusLangkah["keadaan"], string> = {
+  "menunggu-dompet": "Menunggu persetujuan di dompet",
+  terkirim: "Terkirim, menunggu blok",
+  berhasil: "Berhasil",
+  gagal: "Gagal",
+};
+
+/** Keadaan transaksi. "Langkah x dari y" hanya tampil kalau langkahnya lebih dari satu. */
+export function StatusTransaksi({ penjalan, onLanjutTidakStabil }: { penjalan: Penjalan; onLanjutTidakStabil?: () => void }) {
+  const { status, galat, tidakStabil, reset } = penjalan;
+  if (!status && !galat) return null;
+  const kelas = galat ? "gagal" : status?.keadaan === "berhasil" ? "berhasil" : "";
+  return (
+    <div className={`pesan ${kelas}`} role="status" aria-live="polite">
+      {status && (
+        <p>
+          {status.total > 1 && <b>Langkah {status.langkah} dari {status.total}: </b>}
+          {status.judul}. {galat ? "" : <>{status.keadaan === "gagal" ? "! " : ""}{TEKS_KEADAAN[status.keadaan]}.</>}
+        </p>
+      )}
+      {status?.tautan && (
+        <p>
+          <a href={status.tautan} target="_blank" rel="noreferrer">
+            Lihat transaksi di explorer
+          </a>
+        </p>
+      )}
+      {galat && <p><b>! {galat}</b></p>}
+      {tidakStabil && onLanjutTidakStabil && (
+        <>
+          <p>Kalau lanjut, jangan hapus data browser di HP ini sampai amplop putaran ini dibuka.</p>
+          <p>
+            <button className="tautan" onClick={onLanjutTidakStabil}>Lanjut, buka amplop hanya dari HP ini</button>{" "}
+            <button className="tautan" onClick={reset}>Batal</button>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function PilihDompet() {
+  const { pilihanDompet, pilihDompet, pesanDompet } = useApp();
+  if (!pilihanDompet) return pesanDompet ? <div className="pesan peringatan"><p>! {pesanDompet}</p></div> : null;
+  return (
+    <div className="pesan">
+      <p><b>Pilih dompet</b></p>
+      <ul className="daftar">
+        {pilihanDompet.map((d) => (
+          <li key={d.id} className="bisa-ditekan" onClick={() => pilihDompet(d)}>
+            {d.ikon ? <img src={d.ikon} alt="" width={36} height={36} /> : <span className="inisial">D</span>}
+            <span className="nama"><b>{d.nama}</b></span>
+          </li>
+        ))}
+      </ul>
+      <button className="tautan" onClick={() => pilihDompet(undefined)}>Batal</button>
+    </div>
+  );
+}
+
+function inisial(nama: string): string {
+  return nama.split(/\s+/).map((k) => k[0]).join("").slice(0, 2).toUpperCase();
+}
+
+/** Satu baris anggota: nama panggilan (hanya di HP ini) atau alamat singkat, alamat selalu tampil kecil. */
+export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address; kamu: boolean; status?: StatusAnggota; kanan?: ReactNode }) {
+  const { simpan, j } = useApp();
+  const [ubah, setUbah] = useState(false);
+  const [teks, setTeks] = useState("");
+  const [kembar, setKembar] = useState<Address[]>([]);
+  const nama = kamu ? "Kamu" : namaPanggilan(simpan, j.chainId, alamat);
+
+  const simpanNamaIni = () => {
+    setKembar(simpanNama(simpan, j.chainId, alamat, teks));
+    setUbah(false);
+  };
+
+  return (
+    <li className={kamu ? "kamu" : undefined}>
+      <span className="inisial">{nama ? inisial(nama) : "?"}</span>
+      <span className="nama">
+        {ubah ? (
+          <span className="baris-cari">
+            <input type="text" value={teks} maxLength={30} autoFocus onChange={(e) => setTeks(e.target.value)} aria-label="Nama panggilan" />
+            <button className="kedua" onClick={simpanNamaIni}>Simpan</button>
+          </span>
+        ) : (
+          <b>{nama ?? singkatAlamat(alamat)}</b>
+        )}
+        <small>
+          {singkatAlamat(alamat)}
+          {!kamu && !ubah && (
+            <>
+              {" "}
+              <button className="tautan" style={{ minHeight: 0, padding: 0, fontSize: 14 }} onClick={() => { setTeks(nama ?? ""); setUbah(true); }}>
+                {nama ? "ubah nama" : "beri nama"}
+              </button>
+            </>
+          )}
+        </small>
+        {kembar.length > 0 && <small className="status-perhatian">! Nama ini juga dipakai untuk {kembar.map(singkatAlamat).join(", ")}</small>}
+      </span>
+      {status && <span className={`kanan status-${status.jenis}`}>{status.teks}</span>}
+      {kanan && <span className="kanan">{kanan}</span>}
+    </li>
+  );
+}
