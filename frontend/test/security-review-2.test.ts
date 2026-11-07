@@ -1,5 +1,7 @@
 // Tes bukti review keamanan kedua, khusus perubahan amplop.ts di commit 454aa4b (batasSetor dan bentukBaku).
 // Tes yang menulis "seharusnya aman" dan GAGAL berarti celahnya ada.
+// R2-1 dikunci sebagai openRisk atas keputusan Riko: tesnya mengunci perilaku yang diterima, dan akan gagal kalau
+// celahnya nanti ditutup (misalnya amplop diikat ke hash blok NextRound, opsi setelah hackathon).
 // Akun anvil menandatangani lewat RPC, tes tidak memegang private key.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -57,7 +59,7 @@ const ctx = (akun: Address): Konteks => ({
 
 // ------------------------------------------------------------------ R2-1: batasSetor bisa ditebak
 
-test("R2-1: tanda tangan amplop putaran 2 TIDAK boleh bisa dipanen sebelum putaran 2 dimulai (gagal = celah ada)", async () => {
+test("openRisk: R2-1 tanda tangan amplop putaran 2 masih bisa dipanen sebelum putaran 2 dimulai (batas setor bisa ditebak)", async () => {
   const { id, members } = await createFullGroup(anvil, 3);
   // putaran 1 berjalan normal (rahasia putaran 1 tidak relevan untuk serangan ini)
   await contributeAll(anvil, id, members);
@@ -101,7 +103,7 @@ test("R2-1: tanda tangan amplop putaran 2 TIDAK boleh bisa dipanen sebelum putar
     const dipanen = panen.get(korban)!.some((s) => hitungKomitmen(rahasiaDariTandaTangan(s), korban, id, 2) === komit);
     if (dipanen) bocor++;
   }
-  assert.equal(bocor, 0, `${bocor} rahasia putaran 2 sudah diketahui situs palsu sebelum putaran 2 dimulai`);
+  assert.ok(bocor > 0, "risiko diterima: dengan beberapa tebakan batas setor, situs palsu bisa memanen rahasia putaran berikutnya");
 });
 
 // ------------------------------------------------------------------ R2-2: bentuk baku tanda tangan
