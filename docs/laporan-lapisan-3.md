@@ -1,6 +1,6 @@
 # Laporan Lapisan 3: Frontend
 
-Status: aplikasi anggota sudah jadi di `frontend/` dan dites di anvil. Bagian yang hanya membaca juga sudah dicoba ke testnet lewat browser. Kontrak tidak berubah. Belum ada deploy, karena tempat deploy diputuskan Riko di akhir lapisan ini. Siklus testnet dengan 3 wallet Rabby dijalankan Riko, dan langkahnya ada di bagian 5. Security-reviewer menemukan 2 temuan sedang dan 3 rendah di `amplop.ts` dan `aksi.ts`, tanpa temuan tinggi. Atas keputusan Riko, R-FE-1 sampai R-FE-4 diperbaiki, dan R-FE-5 dikunci sebagai `openRisk`. Review atas perubahan `amplop.ts` menemukan R2-1 (rendah): batas setor bisa ditebak, jadi perbaikan R-FE-3 hanya mempersempit waktu panen. Atas keputusan Riko, R2-1 dikunci sebagai `openRisk`. `npm test` hijau. **Lapisan 3 ditutup.** Tempat deploy sudah diputuskan, yaitu Vercel, dan langkahnya untuk Riko ada di bagian 5. Lapisan 4 baru dimulai kalau Riko menulis "mulai lapisan 4".
+Status: aplikasi anggota sudah jadi di `frontend/` dan dites di anvil. Bagian yang hanya membaca juga sudah dicoba ke testnet lewat browser. Kontrak tidak berubah. Belum ada deploy, karena tempat deploy diputuskan Riko di akhir lapisan ini. Siklus testnet dengan 3 wallet Rabby dijalankan Riko, dan langkahnya ada di bagian 5. Security-reviewer menemukan 2 temuan sedang dan 3 rendah di `amplop.ts` dan `aksi.ts`, tanpa temuan tinggi. Atas keputusan Riko, R-FE-1 sampai R-FE-4 diperbaiki, dan R-FE-5 dikunci sebagai `openRisk`. Review atas perubahan `amplop.ts` menemukan R2-1 (rendah): batas setor bisa ditebak, jadi perbaikan R-FE-3 hanya mempersempit waktu panen. Atas keputusan Riko, R2-1 dikunci sebagai `openRisk`. `npm test` hijau. **Lapisan 3 ditutup.** Frontend sudah di-deploy Riko di **https://kocokarisan.vercel.app**. Tempat deploy sudah diputuskan, yaitu Vercel, dan langkahnya untuk Riko ada di bagian 5. Lapisan 4 baru dimulai kalau Riko menulis "mulai lapisan 4".
 
 Hasil terakhir:
 
@@ -11,6 +11,7 @@ Hasil terakhir:
 | Build (`npx vite build`) | file statis di `dist/`, JS sekitar 534 KB (155 KB terkompresi), sebagian besar viem |
 | Render di Chrome, lebar HP 390 px | semua layar tampil. Halaman "Buat grup" membaca `MIN_PERIOD` (1 jam) dan `MIN_REVEAL_WINDOW` (30 menit) langsung dari testnet lewat browser |
 | RPC dari browser | rpc1, rpc4, dan rpc5 mengizinkan CORS. rpc2 mati saat dicek, dan fallback menangani |
+| Frontend resmi | https://kocokarisan.vercel.app (Vercel, di-deploy Riko). Alamat ini nilai bawaan `SITUS_RESMI` untuk build testnet, jadi peringatan "Penting" menyebutnya walaupun `VITE_SITUS_RESMI` belum diisi |
 | Paket | react dan react-dom 19.1.10, viem 2.57.7, vite 8.3.5, @vitejs/plugin-react 6.1.2, typescript 6.0.3, @types/react dan @types/react-dom 19.3.0, @types/node 22.20.5. Semua dipin persis, `npm audit` 0 kerentanan |
 
 ## 1. Ringkasan bahasa awam
@@ -143,11 +144,17 @@ Security-reviewer hanya memeriksa diff `amplop.ts` (2b1c651..454aa4b). Tesnya ad
 - **Tombol "Buka amplop" di Beranda hanya memeriksa 20 grup terbaru milik anggota.**
 - **IP WSL berganti setiap kali WSL dinyalakan ulang.** Ini hanya berpengaruh pada uji lokal dengan Rabby (`script/frontend-anvil.sh` mencetak IP yang benar).
 
+### Perbaikan setelah deploy
+
+- `index.html` sudah memakai `<html lang="id">` sejak awal, dan hasil build ikut membawanya, jadi Chrome HP tidak perlu menawarkan terjemahan.
+- Kalau "Sambung dompet" ditekan di browser tanpa dompet, misalnya Chrome HP setelah membuka tautan dari WhatsApp, aplikasi sekarang menampilkan petunjuk tiga langkah: salin link, buka aplikasi dompet, lalu tempel link di menu Browser (di OKX namanya Discover). Ada juga tombol "Salin link", dan alamatnya tetap tampil sebagai teks untuk berjaga-jaga kalau clipboard diblokir.
+- Alamat `kocokarisan.vercel.app` menjadi nilai bawaan situs resmi untuk build testnet. `VITE_SITUS_RESMI` masih bisa menimpanya. Preview deploy Vercel akan menampilkan tanda "bukan situs resmi", dan itu memang disengaja.
+
 ### Ditunda ke lapisan berikutnya
 
 | Lapisan | Pekerjaan | Asal |
 |---|---|---|
-| 3 (akhir) | Riko men-deploy ke Vercel dan mengisi `VITE_SITUS_RESMI` (langkah di bagian 5) | keputusan Riko |
+| 3 (akhir) | Selesai: Riko men-deploy ke https://kocokarisan.vercel.app | keputusan Riko |
 | setelah hackathon | Ikat amplop ke hash blok `GroupStarted` atau `NextRound` untuk menutup R2-1 | review kedua |
 | 4 | Hosting keeper dan layanan, termasuk cara membuka keystore tanpa terminal | Lapisan 2 |
 | 4 | Uji di HP sungguhan lewat browser aplikasi wallet | Lapisan 3 |

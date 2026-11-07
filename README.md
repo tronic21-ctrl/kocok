@@ -109,6 +109,7 @@ Alamat resmi testnet, dideploy di blok 9542807 dengan fase setor minimal 1 jam (
 | MockQUSDC | `0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4` |
 | Deployer | `0x3E484f4F1A82a17f1fa3EaBcE5559E1955a8926F` |
 | Keeper (wallet khusus, keystore `kocok-keeper`) | `0x1dF1322324d355F8AeFE588ffB659EcD57b57134` |
+| Frontend resmi (Vercel) | https://kocokarisan.vercel.app |
 
 Bot Telegram testnet: @kocok_arisan_bot
 

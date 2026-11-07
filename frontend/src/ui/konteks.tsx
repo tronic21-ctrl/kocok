@@ -43,6 +43,8 @@ interface NilaiApp {
   dompet: Dompet | undefined;
   pilihanDompet: InfoDompet[] | undefined;
   pesanDompet: string | undefined;
+  /** true kalau browser ini tidak punya dompet sama sekali (misalnya Chrome HP dari tautan WhatsApp). */
+  tanpaDompet: boolean;
   sambungDompet: () => Promise<Dompet | undefined>;
   pilihDompet: (info: InfoDompet | undefined) => void;
   putus: () => void;
@@ -65,6 +67,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [dompet, setDompet] = useState<Dompet | undefined>();
   const [pilihanDompet, setPilihan] = useState<InfoDompet[] | undefined>();
   const [pesanDompet, setPesan] = useState<string | undefined>();
+  const [tanpaDompet, setTanpaDompet] = useState(false);
   const tungguPilihan = useRef<((info: InfoDompet | undefined) => void) | undefined>(undefined);
 
   const pakai = useCallback(
@@ -81,9 +84,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const sambungDompet = useCallback(async () => {
     setPesan(undefined);
+    setTanpaDompet(false);
     const daftar = await cariDompet();
     if (daftar.length === 0) {
-      setPesan("Dompet tidak ditemukan. Buka halaman ini dari aplikasi dompet di HP (misalnya MetaMask atau OKX), atau pasang Rabby di browser laptop.");
+      setTanpaDompet(true);
       return undefined;
     }
     let info: InfoDompet | undefined = daftar[0];
@@ -129,7 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [dompet, pakai]);
 
-  const nilai = { j, pub, simpan, dompet, pilihanDompet, pesanDompet, sambungDompet, pilihDompet, putus };
+  const nilai = { j, pub, simpan, dompet, pilihanDompet, pesanDompet, tanpaDompet, sambungDompet, pilihDompet, putus };
   return <AppKonteks.Provider value={nilai}>{children}</AppKonteks.Provider>;
 }
 

@@ -97,8 +97,34 @@ export function PeringatanAmplop() {
   );
 }
 
+/** Petunjuk untuk browser tanpa dompet, misalnya Chrome HP setelah membuka tautan dari WhatsApp. */
+function BukaDariDompet() {
+  const [disalin, setDisalin] = useState(false);
+  const tautan = location.href;
+  const salin = () => {
+    void navigator.clipboard?.writeText(tautan).then(
+      () => setDisalin(true),
+      () => setDisalin(false),
+    );
+  };
+  return (
+    <div className="pesan peringatan" role="status">
+      <p><b>! Browser ini belum punya dompet.</b> Buka halaman yang sama dari aplikasi dompet di HP-mu:</p>
+      <ul className="daftar">
+        <li><span className="nama">1. Tekan "Salin link" di bawah.</span></li>
+        <li><span className="nama">2. Buka aplikasi dompetmu, misalnya MetaMask atau OKX Wallet.</span></li>
+        <li><span className="nama">3. Masuk ke menu Browser (di OKX namanya Discover), lalu tempel link di kolom alamat.</span></li>
+      </ul>
+      <button className="kedua" onClick={salin}>{disalin ? "Link sudah disalin" : "Salin link"}</button>
+      <p className="kecil" style={{ overflowWrap: "anywhere", marginTop: 8 }}>{tautan}</p>
+      <p className="kecil">Di laptop, pasang ekstensi dompet seperti Rabby, lalu muat ulang halaman ini.</p>
+    </div>
+  );
+}
+
 export function PilihDompet() {
-  const { pilihanDompet, pilihDompet, pesanDompet } = useApp();
+  const { pilihanDompet, pilihDompet, pesanDompet, tanpaDompet } = useApp();
+  if (tanpaDompet) return <BukaDariDompet />;
   if (!pilihanDompet) return pesanDompet ? <div className="pesan peringatan"><p>! {pesanDompet}</p></div> : null;
   return (
     <div className="pesan">
