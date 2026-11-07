@@ -1,0 +1,170 @@
+// Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
+// Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
+import { durasi, qusdc } from "./format.ts";
+import { STATUS, type Anggota, type Grup } from "./tipe.ts";
+
+export const BPS = 10_000;
+export const MAX_FEE_BPS = 200;
+export const MAX_PHASE = 90n * 86_400n;
+export const SEHARI = 86_400n;
+
+export type Fase = "menunggu-anggota" | "setor" | "buka" | "siap-dikocok" | "selesai";
+
+export function faseGrup(g: Grup, sekarang: bigint): Fase {
+  if (g.status === STATUS.Open) return "menunggu-anggota";
+  if (g.status === STATUS.Completed) return "selesai";
+  if (sekarang <= g.contributeDeadline) return "setor";
+  if (sekarang <= g.revealDeadline) return "buka";
+  return "siap-dikocok";
+}
+
+/** Sama persis dengan _findNonRevealers di kontrak: anggota yang menyerahkan amplop putaran ini tapi belum membukanya. */
+export function wouldBeFined(m: Anggota, round: number): boolean {
+  return !m.won && !m.expelled && m.deferredRound === 0 && m.commitRound === round && m.revealedRound !== round;
+}
+
+export type JenisAksi = "gabung" | "keluar" | "setor" | "buka" | "kocok" | "tarik-hadiah" | "tarik-sisa";
+
+export interface Aksi {
+  jenis: JenisAksi;
+  label: string;
+  penjelasan: string;
+  utama: boolean;
+}
+
+/** Aksi yang tersedia untuk orang ini (anggota atau bukan), urut dari yang paling penting. */
+export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bisaGabung = true): Aksi[] {
+  const fase = faseGrup(g, sekarang);
+  const anggota = m?.joined ? m : undefined;
+  const aksi: Aksi[] = [];
+
+  if (fase === "buka" && anggota && wouldBeFined(anggota, g.round)) {
+    aksi.push({
+      jenis: "buka",
+      label: "Buka amplop",
+      penjelasan:
+        g.coverageBps < BPS
+          ? `Kalau tidak dibuka sebelum batas, kamu tidak ikut undian dan didenda ${qusdc(g.contribution)}.`
+          : "Kalau tidak dibuka sebelum batas, kamu tidak ikut undian putaran ini.",
+      utama: true,
+    });
+  }
+  if (fase === "setor" && anggota && !anggota.expelled && anggota.lastPaidRound !== g.round) {
+    aksi.push({
+      jenis: "setor",
+      label: `Setor ${qusdc(g.contribution)}`,
+      penjelasan: anggota.won
+        ? "Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. Kalau tidak setor, diambil dari uangmu yang ditahan."
+        : anggota.deferredRound !== 0
+          ? "Kamu sedang antre. Setor membuat utangmu tidak bertambah."
+          : "Setoran masuk ke pot putaran ini, dan amplopmu ikut undian.",
+      utama: true,
+    });
+  }
+  if (fase === "siap-dikocok") {
+    aksi.push({
+      jenis: "kocok",
+      label: "Kocok sekarang",
+      penjelasan: "Waktu buka amplop sudah habis. Siapa pun boleh menekan tombol ini. Kamu membayar biaya kecil QIE dan menerima fee grup.",
+      utama: aksi.length === 0,
+    });
+  }
+  if (fase === "menunggu-anggota" && !anggota && bisaGabung && g.members.length < g.size) {
+    aksi.push({
+      jenis: "gabung",
+      label: `Gabung dengan jaminan ${qusdc(g.minCollateral)}`,
+      penjelasan: "Jaminan dititipkan ke kontrak, bukan ke ketua. Selama grup belum penuh, kamu bisa keluar dan mengambilnya lagi.",
+      utama: true,
+    });
+  }
+  if (fase === "menunggu-anggota" && anggota) {
+    aksi.push({
+      jenis: "keluar",
+      label: "Keluar dan ambil jaminan",
+      penjelasan: "Bisa selama grup belum penuh. Jaminanmu kembali utuh.",
+      utama: false,
+    });
+  }
+  if (anggota && anggota.won && anggota.claimable > 0n && anggota.deferredRound === 0 && anggota.debt === 0n && fase !== "selesai") {
+    aksi.push({
+      jenis: "tarik-hadiah",
+      label: `Tarik hadiah ${qusdc(anggota.claimable)}`,
+      penjelasan: "Uang giliranmu dipindahkan ke dompetmu. Bagian yang ditahan tetap menjamin setoranmu berikutnya.",
+      utama: aksi.length === 0,
+    });
+  }
+  if (fase === "selesai" && anggota && anggota.collateral + anggota.withheld + anggota.claimable > 0n) {
+    aksi.push({
+      jenis: "tarik-sisa",
+      label: `Tarik semua sisa uang ${qusdc(anggota.collateral + anggota.withheld + anggota.claimable)}`,
+      penjelasan: "Arisan sudah selesai. Jaminan, uang yang ditahan, dan hadiah yang belum ditarik dipindahkan ke dompetmu.",
+      utama: true,
+    });
+  }
+  return aksi;
+}
+
+/** Approve hanya sebesar yang dibutuhkan, tidak pernah tak terbatas. 0 = tidak perlu approve. */
+export function jumlahApprove(allowance: bigint, butuh: bigint): bigint {
+  return allowance >= butuh ? 0n : butuh;
+}
+
+export interface InputGrup {
+  size: number;
+  contribution: bigint;
+  minCollateral: bigint;
+  period: bigint;
+  revealWindow: bigint;
+  feeBps: number;
+  coverageBps: number;
+}
+
+export interface BatasKontrak {
+  minPeriod: bigint;
+  minRevealWindow: bigint;
+  minCoverageBps: number; // untuk ukuran grup yang dipilih
+}
+
+/** Pemeriksaan sama dengan createGroup di kontrak, ditambah peringatan untuk manusia. */
+export function periksaGrup(i: InputGrup, b: BatasKontrak) {
+  const galat: string[] = [];
+  const peringatan: string[] = [];
+  if (!Number.isInteger(i.size) || i.size < 3 || i.size > 20) galat.push("Jumlah anggota harus 3 sampai 20 orang.");
+  if (i.contribution <= 0n) galat.push("Setoran harus lebih dari 0.");
+  if (i.minCollateral < i.contribution) galat.push("Jaminan minimal harus sama dengan atau lebih besar dari setoran.");
+  if (i.period < b.minPeriod) galat.push(`Fase setor paling cepat ${durasi(b.minPeriod)} (batas kontrak).`);
+  if (i.revealWindow < b.minRevealWindow) galat.push(`Fase buka amplop paling cepat ${durasi(b.minRevealWindow)} (batas kontrak).`);
+  if (i.period > MAX_PHASE || i.revealWindow > MAX_PHASE) galat.push("Satu fase paling lama 90 hari.");
+  if (i.feeBps < 0 || i.feeBps > MAX_FEE_BPS) galat.push("Fee paling besar 2%.");
+  if (i.coverageBps > BPS || i.coverageBps < b.minCoverageBps) {
+    galat.push(`Coverage untuk ${i.size} orang harus antara ${b.minCoverageBps / 100}% dan 100%.`);
+  }
+
+  if (i.period < SEHARI) {
+    peringatan.push("Fase setor kurang dari 24 jam. Anggota yang hanya memegang HP sekali sehari bisa terlewat dan uang jaminannya terpakai.");
+  }
+  if (i.revealWindow < SEHARI) {
+    peringatan.push("Fase buka amplop kurang dari 24 jam. Anggota yang terlewat tidak ikut undian putaran itu.");
+  }
+  if (i.coverageBps < BPS) {
+    peringatan.push(
+      `Coverage ${i.coverageBps / 100}%: pemenang awal hanya menjamin ${i.coverageBps / 100}% sisa setorannya. ` +
+        "Kalau ia kabur, anggota lain ikut menanggung kekurangannya sampai grup selesai.",
+    );
+  }
+  const durasiTotal = BigInt(Math.max(i.size, 0)) * (i.period + i.revealWindow);
+  peringatan.push(
+    `Grup ini berjalan sekitar ${durasi(durasiTotal)} (${i.size} putaran), belum termasuk jeda sebelum kocok.` +
+      (durasiTotal > 90n * SEHARI ? " Itu lebih dari 3 bulan. Pastikan semua anggota sanggup setor selama itu." : ""),
+  );
+  return { galat, peringatan, durasiTotal };
+}
+
+export type LangkahSetor = { tandaTangan: number; approve: boolean; total: number };
+
+/** Jumlah persetujuan dompet untuk setor: 2 tanda tangan kalau dompet belum diuji (satu juga dipakai sebagai
+ *  rahasia), 1 kalau sudah, 0 kalau rahasia sudah ada di cache, ditambah approve kalau perlu, ditambah setor. */
+export function langkahSetor(o: { dompetSudahDiuji: boolean; adaCache: boolean; perluApprove: boolean }): LangkahSetor {
+  const tandaTangan = o.adaCache ? 0 : o.dompetSudahDiuji ? 1 : 2;
+  return { tandaTangan, approve: o.perluApprove, total: tandaTangan + (o.perluApprove ? 1 : 0) + 1 };
+}

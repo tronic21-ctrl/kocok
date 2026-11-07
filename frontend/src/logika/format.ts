@@ -1,0 +1,54 @@
+// Format angka dan waktu untuk tampilan. Waktu selalu dari blok (bukan jam HP) dan ditampilkan dalam WIT.
+import { formatUnits, parseUnits } from "viem";
+
+export const DESIMAL = 6; // QUSDC dan MockQUSDC
+
+export function qusdc(jumlah: bigint): string {
+  const [utuh, pecahan = ""] = formatUnits(jumlah, DESIMAL).split(".");
+  const ribuan = BigInt(utuh!).toLocaleString("id-ID");
+  const sen = pecahan.replace(/0+$/, "").slice(0, 2);
+  return `${ribuan}${sen ? "," + sen : ""} QUSDC`;
+}
+
+/** "100" atau "100,5" dari isian pengguna ke satuan terkecil. undefined kalau bukan angka. */
+export function bacaJumlah(teks: string): bigint | undefined {
+  const bersih = teks.trim().replace(/\./g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,6})?$/.test(bersih)) return undefined;
+  return parseUnits(bersih, DESIMAL);
+}
+
+export function wit(detikUnix: bigint | number): string {
+  return (
+    new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jayapura",
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(Number(detikUnix) * 1000)) + " WIT"
+  );
+}
+
+/** "3 hari", "1 hari 4 jam", "45 menit". */
+export function durasi(detik: bigint | number): string {
+  let d = Math.max(0, Math.floor(Number(detik)));
+  const hari = Math.floor(d / 86_400);
+  d -= hari * 86_400;
+  const jam = Math.floor(d / 3_600);
+  d -= jam * 3_600;
+  const menit = Math.floor(d / 60);
+  const bagian = [];
+  if (hari) bagian.push(`${hari} hari`);
+  if (jam) bagian.push(`${jam} jam`);
+  if (!hari && menit) bagian.push(`${menit} menit`);
+  return bagian.length ? bagian.join(" ") : "kurang dari 1 menit";
+}
+
+export function sisaWaktu(batas: bigint, sekarang: bigint): string {
+  return batas > sekarang ? `${durasi(batas - sekarang)} lagi` : "sudah lewat";
+}
+
+export function singkatAlamat(alamat: string): string {
+  return `${alamat.slice(0, 6)}...${alamat.slice(-4)}`;
+}
