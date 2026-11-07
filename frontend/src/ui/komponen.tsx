@@ -5,6 +5,8 @@ import type { StatusLangkah } from "../chain/aksi.ts";
 import type { Aksi } from "../logika/aturan.ts";
 import { singkatAlamat } from "../logika/format.ts";
 import { namaPanggilan, simpanNama } from "../logika/nama.ts";
+import { bukanSitusResmi, pesanPenting } from "../logika/situs.ts";
+import { SITUS_RESMI } from "../config.ts";
 import type { StatusAnggota } from "../logika/tampilan.ts";
 import { useApp, type Penjalan } from "./konteks.tsx";
 
@@ -42,6 +44,7 @@ const TEKS_KEADAAN: Record<StatusLangkah["keadaan"], string> = {
   "menunggu-dompet": "Menunggu persetujuan di dompet",
   terkirim: "Terkirim, menunggu blok",
   berhasil: "Berhasil",
+  dibatalkan: "Dibatalkan",
   gagal: "Gagal",
 };
 
@@ -76,6 +79,21 @@ export function StatusTransaksi({ penjalan, onLanjutTidakStabil }: { penjalan: P
         </>
       )}
     </div>
+  );
+}
+
+/** Peringatan "Penting" di dekat tombol amplop, dengan alamat situs resmi kalau sudah diisi saat build. */
+export function PeringatanAmplop() {
+  const palsu = bukanSitusResmi(SITUS_RESMI, location.host);
+  return (
+    <>
+      {palsu && (
+        <div className="pesan gagal">
+          <p><b>! Ini bukan situs resmi Kocok.</b> Situs resmi: {SITUS_RESMI}. Jangan menandatangani apa pun di sini.</p>
+        </div>
+      )}
+      <p className="catatan"><b>Penting:</b> {pesanPenting(SITUS_RESMI)}</p>
+    </>
   );
 }
 

@@ -1,19 +1,24 @@
 // Rahasia amplop dari tanda tangan dompet (EIP-712), tanpa disimpan di server mana pun.
 //
-// rahasia  = keccak256(tanda tangan EIP-712 atas Amplop{tujuan, grup, putaran, anggota})
+// rahasia  = keccak256(bentuk baku tanda tangan EIP-712 atas Amplop{tujuan, grup, putaran, batasSetor, anggota})
 // komitmen = keccak256(abi.encodePacked(rahasia, anggota, grup, putaran)), sama dengan Kocok.computeCommitment
 //
 // Domain memuat chain ID dan alamat Kocok resmi, jadi rahasia untuk jaringan atau kontrak lain selalu berbeda.
+// batasSetor (contributeDeadline putaran itu) baru diketahui saat putaran dimulai, jadi tanda tangan tidak bisa
+// dipanen jauh hari sebelum putaran (review R-FE-3). Selama fase setor, situs palsu yang meminta tanda tangan yang
+// sama masih bisa mengetahui rahasia: itu harga dari rahasia yang bisa dibuat ulang dari dompet.
 // Rahasia boleh disimpan di perangkat sebagai cache, tapi selalu bisa dibuat ulang dengan tanda tangan yang sama.
-import { encodePacked, keccak256, size, type Address, type Hex } from "viem";
+import { encodePacked, keccak256, parseSignature, serializeSignature, size, toHex, type Address, type Hex } from "viem";
 
-export const TUJUAN_AMPLOP = "Membuat rahasia amplop Kocok. Tidak memindahkan uang.";
+/** Teks peringatan yang ikut ditandatangani. Isinya tetap: kalau berubah, rahasia lama tidak bisa dibuat ulang. */
+export const TUJUAN_AMPLOP = "Siapa pun yang memegang tanda tangan ini tahu isi amplopmu. Tanda tangani hanya di aplikasi Kocok resmi.";
 
 export const TIPE_AMPLOP = {
   Amplop: [
     { name: "tujuan", type: "string" },
     { name: "grup", type: "uint256" },
     { name: "putaran", type: "uint8" },
+    { name: "batasSetor", type: "uint64" },
     { name: "anggota", type: "address" },
   ],
 } as const;
@@ -23,6 +28,8 @@ export interface IdAmplop {
   kocok: Address;
   grup: bigint;
   putaran: number;
+  /** contributeDeadline putaran ini. Wajib: tanpa nilai ini rahasia bisa dipanen sebelum putaran dimulai. */
+  batasSetor: bigint;
   anggota: Address;
 }
 
@@ -32,12 +39,34 @@ export function dataAmplop(id: IdAmplop, tujuan: string = TUJUAN_AMPLOP) {
     domain: { name: "Kocok", version: "1", chainId: id.chainId, verifyingContract: id.kocok },
     types: TIPE_AMPLOP,
     primaryType: "Amplop" as const,
-    message: { tujuan, grup: id.grup, putaran: id.putaran, anggota: id.anggota },
+    message: { tujuan, grup: id.grup, putaran: id.putaran, batasSetor: id.batasSetor, anggota: id.anggota },
   };
 }
 
+const N_SECP256K1 = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+
+/** Bentuk baku tanda tangan 65 byte: v = 27/28 dan s rendah. Dompet yang menulis v = 0/1 atau s tinggi untuk
+ *  tanda tangan yang sama menghasilkan rahasia yang sama (review R-FE-4). Tanda tangan dompet kontrak dibiarkan. */
+export function bentukBaku(tandaTangan: Hex): Hex {
+  if (size(tandaTangan) !== 65) return tandaTangan;
+  let bagian: ReturnType<typeof parseSignature>;
+  try {
+    bagian = parseSignature(tandaTangan);
+  } catch {
+    return tandaTangan; // byte v tidak dikenali: dipakai apa adanya
+  }
+  const { r, s, yParity } = bagian;
+  let sAngka = BigInt(s);
+  let y = yParity;
+  if (sAngka > N_SECP256K1 / 2n) {
+    sAngka = N_SECP256K1 - sAngka;
+    y = y === 0 ? 1 : 0;
+  }
+  return serializeSignature({ r, s: toHex(sAngka, { size: 32 }), yParity: y });
+}
+
 export function rahasiaDariTandaTangan(tandaTangan: Hex): Hex {
-  return keccak256(tandaTangan);
+  return keccak256(bentukBaku(tandaTangan));
 }
 
 export function hitungKomitmen(rahasia: Hex, anggota: Address, grup: bigint, putaran: number): Hex {
@@ -47,7 +76,7 @@ export function hitungKomitmen(rahasia: Hex, anggota: Address, grup: bigint, put
 /** Dompet dianggap stabil kalau dua tanda tangan atas data yang sama persis sama, dan panjangnya 65 byte
  *  (tanda tangan ECDSA biasa). Tanda tangan dompet kontrak pintar panjangnya berbeda dan bisa berubah. */
 export function tandaTanganStabil(pertama: Hex, kedua: Hex): boolean {
-  return pertama.toLowerCase() === kedua.toLowerCase() && size(pertama) === 65;
+  return size(pertama) === 65 && size(kedua) === 65 && bentukBaku(pertama).toLowerCase() === bentukBaku(kedua).toLowerCase();
 }
 
 /** Penyimpanan sederhana (localStorage di browser, Map di tes). */

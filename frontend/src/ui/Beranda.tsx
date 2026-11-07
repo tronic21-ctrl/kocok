@@ -7,7 +7,7 @@ import { bacaAnggota, bacaGrup, pindaiGrupku, waktuBlok } from "../chain/baca.ts
 import { daftarAksi, faseGrup, type Aksi } from "../logika/aturan.ts";
 import { singkatAlamat } from "../logika/format.ts";
 import type { Grup } from "../logika/tipe.ts";
-import { Bilah, BlokAksi, PilihDompet, StatusTransaksi } from "./komponen.tsx";
+import { Bilah, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
 interface RingkasGrup {
@@ -93,7 +93,7 @@ export function Beranda() {
               penjalan={penjalan}
               onTekan={() => void penjalan.jalankan((ctx) => bukaAmplop(ctx, mendesak.grup)).then(() => setMuatUlang((n) => n + 1))}
             />
-            <p className="catatan"><b>Penting:</b> jangan pernah menandatangani "Amplop Kocok" di situs lain.</p>
+            <PeringatanAmplop />
             <StatusTransaksi penjalan={penjalan} />
           </section>
         )}

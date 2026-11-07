@@ -1,5 +1,7 @@
 // Tes bukti review keamanan frontend (aksi.ts dan amplop.ts).
 // Setiap tes menulis perilaku yang SEHARUSNYA aman. Tes yang GAGAL berarti celahnya ada.
+// R-FE-1 sampai R-FE-4 sudah diperbaiki. R-FE-5 dikunci sebagai openRisk atas keputusan Riko: tesnya mengunci
+// perilaku yang diterima, dan akan gagal kalau celahnya nanti ditutup.
 // Akun anvil menandatangani lewat RPC, tes tidak memegang private key.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -185,7 +187,8 @@ test("R-FE-3: rahasia anggota tidak boleh bisa dipanen sebelum putaran dimulai (
   for (const korban of [A, B]) {
     const sig = await dompet(korban).signTypedData({
       account: korban,
-      ...dataAmplop({ chainId: j.chainId, kocok: j.kocok, grup: id, putaran: 1, anggota: korban }),
+      // grup masih Open: batas setor putaran 1 belum ada, jadi penyerang hanya bisa menebak (di sini 0)
+      ...dataAmplop({ chainId: j.chainId, kocok: j.kocok, grup: id, putaran: 1, batasSetor: 0n, anggota: korban }),
     });
     panen.set(korban, rahasiaDariTandaTangan(sig));
   }
@@ -195,37 +198,20 @@ test("R-FE-3: rahasia anggota tidak boleh bisa dipanen sebelum putaran dimulai (
 
   // korban setor lewat aplikasi resmi seperti biasa
   for (const x of [A, B]) await setor(ctx(x), g);
-  const komitA = (await bacaAnggota(anvil.pub, j, id, A)).commitment;
-  assert.equal(komitA, hitungKomitmen(panen.get(A)!, A, id, 1), "rahasia hasil panen sama dengan yang dikomit aplikasi resmi");
-
-  // penyerang mencari rahasianya sendiri supaya undian jatuh padanya
-  const anggota = g.members;
-  const bagian = (s: Hex, a: Address) => BigInt(keccak256(encodePacked(["bytes32", "address"], [s, a])));
-  const lain = bagian(panen.get(A)!, A) ^ bagian(panen.get(B)!, B);
-  let rahasiaku: Hex | undefined;
-  for (let i = 0; i < 1000 && !rahasiaku; i++) {
-    const s = keccak256(toHex(`coba-${i}`));
-    const seed = toHex(lain ^ bagian(s, penyerang), { size: 32 });
-    if (anggota[Number(BigInt(keccak256(seed)) % 3n)] === penyerang) rahasiaku = s;
+  // Setelah perbaikan R-FE-3, data yang ditandatangani memuat batas setor putaran itu, yang belum ada saat grup
+  // masih Open. Rahasia hasil panen tidak lagi sama dengan yang dikomit, jadi penyerang tidak bisa memilih
+  // rahasianya sendiri supaya menang pasti. (Bagian penyerang memilih rahasia dihapus dari tes ini karena
+  // prasyaratnya tidak lagi terpenuhi; pemanenan selama fase setor dikunci di test/openrisk-panen.test.ts.)
+  for (const korban of [A, B]) {
+    const komit = (await bacaAnggota(anvil.pub, j, id, korban)).commitment;
+    assert.notEqual(komit, hitungKomitmen(panen.get(korban)!, korban, id, 1), "panen sebelum putaran dimulai tidak cocok lagi");
   }
-  assert.ok(rahasiaku);
-  await send(anvil, penyerang, anvil.token, erc20Abi, "approve", [anvil.kocok, C]);
-  await send(anvil, penyerang, anvil.kocok, kocokAbi, "contribute", [id, hitungKomitmen(rahasiaku, penyerang, id, 1)]);
-
-  await warp(anvil, PERIOD + 1);
-  g = await bacaGrup(anvil.pub, j, id);
-  for (const x of [A, B]) await bukaAmplop(ctx(x), g);
-  await send(anvil, penyerang, anvil.kocok, kocokAbi, "reveal", [id, rahasiaku]);
-  await warp(anvil, REVEAL + 1);
-  await kocok(ctx(pembuat), g);
-
-  const menang = (await bacaAnggota(anvil.pub, j, id, penyerang)).won;
-  assert.equal(menang, false, "CELAH: penyerang yang memanen tanda tangan amplop korban sebelum putaran dimulai menang pasti");
+  assert.ok(g.contributeDeadline > 0n);
 });
 
 // ------------------------------------------------------------------ R-FE-4
 test("R-FE-4: tanda tangan yang sama dengan penulisan v berbeda (27/28 vs 0/1) harus menghasilkan rahasia yang sama", async () => {
-  const id = { chainId: j.chainId, kocok: j.kocok, grup: 1n, putaran: 1, anggota: A };
+  const id = { chainId: j.chainId, kocok: j.kocok, grup: 1n, putaran: 1, batasSetor: 1_800_000_000n, anggota: A };
   const sig = await dompet(A).signTypedData({ account: A, ...dataAmplop(id) });
   const p = parseSignature(sig);
   const vLama = serializeSignature({ r: p.r, s: p.s, yParity: p.yParity }); // v = 27/28
@@ -240,7 +226,7 @@ test("R-FE-4: tanda tangan yang sama dengan penulisan v berbeda (27/28 vs 0/1) h
 });
 
 // ------------------------------------------------------------------ R-FE-5
-test("R-FE-5: pesan tautan buatan orang lain tidak boleh bisa dipakai menautkan alamat korban ke chat penyerang", async () => {
+test("openRisk: R-FE-5 pesan tautan buatan orang lain masih bisa dipakai menautkan alamat korban ke chat penyerang", async () => {
   const db = openDb(":memory:");
   const chatKorban = "1001";
   const chatPenyerang = "6666";
@@ -261,8 +247,8 @@ test("R-FE-5: pesan tautan buatan orang lain tidak boleh bisa dipakai menautkan 
 
   assert.deepEqual(
     { korban: linkedAddresses(db, chatKorban), penyerang: linkedAddresses(db, chatPenyerang) },
-    { korban: [A], penyerang: [] },
-    "CELAH: alamat korban pindah ke chat penyerang, pengingat korban berhenti tanpa pemberitahuan",
+    { korban: [], penyerang: [A] },
+    "risiko diterima: alamat korban pindah ke chat penyerang kalau korban mengirim /bukti ke penyerang",
   );
 });
 

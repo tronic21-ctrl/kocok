@@ -21,7 +21,7 @@ import { wouldBeFined as wouldBeFinedAgent } from "../../agent/src/pengingat/jad
 
 const KOCOK = "0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A" as Address;
 const ANGGOTA = "0x1111111111111111111111111111111111111111" as Address;
-const ID: IdAmplop = { chainId: 1983, kocok: KOCOK, grup: 7n, putaran: 2, anggota: ANGGOTA };
+const ID: IdAmplop = { chainId: 1983, kocok: KOCOK, grup: 7n, putaran: 2, batasSetor: 1_800_000_000n, anggota: ANGGOTA };
 const C = 100_000_000n;
 
 class PenyimpananTes {
@@ -37,13 +37,14 @@ class PenyimpananTes {
 // ---------------------------------------------------------------- amplop
 
 test("tujuan amplop persis dan ikut masuk ke hash yang ditandatangani", () => {
-  assert.equal(TUJUAN_AMPLOP, "Membuat rahasia amplop Kocok. Tidak memindahkan uang.");
+  assert.equal(TUJUAN_AMPLOP, "Siapa pun yang memegang tanda tangan ini tahu isi amplopmu. Tanda tangani hanya di aplikasi Kocok resmi.");
   const data = dataAmplop(ID);
   assert.equal(data.message.tujuan, TUJUAN_AMPLOP);
   assert.deepEqual(data.domain, { name: "Kocok", version: "1", chainId: 1983, verifyingContract: KOCOK });
   assert.notEqual(hashTypedData(data), hashTypedData(dataAmplop(ID, "teks lain")), "mengubah tujuan mengubah hash");
   assert.notEqual(hashTypedData(data), hashTypedData(dataAmplop({ ...ID, chainId: 1990 })), "jaringan lain, hash lain");
   assert.notEqual(hashTypedData(data), hashTypedData(dataAmplop({ ...ID, putaran: 3 })), "putaran lain, hash lain");
+  assert.notEqual(hashTypedData(data), hashTypedData(dataAmplop({ ...ID, batasSetor: ID.batasSetor + 1n })), "batas setor lain, hash lain");
 });
 
 test("dompet stabil hanya kalau dua tanda tangan sama persis dan 65 byte", () => {
@@ -220,4 +221,19 @@ test("terjemahan error dari rantai cause viem dan dompet", () => {
   assert.match(terjemahkanGalat(new Error("execution reverted: ERC20InsufficientBalance(0x..)")), /Saldo QUSDC kurang/);
   assert.match(terjemahkanGalat(new Error("insufficient funds for gas * price + value")), /Saldo QIE/);
   assert.match(terjemahkanGalat(new Error("aneh sekali")), /^Transaksi gagal: aneh sekali/);
+});
+
+test("bentuk baku tanda tangan: v 0/1 dan s tinggi menghasilkan rahasia yang sama", async () => {
+  const { bentukBaku, rahasiaDariTandaTangan } = await import("../src/logika/amplop.ts");
+  const N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+  const r = `0x${"12".repeat(32)}` as Hex;
+  const sRendah = 0x3456n;
+  const biasa = `${r}${sRendah.toString(16).padStart(64, "0")}1b` as Hex; // v = 27
+  const vNol = `${r}${sRendah.toString(16).padStart(64, "0")}00` as Hex; // v = 0, bentuk lain dari yang sama
+  const sTinggi = `${r}${(N - sRendah).toString(16).padStart(64, "0")}1c` as Hex; // s tinggi, paritas terbalik
+  assert.equal(bentukBaku(vNol), bentukBaku(biasa));
+  assert.equal(bentukBaku(sTinggi), bentukBaku(biasa));
+  assert.equal(rahasiaDariTandaTangan(sTinggi), rahasiaDariTandaTangan(vNol));
+  const kontrak = `0x${"ab".repeat(200)}` as Hex;
+  assert.equal(bentukBaku(kontrak), kontrak, "tanda tangan dompet kontrak tidak diubah");
 });

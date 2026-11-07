@@ -64,3 +64,7 @@ export function pilihJaringan(env: Env): Jaringan {
 
 const viteEnv = (import.meta as { env?: Env }).env ?? {};
 export const JARINGAN: Jaringan = pilihJaringan(viteEnv);
+
+/** Alamat situs resmi (misalnya kocok-arisan.vercel.app), diisi saat build lewat VITE_SITUS_RESMI setelah deploy.
+ *  Ditampilkan di peringatan "Penting". Tidak ikut ditandatangani, jadi menggantinya tidak mengubah rahasia amplop. */
+export const SITUS_RESMI: string | undefined = viteEnv.VITE_SITUS_RESMI?.trim() || undefined;

@@ -94,3 +94,14 @@ test("nama panggilan hanya di perangkat, dirapikan, dan ada peringatan nama kemb
   s.setItem("kocok:nama:1983", "bukan json");
   assert.equal(namaPanggilan(s, 1983, A), undefined, "data rusak tidak membuat aplikasi macet");
 });
+
+test("peringatan situs resmi: alamat tampil kalau sudah diisi, dan situs lain diperingatkan", async () => {
+  const { bukanSitusResmi, pesanPenting } = await import("../src/logika/situs.ts");
+  assert.match(pesanPenting("kocok-arisan.vercel.app"), /hanya di kocok-arisan\.vercel\.app\./);
+  assert.match(pesanPenting(undefined), /hanya di aplikasi Kocok resmi\./);
+  assert.equal(bukanSitusResmi("kocok-arisan.vercel.app", "kocok-arisan.vercel.app"), false);
+  assert.equal(bukanSitusResmi("https://kocok-arisan.vercel.app/", "kocok-arisan.vercel.app"), false);
+  assert.equal(bukanSitusResmi("kocok-arisan.vercel.app", "kocok-arisan-palsu.vercel.app"), true);
+  assert.equal(bukanSitusResmi("kocok-arisan.vercel.app", "172.27.54.255:5174"), false, "uji lokal tidak diperingatkan");
+  assert.equal(bukanSitusResmi(undefined, "apa.saja"), false, "sebelum deploy tidak ada peringatan");
+});

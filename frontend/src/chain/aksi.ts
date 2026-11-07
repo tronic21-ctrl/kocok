@@ -23,7 +23,7 @@ import { terjemahkanGalat, TERJEMAHAN_GALAT } from "../logika/galat.ts";
 import type { Grup } from "../logika/tipe.ts";
 import { bacaAnggota, bacaToken } from "./baca.ts";
 
-export type Keadaan = "menunggu-dompet" | "terkirim" | "berhasil" | "gagal";
+export type Keadaan = "menunggu-dompet" | "terkirim" | "berhasil" | "dibatalkan" | "gagal";
 
 export interface StatusLangkah {
   langkah: number;
@@ -83,7 +83,33 @@ async function kirim(ctx: Konteks, langkah: number, total: number, judul: string
     throw new GalatAksi(pesan);
   }
   lapor({ keadaan: "terkirim", hash, tautan: tautanTx(ctx.j, hash) });
-  const receipt = await ctx.pub.waitForTransactionReceipt({ hash });
+  // Kalau transaksi dibatalkan atau diganti di dompet, viem mengembalikan receipt transaksi penggantinya.
+  // Itu tidak boleh dilaporkan berhasil (review R-FE-2). Percepatan (harga dinaikkan, isi sama) tetap sah.
+  let diganti: "cancelled" | "replaced" | undefined;
+  let receipt;
+  try {
+    receipt = await ctx.pub.waitForTransactionReceipt({
+      hash,
+      onReplaced: (r) => {
+        if (r.reason !== "repriced") diganti = r.reason;
+      },
+    });
+  } catch {
+    const pesan = "Belum ada kepastian dari jaringan. Lihat transaksinya di explorer sebelum mencoba lagi.";
+    lapor({ keadaan: "gagal", hash, tautan: tautanTx(ctx.j, hash), pesan });
+    throw new GalatAksi(pesan);
+  }
+  const bukanTujuan = receipt.to?.toLowerCase() !== p.address.toLowerCase();
+  if (diganti === "cancelled" || (bukanTujuan && diganti !== "replaced")) {
+    const pesan = "Transaksi dibatalkan di dompet. Tidak ada uang yang berpindah lewat Kocok.";
+    lapor({ keadaan: "dibatalkan", hash: receipt.transactionHash, tautan: tautanTx(ctx.j, receipt.transactionHash), pesan });
+    throw new GalatAksi(pesan);
+  }
+  if (diganti === "replaced" || bukanTujuan) {
+    const pesan = "Transaksi diganti dengan transaksi lain di dompet. Langkah ini belum terjadi.";
+    lapor({ keadaan: "gagal", hash: receipt.transactionHash, tautan: tautanTx(ctx.j, receipt.transactionHash), pesan });
+    throw new GalatAksi(pesan);
+  }
   if (receipt.status !== "success") {
     const pesan = "Transaksi gagal di jaringan. Uangmu tidak berpindah.";
     lapor({ keadaan: "gagal", hash, tautan: tautanTx(ctx.j, hash), pesan });
@@ -107,7 +133,8 @@ async function tandaTangan(ctx: Konteks, langkah: number, total: number, judul: 
 }
 
 function idAmplop(ctx: Konteks, g: Grup): IdAmplop {
-  return { chainId: ctx.j.chainId, kocok: ctx.j.kocok, grup: g.id, putaran: g.round, anggota: ctx.akun };
+  if (g.contributeDeadline === 0n) throw new GalatAksi("Grup belum mulai, jadi belum ada amplop untuk putaran ini.");
+  return { chainId: ctx.j.chainId, kocok: ctx.j.kocok, grup: g.id, putaran: g.round, batasSetor: g.contributeDeadline, anggota: ctx.akun };
 }
 
 function tandaTanganAmplop(ctx: Konteks, id: IdAmplop): Promise<Hex> {
@@ -158,35 +185,32 @@ export function keluar(ctx: Konteks, g: Grup) {
   return kirim(ctx, 1, 1, "Keluar dan ambil jaminan", { address: ctx.j.kocok, abi: kocokAbi, functionName: "leave", args: [g.id] });
 }
 
-/** Setor untuk putaran berjalan. Untuk anggota yang ikut undian, amplop (komitmen) disiapkan dari tanda tangan,
- *  dan rahasianya disimpan di perangkat SEBELUM transaksi setor dikirim. */
+/** Setor untuk putaran berjalan. Untuk anggota yang ikut undian, rahasia SELALU dibuat dari tanda tangan baru
+ *  (cache tidak dipakai saat setor, review R-FE-1), lalu disimpan di perangkat SEBELUM transaksi setor dikirim.
+ *  Cache hanya dipakai saat membuka amplop, dan selalu dicocokkan dulu dengan komitmen di chain. */
 export async function setor(ctx: Konteks, g: Grup, opsi: { izinkanTidakStabil?: boolean } = {}) {
   const m = await bacaAnggota(ctx.pub, ctx.j, g.id, ctx.akun);
   if (m.lastPaidRound === g.round) throw new GalatAksi(TERJEMAHAN_GALAT.AlreadyPaid!);
   const ikutUndian = !m.won && m.deferredRound === 0;
-  const id = idAmplop(ctx, g);
-  const cache = ikutUndian ? bacaCache(ctx.simpan, id) : undefined;
   const status = statusDompet(ctx.simpan, ctx.j.chainId, ctx.akun);
   const izin = await perluApprove(ctx, g.contribution);
-  const rencana = langkahSetor({ dompetSudahDiuji: status !== "belum-diuji", adaCache: !ikutUndian || !!cache, perluApprove: izin > 0n });
+  const rencana = langkahSetor({ dompetSudahDiuji: status !== "belum-diuji", adaCache: !ikutUndian, perluApprove: izin > 0n });
   let n = 0;
 
   let komitmen: Hex = zeroHash;
   if (ikutUndian) {
-    let rahasia = cache;
-    if (!rahasia) {
-      const sig = await tandaTangan(ctx, ++n, rencana.total, "Tanda tangani amplop rahasiamu", () => tandaTanganAmplop(ctx, id));
-      if (status === "belum-diuji") {
-        const sig2 = await tandaTangan(ctx, ++n, rencana.total, `Tanda tangan uji. ${PESAN_UJI_DOMPET}`, () => tandaTanganAmplop(ctx, id));
-        const stabil = tandaTanganStabil(sig, sig2);
-        ctx.simpan.setItem(kunciDompet(ctx.j.chainId, ctx.akun), stabil ? "stabil" : "tidak-stabil");
-        if (!stabil && !opsi.izinkanTidakStabil) throw new DompetTidakStabil(PESAN_TIDAK_STABIL);
-      } else if (status === "tidak-stabil" && !opsi.izinkanTidakStabil) {
-        throw new DompetTidakStabil(PESAN_TIDAK_STABIL);
-      }
-      rahasia = rahasiaDariTandaTangan(sig);
+    const id = idAmplop(ctx, g);
+    const sig = await tandaTangan(ctx, ++n, rencana.total, "Tanda tangani amplop rahasiamu", () => tandaTanganAmplop(ctx, id));
+    if (status === "belum-diuji") {
+      const sig2 = await tandaTangan(ctx, ++n, rencana.total, `Tanda tangan uji. ${PESAN_UJI_DOMPET}`, () => tandaTanganAmplop(ctx, id));
+      const stabil = tandaTanganStabil(sig, sig2);
+      ctx.simpan.setItem(kunciDompet(ctx.j.chainId, ctx.akun), stabil ? "stabil" : "tidak-stabil");
+      if (!stabil && !opsi.izinkanTidakStabil) throw new DompetTidakStabil(PESAN_TIDAK_STABIL);
+    } else if (status === "tidak-stabil" && !opsi.izinkanTidakStabil) {
+      throw new DompetTidakStabil(PESAN_TIDAK_STABIL);
     }
-    ctx.simpan.setItem(kunciCache(id), rahasia);
+    const rahasia = rahasiaDariTandaTangan(sig);
+    ctx.simpan.setItem(kunciCache(id), rahasia); // selalu ditulis ulang dengan rahasia dari tanda tangan baru
     komitmen = hitungKomitmen(rahasia, ctx.akun, g.id, g.round);
   }
 

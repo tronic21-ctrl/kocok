@@ -6,7 +6,7 @@ import { daftarAksi, faseGrup, type Aksi } from "../logika/aturan.ts";
 import { durasi, qusdc, witPanjang } from "../logika/format.ts";
 import { ringkasanBuka, statusAnggota, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup } from "../logika/tipe.ts";
-import { Bilah, BarisAnggota, BlokAksi, PilihDompet, StatusTransaksi } from "./komponen.tsx";
+import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 import { useGrup, useWaktuChain } from "./data.ts";
 
@@ -142,7 +142,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           ) : (
             <p className="petunjuk">{saya ? "Tidak ada yang perlu kamu lakukan sekarang." : "Dompet ini bukan anggota grup ini."}</p>
           )}
-          {utama?.jenis === "buka" && <p className="catatan"><b>Penting:</b> jangan pernah menandatangani "Amplop Kocok" di situs lain.</p>}
+          {(utama?.jenis === "buka" || utama?.jenis === "setor") && <PeringatanAmplop />}
           <PilihDompet />
           <StatusTransaksi penjalan={penjalan} onLanjutTidakStabil={() => utama && jalankan(utama, true)} />
           {lain.map((a) => (
