@@ -1,6 +1,6 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
-import { durasi, qusdc } from "./format.ts";
+import { durasi, qusdc, witPendek } from "./format.ts";
 import { STATUS, type Anggota, type Grup } from "./tipe.ts";
 
 export const BPS = 10_000;
@@ -29,6 +29,10 @@ export interface Aksi {
   jenis: JenisAksi;
   label: string;
   penjelasan: string;
+  /** Satu kalimat singkat di atas tombol: apa yang harus dilakukan. */
+  petunjuk: string;
+  /** Satu kalimat tegas tepat di bawah tombol: apa akibatnya, dengan batas waktu kalau ada. */
+  akibat: string;
   utama: boolean;
 }
 
@@ -42,6 +46,10 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "buka",
       label: "Buka amplop",
+      petunjuk: "Tekan sekali, lalu setujui di dompet.",
+      akibat:
+        `Kalau belum dibuka sampai ${witPendek(g.revealDeadline)}, kamu tidak ikut undian putaran ini` +
+        (g.coverageBps < BPS ? ` dan didenda ${qusdc(g.contribution)}.` : "."),
       penjelasan:
         g.coverageBps < BPS
           ? `Kalau tidak dibuka sebelum batas, kamu tidak ikut undian dan didenda ${qusdc(g.contribution)}.`
@@ -53,6 +61,12 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "setor",
       label: `Setor ${qusdc(g.contribution)}`,
+      petunjuk: "Tekan, lalu setujui setiap langkah di dompet.",
+      akibat: anggota.won
+        ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, setoran diambil dari uangmu yang ditahan.`
+        : anggota.deferredRound !== 0
+          ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, utangmu bertambah ${qusdc(g.contribution)}.`
+          : `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, setoran diambil dari jaminanmu.`,
       penjelasan: anggota.won
         ? "Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. Kalau tidak setor, diambil dari uangmu yang ditahan."
         : anggota.deferredRound !== 0
@@ -65,6 +79,8 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "kocok",
       label: "Kocok sekarang",
+      petunjuk: "Waktu buka amplop sudah habis. Siapa pun boleh menekan tombol ini.",
+      akibat: "Kamu membayar biaya kecil QIE dan menerima upah kocok dari grup.",
       penjelasan: "Waktu buka amplop sudah habis. Siapa pun boleh menekan tombol ini. Kamu membayar biaya kecil QIE dan menerima fee grup.",
       utama: aksi.length === 0,
     });
@@ -73,6 +89,8 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "gabung",
       label: `Gabung dengan jaminan ${qusdc(g.minCollateral)}`,
+      petunjuk: "Ada 2 langkah di dompet: izinkan QUSDC, lalu gabung.",
+      akibat: "Jaminan dititipkan ke kontrak, bukan ke ketua. Bisa diambil lagi selama grup belum penuh.",
       penjelasan: "Jaminan dititipkan ke kontrak, bukan ke ketua. Selama grup belum penuh, kamu bisa keluar dan mengambilnya lagi.",
       utama: true,
     });
@@ -81,6 +99,8 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "keluar",
       label: "Keluar dan ambil jaminan",
+      petunjuk: "Bisa selama grup belum penuh.",
+      akibat: "Jaminanmu kembali utuh ke dompetmu.",
       penjelasan: "Bisa selama grup belum penuh. Jaminanmu kembali utuh.",
       utama: false,
     });
@@ -89,6 +109,8 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "tarik-hadiah",
       label: `Tarik hadiah ${qusdc(anggota.claimable)}`,
+      petunjuk: "Tekan, lalu setujui di dompet.",
+      akibat: "Uang giliranmu pindah ke dompetmu. Bagian yang ditahan tetap menjamin setoranmu berikutnya.",
       penjelasan: "Uang giliranmu dipindahkan ke dompetmu. Bagian yang ditahan tetap menjamin setoranmu berikutnya.",
       utama: aksi.length === 0,
     });
@@ -97,6 +119,8 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "tarik-sisa",
       label: `Tarik semua sisa uang ${qusdc(anggota.collateral + anggota.withheld + anggota.claimable)}`,
+      petunjuk: "Arisan sudah selesai. Tekan, lalu setujui di dompet.",
+      akibat: "Jaminan, uang yang ditahan, dan hadiah yang belum ditarik pindah ke dompetmu.",
       penjelasan: "Arisan sudah selesai. Jaminan, uang yang ditahan, dan hadiah yang belum ditarik dipindahkan ke dompetmu.",
       utama: true,
     });

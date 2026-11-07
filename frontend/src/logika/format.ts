@@ -30,6 +30,32 @@ export function wit(detikUnix: bigint | number): string {
   );
 }
 
+function bagianWaktu(detikUnix: bigint | number) {
+  const f = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jayapura",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(Number(detikUnix) * 1000));
+  const ambil = (t: string) => f.find((p) => p.type === t)?.value ?? "";
+  return { hari: ambil("weekday"), tanggal: ambil("day"), bulan: ambil("month"), jam: `${ambil("hour")}.${ambil("minute")}` };
+}
+
+/** "Sabtu 14.00 WIT" */
+export function witPendek(detikUnix: bigint | number): string {
+  const w = bagianWaktu(detikUnix);
+  return `${w.hari} ${w.jam} WIT`;
+}
+
+/** "Sabtu 14 November, pukul 14.00 WIT" */
+export function witPanjang(detikUnix: bigint | number): string {
+  const w = bagianWaktu(detikUnix);
+  return `${w.hari} ${w.tanggal} ${w.bulan}, pukul ${w.jam} WIT`;
+}
+
 /** "3 hari", "1 hari 4 jam", "45 menit". */
 export function durasi(detik: bigint | number): string {
   let d = Math.max(0, Math.floor(Number(detik)));
