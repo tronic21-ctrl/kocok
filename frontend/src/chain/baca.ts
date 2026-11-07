@@ -1,0 +1,156 @@
+// Pembacaan chain langsung dari browser lewat viem, dengan fallback rpc1, rpc2, rpc4, rpc5.
+// Tidak bergantung pada API indexer (indexer hanya ada di laptop).
+import { createPublicClient, defineChain, erc20Abi, fallback, http, type Address, type PublicClient } from "viem";
+import { kocokAbi } from "../abi.ts";
+import type { Jaringan } from "../config.ts";
+import type { Penyimpanan } from "../logika/amplop.ts";
+import type { Anggota, Grup } from "../logika/tipe.ts";
+
+export function chainViem(j: Jaringan) {
+  return defineChain({
+    id: j.chainId,
+    name: j.label,
+    nativeCurrency: { name: "QIE", symbol: "QIE", decimals: 18 },
+    rpcUrls: { default: { http: j.rpcUrls } },
+    blockExplorers: j.explorer ? { default: { name: "QIE Explorer", url: j.explorer } } : undefined,
+  });
+}
+
+export function buatClient(j: Jaringan): PublicClient {
+  return createPublicClient({
+    chain: chainViem(j),
+    transport: fallback(j.rpcUrls.map((url) => http(url, { timeout: 10_000, retryCount: 0 })), { rank: false, retryCount: 1 }),
+  }) as PublicClient;
+}
+
+/** Waktu blok terbaru. Semua hitung mundur memakai ini, bukan jam HP yang bisa salah. */
+export async function waktuBlok(client: PublicClient) {
+  const b = await client.getBlock({ blockTag: "latest" });
+  return { nomor: b.number, waktu: b.timestamp };
+}
+
+export async function bacaBatas(client: PublicClient, j: Jaringan) {
+  const base = { address: j.kocok, abi: kocokAbi } as const;
+  const [minPeriod, minRevealWindow] = await Promise.all([
+    client.readContract({ ...base, functionName: "MIN_PERIOD" }),
+    client.readContract({ ...base, functionName: "MIN_REVEAL_WINDOW" }),
+  ]);
+  return { minPeriod, minRevealWindow };
+}
+
+export async function bacaMinCoverage(client: PublicClient, j: Jaringan, size: number): Promise<number> {
+  return Number(await client.readContract({ address: j.kocok, abi: kocokAbi, functionName: "minCoverageBps", args: [BigInt(size)] }));
+}
+
+export async function jumlahGrup(client: PublicClient, j: Jaringan): Promise<bigint> {
+  return client.readContract({ address: j.kocok, abi: kocokAbi, functionName: "groupCount" });
+}
+
+/** Lama fase setor dan buka tidak ada di getGroup, jadi dibaca dari event GroupCreated lalu disimpan (tidak pernah berubah). */
+async function bacaLamaFase(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan) {
+  const kunci = `kocok:fase:${j.chainId}:${j.kocok.toLowerCase()}:${id}`;
+  const tersimpan = simpan?.getItem(kunci);
+  if (tersimpan) {
+    const [p, r] = tersimpan.split(",");
+    return { period: BigInt(p!), revealWindow: BigInt(r!) };
+  }
+  const terbaru = await client.getBlockNumber();
+  for (let awal = j.startBlock; awal <= terbaru; awal += j.logChunk) {
+    const akhir = awal + j.logChunk - 1n < terbaru ? awal + j.logChunk - 1n : terbaru;
+    const logs = await client.getContractEvents({
+      address: j.kocok,
+      abi: kocokAbi,
+      eventName: "GroupCreated",
+      args: { groupId: id },
+      fromBlock: awal,
+      toBlock: akhir,
+    });
+    const e = logs[0];
+    if (e) {
+      const hasil = { period: BigInt(e.args.period!), revealWindow: BigInt(e.args.revealWindow!) };
+      simpan?.setItem(kunci, `${hasil.period},${hasil.revealWindow}`);
+      return hasil;
+    }
+  }
+  return { period: undefined, revealWindow: undefined };
+}
+
+export async function bacaGrup(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan): Promise<Grup> {
+  const base = { address: j.kocok, abi: kocokAbi } as const;
+  const [g, coverageBps, deferredCount, uncoveredDebt, members, fase] = await Promise.all([
+    client.readContract({ ...base, functionName: "getGroup", args: [id] }),
+    client.readContract({ ...base, functionName: "getCoverageBps", args: [id] }),
+    client.readContract({ ...base, functionName: "getDeferredCount", args: [id] }),
+    client.readContract({ ...base, functionName: "getUncoveredDebt", args: [id] }),
+    client.readContract({ ...base, functionName: "getMembers", args: [id] }),
+    bacaLamaFase(client, j, id, simpan),
+  ]);
+  const [creator, size, round, unwonActive, feeBps, status, contribution, minCollateral, cdl, rdl, pot] = g;
+  return {
+    id,
+    creator,
+    size,
+    round,
+    unwonActive,
+    feeBps,
+    status,
+    contribution,
+    minCollateral,
+    contributeDeadline: cdl,
+    revealDeadline: rdl,
+    pot,
+    coverageBps,
+    deferredCount,
+    uncoveredDebt,
+    members: [...members],
+    ...fase,
+  };
+}
+
+export async function bacaAnggota(client: PublicClient, j: Jaringan, id: bigint, alamat: Address): Promise<Anggota> {
+  const m = await client.readContract({ address: j.kocok, abi: kocokAbi, functionName: "getMember", args: [id, alamat] });
+  return { address: alamat, ...m };
+}
+
+export async function bacaToken(client: PublicClient, j: Jaringan, pemilik: Address) {
+  const base = { address: j.token, abi: erc20Abi } as const;
+  const [saldo, izin] = await Promise.all([
+    client.readContract({ ...base, functionName: "balanceOf", args: [pemilik] }),
+    client.readContract({ ...base, functionName: "allowance", args: [pemilik, j.kocok] }),
+  ]);
+  return { saldo, izin };
+}
+
+/** Mencari grup yang pernah diikuti alamat ini dari event Joined (difilter alamat), per potongan blok.
+ *  Hasil dan blok terakhir disimpan, jadi pemindaian berikutnya hanya membaca blok baru. */
+export async function pindaiGrupku(
+  client: PublicClient,
+  j: Jaringan,
+  alamat: Address,
+  simpan: Penyimpanan | undefined,
+  progres: (persen: number) => void = () => {},
+): Promise<bigint[]> {
+  const kunci = `kocok:grupku:${j.chainId}:${j.kocok.toLowerCase()}:${alamat.toLowerCase()}`;
+  const lama = simpan?.getItem(kunci);
+  const data: { blok: string; ids: string[] } = lama ? JSON.parse(lama) : { blok: (j.startBlock - 1n).toString(), ids: [] };
+  const ids = new Set(data.ids);
+  const terbaru = await client.getBlockNumber();
+  const mulai = BigInt(data.blok) + 1n;
+  const total = terbaru >= mulai ? terbaru - mulai + 1n : 0n;
+  for (let awal = mulai; awal <= terbaru; awal += j.logChunk) {
+    const akhir = awal + j.logChunk - 1n < terbaru ? awal + j.logChunk - 1n : terbaru;
+    const logs = await client.getContractEvents({
+      address: j.kocok,
+      abi: kocokAbi,
+      eventName: "Joined",
+      args: { member: alamat },
+      fromBlock: awal,
+      toBlock: akhir,
+    });
+    for (const l of logs) ids.add(l.args.groupId!.toString());
+    simpan?.setItem(kunci, JSON.stringify({ blok: akhir.toString(), ids: [...ids] }));
+    if (total > 0n) progres(Number(((akhir - mulai + 1n) * 100n) / total));
+  }
+  progres(100);
+  return [...ids].map(BigInt).sort((a, b) => (a < b ? 1 : -1));
+}
