@@ -73,7 +73,8 @@ ul.daftar li.bisa-ditekan { cursor: pointer; }
 .nama { flex: 1; min-width: 0; }
 .nama b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .kamu .nama b { font-weight: 800; }
-.nama small { display: block; font-size: 14px; color: var(--teks-lembut); font-family: ui-monospace, monospace; }
+.nama small { display: block; font-size: 14px; color: var(--teks-lembut); }
+.nama small.alamat { font-family: ui-monospace, monospace; }
 .kanan { text-align: right; white-space: nowrap; font-size: 16px; }
 
 /* status: warna hanya pelengkap, teks selalu ada */
@@ -90,9 +91,9 @@ ul.daftar li.bisa-ditekan { cursor: pointer; }
 .pesan p + p { margin-top: 6px; }
 
 /* form */
-label.isian { display: block; margin: 0 0 18px; }
-label.isian > span { display: block; font-weight: 600; margin-bottom: 6px; }
-label.isian small { display: block; color: var(--teks-lembut); font-size: 15px; margin-top: 4px; }
+.isian { display: block; margin: 0 0 22px; }
+.isian > span { display: block; font-weight: 600; margin-bottom: 6px; }
+.isian small { display: block; color: var(--teks-lembut); font-size: 15px; margin-top: 4px; }
 input[type="text"], input[type="number"], textarea {
   width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 1px solid #9ca3af; border-radius: 12px; background: #fff; color: var(--teks);
 }
@@ -109,3 +110,4 @@ details summary { cursor: pointer; font-weight: 600; color: var(--laut); min-hei
 .progres { font-size: 15px; color: var(--teks-lembut); margin: 6px 0; }
 .nilai { font-weight: 700; }
 .kecil { font-size: 15px; color: var(--teks-lembut); }
+.nama small.alamat button { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }

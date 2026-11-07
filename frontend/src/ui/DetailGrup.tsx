@@ -76,7 +76,7 @@ function Uangku({ m }: { m: Anggota }) {
 }
 
 export function DetailGrup({ id }: { id: bigint }) {
-  const { j, dompet } = useApp();
+  const { j, dompet, sambungDompet } = useApp();
   const { grup, anggota, galat, tidakAda, muat } = useGrup(id);
   const sekarang = useWaktuChain();
   const penjalan = usePenjalan();
@@ -134,8 +134,13 @@ export function DetailGrup({ id }: { id: bigint }) {
           <Hitung grup={grup} sekarang={sekarang} />
           {utama ? (
             <BlokAksi aksi={utama} penjalan={penjalan} onTekan={() => jalankan(utama)} />
+          ) : !akun ? (
+            <>
+              <p className="petunjuk">Kalau kamu anggota grup ini, sambungkan dompet untuk setor dan buka amplop.</p>
+              <button className="utama" onClick={() => void sambungDompet()}>Sambung dompet</button>
+            </>
           ) : (
-            <p className="petunjuk">{saya ? "Tidak ada yang perlu kamu lakukan sekarang." : "Kamu bukan anggota grup ini."}</p>
+            <p className="petunjuk">{saya ? "Tidak ada yang perlu kamu lakukan sekarang." : "Dompet ini bukan anggota grup ini."}</p>
           )}
           {utama?.jenis === "buka" && <p className="catatan"><b>Penting:</b> jangan pernah menandatangani "Amplop Kocok" di situs lain.</p>}
           <PilihDompet />
@@ -153,7 +158,7 @@ export function DetailGrup({ id }: { id: bigint }) {
 
         <section>
           <h2>{buka ? buka.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
-          {buka && <p className="sub">Yang sudah dapat giliran atau sedang antre tidak ikut undian putaran ini.</p>}
+          {buka && buka.total < anggota.length && <p className="sub">Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut undian putaran ini.</p>}
           <ul className="daftar">
             {urutkanAnggota(anggota, akun).map((m) => (
               <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusAnggota(grup, m, fase)} />

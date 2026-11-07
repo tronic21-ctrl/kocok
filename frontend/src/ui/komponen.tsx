@@ -127,11 +127,12 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
         ) : (
           <b>{nama ?? singkatAlamat(alamat)}</b>
         )}
-        <small>
-          {singkatAlamat(alamat)}
+        <small className="alamat">
+          {/* alamat singkat selalu tampil kecil di bawah nama; kalau belum ada nama, alamat sudah jadi judulnya */}
+          {(nama || ubah) && singkatAlamat(alamat)}
           {!kamu && !ubah && (
             <>
-              {" "}
+              {nama ? " " : ""}
               <button className="tautan" style={{ minHeight: 0, padding: 0, fontSize: 14 }} onClick={() => { setTeks(nama ?? ""); setUbah(true); }}>
                 {nama ? "ubah nama" : "beri nama"}
               </button>

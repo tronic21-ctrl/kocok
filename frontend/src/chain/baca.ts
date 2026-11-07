@@ -77,13 +77,15 @@ async function bacaLamaFase(client: PublicClient, j: Jaringan, id: bigint, simpa
 
 export async function bacaGrup(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan): Promise<Grup> {
   const base = { address: j.kocok, abi: kocokAbi } as const;
-  const [g, coverageBps, deferredCount, uncoveredDebt, members, fase] = await Promise.all([
-    client.readContract({ ...base, functionName: "getGroup", args: [id] }),
+  const g = await client.readContract({ ...base, functionName: "getGroup", args: [id] });
+  // grup yang tidak ada (status None) tidak perlu memindai event dari blok deploy
+  const ada = g[5] !== 0;
+  const [coverageBps, deferredCount, uncoveredDebt, members, fase] = await Promise.all([
     client.readContract({ ...base, functionName: "getCoverageBps", args: [id] }),
     client.readContract({ ...base, functionName: "getDeferredCount", args: [id] }),
     client.readContract({ ...base, functionName: "getUncoveredDebt", args: [id] }),
     client.readContract({ ...base, functionName: "getMembers", args: [id] }),
-    bacaLamaFase(client, j, id, simpan),
+    ada ? bacaLamaFase(client, j, id, simpan) : Promise.resolve({ period: undefined, revealWindow: undefined }),
   ]);
   const [creator, size, round, unwonActive, feeBps, status, contribution, minCollateral, cdl, rdl, pot] = g;
   return {
