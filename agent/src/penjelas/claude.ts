@@ -1,5 +1,6 @@
 // Panggilan Claude lewat HTTPS (fetch bawaan, tanpa SDK, keputusan Riko di rencana Lapisan 2).
 // Tanpa tools: model hanya bisa mengembalikan teks, dan teks itu hanya dikirim ke penanya.
+import { errorText } from "../jaringan.ts";
 export const MODEL = "claude-haiku-5-5";
 const ENDPOINT = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2026-10-21";
@@ -40,7 +41,7 @@ export async function askClaude(opts: {
       signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000),
     });
   } catch (err) {
-    return { ok: false, text: "", reason: `jaringan: ${err instanceof Error ? err.name : "gagal"}` };
+    return { ok: false, text: "", reason: `jaringan: ${errorText(err)}` };
   }
 
   if (!res.ok) return { ok: false, text: "", reason: `http ${res.status}` };

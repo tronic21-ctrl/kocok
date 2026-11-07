@@ -15,6 +15,7 @@ import { args, sleep } from "./cli.ts";
 import { keeperFeeStatus, overdueDraws } from "./health.ts";
 import { loadConfig } from "./config.ts";
 import { getMeta, openDb } from "./indexer/db.ts";
+import { aturJaringan, errorText } from "./jaringan.ts";
 import { syncOnce } from "./indexer/indexer.ts";
 import { listGroups } from "./indexer/queries.ts";
 import { createLogger } from "./log.ts";
@@ -22,6 +23,7 @@ import { createExplainer } from "./penjelas/penjelas.ts";
 import { consoleChannel, sendDueReminders, telegramChannel } from "./pengingat/kirim.ts";
 import { createTelegram, readSecretFile } from "./telegram.ts";
 
+aturJaringan();
 const SECRET_DIR = join(homedir(), ".config", "kocok");
 
 const opt = args({
@@ -130,10 +132,10 @@ async function botLoop() {
           reply: telegram.sendMessage,
           explain: explainer.explain,
           suggest: explainer.suggest,
-        }).catch((err) => log.warn("pesan bot gagal diproses", { error: String(err).slice(0, 200) }));
+        }).catch((err) => log.warn("pesan bot gagal diproses", { error: errorText(err) }));
       }
     } catch (err) {
-      log.warn("getUpdates gagal, dicoba lagi", { error: String(err).slice(0, 200) });
+      log.warn("getUpdates gagal, dicoba lagi", { error: errorText(err) });
       await sleep(5_000);
     }
   }
@@ -150,7 +152,7 @@ async function mainLoop() {
       await checkKeeper(Number(now.timestamp));
       await sendDueReminders(db, channel, Number(now.timestamp), log);
     } catch (err) {
-      status.lastError = String(err).split("\n")[0]!.slice(0, 200);
+      status.lastError = errorText(err);
       log.warn("sinkron gagal, dicoba lagi", { error: status.lastError });
     }
     if (opt.once) break;

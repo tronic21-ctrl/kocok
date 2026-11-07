@@ -1,6 +1,7 @@
 // Mengirim pengingat yang jatuh tempo, sekali per (grup, putaran, anggota, jenis, slot).
 import type { Db } from "../indexer/db.ts";
 import { listGroups, listMembers } from "../indexer/queries.ts";
+import { errorText } from "../jaringan.ts";
 import type { Logger } from "../log.ts";
 import { dueReminders } from "./jadwal.ts";
 
@@ -27,7 +28,7 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
       try {
         await channel.send(target, r.text);
       } catch (err) {
-        log.warn("pengingat gagal dikirim", { kanal: channel.name, groupId: r.groupId, kind: r.kind, error: String(err) });
+        log.warn("pengingat gagal dikirim", { kanal: channel.name, groupId: r.groupId, kind: r.kind, error: errorText(err) });
         continue;
       }
       mark.run(r.groupId, r.round, r.address, r.kind, r.slot, now);
