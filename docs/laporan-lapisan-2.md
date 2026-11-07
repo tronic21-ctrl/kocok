@@ -1,12 +1,12 @@
 # Laporan Lapisan 2: Agent dan indexer
 
-Status: keeper, indexer, pengingat Telegram, dan penjelas AI sudah jadi di `agent/`. Semuanya dites di anvil, dan bagian yang hanya membaca sudah dijalankan di testnet. Kontrak tidak berubah. Wallet keeper testnet sudah dibuat Riko (`0x1dF1322324d355F8AeFE588ffB659EcD57b57134`, saldo 0,2 QIE), begitu juga bot @kocok_arisan_bot. Keeper testnet belum dijalankan, karena butuh password keystore Riko. Security-reviewer menemukan 2 temuan sedang dan 8 rendah atau info, tanpa temuan tinggi. Atas keputusan Riko, R2-1 dan R2-2 diperbaiki, dan R2-3 ikut tertutup. R2-4 sampai R2-8 dikunci sebagai `openRisk`. R2-9 ditangani lewat `/health` dan langkah manual di README. Review keempat atas perbaikan itu menemukan K-1 dan K-2, dan keduanya juga diperbaiki atas keputusan Riko. `npm test` hijau. **Lapisan 2 ditutup.** Temuan baru yang butuh serangan spam grup dicatat sebagai `openRisk` dan tidak diperbaiki lagi di lapisan ini. Lapisan 3 baru dimulai kalau Riko menulis "mulai lapisan 3".
+Status: keeper, indexer, pengingat Telegram, dan penjelas AI sudah jadi di `agent/`. Semuanya dites di anvil, dan bagian yang hanya membaca sudah dijalankan di testnet. Kontrak tidak berubah. Wallet keeper testnet sudah dibuat Riko (`0x1dF1322324d355F8AeFE588ffB659EcD57b57134`, saldo 0,2 QIE), begitu juga bot @kocok_arisan_bot. Uji testnet pertama oleh Riko menemukan dua masalah (keeper gagal membuka keystore, dan Telegram gagal terhubung), dan keduanya sudah diperbaiki. Keeper testnet perlu dijalankan ulang oleh Riko. Security-reviewer menemukan 2 temuan sedang dan 8 rendah atau info, tanpa temuan tinggi. Atas keputusan Riko, R2-1 dan R2-2 diperbaiki, dan R2-3 ikut tertutup. R2-4 sampai R2-8 dikunci sebagai `openRisk`. R2-9 ditangani lewat `/health` dan langkah manual di README. Review keempat atas perbaikan itu menemukan K-1 dan K-2, dan keduanya juga diperbaiki atas keputusan Riko. `npm test` hijau. **Lapisan 2 ditutup.** Temuan baru yang butuh serangan spam grup dicatat sebagai `openRisk` dan tidak diperbaiki lagi di lapisan ini. Lapisan 3 baru dimulai kalau Riko menulis "mulai lapisan 3".
 
 Hasil terakhir:
 
 | Yang diukur | Hasil |
 |---|---|
-| Tes agent (`cd agent && npm test`) | 58 dari 58 lulus. Termasuk tes integrasi di anvil, 11 tes reviewer kedua (5 di antaranya `openRisk`), 6 tes reviewer keempat (bukti K-1 dan K-2 sekarang lulus tanpa diubah), dan tes untuk jeda coba ulang, grup macet, `/health`, serta bentuk signer |
+| Tes agent (`cd agent && npm test`) | 64 dari 64 lulus. Termasuk tes integrasi di anvil, 11 tes reviewer kedua (5 di antaranya `openRisk`), 6 tes reviewer keempat, tes jeda coba ulang, grup macet, `/health`, dan bentuk signer, serta 6 tes baru dari uji testnet (`cast` asli dengan keystore tes, SIGINT, pesan berhenti keeper, `error.cause`) |
 | Cek tipe (`npm run typecheck`) | bersih |
 | `AGENT=1 bash script/demo-anvil.sh` | 5 dari 5 draw dilakukan keeper agent. Pengingat buka amplop terkirim ke anggota yang lupa. Angka indexer cocok dengan `getMember` untuk 5 anggota. `/health`: draw terlambat 0, dan peringatan fee keeper muncul (25 QUSDC, di atas batas demo 20). Saldo kontrak akhir 0. Di run terakhir `cast` sekali mencatat gagal mengambil blok dari anvil saat tahap penarikan, tapi semua transaksi berhasil dan saldo akhir benar. Dugaan saya, anvil sempat lambat karena tiga proses berjalan bersamaan |
 | `bash script/demo-anvil.sh` (tanpa agent) | tetap jalan, saldo kontrak akhir 0 |
@@ -57,7 +57,7 @@ flowchart LR
 ## 3. Lima keputusan penting
 
 1. **Dua proses, dan hanya satu yang memegang kunci (permintaan Riko).** Keeper membaca chain langsung dan tidak membaca indexer, Telegram, atau AI. Batas ini dijaga oleh tes `test/import-graph.test.ts`, yang menelusuri semua import: layanan menjangkau 20 file dan tidak satu pun dari `keeper/`.
-2. **Kunci tidak pernah ada di proses Node (keputusan saya).** Transaksi ditandatangani oleh `cast send --account kocok-keeper`. Password dikirim lewat pipe, tidak lewat argumen, env, atau file. Ada satu temuan saat membangun ini: fd tambahan dari Node ternyata socket, dan `/dev/fd/3` dari socket tidak bisa dibuka. Tes menangkapnya, jadi sekarang bash meneruskan password ke pipe sungguhan (`--password-file <(cat <&3)`).
+2. **Kunci tidak pernah ada di proses Node (keputusan saya, cara password diubah atas keputusan Riko).** Transaksi ditandatangani oleh `cast send --account kocok-keeper`. Rencana awal mengirim password lewat pipe. Uji testnet membuktikan `cast` 1.7.1 menolak pipe, FIFO, dan `/dev/stdin`, dan hanya menerima file biasa. Tes lama lolos karena memakai `cast` tiruan. Sekarang password ditulis ke file sementara di `/dev/shm` (RAM): folder pribadi per proses (izin 700), nama file acak (izin 600, gagal kalau sudah ada), dihapus begitu `cast` selesai, dan folder dihapus saat keeper berhenti, termasuk lewat Ctrl+C. Password tetap tidak pernah ada di argumen, env, atau log, dan tidak ditulis ke disk, kecuali kalau RAM penuh dan isi `/dev/shm` masuk swap (di WSL2, swap adalah file `swap.vhdx` di disk Windows). Private key tetap hanya terbuka di proses `cast` selama beberapa detik.
 3. **Waktu selalu dari blok, bukan jam laptop (keputusan saya).** Kontrak membandingkan deadline dengan `block.timestamp`, jadi keeper dan pengingat memakai timestamp blok terbaru. Jam laptop yang salah tidak membuat keeper mengirim terlalu cepat. Kalaupun keeper menembak terlalu cepat, simulasi `draw` sudah menolaknya sebelum transaksi dikirim.
 4. **Pengingat buka amplop menyasar himpunan yang persis sama dengan yang akan didenda (keputusan saya).** Fungsi `wouldBeFined` meniru `_findNonRevealers` di kontrak. Anggota yang sudah membuka, pemenang lama, anggota antrean, dan yang tidak menyetor tidak diganggu. Indexer membaca `debt`, `deferredRound`, dan `getUncoveredDebt`, dan tidak memakai `owedRounds`, karena fungsi itu bernilai 0 untuk anggota antrean padahal utangnya masih ada.
 5. **AI hanya menjelaskan, angka dari rumus (keputusan saya).** Saran jaminan dihitung dengan rumus tetap: 1x setoran, ditambah 1x untuk setiap kali pernah terlewat, paling banyak 3x. AI hanya menjelaskannya. Jawaban AI dibuang kalau memuat tautan, alamat yang tidak ada di lembar fakta, atau kata seperti "seed" dan "private key". Pola itu adalah pola penipuan yang paling mungkin muncul dari prompt injection.
@@ -69,6 +69,7 @@ flowchart LR
 | Kejadian | Dampak | Penangkal |
 |---|---|---|
 | Kunci keeper bocor | Penyerang hanya bisa memanggil `draw`, yang memang terbuka untuk siapa pun. Ia bisa menguras saldo QIE keeper, ditambah **fee QUSDC yang menumpuk di wallet keeper** (kontrak mengirim fee ke `msg.sender`, temuan R2-9). Uang grup tidak tersentuh, karena kontrak tidak memberi keeper kuasa apa pun | Wallet khusus dengan saldo kecil, bukan qie-dev (`main.ts` menolak `--account qie-dev`). Fee QUSDC perlu dipindahkan berkala ke wallet lain. Kalau bocor: buat keystore baru, pindahkan sisa QIE dan QUSDC, lalu jalankan keeper dengan akun baru |
+| Password keystore dibaca dari RAM | Password ada di file `/dev/shm` selama beberapa detik per transaksi, dan bisa masuk swap kalau RAM penuh. Di WSL2 swap berupa file di disk Windows. Yang bisa membacanya hanya pengguna yang sama atau root, yang juga bisa membaca memori keeper | **Diterima Riko**: wallet keeper saldonya kecil dan tidak punya kuasa khusus. File dihapus di `finally`, folder dihapus saat SIGINT, SIGTERM, dan exit, dan sisa dari keeper yang mati paksa dihapus saat keeper mulai. Dites dengan `cast` asli (`test/keystore-asli.test.ts`) |
 | Satu RPC mati | Tidak ada dampak | `fallback` viem pindah ke RPC berikutnya. `/health` mencatat jumlah gagal per RPC. Dites di anvil (`keeper-anvil.test.ts`) dan di testnet |
 | Semua RPC mati | Draw dan pengingat tertunda | Tidak ada uang hilang. Keeper dan layanan terus mencoba setiap putaran. Siapa pun bisa memanggil `draw` nanti, dan fase berikutnya dihitung dari waktu draw |
 | Keeper terlambat atau mati (laptop tidur) | Putaran mundur. Kalau tidak ada yang membuka amplop, pemenang dipilih dari blockhash cadangan, jadi pemanggil `draw` bisa memilih blok | Keeper menembak di blok pertama yang memenuhi syarat. Draw yang hilang atau revert dicoba lagi dengan jeda yang makin panjang, dan grup yang macet ditulis ke log keeper. `/health` di layanan menampilkan grup yang belum di-draw 2 menit setelah deadline, jadi keeper yang mati total pun terlihat. Model ancaman "pemanggil draw" di SPEC hanya berlaku selama ada yang membuka amplop. Lapisan 3: tombol "Kocok sekarang". Lapisan 4: hosting keeper |
@@ -165,9 +166,54 @@ Gas QIE sangat murah (sekitar 7 wei per gas di testnet), jadi membuat ribuan gru
 
 Yang masih terbuka adalah R2-4. Grup sampah yang sungguh aktif masih bisa memakai jatah draw per jam, dan grup sungguhan menunggu giliran urut deadline. Membuat grup sampah aktif tidak gratis, karena grup itu harus penuh dan anggotanya menyetor jaminan.
 
+### Uji testnet oleh Riko: dua masalah, sudah diperbaiki
+
+Indexer di testnet jalan baik: `lastIndexedBlock` 9613959, `latestBlock` 9613965, `lastError` null. Ada dua masalah lain.
+
+**1. Keeper gagal start: `Keystore password file "/dev/fd/63" does not exist`.**
+- Penyebab: `cast` 1.7.1 hanya menerima password file berupa file biasa. Pipe, FIFO, dan `/dev/stdin` ditolak walaupun ada. Saya membuktikannya dengan keystore tes acak berpassword palsu.
+- Tidak ada env yang berisi password untuk `cast send`. `ETH_PASSWORD` berisi path file, bukan password.
+- Tes lama lolos karena `cast` tiruannya membaca pipe dengan `readFileSync`.
+- Opsi yang ditawarkan:
+  - A: file sementara di `/dev/shm`. **Ini yang dipilih Riko.**
+  - B: argumen `--password`, yang terlihat di `ps` karena `/proc` dipasang tanpa `hidepid`.
+  - C: Node membuka keystore sendiri.
+- Keeper sekarang berhenti dengan satu baris `Keeper berhenti: ...` dan kode keluar 1, tanpa stack trace.
+
+**2. Telegram: `getUpdates gagal ... TypeError: fetch failed`, berulang.**
+- DNS normal.
+- IPv6 tidak punya rute di WSL ini.
+- Koneksi IPv4 ke `api.telegram.org` butuh 0,25 sampai 1,3 detik, padahal `fetch` Node memberi setiap percobaan IPv4 atau IPv6 hanya 250 ms. Ini terlihat dari `error.cause`: `ETIMEDOUT 149.154.166.110:443, ENETUNREACH 2001:67c:4e8:f004::9:443`.
+- `curl` dan browser Windows mau menunggu lebih lama, jadi berhasil.
+- Perbaikan: `dns.setDefaultResultOrder("ipv4first")` dan `net.setDefaultAutoSelectFamily(false)` di awal layanan dan keeper (`src/jaringan.ts`). Hasilnya 8 dari 8 percobaan berhasil. Sebelumnya 1 dari 4 gagal dengan setelan bawaan, dan 3 dari 4 gagal dengan `ipv4first` saja.
+- Log sekarang mencatat `error.cause` beserta alamat setiap percobaan.
+- Ditinjau ulang saat hosting di Lapisan 4.
+
+**Perubahan di file tes lama** (aturan nomor 2): di `agent/test/keeper.test.ts`, asersi yang mengharuskan password lewat `/dev/fd/N` diganti menjadi lewat file `/dev/shm`, ditambah pemeriksaan bahwa file itu terhapus. Nama tesnya juga ikut disesuaikan. Perilaku ini memang berubah karena keputusan opsi A.
+
+### Review signer.ts
+
+Security-reviewer hanya membaca perubahan di `signer.ts`. Desain opsi A dinilai benar:
+- `mkdtemp` dan `"wx"` di `/dev/shm` aman dari symlink dan race.
+- Folder milik pengguna lain dilewati.
+- Path file password terlihat di argumen `cast`, tapi isinya tidak bisa dibaca pengguna lain karena foldernya berizin 700.
+- `keystorePath` hanya untuk anvil dan tidak tersedia lewat CLI.
+- Pesan error tidak membocorkan password.
+
+Saya sudah mencocokkan kedua temuan rendah dengan kode.
+
+| No | Temuan | Tingkat | Status |
+|---|---|---|---|
+| S-1 | `cleanupStaleSecretDirs` memakai `statSync`, yang mengikuti symlink, dan tidak menangkap error per entri. Pengguna lokal lain bisa menaruh symlink rusak bernama `kocok-keeper-1-x` di `/dev/shm`, sehingga keeper gagal start. Data Riko tidak terhapus | rendah | Dicatat. Arah perbaikan: `lstatSync`, lewati yang bukan folder sungguhan, dan `try` per entri |
+| S-2 | Kalau `writeSync` gagal atau menulis sebagian (misalnya tmpfs penuh), file password tertinggal di folder 700 sampai proses keluar, karena penghapusan hanya ada di `finally` yang membungkus `cast`. Penulisan sebagian juga tidak terdeteksi, jadi pesannya "password salah" yang menyesatkan | rendah | Dicatat. Arah perbaikan: satu `try` dari pembuatan file sampai `cast` selesai, dan periksa jumlah byte yang tertulis |
+| info | SIGHUP (jendela terminal ditutup) dan SIGKILL (misalnya OOM killer di RAM kecil) tidak menjalankan pembersih. Kalau terjadi tepat saat `cast` berjalan, file password tertinggal sampai keeper mulai lagi atau WSL dimatikan | info | Masuk risiko yang diterima. Bisa ditambah SIGHUP ke pembersih nanti |
+| info | Malware yang berjalan sebagai pengguna Riko sendiri bisa membaca file itu selama transaksi berjalan. Tapi malware seperti itu juga sudah bisa membaca keystore di `~/.foundry` | info | Masuk risiko yang diterima |
+
+Sesuai aturan berhenti, tidak ada yang diperbaiki dari review ini.
+
 ### Risiko lain
 
-- **Belum terbukti dengan keystore sungguhan.** Mekanisme pipe password dites dengan `cast` tiruan, dan keeper di anvil memakai mode `--unlocked`. Jalur `cast send --account` dengan password baru terbukti saat Riko menjalankan keeper di testnet. Kalau gagal, gejalanya terlihat saat start: `signer.address()` memanggil `cast wallet address` dengan jalur yang sama, jadi password yang salah atau pipe yang rusak langsung ketahuan sebelum loop jalan.
+- **Jalur keystore sudah diuji dengan `cast` asli, tapi belum dengan `kocok-keeper`.** `test/keystore-asli.test.ts` membuat keystore acak berpassword palsu di folder sementara, lalu `cast` asli membukanya dan mengirim draw sungguhan di anvil. Fee draw masuk ke alamat keystore tes, jadi transaksi itu memang ditandatangani kunci tersebut. Password salah ditolak dengan pesan jelas dan kode keluar 1. Setelah SIGINT tidak ada yang tertinggal di `/dev/shm`. Keeper `kocok-keeper` di testnet belum jalan ulang setelah perbaikan ini.
 - **EIP-1559 di QIE belum diketahui.** Karena belum ada grup aktif di testnet, keeper belum pernah mengirim transaksi ke sana. Kalau ditolak, ada opsi `--legacy`.
 - **Reorg.** Indexer memindai ulang 5 blok terakhir, tapi tidak menghapus event dari blok yang dibatalkan. Angka uang tidak terpengaruh, karena selalu dipotret ulang dari status kontrak terbaru. Yang bisa salah hanya riwayat event.
 - **Batas pemakaian AI disimpan per hari di sqlite.** Batasnya 10 pertanyaan per chat dan 200 per hari secara total. Kalau file database dihapus, hitungannya mulai dari nol.
@@ -184,6 +230,7 @@ Yang masih terbuka adalah R2-4. Grup sampah yang sungguh aktif masih bisa memaka
 | 3 | Siklus testnet penuh dengan wallet sungguhan | permintaan Riko |
 | 3 | Frontend hanya mengenali alamat resmi, dan menampilkan `MIN_PERIOD` dan `MIN_REVEAL_WINDOW` | R3-2 |
 | 4 | Hosting keeper dan layanan, termasuk cara membuka keystore tanpa terminal | keeper mati |
+| 4 | Tinjau ulang setelan jaringan `ipv4first` dan pemilihan otomatis IPv4/IPv6 yang dimatikan, kalau server hosting punya IPv6 | uji testnet Telegram |
 | 5 | Kasus anggota jujur yang lupa membuka amplop di `simulasi_denda.py` | R3-1 |
 
 ## 5. Yang harus dicoba Riko
@@ -216,7 +263,7 @@ Aman. Kunci keeper hanya bisa menekan tombol undian, seperti kunci pintu ruang t
 
 **5. Bagaimana kunci keeper disimpan?**
 
-Seperti kunci rumah di dalam kotak bergembok angka. Kuncinya disimpan terenkripsi, dan gemboknya password yang diketik saat program mulai. Kunci hanya dibuka beberapa detik setiap kali dipakai, lalu ditutup lagi. Kunci tidak pernah ditulis di kode, di file pengaturan, atau di catatan log.
+Seperti kunci rumah di dalam kotak bergembok angka. Kuncinya disimpan terenkripsi, dan gemboknya password yang diketik saat program mulai. Kunci hanya dibuka beberapa detik setiap kali dipakai, lalu ditutup lagi. Selama beberapa detik itu, password ditaruh di memori sementara komputer, lalu langsung dihapus. Kunci tidak pernah ditulis di kode, di file pengaturan, atau di catatan log.
 
 **6. Kalau server blockchain yang dipakai mati?**
 
