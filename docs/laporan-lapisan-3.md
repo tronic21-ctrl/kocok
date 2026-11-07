@@ -1,12 +1,12 @@
 # Laporan Lapisan 3: Frontend
 
-Status: aplikasi anggota sudah jadi di `frontend/` dan dites di anvil. Bagian yang hanya membaca juga sudah dicoba ke testnet lewat browser. Kontrak tidak berubah. Belum ada deploy, karena tempat deploy diputuskan Riko di akhir lapisan ini. Siklus testnet dengan 3 wallet Rabby dijalankan Riko, dan langkahnya ada di bagian 5. Security-reviewer menemukan 2 temuan sedang dan 3 rendah di `amplop.ts` dan `aksi.ts`, tanpa temuan tinggi. Semuanya dicatat di bagian 4 dan belum diperbaiki. `npm test` sekarang merah karena 5 tes bukti dari reviewer, sama seperti pola di lapisan sebelumnya. Keputusannya menunggu Riko. Lapisan 4 baru dimulai kalau Riko menulis "mulai lapisan 4".
+Status: aplikasi anggota sudah jadi di `frontend/` dan dites di anvil. Bagian yang hanya membaca juga sudah dicoba ke testnet lewat browser. Kontrak tidak berubah. Belum ada deploy, karena tempat deploy diputuskan Riko di akhir lapisan ini. Siklus testnet dengan 3 wallet Rabby dijalankan Riko, dan langkahnya ada di bagian 5. Security-reviewer menemukan 2 temuan sedang dan 3 rendah di `amplop.ts` dan `aksi.ts`, tanpa temuan tinggi. Atas keputusan Riko, R-FE-1 sampai R-FE-4 diperbaiki, dan R-FE-5 dikunci sebagai `openRisk`. Review atas perubahan `amplop.ts` menemukan R2-1 (rendah): batas setor bisa ditebak, jadi perbaikan R-FE-3 hanya mempersempit waktu panen. Temuan itu dicatat tanpa diperbaiki. `npm test` merah karena 1 tes bukti R2-1. Tempat deploy sudah diputuskan, yaitu Vercel, dan langkahnya untuk Riko ada di bagian 5. Lapisan 4 baru dimulai kalau Riko menulis "mulai lapisan 4".
 
 Hasil terakhir:
 
 | Yang diukur | Hasil |
 |---|---|
-| Tes frontend (`cd frontend && npm test`) | 24 dari 24 tes saya lulus, termasuk siklus penuh di anvil lewat `aksi.ts`. Tes reviewer (`test/security-review.test.ts`): 1 lulus, **5 sengaja gagal** sebagai bukti temuan |
+| Tes frontend (`cd frontend && npm test`) | 36 dari 37 lulus. Satu-satunya yang gagal adalah tes bukti R2-1 dari review kedua (`test/security-review-2.test.ts`). Termasuk siklus penuh di anvil lewat `aksi.ts`, 6 tes reviewer (R-FE-1 sampai R-FE-4 lulus setelah perbaikan, dan R-FE-5 dikunci sebagai `openRisk`), tes `openRisk` untuk panen selama fase setor, dan tes bentuk baku tanda tangan serta peringatan situs resmi |
 | Cek tipe (`npm run typecheck`) | bersih, termasuk tes |
 | Build (`npx vite build`) | file statis di `dist/`, JS sekitar 534 KB (155 KB terkompresi), sebagian besar viem |
 | Render di Chrome, lebar HP 390 px | semua layar tampil. Halaman "Buat grup" membaca `MIN_PERIOD` (1 jam) dan `MIN_REVEAL_WINDOW` (30 menit) langsung dari testnet lewat browser |
@@ -80,11 +80,11 @@ Security-reviewer hanya memeriksa `amplop.ts` dan `aksi.ts`. Tesnya ada di `fron
 
 | No | Temuan | Tingkat | Status |
 |---|---|---|---|
-| R-FE-3 | Rahasia amplop bisa dipanen sebelum putaran dimulai, karena semua isinya bisa ditebak: grup, putaran, alamat, dan domain resmi. Situs palsu cukup meminta tanda tangan yang sama persis, dan teks "Tidak memindahkan uang" membuat korban mudah setuju. Penyerang yang memegang rahasia **semua** kandidat lain bisa memilih rahasianya sendiri saat setor, lalu menang pasti. Tes membuktikannya dengan kurang dari 1.000 percobaan | sedang | Dicatat, belum diperbaiki |
-| R-FE-1 | `setor` memakai rahasia dari cache tanpa mengeceknya ke dompet (`aksi.ts` baris 168 dan 176). Nilai sembarang di cache, misalnya dari skrip lain, sisa versi lama, atau data rusak, langsung dikomit. Akibatnya amplop tidak bisa dibuka dari HP lain: anggota tidak ikut undian, dan didenda kalau coverage di bawah 100% | sedang | Dicatat, belum diperbaiki |
-| R-FE-2 | Setor yang dibatalkan di dompet (Cancel, yang diganti transaksi 0 QIE ke diri sendiri) dilaporkan "Berhasil", karena `kirim` hanya memeriksa `receipt.status` (baris 87). Muat ulang layar memang menampilkan "! Belum setor" lagi | rendah | Dicatat, belum diperbaiki |
-| R-FE-4 | Tanda tangan yang sama bisa ditulis dengan v = 27/28 atau 0/1. Keduanya sah, tapi rahasianya berbeda. Kalau HP kedua memakai dompet yang menulis v dengan cara lain, amplop tidak bisa dibuka dari sana. Belum dicek apakah dompet yang dipakai pengguna sasaran memang begitu | rendah | Dicatat, belum diperbaiki |
-| R-FE-5 | Penyerang bisa meminta pesan tautan untuk alamat korban dari chatnya sendiri, lalu meneruskannya ke korban. Layar Tautkan tidak menampilkan nomor chat. Kalau korban mengirim `/bukti` ke penyerang, tautan korban pindah ke chat penyerang dan pengingat korban berhenti diam-diam | rendah | Dicatat, belum diperbaiki |
+| R-FE-3 | Rahasia amplop bisa dipanen sebelum putaran dimulai, karena semua isinya bisa ditebak: grup, putaran, alamat, dan domain resmi. Situs palsu cukup meminta tanda tangan yang sama persis, dan teks "Tidak memindahkan uang" membuat korban mudah setuju. Penyerang yang memegang rahasia **semua** kandidat lain bisa memilih rahasianya sendiri saat setor, lalu menang pasti. Tes membuktikannya dengan kurang dari 1.000 percobaan | sedang | **Diperbaiki** (454aa4b): data yang ditandatangani memuat `batasSetor` (contributeDeadline putaran itu), dan `tujuan` berupa peringatan. Panen sebelum putaran dimulai tidak cocok lagi. Panen selama fase setor masih mungkin, dan dikunci sebagai `openRisk` |
+| R-FE-1 | `setor` memakai rahasia dari cache tanpa mengeceknya ke dompet (`aksi.ts` baris 168 dan 176). Nilai sembarang di cache, misalnya dari skrip lain, sisa versi lama, atau data rusak, langsung dikomit. Akibatnya amplop tidak bisa dibuka dari HP lain: anggota tidak ikut undian, dan didenda kalau coverage di bawah 100% | sedang | **Diperbaiki**: saat setor, rahasia selalu dibuat dari tanda tangan baru dan cache ditulis ulang. Cache hanya dipakai saat buka amplop, dan selalu dicocokkan dulu dengan chain. Tes reviewer lulus tanpa diubah |
+| R-FE-2 | Setor yang dibatalkan di dompet (Cancel, yang diganti transaksi 0 QIE ke diri sendiri) dilaporkan "Berhasil", karena `kirim` hanya memeriksa `receipt.status` (baris 87). Muat ulang layar memang menampilkan "! Belum setor" lagi | rendah | **Diperbaiki**: transaksi yang dibatalkan dilaporkan "Dibatalkan". Transaksi yang diganti atau receipt yang tujuannya bukan kontrak dilaporkan gagal. Timeout menunggu receipt menyuruh pengguna mengecek explorer dulu. Tes reviewer lulus tanpa diubah |
+| R-FE-4 | Tanda tangan yang sama bisa ditulis dengan v = 27/28 atau 0/1. Keduanya sah, tapi rahasianya berbeda. Kalau HP kedua memakai dompet yang menulis v dengan cara lain, amplop tidak bisa dibuka dari sana. Belum dicek apakah dompet yang dipakai pengguna sasaran memang begitu | rendah | **Diperbaiki**: tanda tangan dibakukan (v = 27/28, s rendah) sebelum di-hash. Format 27/28 dan 0/1 menghasilkan rahasia yang sama |
+| R-FE-5 | Penyerang bisa meminta pesan tautan untuk alamat korban dari chatnya sendiri, lalu meneruskannya ke korban. Layar Tautkan tidak menampilkan nomor chat. Kalau korban mengirim `/bukti` ke penyerang, tautan korban pindah ke chat penyerang dan pengingat korban berhenti diam-diam | rendah | `openRisk`, dikunci tes (keputusan Riko) |
 | dugaan | Dompet tidak stabil di dua tab sekaligus bisa menimpa cache. Penyimpanan yang tidak awet (misalnya Safari iOS menghapus localStorage setelah 7 hari) membuat pesan "hanya bisa dibuka dari HP ini" menjanjikan terlalu banyak. Timeout `waitForTransactionReceipt` tidak ditangkap | rendah atau info | Dicatat |
 
 **Yang aman, sudah dicek reviewer:**
@@ -97,15 +97,32 @@ Security-reviewer hanya memeriksa `amplop.ts` dan `aksi.ts`. Tesnya ada di `fron
 
 **Koreksi atas rencana:** di rencana saya menulis bahwa pemanenan tanda tangan lewat situs palsu "setara dengan anggota yang membuka amplop lebih awal". Itu terlalu ringan. Kalau rahasia semua kandidat lain sudah dipanen sebelum setor, penyerang bisa menang pasti. Batasnya, satu saja kandidat yang rahasianya tidak bocor sudah cukup untuk menggagalkan cara ini.
 
-**Saran perbaikan, menunggu keputusan Riko** (semuanya di frontend, kontrak tidak tersentuh):
-- **R-FE-1:** untuk dompet stabil, selalu buat rahasia dari tanda tangan baru saat setor, atau cocokkan cache dengan tanda tangan dulu. Perbaikannya kecil.
-- **R-FE-2:** anggap transaksi yang dibatalkan atau diganti sebagai gagal, dan periksa ada event yang diharapkan (misalnya `Contributed`). Perbaikannya kecil.
-- **R-FE-3:**
-  - Ganti teks `tujuan` menjadi peringatan yang jujur, misalnya "Siapa pun yang memegang tanda tangan ini tahu isi amplopmu. Tanda tangani hanya di aplikasi Kocok resmi."
-  - Masukkan nilai yang baru ada setelah putaran dimulai ke data yang ditandatangani, misalnya `contributeDeadline` putaran itu, supaya rahasia tidak bisa dipanen jauh hari.
-  - Di dalam fase setor, pemanenan lewat situs palsu tetap mungkin. Itu harga dari rahasia yang bisa dibuat ulang, dan perlu ditulis sebagai batas yang diakui.
-- **R-FE-4:** rapikan bentuk tanda tangan sebelum di-hash. Saat membuka amplop, coba bentuk mentah dan bentuk rapi.
-- **R-FE-5:** tampilkan nomor chat di layar Tautkan dan tulis "kirim /bukti hanya ke @kocok_arisan_bot". Bot bisa memberi tahu chat lama saat alamatnya pindah.
+**Keputusan Riko dan perubahan di tes.**
+- R-FE-1 sampai R-FE-4 diperbaiki, hanya di frontend. R-FE-4 ikut diperbaiki sekarang karena juga mengubah cara rahasia dihitung, jadi harus selesai sebelum ada pengguna.
+- R-FE-1, R-FE-2, dan R-FE-4: tes reviewer lulus tanpa diubah. Untuk R-FE-4, saya hanya menambah `batasSetor` ke data contoh, karena kolom itu sekarang wajib.
+- R-FE-3: prasyarat "rahasia hasil panen sama dengan yang dikomit" sekarang memang tidak terpenuhi, karena perbaikannya bekerja. Tes diubah menjadi pernyataan bahwa panen sebelum putaran tidak cocok lagi. Bagian penyerang memilih rahasia sendiri dibuang, karena tanpa rahasia hasil panen yang cocok, hasil undiannya acak dan tesnya tidak bisa diandalkan.
+- Batas yang tetap terbuka, yaitu panen selama fase setor, dikunci di tes baru `test/openrisk-panen.test.ts`.
+- R-FE-5: nama tes diawali `openRisk:`, dan asersinya dibalik supaya mengunci perilaku yang diterima.
+- Tes lama saya di `test/logika.test.ts`: teks `tujuan` disesuaikan dengan yang baru, data contoh ditambah `batasSetor`, dan ada asersi tambahan bahwa batas setor mengubah hash.
+- Tidak ada tes yang dihapus.
+
+**Jujur soal batasnya.** Selama fase setor, `batasSetor` sudah tercatat di chain, dan menurut review berikutnya (R2-1) nilainya bahkan bisa ditebak sebelum putaran dimulai. Situs palsu yang meminta korban menandatangani "Amplop Kocok" yang sama persis masih bisa mengetahui rahasia amplop korban sebelum dibuka. Teks `tujuan` sekarang memperingatkan hal ini, dan peringatan "Penting" di aplikasi akan memuat alamat situs resmi setelah deploy. Tapi peringatan bukan jaminan: kalau korban tetap menandatangani di situs palsu selama fase setor, rahasianya bocor.
+
+### Review perubahan amplop.ts
+
+Security-reviewer hanya memeriksa diff `amplop.ts` (2b1c651..454aa4b). Tesnya ada di `frontend/test/security-review-2.test.ts`: 4 tes, 3 lulus dan 1 gagal sebagai bukti celah. Saya sudah menjalankan ulang tesnya dan mencocokkan R2-1 dengan `_setDeadlines` di kontrak.
+
+| No | Temuan | Tingkat | Status |
+|---|---|---|---|
+| R2-1 | `batasSetor` bisa ditebak. `contributeDeadline` = waktu blok saat `draw` ditambah `period`. `draw` biasanya terjadi di blok pertama setelah `revealDeadline`, yang sudah diketahui umum, dan jarak antarblok QIE 3 sampai 5 detik. Situs palsu yang meminta 1 sampai 4 tanda tangan tebakan bisa memanen rahasia **putaran berikutnya** sebelum putaran itu dimulai. Untuk putaran 1, orang yang terakhir gabung bisa menebak dengan cara yang sama. Akibat akhirnya sama dengan risiko panen yang sudah diterima, hanya waktu panennya lebih panjang. Korban tetap harus menandatangani di situs palsu | rendah | Dicatat, belum diperbaiki (aturan Riko). Klaim di komentar `amplop.ts`, laporan ini, dan jawaban juri nomor 8 sudah dikoreksi |
+| R2-2 | Bentuk baku v dan s rendah: benar. Empat bentuk dari satu tanda tangan menghasilkan rahasia yang sama, tidak ada tabrakan, dan hasilnya tetap sah untuk alamat yang sama | - | Aman, tes lulus |
+| R2-3 | Tipe uint64 cocok dengan kontrak. Nilai di luar rentang ditolak, bukan dipotong diam-diam | - | Aman, tes lulus |
+| info | Teks `tujuan` tidak menyesatkan, tapi frasa "aplikasi Kocok resmi" tidak bisa dicek dari isi pesan. Bisa diperkuat dengan menyebut alamat situs di dalam teks yang ditandatangani, tapi teks itu harus tetap selamanya | info | Dicatat |
+| info | Dompet yang kadang mengirim v aneh (37/38) akan menghasilkan rahasia berbeda. Tidak ada dompet umum yang begitu untuk typed data, dan pencocokan dengan chain mencegah transaksi salah | info | Dicatat |
+
+**Arah perbaikan R2-1 kalau nanti mau ditutup** (tanpa mengubah kontrak): ikat amplop ke hash blok yang memancarkan `GroupStarted` atau `NextRound` untuk putaran itu. Nilai itu tidak bisa diketahui sebelum putaran dimulai, dan tidak bisa dipilih pemanggil `draw`. Frontend bisa membacanya dari log event. Perbaikan ini mengubah cara rahasia dihitung lagi, jadi sebaiknya diputuskan sebelum ada pengguna.
+
+
 
 ### Risiko lain
 
@@ -125,7 +142,7 @@ Security-reviewer hanya memeriksa `amplop.ts` dan `aksi.ts`. Tesnya ada di `fron
 
 | Lapisan | Pekerjaan | Asal |
 |---|---|---|
-| 3 (akhir) | Riko memutuskan tempat deploy: Vercel, Cloudflare Pages, GitHub Pages, atau IPFS | rencana |
+| 3 (akhir) | Riko men-deploy ke Vercel dan mengisi `VITE_SITUS_RESMI` (langkah di bagian 5) | keputusan Riko |
 | 4 | Hosting keeper dan layanan, termasuk cara membuka keystore tanpa terminal | Lapisan 2 |
 | 4 | Uji di HP sungguhan lewat browser aplikasi wallet | Lapisan 3 |
 | 4 | Tinjau ulang setelan IPv4 di agent kalau hosting punya IPv6 | Lapisan 2 |
@@ -153,7 +170,41 @@ Security-reviewer hanya memeriksa `amplop.ts` dan `aksi.ts`. Tesnya ada di `fron
    5. Semua wallet gabung dan setor. Setelah 1 jam, buka aplikasi: tombol "Buka amplop" harus langsung muncul. Setelah 30 menit lagi, keeper seharusnya mengocok dalam satu sampai dua menit. Kalau tidak, tekan "Kocok sekarang".
    6. Satu putaran sekitar 1,5 jam, jadi 3 putaran sekitar 4,5 jam. Setelah selesai, semua menarik sisa uangnya. Saldo kontrak untuk grup ini bisa dicek di explorer.
    7. Tautkan Telegram: kirim `/tautkan <alamat>` ke @kocok_arisan_bot, tempel balasannya di "Pengingat lewat Telegram", tanda tangani, lalu kirim teks `/bukti ...` ke bot.
-4. Tanyakan ke calon pengguna, sambil menunjukkan layar "Buka amplop": "Kalau kamu lihat layar ini, apa yang akan kamu tekan, dan apa yang kamu kira terjadi?"
+4. **Deploy ke Vercel (kamu yang menjalankan).**
+
+   **Pilihan yang saya sarankan: integrasi GitHub.** Kamu tidak perlu memasang paket apa pun di laptop, dan setiap `git push` yang kamu lakukan otomatis membuat deploy baru. Vercel Hobby mendukung repo private.
+   1. Push repo ke GitHub seperti biasa.
+   2. Di vercel.com, pilih Add New, lalu Project, lalu Import repo `kocok-skeleton`. Izinkan Vercel membaca repo itu saja, bukan semua repo.
+   3. Isi **Root Directory**: `frontend`. Pengaturan lain sudah ada di `frontend/vercel.json`:
+      - framework: Vite;
+      - `npm ci`, lalu `npm run build`;
+      - output: `dist`;
+      - header anti frame (supaya situs lain tidak bisa menyematkan aplikasi ini di dalam frame tersembunyi untuk memancing tanda tangan).
+   4. Di **Settings, General, Node.js Version**, pilih 22.x.
+   5. Tekan Deploy. Vercel memberi alamat seperti `kocok-xxxx.vercel.app`. Kalau mau nama yang lebih mudah, ganti nama proyeknya (misalnya `kocok-arisan`), supaya alamatnya `kocok-arisan.vercel.app`.
+   6. **Memasukkan alamat resmi:**
+      - Di Settings, Environment Variables, tambahkan `VITE_SITUS_RESMI` = `kocok-arisan.vercel.app` untuk Production.
+      - Lalu Redeploy. Peringatan "Penting" di samping tombol amplop akan menyebut alamat itu, dan aplikasi menampilkan "! Ini bukan situs resmi Kocok" kalau dibuka dari alamat lain.
+      - Alamat ini tidak ikut ditandatangani, jadi mengubahnya tidak merusak amplop yang sudah ada.
+      - Catat juga alamatnya di tabel alamat resmi di README.
+   7. Buka `https://kocok-arisan.vercel.app/#/buat`. Halaman itu harus menampilkan "paling cepat 1 jam" dari testnet.
+
+   **Pilihan lain: Vercel CLI.** Perlu paket `vercel` 65.2.0 (versi yang umurnya lebih dari 2 minggu), dan pemasangannya butuh izinmu. Caranya: `cd frontend && npx vercel@65.2.0 login`, lalu `npx vercel@65.2.0 --prod`. Variabel `VITE_SITUS_RESMI` tetap diisi di dashboard. Kekurangannya, setiap deploy harus dijalankan manual dari laptop.
+
+5. **Uji di HP lewat browser bawaan aplikasi wallet**, setelah deploy:
+   1. Pakai wallet uji, bukan wallet utama. Impor salah satu wallet uji Rabby-mu ke MetaMask Mobile atau OKX Wallet di HP.
+   2. Buka tab browser di dalam aplikasinya. Di MetaMask Mobile tab-nya "Browser", di OKX "Discover". Ketik `kocok-arisan.vercel.app`.
+   3. Tekan Sambung dompet, lalu "Pindah ke QIE Testnet". Aplikasi menambahkan jaringan 1983 ke wallet.
+   4. Periksa:
+      - Tampilan pas di layar tanpa geser ke samping.
+      - Tombol mudah ditekan.
+      - Saat setor, wallet menampilkan data "Amplop" dengan kolom `tujuan` (peringatan) dan `batasSetor`.
+      - Izin QUSDC yang diminta pas.
+      - "Salin tautan undangan" berfungsi. Sebagian browser di dalam wallet membatasi clipboard, jadi kalau tidak berfungsi, catat nama aplikasinya.
+      - "Kirim lewat WhatsApp" membuka WhatsApp.
+   5. Coba juga buka tautan undangan dari WhatsApp. Biasanya tautan terbuka di Chrome, bukan di wallet. Halaman grup tetap bisa dibaca, tapi untuk menyambung dompet anggota harus membuka alamat itu dari browser wallet. Catat apakah ini membingungkan, karena hasilnya menentukan apakah WalletConnect perlu ditambah di Lapisan 4.
+
+6. Tanyakan ke calon pengguna, sambil menunjukkan layar "Buka amplop": "Kalau kamu lihat layar ini, apa yang akan kamu tekan, dan apa yang kamu kira terjadi?"
 
 ## 6. 10 pertanyaan juri
 
@@ -187,7 +238,7 @@ Karena izin tak terbatas seperti memberi kunci lemari untuk selamanya. Kami hany
 
 **8. Bagaimana anggota tahu ini Kocok yang asli?**
 
-Aplikasi hanya mengenali satu alamat kontrak resmi, dan alamat itu ditampilkan di setiap halaman grup. Tanda tangan amplop juga mencantumkan nama Kocok dan alamat kontrak itu, jadi tanda tangan untuk tiruan selalu berbeda. Aplikasi juga mengingatkan agar tidak menandatangani "Amplop Kocok" di situs lain.
+Aplikasi hanya mengenali satu alamat kontrak resmi, dan alamat itu ditampilkan di setiap halaman grup. Tanda tangan amplop mencantumkan nama Kocok, alamat kontrak, dan batas waktu setor putaran itu, jadi tanda tangan untuk kontrak tiruan selalu berbeda. Di dompet tertulis peringatan "Siapa pun yang memegang tanda tangan ini tahu isi amplopmu. Tanda tangani hanya di aplikasi Kocok resmi." Aplikasi juga menyebut alamat situs resminya, dan memberi tanda kalau dibuka dari alamat lain. Kami jujur bahwa peringatan bukan jaminan: kalau anggota tetap menandatangani di situs palsu, isi amplopnya bisa diketahui orang lain, bahkan untuk putaran berikutnya, karena batas waktu setor bisa ditebak beberapa detik sebelumnya.
 
 **9. Apakah Kocok punya server yang bisa mati?**
 

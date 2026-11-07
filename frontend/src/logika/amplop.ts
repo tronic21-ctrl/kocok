@@ -4,9 +4,11 @@
 // komitmen = keccak256(abi.encodePacked(rahasia, anggota, grup, putaran)), sama dengan Kocok.computeCommitment
 //
 // Domain memuat chain ID dan alamat Kocok resmi, jadi rahasia untuk jaringan atau kontrak lain selalu berbeda.
-// batasSetor (contributeDeadline putaran itu) baru diketahui saat putaran dimulai, jadi tanda tangan tidak bisa
-// dipanen jauh hari sebelum putaran (review R-FE-3). Selama fase setor, situs palsu yang meminta tanda tangan yang
-// sama masih bisa mengetahui rahasia: itu harga dari rahasia yang bisa dibuat ulang dari dompet.
+// batasSetor (contributeDeadline putaran itu) ikut ditandatangani, jadi tanda tangan untuk putaran lain atau untuk
+// grup yang belum mulai tidak berguna (review R-FE-3). Batasnya (review R2-1): batasSetor = waktu blok saat draw
+// ditambah period, dan draw biasanya terjadi tepat setelah revealDeadline, jadi nilainya bisa ditebak dalam
+// beberapa detik. Situs palsu yang meminta beberapa tanda tangan tebakan masih bisa memanen rahasia putaran
+// berikutnya, juga selama fase setor. Itu harga dari rahasia yang bisa dibuat ulang dari dompet.
 // Rahasia boleh disimpan di perangkat sebagai cache, tapi selalu bisa dibuat ulang dengan tanda tangan yang sama.
 import { encodePacked, keccak256, parseSignature, serializeSignature, size, toHex, type Address, type Hex } from "viem";
 
