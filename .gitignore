@@ -18,3 +18,6 @@ CLAUDE.local.md
 
 # data lokal agent (sqlite, log)
 agent/data/
+
+# hasil build frontend
+frontend/dist/

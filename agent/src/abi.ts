@@ -1,4 +1,4 @@
-// Dibuat oleh scripts/export-abi.ts dari out/Kocok.sol/Kocok.json. Jangan diubah manual.
+// Dibuat oleh agent/scripts/export-abi.ts dari out/Kocok.sol/Kocok.json. Jangan diubah manual.
 export const kocokAbi = [
   {
     "type": "constructor",
