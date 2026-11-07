@@ -1,6 +1,6 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,7 +61,7 @@ test("rate limit menahan transaksi berlebih dalam satu jendela", () => {
   assert.ok(rl.allow(1001));
 });
 
-test("password keystore dikirim lewat fd 3, tidak lewat argv, env, atau log", async () => {
+test("password keystore dikirim lewat file sementara, tidak lewat argv, env, atau log", async () => {
   const report = join(workDir, "report.json");
   process.env.FAKE_CAST_REPORT = report;
   const password = "kata-sandi-palsu-untuk-tes";
@@ -84,7 +84,9 @@ test("password keystore dikirim lewat fd 3, tidak lewat argv, env, atau log", as
   assert.ok(!seen.env.includes(password), "password tidak ada di env");
   assert.deepEqual(seen.argv.slice(0, 4), ["send", KOCOK, "draw(uint256)", "7"], "tujuan dan fungsi terkunci");
   assert.ok(seen.argv.includes("--legacy"));
-  assert.match(seen.argv[seen.argv.indexOf("--password-file") + 1]!, /^\/dev\/fd\/\d+$/, "password lewat pipe, bukan file");
+  const passwordFile = seen.argv[seen.argv.indexOf("--password-file") + 1]!;
+  assert.match(passwordFile, /^\/dev\/shm\/kocok-keeper-\d+-[^/]+\/[0-9a-f]{32}$/, "password lewat file sementara di /dev/shm (opsi A)");
+  assert.ok(!existsSync(passwordFile), "file password dihapus begitu cast selesai");
 
   createLogger("tes").error(`cast gagal dengan ${password}`);
   assert.ok(!lines.join("\n").includes(password), "password otomatis disamarkan di log");
