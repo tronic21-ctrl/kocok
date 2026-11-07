@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arah A - Buku Arisan</title>
+<style>
+  :root {
+    --kertas: #f7f1e3;
+    --garis: #d9cdb4;
+    --tinta: #1d3557;
+    --tinta-lembut: #46607f;
+    --merah: #b23a2e;
+    --hijau: #2f6b3d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #e4dccb;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--tinta);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .label-arah { text-align: center; padding: 12px; font-weight: 700; letter-spacing: 0.04em; color: #6b5d43; }
+  .hp {
+    max-width: 400px;
+    margin: 0 auto 32px;
+    min-height: 780px;
+    background:
+      linear-gradient(90deg, transparent 38px, rgba(178, 58, 46, 0.35) 38px, rgba(178, 58, 46, 0.35) 40px, transparent 40px),
+      repeating-linear-gradient(var(--kertas) 0 35px, var(--garis) 35px 36px);
+    border-radius: 28px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    padding: 20px 20px 28px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kepala { display: flex; justify-content: space-between; align-items: baseline; }
+  .kepala h1 { font-family: Georgia, "Times New Roman", serif; font-size: 28px; margin: 0; }
+  .kepala span { color: var(--tinta-lembut); font-size: 16px; }
+  .halaman { font-family: Georgia, serif; font-style: italic; color: var(--tinta-lembut); margin: 4px 0 18px; }
+  .cap {
+    position: absolute;
+    right: 18px;
+    top: 86px;
+    width: 104px;
+    height: 104px;
+    border: 4px solid var(--merah);
+    border-radius: 50%;
+    color: var(--merah);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.15;
+    transform: rotate(-12deg);
+    opacity: 0.85;
+  }
+  .waktu { font-size: 18px; margin: 0 0 4px; }
+  .waktu b { font-size: 34px; font-family: Georgia, serif; display: block; line-height: 1.1; }
+  .batas { color: var(--tinta-lembut); font-size: 16px; margin: 0 0 22px; }
+  .langkah { font-size: 15px; font-weight: 700; color: var(--tinta-lembut); margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+  button.utama {
+    width: 100%;
+    min-height: 72px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--tinta);
+    color: var(--kertas);
+    font-size: 24px;
+    font-weight: 800;
+    box-shadow: 0 4px 0 #0f2238;
+    cursor: pointer;
+  }
+  .penjelasan { margin: 14px 0 26px; font-size: 17px; }
+  .catatan { border-left: 4px solid var(--merah); padding: 6px 12px; background: rgba(255, 255, 255, 0.5); font-size: 15px; margin-bottom: 26px; }
+  h2 { font-family: Georgia, serif; font-size: 21px; margin: 0 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  td { padding: 4px 0; height: 36px; }
+  td:last-child { text-align: right; font-weight: 600; }
+  .ok { color: var(--hijau); }
+  .tunggu { color: var(--merah); }
+</style>
+</head>
+<body>
+<div class="label-arah">ARAH A, "BUKU ARISAN": kertas, tinta biru, cap</div>
+<main class="hp">
+  <div class="kepala"><h1>Arisan Ibu Langgur</h1><span>Grup #12</span></div>
+  <p class="halaman">Putaran 2 dari 5</p>
+  <div class="cap">AMPLOP<br />BELUM<br />DIBUKA</div>
+
+  <p class="waktu">Waktu buka amplop tinggal<b>5 jam 20 menit</b></p>
+  <p class="batas">Batas: Sabtu, 14 November, 14.00 WIT</p>
+
+  <p class="langkah">Langkah 1 dari 1</p>
+  <button class="utama">Buka amplop</button>
+  <p class="penjelasan">Amplopmu sudah siap di HP ini. Tekan sekali, lalu setujui di dompet. Kalau tidak dibuka sebelum batas, kamu tidak ikut undian putaran ini.</p>
+
+  <p class="catatan">Jangan pernah menandatangani "Amplop Kocok" di situs lain.</p>
+
+  <h2>Siapa yang sudah buka</h2>
+  <table>
+    <tr><td>Mama Ina</td><td class="ok">sudah</td></tr>
+    <tr><td>Kak Yuli</td><td class="ok">sudah</td></tr>
+    <tr><td>Kamu</td><td class="tunggu">belum</td></tr>
+    <tr><td>Ibu Mery</td><td class="tunggu">belum</td></tr>
+    <tr><td>Mama Ani</td><td>sudah dapat giliran</td></tr>
+  </table>
+</main>
+</body>
+</html>
