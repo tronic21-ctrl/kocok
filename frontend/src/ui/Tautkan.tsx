@@ -2,11 +2,14 @@
 // sama dengan dompet yang tersambung, lalu ditandatangani dengan personal_sign seperti yang diperiksa bot.
 import { useState } from "react";
 import { bacaPesanTautan, tandaTanganTautan } from "../chain/aksi.ts";
+import { witPanjang } from "../logika/format.ts";
+import { tautanBukaBot } from "../logika/situs.ts";
 import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
-import { usePenjalan } from "./konteks.tsx";
+import { useApp, usePenjalan } from "./konteks.tsx";
 
 export function Tautkan() {
   const penjalan = usePenjalan();
+  const { dompet, sambungDompet } = useApp();
   const [tempelan, setTempelan] = useState("");
   const [perintah, setPerintah] = useState<string | undefined>();
   const [disalin, setDisalin] = useState(false);
@@ -26,16 +29,31 @@ export function Tautkan() {
             <section>
               <h2>Caranya</h2>
               <ul className="daftar">
-                <li><span className="nama">1. Di Telegram, kirim <b style={{ display: "inline" }}>/tautkan alamat-dompetmu</b> ke <a href="https://t.me/kocok_arisan_bot" target="_blank" rel="noreferrer">@kocok_arisan_bot</a>.</span></li>
+                <li><span className="nama">1. Tekan Buka bot, lalu tekan Start di Telegram. Alamat dompetmu terisi sendiri.</span></li>
                 <li><span className="nama">2. Salin seluruh pesan balasan bot, lalu tempel di bawah.</span></li>
                 <li><span className="nama">3. Tekan tombol, lalu setujui di dompet. Tanda tangan ini tidak memindahkan uang.</span></li>
               </ul>
+            </section>
+            <section>
+              {dompet ? (
+                <button className="kedua" onClick={() => window.open(tautanBukaBot(dompet.akun), "_blank", "noreferrer")}>Buka bot</button>
+              ) : (
+                <>
+                  <p className="petunjuk">Sambungkan dompet dulu supaya alamatmu terisi sendiri di bot.</p>
+                  <button className="kedua" onClick={() => void sambungDompet()}>Sambung dompet</button>
+                </>
+              )}
+              <p className="kecil">
+                Atau kirim sendiri <b style={{ display: "inline" }}>/tautkan alamat-dompetmu</b> ke{" "}
+                <a href="https://t.me/kocok_arisan_bot" target="_blank" rel="noreferrer">@kocok_arisan_bot</a>.
+              </p>
             </section>
             <section>
               <label className="isian">
                 <span>Pesan dari bot</span>
                 <textarea value={tempelan} onChange={(e) => setTempelan(e.target.value)} placeholder="Kocok: tautkan alamat ke chat Telegram ..." />
                 {tempelan.trim() && !terbaca && <small className="status-perhatian">! Pesan belum lengkap. Salin seluruh pesan, termasuk baris pertamanya.</small>}
+                {terbaca && <small>Pesan ini berlaku sampai {witPanjang(BigInt(terbaca.berlakuSampai))}.</small>}
               </label>
               <p className="petunjuk">Tekan sekali, lalu setujui di dompet.</p>
               <button className="utama" disabled={!terbaca || penjalan.sibuk} onClick={tandaTangani}>

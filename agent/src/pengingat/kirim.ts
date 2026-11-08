@@ -12,7 +12,7 @@ export interface Channel {
   send: (target: string, text: string) => Promise<void>;
 }
 
-export async function sendDueReminders(db: Db, channel: Channel, now: number, log: Logger): Promise<number> {
+export async function sendDueReminders(db: Db, channel: Channel, now: number, log: Logger, appUrl?: string): Promise<number> {
   const already = db.prepare(
     "SELECT 1 FROM reminders_sent WHERE group_id = ? AND round = ? AND lower(address) = lower(?) AND kind = ? AND slot = ?",
   );
@@ -21,7 +21,7 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
   );
   let sent = 0;
   for (const g of listGroups(db)) {
-    for (const r of dueReminders(g, listMembers(db, g.id), now)) {
+    for (const r of dueReminders(g, listMembers(db, g.id), now, appUrl)) {
       if (already.get(r.groupId, r.round, r.address, r.kind, r.slot)) continue;
       const target = channel.target(r.address);
       if (!target) continue;

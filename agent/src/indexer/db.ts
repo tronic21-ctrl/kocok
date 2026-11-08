@@ -63,9 +63,14 @@ CREATE TABLE IF NOT EXISTS members (
 
 -- Tautan alamat ke chat pribadi Telegram. Tidak pernah keluar lewat API atau lembar fakta AI.
 CREATE TABLE IF NOT EXISTS contacts (address TEXT PRIMARY KEY, chat_id TEXT NOT NULL, linked_at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS pending_links (
-  chat_id TEXT PRIMARY KEY, address TEXT NOT NULL, nonce TEXT NOT NULL, expires_at INTEGER NOT NULL
+-- Permintaan tautan yang belum dibuktikan. Beberapa permintaan per chat boleh berlaku bersamaan (paling banyak 5),
+-- jadi pesan lama yang belum kedaluwarsa tetap bisa dipakai. Tabel lama pending_links (satu per chat) dibuang:
+-- isinya hanya permintaan 15 menit, tidak ada yang hilang secara berarti.
+DROP TABLE IF EXISTS pending_links;
+CREATE TABLE IF NOT EXISTS link_requests (
+  nonce TEXT PRIMARY KEY, chat_id TEXT NOT NULL, address TEXT NOT NULL, expires_at INTEGER NOT NULL
 );
+CREATE INDEX IF NOT EXISTS link_requests_chat ON link_requests (chat_id);
 
 -- Pemakaian penjelas AI per hari, untuk batas per chat dan batas harian total.
 CREATE TABLE IF NOT EXISTS ai_usage (day TEXT NOT NULL, chat_id TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (day, chat_id));

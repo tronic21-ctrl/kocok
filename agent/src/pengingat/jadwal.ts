@@ -44,7 +44,12 @@ export function wouldBeFined(m: MemberRow, round: number): boolean {
   return !m.won && !m.expelled && m.deferredRound === 0 && m.commitRound === round && m.revealedRound !== round;
 }
 
-export function dueReminders(g: GroupRow, members: MemberRow[], now: number): Reminder[] {
+/** Baris tautan langsung ke layar grup di aplikasi resmi, misalnya kocokarisan.vercel.app/#/grup/1. */
+export function groupLink(appUrl: string | undefined, groupId: number): string {
+  return appUrl ? `\nBuka grup: ${appUrl}/#/grup/${groupId}` : "";
+}
+
+export function dueReminders(g: GroupRow, members: MemberRow[], now: number, appUrl?: string): Reminder[] {
   const out: Reminder[] = [];
   const base = { groupId: g.id };
   const tag = `Kocok grup #${g.id}`;
@@ -125,5 +130,7 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number): Re
       }
     }
   }
-  return out;
+  // setiap pengingat membawa tautan langsung ke grupnya
+  const link = groupLink(appUrl, g.id);
+  return link ? out.map((r) => ({ ...r, text: r.text + link })) : out;
 }

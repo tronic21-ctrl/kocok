@@ -134,6 +134,7 @@ async function botLoop() {
           reply: telegram.sendMessage,
           explain: explainer.explain,
           suggest: explainer.suggest,
+          appUrl: net.appUrl,
         }).catch((err) => log.warn("pesan bot gagal diproses", { error: errorText(err) }));
       }
     } catch (err) {
@@ -152,7 +153,7 @@ async function mainLoop() {
       status.lastSyncAt = new Date().toISOString();
       status.lastError = undefined;
       await checkKeeper(Number(now.timestamp));
-      await sendDueReminders(db, channel, Number(now.timestamp), log);
+      await sendDueReminders(db, channel, Number(now.timestamp), log, net.appUrl);
     } catch (err) {
       status.lastError = errorText(err);
       log.warn("sinkron gagal, dicoba lagi", { error: status.lastError });

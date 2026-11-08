@@ -14,3 +14,12 @@ export function bukanSitusResmi(situsResmi: string | undefined, hostSekarang: st
   const resmi = situsResmi.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
   return hostSekarang.toLowerCase() !== resmi;
 }
+
+export const BOT_TELEGRAM = "kocok_arisan_bot";
+
+/** Tautan t.me yang membuka bot dengan perintah /start tautkan_<alamat>, jadi alamat tidak perlu diketik.
+ *  Parameter start Telegram hanya boleh huruf, angka, _ dan -, paling panjang 64: "tautkan_" + 42 = 50. */
+export function tautanBukaBot(alamat: string): string {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(alamat)) throw new Error("Alamat dompet tidak valid");
+  return `https://t.me/${BOT_TELEGRAM}?start=tautkan_${alamat}`;
+}
