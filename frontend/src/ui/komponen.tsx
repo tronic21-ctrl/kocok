@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import type { Address } from "viem";
 import type { StatusLangkah } from "../chain/aksi.ts";
 import type { Aksi } from "../logika/aturan.ts";
-import { singkatAlamat } from "../logika/format.ts";
+import { singkatAlamat, tanpaTitikAkhir } from "../logika/format.ts";
 import { namaPanggilan, simpanNama } from "../logika/nama.ts";
 import { bukanSitusResmi, pesanPenting } from "../logika/situs.ts";
 import { SITUS_RESMI } from "../config.ts";
@@ -30,11 +30,24 @@ export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: str
 /** Satu tombol utama dengan petunjuk singkat di atas dan akibat tegas tepat di bawahnya. Baris status selalu
  *  sesudah kalimat akibat, tidak pernah di antara tombol dan kalimatnya, supaya "Berhasil" tidak terbaca
  *  sebagai bagian dari kalimat akibat. */
-export function BlokAksi({ aksi, penjalan, onTekan, status }: { aksi: Aksi; penjalan: Penjalan; onTekan: () => void; status?: ReactNode }) {
+export function BlokAksi({
+  aksi,
+  penjalan,
+  onTekan,
+  status,
+  nonaktif,
+}: {
+  aksi: Aksi;
+  penjalan: Penjalan;
+  onTekan: () => void;
+  status?: ReactNode;
+  /** Misalnya saldo kurang: tombol dimatikan sebelum dompet diminta apa pun. */
+  nonaktif?: boolean;
+}) {
   return (
     <div>
       <p className="petunjuk">{aksi.petunjuk}</p>
-      <button className={aksi.utama ? "utama" : "kedua"} disabled={penjalan.sibuk} onClick={onTekan}>
+      <button className={aksi.utama ? "utama" : "kedua"} disabled={penjalan.sibuk || nonaktif} onClick={onTekan}>
         {penjalan.sibuk ? "Menunggu..." : aksi.label}
       </button>
       <p className="akibat">{aksi.akibat}</p>
@@ -77,12 +90,51 @@ function IkonStatus({ keadaan }: { keadaan: StatusLangkah["keadaan"] }) {
   );
 }
 
+/** Nama pendek aksi untuk baris "Terakhir: ...". */
+const NAMA_AKSI: Record<string, string> = {
+  gabung: "gabung",
+  keluar: "keluar",
+  setor: "setor",
+  buka: "buka amplop",
+  kocok: "kocok",
+  "tarik-hadiah": "tarik hadiah",
+  "tarik-sisa": "tarik sisa uang",
+};
+
 /** Satu baris status di bawah tombol, tanpa kotak. Tidak hilang sendiri: tetap tampil sampai aksi berikutnya.
- *  "Langkah x dari y" hanya tampil kalau langkahnya lebih dari satu. */
-export function StatusTransaksi({ penjalan, onLanjutTidakStabil }: { penjalan: Penjalan; onLanjutTidakStabil?: () => void }) {
+ *  "Langkah x dari y" hanya tampil kalau langkahnya lebih dari satu.
+ *  Kalau `kunci` diberikan dan berbeda dengan aksi terakhir, status aksi lama hanya tampil kecil sebagai
+ *  "Terakhir: gabung berhasil", supaya tidak terbaca sebagai status tombol yang sekarang. */
+export function StatusTransaksi({
+  penjalan,
+  onLanjutTidakStabil,
+  kunci,
+  lama = "ringkas",
+}: {
+  penjalan: Penjalan;
+  onLanjutTidakStabil?: () => void;
+  kunci?: string;
+  /** Status aksi lain: "ringkas" = satu baris kecil "Terakhir: ...", "sembunyi" = tidak tampil. */
+  lama?: "ringkas" | "sembunyi";
+}) {
   const { j } = useApp();
   const { status, galat, tidakStabil, sibuk, reset, ulangi } = penjalan;
   if (!status && !galat) return null;
+  if (kunci !== undefined && penjalan.kunci !== undefined && penjalan.kunci !== kunci) {
+    if (sibuk || lama === "sembunyi") return null;
+    const nama = NAMA_AKSI[penjalan.kunci] ?? penjalan.kunci;
+    return (
+      <p className="kecil status-lama" role="status">
+        Terakhir: {nama} {galat ? "gagal" : status?.keadaan === "berhasil" ? "berhasil" : "belum selesai"}.
+        {status?.tautan && (
+          <>
+            {" "}
+            <a href={status.tautan} target="_blank" rel="noreferrer">Lihat bukti</a>
+          </>
+        )}
+      </p>
+    );
+  }
   const langkah = status && status.total > 1 ? `Langkah ${status.langkah} dari ${status.total}: ` : "";
   const bukti = status?.tautan ? (
     <>
@@ -120,7 +172,7 @@ export function StatusTransaksi({ penjalan, onLanjutTidakStabil }: { penjalan: P
         <IkonStatus keadaan={s.keadaan} />
         <span>
           {langkah}
-          {s.judul}. {TEKS_KEADAAN[s.keadaan]}.
+          {tanpaTitikAkhir(s.judul)}. {TEKS_KEADAAN[s.keadaan]}.
           {s.keadaan === "menunggu-dompet" && (
             <> Dompet akan menampilkan kode panjang. Itu normal. Pastikan jaringannya {j.label}.</>
           )}

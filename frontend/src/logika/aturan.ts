@@ -207,3 +207,9 @@ export function ringkasanGrup(i: InputGrup): string[] {
     `Jaminan untuk pemenang ${persen(i.coverageBps)} dari sisa setorannya.`,
   ];
 }
+
+/** Pesan saldo kurang sebelum alur gabung atau setor dimulai. Di testnet arahkan ke token uji. */
+export function pesanSaldoKurang(tokenUji: boolean, butuh: bigint, saldo: bigint): string {
+  const rincian = `Butuh ${qusdc(butuh)}, saldomu ${qusdc(saldo)}.`;
+  return tokenUji ? `Saldo kurang, ambil token uji dulu. ${rincian}` : `Saldo ${simbolToken()} kurang. ${rincian}`;
+}

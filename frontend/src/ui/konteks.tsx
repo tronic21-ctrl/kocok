@@ -142,7 +142,9 @@ export interface Penjalan {
   galat: string | undefined;
   sibuk: boolean;
   tidakStabil: boolean;
-  jalankan: (fn: (ctx: Konteks) => Promise<unknown>) => Promise<boolean>;
+  /** Penanda aksi yang terakhir dijalankan (misalnya "gabung"), supaya statusnya tidak terbawa ke tombol aksi lain. */
+  kunci: string | undefined;
+  jalankan: (fn: (ctx: Konteks) => Promise<unknown>, kunci?: string) => Promise<boolean>;
   /** Menjalankan ulang aksi terakhir (tombol "Coba lagi"). */
   ulangi: () => Promise<boolean>;
   reset: () => void;
@@ -155,11 +157,13 @@ export function usePenjalan(): Penjalan {
   const [galat, setGalat] = useState<string | undefined>();
   const [sibuk, setSibuk] = useState(false);
   const [tidakStabil, setTidakStabil] = useState(false);
-  const terakhir = useRef<((ctx: Konteks) => Promise<unknown>) | undefined>(undefined);
+  const [kunci, setKunci] = useState<string | undefined>();
+  const terakhir = useRef<{ fn: (ctx: Konteks) => Promise<unknown>; kunci?: string } | undefined>(undefined);
 
   const jalankan = useCallback(
-    async (fn: (ctx: Konteks) => Promise<unknown>) => {
-      terakhir.current = fn;
+    async (fn: (ctx: Konteks) => Promise<unknown>, k?: string) => {
+      terakhir.current = { fn, kunci: k };
+      setKunci(k);
       setGalat(undefined);
       setStatus(undefined);
       setTidakStabil(false);
@@ -193,7 +197,10 @@ export function usePenjalan(): Penjalan {
     setTidakStabil(false);
   }, []);
 
-  const ulangi = useCallback(() => (terakhir.current ? jalankan(terakhir.current) : Promise.resolve(false)), [jalankan]);
+  const ulangi = useCallback(
+    () => (terakhir.current ? jalankan(terakhir.current.fn, terakhir.current.kunci) : Promise.resolve(false)),
+    [jalankan],
+  );
 
-  return { status, galat, sibuk, tidakStabil, jalankan, ulangi, reset };
+  return { status, galat, sibuk, tidakStabil, kunci, jalankan, ulangi, reset };
 }

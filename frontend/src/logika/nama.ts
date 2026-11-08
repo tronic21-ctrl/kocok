@@ -39,3 +39,32 @@ export function simpanNama(simpan: Penyimpanan, chainId: number, alamat: Address
   simpan.setItem(kunci(chainId), JSON.stringify(semua));
   return bersih ? namaKembar(simpan, chainId, alamat, bersih) : [];
 }
+
+// Nama grup, juga HANYA di perangkat ini, supaya judul layar tidak sekadar "Arisan grup 1".
+function kunciGrup(chainId: number): string {
+  return `kocok:namagrup:${chainId}`;
+}
+
+function bacaSemuaGrup(simpan: Penyimpanan, chainId: number): Record<string, string> {
+  try {
+    const isi = JSON.parse(simpan.getItem(kunciGrup(chainId)) ?? "{}") as unknown;
+    return isi && typeof isi === "object" ? (isi as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function namaGrup(simpan: Penyimpanan, chainId: number, id: bigint): string | undefined {
+  const nama = bacaSemuaGrup(simpan, chainId)[id.toString()];
+  return typeof nama === "string" && nama ? nama : undefined;
+}
+
+/** Simpan nama grup (kosong = hapus). Spasi dirapikan dan panjangnya dibatasi seperti nama panggilan. */
+export function simpanNamaGrup(simpan: Penyimpanan, chainId: number, id: bigint, nama: string): string | undefined {
+  const semua = bacaSemuaGrup(simpan, chainId);
+  const bersih = nama.replace(/\s+/g, " ").trim().slice(0, BATAS_PANJANG);
+  if (bersih) semua[id.toString()] = bersih;
+  else delete semua[id.toString()];
+  simpan.setItem(kunciGrup(chainId), JSON.stringify(semua));
+  return bersih || undefined;
+}

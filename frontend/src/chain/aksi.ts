@@ -17,7 +17,7 @@ import {
   type IdAmplop,
   type Penyimpanan,
 } from "../logika/amplop.ts";
-import { jumlahApprove, langkahSetor, wouldBeFined, type InputGrup } from "../logika/aturan.ts";
+import { jumlahApprove, langkahSetor, pesanSaldoKurang, wouldBeFined, type InputGrup } from "../logika/aturan.ts";
 import { qusdc } from "../logika/format.ts";
 import { terjemahkanGalat, TERJEMAHAN_GALAT } from "../logika/galat.ts";
 import type { Grup } from "../logika/tipe.ts";
@@ -48,6 +48,8 @@ export interface Konteks {
 export class GalatAksi extends Error {}
 export class DompetTidakStabil extends GalatAksi {}
 export class AmplopTidakCocok extends GalatAksi {}
+/** Saldo token kurang. Dilempar SEBELUM meminta izin, tanda tangan, atau transaksi apa pun. */
+export class SaldoKurang extends GalatAksi {}
 
 export const PESAN_UJI_DOMPET =
   "Kami meminta tanda tangan dua kali untuk memastikan dompetmu selalu membuat amplop yang sama, supaya amplop bisa dibuka lagi dari HP lain.";
@@ -141,8 +143,10 @@ function tandaTanganAmplop(ctx: Konteks, id: IdAmplop): Promise<Hex> {
   return ctx.wallet.signTypedData({ account: ctx.akun, ...dataAmplop(id) });
 }
 
-async function perluApprove(ctx: Konteks, butuh: bigint): Promise<bigint> {
-  const { izin } = await bacaToken(ctx.pub, ctx.j, ctx.akun);
+/** Memeriksa saldo dulu, baru menghitung izin yang perlu. Kalau saldo kurang, berhenti sebelum dompet diminta apa pun. */
+async function periksaSaldoDanIzin(ctx: Konteks, butuh: bigint): Promise<bigint> {
+  const { saldo, izin } = await bacaToken(ctx.pub, ctx.j, ctx.akun);
+  if (saldo < butuh) throw new SaldoKurang(pesanSaldoKurang(ctx.j.tokenUji, butuh, saldo));
   return jumlahApprove(izin, butuh);
 }
 
@@ -170,7 +174,7 @@ export async function buatGrup(ctx: Konteks, i: InputGrup): Promise<bigint> {
 }
 
 export async function gabung(ctx: Konteks, g: Grup, jaminan: bigint = g.minCollateral) {
-  const izin = await perluApprove(ctx, jaminan);
+  const izin = await periksaSaldoDanIzin(ctx, jaminan);
   const total = izin > 0n ? 2 : 1;
   if (izin > 0n) await approve(ctx, izin, 1, total);
   return kirim(ctx, total, total, `Gabung dan titipkan jaminan ${qusdc(jaminan)}`, {
@@ -193,7 +197,7 @@ export async function setor(ctx: Konteks, g: Grup, opsi: { izinkanTidakStabil?: 
   if (m.lastPaidRound === g.round) throw new GalatAksi(TERJEMAHAN_GALAT.AlreadyPaid!);
   const ikutUndian = !m.won && m.deferredRound === 0;
   const status = statusDompet(ctx.simpan, ctx.j.chainId, ctx.akun);
-  const izin = await perluApprove(ctx, g.contribution);
+  const izin = await periksaSaldoDanIzin(ctx, g.contribution); // sebelum tanda tangan amplop
   const rencana = langkahSetor({ dompetSudahDiuji: status !== "belum-diuji", adaCache: !ikutUndian, perluApprove: izin > 0n });
   let n = 0;
 

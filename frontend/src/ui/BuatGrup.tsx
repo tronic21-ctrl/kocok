@@ -6,12 +6,12 @@ import { useEffect, useMemo, useState } from "react";
 import { buatGrup } from "../chain/aksi.ts";
 import { bacaBatas, bacaMinCoverage } from "../chain/baca.ts";
 import { periksaGrup, ringkasanGrup } from "../logika/aturan.ts";
-import { DESIMAL, durasi, persen, simbolToken } from "../logika/format.ts";
-import { bacaAngka, type HasilAngka } from "../logika/masukan.ts";
+import { angka, DESIMAL, durasi, persen, simbolToken } from "../logika/format.ts";
+import { bacaAngka, bacaDurasi, type HasilAngka } from "../logika/masukan.ts";
+import { simpanNamaGrup } from "../logika/nama.ts";
 import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
-const JAM = 3_600n;
 const HARI = 86_400n;
 
 /** Pesan salah ketik di bawah kolom, kalau ada. */
@@ -38,11 +38,10 @@ function PilihFase({
   const isiLain = (teks: string) => {
     setLain(teks);
     if (teks.trim() === "") return setGalat(undefined);
-    const h = bacaAngka(teks, 2); // jam dengan paling banyak 2 desimal, misalnya 1,5
+    const h = bacaDurasi(teks); // "1", "0,5", "1 jam", "30 menit"
     if (!h.ok) return setGalat(h.pesan);
-    if (h.nilai === 0n) return setGalat("Isi lebih dari 0 jam.");
     setGalat(undefined);
-    ubah((h.nilai * JAM) / 100n);
+    ubah(h.detik);
   };
   return (
     <>
@@ -65,10 +64,10 @@ function PilihFase({
       <input
         type="text"
         inputMode="decimal"
-        placeholder="Lainnya, dalam jam (misalnya 1,5)"
+        placeholder="Lainnya, misalnya 1 jam atau 30 menit"
         value={lain}
         onChange={(e) => isiLain(e.target.value)}
-        aria-label="Lama fase dalam jam"
+        aria-label="Lama fase lainnya, dalam jam atau menit"
         aria-invalid={galat ? true : undefined}
       />
       <GalatIsian pesan={galat} />
@@ -77,7 +76,7 @@ function PilihFase({
 }
 
 export function BuatGrup() {
-  const { pub, j, dompet } = useApp();
+  const { pub, j, dompet, simpan } = useApp();
   const penjalan = usePenjalan();
   const [size, setSize] = useState("5");
   const [setoran, setSetoran] = useState("100");
@@ -91,6 +90,7 @@ export function BuatGrup() {
   const [batas, setBatas] = useState<{ minPeriod: bigint; minRevealWindow: bigint } | undefined>();
   const [minCov, setMinCov] = useState<number | undefined>();
   const [idBaru, setIdBaru] = useState<bigint | undefined>();
+  const [nama, setNama] = useState("");
 
   // setiap kolom dibaca sekali di sini; hasilnya dipakai untuk pesan, pemeriksaan, dan ringkasan
   const baca = useMemo(
@@ -133,7 +133,9 @@ export function BuatGrup() {
 
   const kirim = () =>
     void penjalan.jalankan(async (ctx) => {
-      setIdBaru(await buatGrup(ctx, input));
+      const id = await buatGrup(ctx, input);
+      if (nama.trim()) simpanNamaGrup(simpan, j.chainId, id, nama);
+      setIdBaru(id);
     });
 
   if (idBaru !== undefined) {
@@ -142,7 +144,7 @@ export function BuatGrup() {
       <>
         <Bilah judul="Grup sudah dibuat" sub={`Nomor grup ${idBaru}`} kembali />
         <main className="isi">
-          <p className="sisa">Grup {idBaru.toString()} siap</p>
+          <p className="sisa">{nama.trim() || `Grup ${idBaru}`} siap</p>
           <p className="batas">Kirim tautan ini ke anggota. Arisan mulai begitu {input.size} orang sudah gabung.</p>
           <button className="utama" onClick={() => void navigator.clipboard?.writeText(tautan)}>Salin tautan undangan</button>
           <p className="akibat">Ketua juga harus gabung sendiri lewat tautan ini kalau ikut arisan.</p>
@@ -160,6 +162,11 @@ export function BuatGrup() {
       <Bilah judul="Buat grup baru" sub="Untuk ketua arisan" kembali />
       <main className="isi">
         <label className="isian">
+          <span>Nama grup (boleh kosong)</span>
+          <input type="text" maxLength={30} placeholder="Misalnya Arisan Papalele Tual" value={nama} onChange={(e) => setNama(e.target.value)} />
+          <small>Hanya disimpan di HP ini, tidak dikirim ke jaringan. Anggota bisa memberi nama sendiri di HP masing-masing.</small>
+        </label>
+        <label className="isian">
           <span>Jumlah anggota</span>
           <input type="text" inputMode="numeric" value={size} onChange={(e) => setSize(e.target.value)} aria-invalid={!baca.size.ok || undefined} />
           <small>3 sampai 20 orang. Jumlah putaran sama dengan jumlah anggota.</small>
@@ -176,7 +183,7 @@ export function BuatGrup() {
           <input
             type="text"
             inputMode="decimal"
-            placeholder={`Sama dengan setoran (${setoran || 0})`}
+            placeholder={baca.setoran.ok ? `Sama dengan setoran (${angka(baca.setoran.nilai, DESIMAL, DESIMAL)})` : "Sama dengan setoran"}
             value={jaminan}
             onChange={(e) => setJaminan(e.target.value)}
             aria-invalid={(baca.jaminan && !baca.jaminan.ok) || undefined}
@@ -203,6 +210,14 @@ export function BuatGrup() {
           <GalatIsian pesan={pesanDari(baca.fee)} />
         </label>
 
+        <p className="catatan">
+          Jaminan pemenang:{" "}
+          <b>
+            {baca.coverage.ok
+              ? `${persen(Number(baca.coverage.nilai))}${baca.coverage.nilai === 10_000n ? " (paling aman)" : ""}`
+              : "angkanya belum benar"}
+          </b>
+        </p>
         <details open={!baca.coverage.ok || undefined}>
           <summary>Mode lanjutan: jaminan pemenang kurang dari 100%</summary>
           <label className="isian">

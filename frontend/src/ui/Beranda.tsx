@@ -6,6 +6,7 @@ import { bukaAmplop } from "../chain/aksi.ts";
 import { bacaAnggota, bacaGrup, pindaiGrupku, waktuBlok } from "../chain/baca.ts";
 import { daftarAksi, faseGrup, type Aksi } from "../logika/aturan.ts";
 import { singkatAlamat } from "../logika/format.ts";
+import { namaGrup } from "../logika/nama.ts";
 import type { Grup } from "../logika/tipe.ts";
 import { Bilah, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -132,7 +133,7 @@ export function Beranda() {
                 <li key={grup.id.toString()} className="bisa-ditekan" onClick={() => (location.hash = `#/grup/${grup.id}`)}>
                   <span className="inisial">{grup.id.toString()}</span>
                   <span className="nama">
-                    <b>Grup {grup.id.toString()}</b>
+                    <b>{namaGrup(simpan, j.chainId, grup.id) ?? `Grup ${grup.id}`}</b>
                     <small>{TEKS_FASE[faseGrup(grup, sekarang)]}</small>
                   </span>
                   <span className={`kanan status-${aksi ? SINGKAT[aksi.jenis].jenis : "biasa"}`}>{aksi ? SINGKAT[aksi.jenis].teks : "Lihat"}</span>

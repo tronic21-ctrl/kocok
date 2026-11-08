@@ -114,3 +114,8 @@ export function sisaWaktu(batas: bigint, sekarang: bigint): string {
 export function singkatAlamat(alamat: string): string {
   return `${alamat.slice(0, 6)}...${alamat.slice(-4)}`;
 }
+
+/** Membuang titik (atau tanda baca) di akhir judul langkah, supaya "judul. Keadaan." tidak menjadi "lain.. Menunggu". */
+export function tanpaTitikAkhir(teks: string): string {
+  return teks.replace(/[.!?]+$/, "");
+}
