@@ -10,6 +10,7 @@ export interface NetworkConfig {
   rpcUrls: string[];
   kocok: Address;
   token: Address | undefined;
+  tokenSymbol: string; // nama token di pesan Telegram; testnet dan anvil memakai MockQUSDC
   startBlock: bigint; // blok deploy Kocok, indexer mulai dari sini
   confirmations: bigint; // indexer hanya membaca sampai latest - confirmations
   logChunk: bigint; // QIE menolak eth_getLogs lebih dari 10.000 blok
@@ -25,6 +26,7 @@ const TESTNET: NetworkConfig = {
   rpcUrls: TESTNET_RPC_URLS,
   kocok: getAddress("0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A"),
   token: getAddress("0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4"),
+  tokenSymbol: "MockQUSDC",
   startBlock: 9_542_807n,
   confirmations: 5n,
   logChunk: 5_000n,
@@ -64,6 +66,7 @@ export function loadConfig(input: ConfigInput): NetworkConfig {
       rpcUrls: override ?? ["http://127.0.0.1:8546"],
       kocok: getAddress(input.kocok),
       token: input.token ? getAddress(input.token) : undefined,
+      tokenSymbol: "MockQUSDC",
       startBlock: 0n,
       confirmations: 0n,
       logChunk: 5_000n,

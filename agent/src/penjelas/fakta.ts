@@ -1,7 +1,7 @@
 // Lembar fakta untuk AI. Isinya hanya data on-chain dari indexer dan aturan kontrak yang tetap.
 // Tidak memuat chat id, username, atau nama Telegram.
 import type { Db } from "../indexer/db.ts";
-import { qusdc } from "../pengingat/jadwal.ts";
+import { persen, qusdc } from "../format.ts";
 import { summariesFor } from "../ringkasan.ts";
 
 export const ATURAN = `Aturan Kocok (kontrak, tidak bisa diubah ketua):
@@ -31,7 +31,7 @@ export function buildFacts(db: Db, addresses: string[]): FactSheet {
     return [
       text,
       `- Setoran per putaran: ${qusdc(g.contribution)}, jaminan minimal: ${qusdc(g.minCollateral)}`,
-      `- Coverage grup: ${g.coverageBps / 100}%, fee: ${g.feeBps / 100}%`,
+      `- Coverage grup: ${persen(g.coverageBps)}, fee: ${persen(g.feeBps)}`,
       `- Anggota yang belum dapat giliran: ${g.unwonActive}, sedang antre: ${g.deferredCount}`,
       `- Putaran terlewat oleh anggota ini: ${m.missCount}`,
     ].join("\n");

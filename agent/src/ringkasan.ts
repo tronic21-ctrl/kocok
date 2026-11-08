@@ -2,7 +2,7 @@
 // "angka resmi" yang selalu tampil sebelum penjelasan AI.
 import type { Db } from "./indexer/db.ts";
 import { getGroupRow, listMemberships, type GroupRow, type MemberRow } from "./indexer/queries.ts";
-import { qusdc } from "./pengingat/jadwal.ts";
+import { qusdc } from "./format.ts";
 
 const STATUS = ["-", "menunggu anggota penuh", "berjalan", "selesai"];
 

@@ -3,7 +3,7 @@
 // dan dibuang kalau memuat tautan atau alamat yang tidak ada di lembar fakta (pola penipuan dari injeksi).
 import type { Db } from "../indexer/db.ts";
 import type { Logger } from "../log.ts";
-import { qusdc } from "../pengingat/jadwal.ts";
+import { persen, qusdc, simbolToken } from "../format.ts";
 import { linkedAddresses } from "../tautan.ts";
 import { askClaude, type FetchFn } from "./claude.ts";
 import { ATURAN, buildFacts } from "./fakta.ts";
@@ -94,7 +94,7 @@ export function createExplainer(deps: ExplainerDeps) {
       const size = Number(sizeRaw);
       const setoran = Number(setoranRaw);
       if (!Number.isInteger(size) || size < 3 || size > 20 || !(setoran > 0) || setoran > 1_000_000) {
-        return "Format: /jaminan <ukuran grup 3-20> <setoran QUSDC>, misalnya /jaminan 5 100";
+        return `Format: /jaminan <ukuran grup 3-20> <setoran ${simbolToken()}>, misalnya /jaminan 5 100`;
       }
       const c = BigInt(Math.round(setoran * 1e6));
       const addresses = linkedAddresses(deps.db, chatId);
@@ -117,7 +117,7 @@ export function createExplainer(deps: ExplainerDeps) {
         `- Grup ${size} orang, setoran ${qusdc(c)}`,
         `- Saran jaminan: ${qusdc(g)} (${kelipatan}x setoran${missed > 0 ? `, karena riwayatmu ${missed} kali terlewat` : ""})`,
         `- Dengan coverage 100% (disarankan), pemenang putaran 1 ditahan ${qusdc(tahananPemenangPertama)}`,
-        `- Coverage terendah yang dibolehkan kontrak untuk ${size} orang: ${minCov / 100}%`,
+        `- Coverage terendah yang dibolehkan kontrak untuk ${size} orang: ${persen(minCov)}`,
       ].join("\n");
       const ai = await aiPart(
         deps,

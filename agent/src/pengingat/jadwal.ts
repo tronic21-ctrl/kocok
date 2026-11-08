@@ -1,6 +1,6 @@
 // Jadwal dan teks pengingat. Fungsi murni: tidak ada jaringan, tidak ada LLM. Teksnya template tetap,
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
-import { formatUnits } from "viem";
+import { qusdc } from "../format.ts";
 import type { GroupRow, MemberRow } from "../indexer/queries.ts";
 
 export type Kind = "setor" | "buka" | "menang" | "antre";
@@ -17,11 +17,7 @@ export interface Reminder {
 const ACTIVE = 2;
 const COMPLETED = 3;
 const FULL_COVERAGE = 10_000;
-const DECIMALS = 6; // QUSDC
 
-export function qusdc(amount: string | bigint): string {
-  return `${formatUnits(BigInt(amount), DECIMALS)} QUSDC`;
-}
 
 /** Jam WIT (Maluku), karena pengguna sasaran ada di Kei dan Kota Tual. */
 export function wit(unixSeconds: number): string {

@@ -14,6 +14,7 @@ import { chainTime, createChain } from "./chain.ts";
 import { args, sleep } from "./cli.ts";
 import { keeperFeeStatus, overdueDraws } from "./health.ts";
 import { loadConfig } from "./config.ts";
+import { aturSimbolToken } from "./format.ts";
 import { getMeta, openDb } from "./indexer/db.ts";
 import { aturJaringan, errorText } from "./jaringan.ts";
 import { syncOnce } from "./indexer/indexer.ts";
@@ -41,6 +42,7 @@ const opt = args({
 
 const log = createLogger("layanan");
 const net = loadConfig({ network: opt.network!, kocok: opt.kocok, token: opt.token, rpcUrls: opt.rpc ?? process.env.KOCOK_RPC_URLS });
+aturSimbolToken(net.tokenSymbol);
 const kanal = opt.kanal ?? (net.name === "anvil" ? "konsol" : "telegram");
 if (kanal !== "telegram" && kanal !== "konsol") throw new Error("--kanal harus telegram atau konsol");
 
