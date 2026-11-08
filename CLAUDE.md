@@ -19,6 +19,7 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 6. Di teks UI, dokumen, dan pesan commit: pakai tanda hubung biasa "-", jangan em dash.
 7. **Lapisan baru hanya dimulai kalau Riko menulis "mulai lapisan N".** Perubahan aturan bukan perintah untuk mulai bekerja.
 8. **Kontrak dibekukan.** Tidak ada fitur baru di `src/Kocok.sol`, hanya perbaikan bug. Lapisan 2 dan seterusnya bekerja di luar kontrak.
+9. **Jangan pernah memakai `npx` atau `npm` sebelum `source scripts/dev-env.sh`** (dari root repo) di shell yang sama. Tanpa itu, `npx` versi Windows yang jalan dan bisa mengunduh paket asing dari internet. Untuk menjalankan alat, pakai `npm run <script>` dari `package.json` (misalnya `npm run typecheck`, `npm test`, `npm run build`), atau `npm exec --no -- <alat>` yang gagal kalau alatnya tidak terpasang. Jangan pakai `npx <alat>`.
 
 ## Perintah
 
