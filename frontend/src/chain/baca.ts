@@ -174,7 +174,8 @@ export async function bacaUndian(client: PublicClient, j: Jaringan, id: bigint, 
   const blokBuat = simpan?.getItem(kunciBlokBuat(j, id));
   const mulai = data ? BigInt(data.blok) + 1n : blokBuat ? BigInt(blokBuat) : j.startBlock;
   const daftar = new Map((data?.daftar ?? []).map((u) => [u.putaran, u]));
-  const terbaru = await client.getBlockNumber();
+  // tanpa cache viem: nomor blok yang tersimpan beberapa detik bisa melewatkan undian yang baru terjadi
+  const terbaru = await client.getBlockNumber({ cacheTime: 0 });
   for (let awal = mulai; awal <= terbaru; awal += j.logChunk) {
     const akhir = awal + j.logChunk - 1n < terbaru ? awal + j.logChunk - 1n : terbaru;
     const logs = await client.getContractEvents({

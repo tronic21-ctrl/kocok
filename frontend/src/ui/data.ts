@@ -42,8 +42,11 @@ export function useGrup(id: bigint | undefined): DataGrup {
       if (undianDibaca.current !== kunci && (g.round > 1 || g.status === 3)) {
         // riwayat undian tidak boleh menghalangi tampilan grup, jadi kegagalannya diabaikan dan dicoba lagi nanti
         try {
-          setUndian(await bacaUndian(pub, j, id, simpan));
-          undianDibaca.current = kunci;
+          const hasil = await bacaUndian(pub, j, id, simpan);
+          setUndian(hasil);
+          // baru dianggap lengkap kalau undian putaran sebelumnya (atau terakhir, kalau selesai) sudah terbaca
+          const perlu = g.status === 3 ? g.round : g.round - 1;
+          if (hasil.some((u) => u.putaran >= perlu)) undianDibaca.current = kunci;
         } catch {
           /* dicoba lagi pada pemuatan berikutnya */
         }
