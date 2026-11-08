@@ -1,8 +1,8 @@
 // Hook pembacaan data grup dari chain, diperbarui berkala. Tidak butuh dompet.
-import { useCallback, useEffect, useState } from "react";
-import { bacaAnggota, bacaGrup, waktuBlok } from "../chain/baca.ts";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { bacaAnggota, bacaGrup, bacaUndian, waktuBlok } from "../chain/baca.ts";
 import { terjemahkanGalat } from "../logika/galat.ts";
-import type { Anggota, Grup } from "../logika/tipe.ts";
+import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { useApp } from "./konteks.tsx";
 
 const SELANG_MS = 15_000;
@@ -10,6 +10,8 @@ const SELANG_MS = 15_000;
 export interface DataGrup {
   grup: Grup | undefined;
   anggota: Anggota[];
+  /** Riwayat undian dari event Drawn. Dibaca ulang hanya kalau putaran atau status grup berubah. */
+  undian: Undian[];
   galat: string | undefined;
   tidakAda: boolean;
   muat: () => Promise<void>;
@@ -21,6 +23,8 @@ export function useGrup(id: bigint | undefined): DataGrup {
   const [anggota, setAnggota] = useState<Anggota[]>([]);
   const [galat, setGalat] = useState<string | undefined>();
   const [tidakAda, setTidakAda] = useState(false);
+  const [undian, setUndian] = useState<Undian[]>([]);
+  const undianDibaca = useRef<string | undefined>(undefined);
 
   const muat = useCallback(async () => {
     if (id === undefined) return;
@@ -34,6 +38,16 @@ export function useGrup(id: bigint | undefined): DataGrup {
       setGrup(g);
       setAnggota(daftar);
       setGalat(undefined);
+      const kunci = `${id}:${g.round}:${g.status}`;
+      if (undianDibaca.current !== kunci && (g.round > 1 || g.status === 3)) {
+        // riwayat undian tidak boleh menghalangi tampilan grup, jadi kegagalannya diabaikan dan dicoba lagi nanti
+        try {
+          setUndian(await bacaUndian(pub, j, id, simpan));
+          undianDibaca.current = kunci;
+        } catch {
+          /* dicoba lagi pada pemuatan berikutnya */
+        }
+      }
     } catch (err) {
       setGalat(terjemahkanGalat(err));
     }
@@ -45,7 +59,7 @@ export function useGrup(id: bigint | undefined): DataGrup {
     return () => clearInterval(t);
   }, [muat]);
 
-  return { grup, anggota, galat, tidakAda, muat };
+  return { grup, anggota, undian, galat, tidakAda, muat };
 }
 
 /** Perkiraan waktu blok sekarang: waktu blok terakhir ditambah waktu yang sudah lewat sejak dibaca.

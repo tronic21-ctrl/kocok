@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { daftarAksi, faseGrup, type Aksi } from "../logika/aturan.ts";
-import { durasi, persen, qusdc, witPanjang } from "../logika/format.ts";
-import { ringkasanBuka, statusAnggota, urutkanAnggota } from "../logika/tampilan.ts";
-import type { Anggota, Grup } from "../logika/tipe.ts";
+import type { Address } from "viem";
+import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
+import { TEKS_UNDIAN_CADANGAN } from "../logika/kalimat.ts";
+import { namaPanggilan } from "../logika/nama.ts";
+import { ringkasanBuka, statusDaftar, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
+import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 import { useGrup, useWaktuChain } from "./data.ts";
@@ -75,9 +78,37 @@ function Uangku({ m }: { m: Anggota }) {
   );
 }
 
+/** Pengumuman undian terakhir. Pemenang melihat ucapan selamat dan rincian uangnya, anggota lain melihat siapa pemenangnya. */
+function Pengumuman({ u, kamu, nama }: { u: Undian; kamu: boolean; nama: string }) {
+  const pot = u.bisaDitarik + u.ditahan + u.upah;
+  return (
+    <section className="pengumuman" aria-live="polite">
+      {kamu ? (
+        <>
+          <h2>Selamat, kamu dapat giliran putaran {u.putaran}!</h2>
+          <ul className="daftar">
+            <li><span className="nama">Pot putaran {u.putaran}</span><span className="kanan">{qusdcLengkap(pot)}</span></li>
+            <li><span className="nama">Upah kocok</span><span className="kanan">- {qusdcLengkap(u.upah)}</span></li>
+            <li><span className="nama">Uang ditahan</span><span className="kanan">- {qusdcLengkap(u.ditahan)}</span></li>
+            <li><span className="nama"><b>Bisa ditarik</b></span><span className="kanan nilai">= {qusdcLengkap(u.bisaDitarik)}</span></li>
+          </ul>
+          {u.ditahan > 0n && (
+            <p className="catatan">Uang ditahan dipakai kalau kamu tidak setor di putaran berikutnya. Sisanya kembali ke dompetmu saat arisan selesai.</p>
+          )}
+        </>
+      ) : (
+        <h2>Pemenang putaran {u.putaran}: {nama}</h2>
+      )}
+      {u.cadangan && (
+        <p className="catatan">Putaran ini diundi dengan cara cadangan karena tidak ada yang membuka amplop. Cara cadangan ini kurang acak dibanding amplop.</p>
+      )}
+    </section>
+  );
+}
+
 export function DetailGrup({ id }: { id: bigint }) {
-  const { j, dompet, sambungDompet } = useApp();
-  const { grup, anggota, galat, tidakAda, muat } = useGrup(id);
+  const { j, dompet, sambungDompet, simpan } = useApp();
+  const { grup, anggota, undian, galat, tidakAda, muat } = useGrup(id);
   const sekarang = useWaktuChain();
   const penjalan = usePenjalan();
   const [disalin, setDisalin] = useState(false);
@@ -124,6 +155,10 @@ export function DetailGrup({ id }: { id: bigint }) {
   const tautanUndangan = `${location.origin}${location.pathname}#/grup/${id}`;
   const salin = () => void navigator.clipboard?.writeText(tautanUndangan).then(() => setDisalin(true));
   const buka = fase === "buka" ? ringkasanBuka(grup, anggota) : undefined;
+  const cadangan = undianCadangan(grup, anggota, fase);
+  const namaDari = (a: Address) =>
+    a.toLowerCase() === akun?.toLowerCase() ? "Kamu" : (namaPanggilan(simpan, j.chainId, a) ?? singkatAlamat(a));
+  const terakhir = undian.at(-1);
   const sub =
     fase === "menunggu-anggota" ? `Grup ${id}, belum mulai` : fase === "selesai" ? `Grup ${id}, selesai` : `Grup ${id}, putaran ${grup.round} dari ${grup.size}`;
 
@@ -131,8 +166,14 @@ export function DetailGrup({ id }: { id: bigint }) {
     <>
       <Bilah judul={`Arisan grup ${id}`} sub={sub} kembali />
       <main className="isi">
+        {terakhir && (
+          <Pengumuman u={terakhir} kamu={terakhir.pemenang.toLowerCase() === akun?.toLowerCase()} nama={namaDari(terakhir.pemenang)} />
+        )}
         <section>
           <Hitung grup={grup} sekarang={sekarang} />
+          {cadangan && (
+            <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {TEKS_UNDIAN_CADANGAN}</p></div>
+          )}
           {utama ? (
             <BlokAksi aksi={utama} penjalan={penjalan} onTekan={() => jalankan(utama)} status={baris} />
           ) : !akun ? (
@@ -160,13 +201,30 @@ export function DetailGrup({ id }: { id: bigint }) {
 
         <section>
           <h2>{buka ? buka.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
-          {buka && buka.total < anggota.length && <p className="sub">Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut undian putaran ini.</p>}
+          {buka && buka.total < anggota.length && buka.sudah > 0 && <p className="sub">Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut undian putaran ini.</p>}
+          {buka && buka.sudah === 0 && (
+            <p className="sub">Kalau sampai batas tidak ada yang membuka amplop, undian memakai cara cadangan dan semua yang belum dapat giliran ikut.</p>
+          )}
           <ul className="daftar">
             {urutkanAnggota(anggota, akun).map((m) => (
-              <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusAnggota(grup, m, fase)} />
+              <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusDaftar(grup, m, fase, cadangan)} />
             ))}
           </ul>
         </section>
+
+        {undian.length > 0 && (
+          <section>
+            <h2>Giliran yang sudah keluar</h2>
+            <ul className="daftar">
+              {undian.map((u) => (
+                <li key={u.putaran}>
+                  <span className="nama">Putaran {u.putaran}: {namaDari(u.pemenang)}</span>
+                  {u.cadangan && <span className="kanan kecil">cara cadangan</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section>
           <h2>Aturan grup ini</h2>

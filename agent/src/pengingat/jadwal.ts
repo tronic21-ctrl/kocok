@@ -1,5 +1,6 @@
 // Jadwal dan teks pengingat. Fungsi murni: tidak ada jaringan, tidak ada LLM. Teksnya template tetap,
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
+import { sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
 import { qusdc } from "../format.ts";
 import type { GroupRow, MemberRow } from "../indexer/queries.ts";
 
@@ -55,11 +56,12 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number): Re
     if (setorSlot !== undefined) {
       for (const m of members) {
         if (m.expelled || m.lastPaidRound === g.round) continue;
-        const akibat = m.won
-          ? "Kalau tidak menyetor, setoran diambil dari tahananmu."
-          : m.deferredRound !== 0
+        // sumber potongan mengikuti angka sebenarnya (kalimat yang sama dengan aplikasi)
+        const uang = { won: m.won, withheld: BigInt(m.withheld), collateral: BigInt(m.collateral) };
+        const akibat =
+          m.deferredRound !== 0 && !m.won
             ? "Kamu sedang antre. Menyetor membuat utangmu tidak bertambah."
-            : "Kalau tidak menyetor, setoran diambil dari jaminanmu.";
+            : `Kalau tidak menyetor, ${sumberSetoranTerlewat(uang, BigInt(g.contribution))}.`;
         out.push({
           ...base,
           round: g.round,
@@ -104,7 +106,7 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number): Re
           kind: "menang",
           slot: 0,
           text:
-            `${tag}: kamu dapat giliran di putaran ${m.wonRound}. ` +
+            `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` +
             `Bisa ditarik sekarang ${qusdc(m.claimable)}` +
             (BigInt(m.withheld) > 0n ? `, ditahan ${qusdc(m.withheld)} untuk menjamin setoran berikutnya.` : "."),
         });

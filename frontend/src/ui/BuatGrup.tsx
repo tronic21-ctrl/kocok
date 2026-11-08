@@ -240,8 +240,8 @@ export function BuatGrup() {
           <button className="utama" disabled={penjalan.sibuk || !siap} onClick={kirim}>
             {penjalan.sibuk ? "Menunggu..." : "Buat grup"}
           </button>
-          <StatusTransaksi penjalan={penjalan} />
           <p className="akibat">Membuat grup tidak memindahkan uang. Uang baru dititipkan saat anggota gabung.</p>
+          <StatusTransaksi penjalan={penjalan} />
           <PilihDompet />
         </div>
       </main>

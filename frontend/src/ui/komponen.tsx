@@ -27,7 +27,9 @@ export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: str
   );
 }
 
-/** Satu tombol utama dengan petunjuk singkat di atas dan akibat tegas di bawah. */
+/** Satu tombol utama dengan petunjuk singkat di atas dan akibat tegas tepat di bawahnya. Baris status selalu
+ *  sesudah kalimat akibat, tidak pernah di antara tombol dan kalimatnya, supaya "Berhasil" tidak terbaca
+ *  sebagai bagian dari kalimat akibat. */
 export function BlokAksi({ aksi, penjalan, onTekan, status }: { aksi: Aksi; penjalan: Penjalan; onTekan: () => void; status?: ReactNode }) {
   return (
     <div>
@@ -35,8 +37,8 @@ export function BlokAksi({ aksi, penjalan, onTekan, status }: { aksi: Aksi; penj
       <button className={aksi.utama ? "utama" : "kedua"} disabled={penjalan.sibuk} onClick={onTekan}>
         {penjalan.sibuk ? "Menunggu..." : aksi.label}
       </button>
-      {status}
       <p className="akibat">{aksi.akibat}</p>
+      {status}
     </div>
   );
 }

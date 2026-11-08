@@ -4,7 +4,7 @@ import { createPublicClient, defineChain, erc20Abi, fallback, http, type Address
 import { kocokAbi } from "../abi.ts";
 import type { Jaringan } from "../config.ts";
 import type { Penyimpanan } from "../logika/amplop.ts";
-import type { Anggota, Grup } from "../logika/tipe.ts";
+import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 
 export function chainViem(j: Jaringan) {
   return defineChain({
@@ -46,6 +46,8 @@ export async function jumlahGrup(client: PublicClient, j: Jaringan): Promise<big
   return client.readContract({ address: j.kocok, abi: kocokAbi, functionName: "groupCount" });
 }
 
+const kunciBlokBuat = (j: Jaringan, id: bigint) => `kocok:blokbuat:${j.chainId}:${j.kocok.toLowerCase()}:${id}`;
+
 /** Lama fase setor dan buka tidak ada di getGroup, jadi dibaca dari event GroupCreated lalu disimpan (tidak pernah berubah). */
 async function bacaLamaFase(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan) {
   const kunci = `kocok:fase:${j.chainId}:${j.kocok.toLowerCase()}:${id}`;
@@ -69,6 +71,7 @@ async function bacaLamaFase(client: PublicClient, j: Jaringan, id: bigint, simpa
     if (e) {
       const hasil = { period: BigInt(e.args.period!), revealWindow: BigInt(e.args.revealWindow!) };
       simpan?.setItem(kunci, `${hasil.period},${hasil.revealWindow}`);
+      simpan?.setItem(kunciBlokBuat(j, id), e.blockNumber.toString()); // titik mulai pemindaian undian
       return hasil;
     }
   }
@@ -155,4 +158,47 @@ export async function pindaiGrupku(
   }
   progres(100);
   return [...ids].map(BigInt).sort((a, b) => (a < b ? 1 : -1));
+}
+
+/** Riwayat undian grup dari event Drawn (difilter nomor grup), urut putaran. Hasil dan blok terakhir disimpan,
+ *  jadi pembacaan berikutnya hanya membaca blok baru. Mulai dari blok pembuatan grup kalau sudah diketahui. */
+export async function bacaUndian(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan): Promise<Undian[]> {
+  const kunci = `kocok:undian:${j.chainId}:${j.kocok.toLowerCase()}:${id}`;
+  type Tersimpan = { blok: string; daftar: { putaran: number; pemenang: Address; bisaDitarik: string; ditahan: string; upah: string; cadangan: boolean }[] };
+  let data: Tersimpan | undefined;
+  try {
+    data = JSON.parse(simpan?.getItem(kunci) ?? "null") as Tersimpan | undefined;
+  } catch {
+    data = undefined;
+  }
+  const blokBuat = simpan?.getItem(kunciBlokBuat(j, id));
+  const mulai = data ? BigInt(data.blok) + 1n : blokBuat ? BigInt(blokBuat) : j.startBlock;
+  const daftar = new Map((data?.daftar ?? []).map((u) => [u.putaran, u]));
+  const terbaru = await client.getBlockNumber();
+  for (let awal = mulai; awal <= terbaru; awal += j.logChunk) {
+    const akhir = awal + j.logChunk - 1n < terbaru ? awal + j.logChunk - 1n : terbaru;
+    const logs = await client.getContractEvents({
+      address: j.kocok,
+      abi: kocokAbi,
+      eventName: "Drawn",
+      args: { groupId: id },
+      fromBlock: awal,
+      toBlock: akhir,
+    });
+    for (const l of logs) {
+      const a = l.args;
+      daftar.set(a.round!, {
+        putaran: a.round!,
+        pemenang: a.winner!,
+        bisaDitarik: a.toClaim!.toString(),
+        ditahan: a.withheld!.toString(),
+        upah: a.fee!.toString(),
+        cadangan: a.fallbackSeed!,
+      });
+    }
+    simpan?.setItem(kunci, JSON.stringify({ blok: akhir.toString(), daftar: [...daftar.values()] }));
+  }
+  return [...daftar.values()]
+    .sort((x, y) => x.putaran - y.putaran)
+    .map((u) => ({ ...u, bisaDitarik: BigInt(u.bisaDitarik), ditahan: BigInt(u.ditahan), upah: BigInt(u.upah) }));
 }

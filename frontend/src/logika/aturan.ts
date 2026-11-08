@@ -1,6 +1,7 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
+import { akibatTarikHadiah, sumberSetoranTerlewat } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup } from "./tipe.ts";
 
 export const BPS = 10_000;
@@ -62,13 +63,13 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       jenis: "setor",
       label: `Setor ${qusdc(g.contribution)}`,
       petunjuk: "Tekan, lalu setujui setiap langkah di dompet.",
-      akibat: anggota.won
-        ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, setoran diambil dari uangmu yang ditahan.`
-        : anggota.deferredRound !== 0
+      // sumber potongan mengikuti angka sebenarnya: uang ditahan 0 berarti diambil dari jaminan
+      akibat:
+        anggota.deferredRound !== 0 && !anggota.won
           ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, utangmu bertambah ${qusdc(g.contribution)}.`
-          : `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, setoran diambil dari jaminanmu.`,
+          : `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${sumberSetoranTerlewat(anggota, g.contribution)}.`,
       penjelasan: anggota.won
-        ? "Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. Kalau tidak setor, diambil dari uangmu yang ditahan."
+        ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. Kalau tidak setor, ${sumberSetoranTerlewat(anggota, g.contribution)}.`
         : anggota.deferredRound !== 0
           ? "Kamu sedang antre. Setor membuat utangmu tidak bertambah."
           : "Setoran masuk ke pot putaran ini, dan amplopmu ikut undian.",
@@ -100,8 +101,8 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       jenis: "keluar",
       label: "Keluar dan ambil jaminan",
       petunjuk: "Bisa selama grup belum penuh.",
-      akibat: "Jaminanmu kembali utuh ke dompetmu.",
-      penjelasan: "Bisa selama grup belum penuh. Jaminanmu kembali utuh.",
+      akibat: "Kalau keluar, jaminanmu kembali utuh ke dompetmu.",
+      penjelasan: "Bisa selama grup belum penuh. Kalau keluar, jaminanmu kembali utuh ke dompetmu.",
       utama: false,
     });
   }
@@ -110,8 +111,8 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       jenis: "tarik-hadiah",
       label: `Tarik hadiah ${qusdc(anggota.claimable)}`,
       petunjuk: "Tekan, lalu setujui di dompet.",
-      akibat: "Uang giliranmu pindah ke dompetmu. Bagian yang ditahan tetap menjamin setoranmu berikutnya.",
-      penjelasan: "Uang giliranmu dipindahkan ke dompetmu. Bagian yang ditahan tetap menjamin setoranmu berikutnya.",
+      akibat: akibatTarikHadiah(anggota.withheld),
+      penjelasan: akibatTarikHadiah(anggota.withheld),
       utama: aksi.length === 0,
     });
   }

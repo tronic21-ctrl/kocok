@@ -42,8 +42,8 @@ export function TokenUji() {
           <button className="utama" disabled={penjalan.sibuk} onClick={() => void penjalan.jalankan((ctx) => ambilTokenUji(ctx, JUMLAH)).then(() => setMuatUlang((n) => n + 1))}>
             {penjalan.sibuk ? "Menunggu..." : `Ambil ${qusdc(JUMLAH)}`}
           </button>
-          <StatusTransaksi penjalan={penjalan} />
           <p className="akibat">Biaya transaksi dibayar dengan QIE testnet dari faucet.</p>
+          <StatusTransaksi penjalan={penjalan} />
           <PilihDompet />
         </section>
         {dompet && saldo && (

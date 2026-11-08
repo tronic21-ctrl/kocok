@@ -127,3 +127,7 @@ input[aria-invalid="true"] { border-color: var(--perhatian); border-width: 2px; 
 /* ringkasan angka grup tepat di atas tombol Buat grup */
 .ringkasan { margin-bottom: 16px; }
 .ringkasan ul.daftar li { padding: 8px 0; }
+
+/* pengumuman undian terakhir di atas layar grup */
+.pengumuman h2 { font-size: 21px; }
+.pengumuman ul.daftar li { padding: 8px 0; }

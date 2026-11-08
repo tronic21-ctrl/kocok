@@ -36,6 +36,27 @@ export function statusAnggota(g: Grup, m: Anggota, fase: Fase): StatusAnggota {
   return perhatian("Tidak ikut undian");
 }
 
+/** Calon undian biasa: belum menang, tidak dikeluarkan, tidak antre. Sama dengan _collectCandidates di kontrak. */
+function calon(m: Anggota): boolean {
+  return !m.won && !m.expelled && m.deferredRound === 0;
+}
+
+/** true kalau undian putaran ini akan memakai cara cadangan (blockhash): waktu buka sudah habis dan tidak ada calon
+ *  yang membuka amplop. Kontrak lalu mengundi SEMUA calon, termasuk yang tidak setor atau tidak membuka amplop. */
+export function undianCadangan(g: Grup, anggota: Anggota[], fase: Fase): boolean {
+  return fase === "siap-dikocok" && !anggota.some((m) => calon(m) && m.revealedRound === g.round);
+}
+
+/** Status untuk daftar anggota di layar grup. Sama dengan statusAnggota, ditambah nomor putaran giliran dan
+ *  keadaan undian cadangan (semua calon ikut, jadi tidak ada yang ditandai "Tidak ikut undian"). */
+export function statusDaftar(g: Grup, m: Anggota, fase: Fase, cadangan: boolean): StatusAnggota {
+  if (m.won && !m.expelled && fase !== "menunggu-anggota") return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);
+  if (cadangan && calon(m)) return biasa("Ikut undian cadangan");
+  // saat fase buka belum pasti undian biasa: kalau tidak ada yang membuka, yang tidak setor pun ikut undian cadangan
+  if (fase === "buka" && calon(m) && m.commitRound !== g.round) return perhatian("Tidak menyerahkan amplop");
+  return statusAnggota(g, m, fase);
+}
+
 /** Judul daftar saat fase buka: "3 dari 4 sudah buka". Penyebutnya hanya yang ikut undian putaran ini,
  *  jadi anggota yang sudah dapat giliran atau antre tidak ditunggu. */
 export function ringkasanBuka(g: Grup, anggota: Anggota[]) {

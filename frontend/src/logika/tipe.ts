@@ -42,3 +42,14 @@ export interface Anggota {
   credit: bigint;
   commitment: Hex;
 }
+
+/** Satu undian dari event Drawn. Pot putaran itu = bisaDitarik + ditahan + upah. */
+export interface Undian {
+  putaran: number;
+  pemenang: Address;
+  bisaDitarik: bigint;
+  ditahan: bigint;
+  upah: bigint;
+  /** true kalau tidak ada yang membuka amplop dan kontrak memakai cara cadangan (blockhash). */
+  cadangan: boolean;
+}
