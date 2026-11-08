@@ -1,6 +1,6 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
-import { durasi, qusdc, witPendek } from "./format.ts";
+import { durasi, persen, qusdc, simbolToken, witPendek } from "./format.ts";
 import { STATUS, type Anggota, type Grup } from "./tipe.ts";
 
 export const BPS = 10_000;
@@ -89,7 +89,7 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "gabung",
       label: `Gabung dengan jaminan ${qusdc(g.minCollateral)}`,
-      petunjuk: "Ada 2 langkah di dompet: izinkan QUSDC, lalu gabung.",
+      petunjuk: `Ada 2 langkah di dompet: izinkan ${simbolToken()}, lalu gabung.`,
       akibat: "Jaminan dititipkan ke kontrak, bukan ke ketua. Bisa diambil lagi selama grup belum penuh.",
       penjelasan: "Jaminan dititipkan ke kontrak, bukan ke ketua. Selama grup belum penuh, kamu bisa keluar dan mengambilnya lagi.",
       utama: true,
@@ -161,7 +161,7 @@ export function periksaGrup(i: InputGrup, b: BatasKontrak) {
   if (i.period > MAX_PHASE || i.revealWindow > MAX_PHASE) galat.push("Satu fase paling lama 90 hari.");
   if (i.feeBps < 0 || i.feeBps > MAX_FEE_BPS) galat.push("Fee paling besar 2%.");
   if (i.coverageBps > BPS || i.coverageBps < b.minCoverageBps) {
-    galat.push(`Coverage untuk ${i.size} orang harus antara ${b.minCoverageBps / 100}% dan 100%.`);
+    galat.push(`Coverage untuk ${i.size} orang harus antara ${persen(b.minCoverageBps)} dan 100%.`);
   }
 
   if (i.period < SEHARI) {
@@ -172,7 +172,7 @@ export function periksaGrup(i: InputGrup, b: BatasKontrak) {
   }
   if (i.coverageBps < BPS) {
     peringatan.push(
-      `Coverage ${i.coverageBps / 100}%: pemenang awal hanya menjamin ${i.coverageBps / 100}% sisa setorannya. ` +
+      `Coverage ${persen(i.coverageBps)}: pemenang awal hanya menjamin ${persen(i.coverageBps)} sisa setorannya. ` +
         "Kalau ia kabur, anggota lain ikut menanggung kekurangannya sampai grup selesai.",
     );
   }

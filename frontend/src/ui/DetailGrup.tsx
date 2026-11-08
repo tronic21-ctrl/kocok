@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { daftarAksi, faseGrup, type Aksi } from "../logika/aturan.ts";
-import { durasi, qusdc, witPanjang } from "../logika/format.ts";
+import { durasi, persen, qusdc, witPanjang } from "../logika/format.ts";
 import { ringkasanBuka, statusAnggota, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
@@ -120,6 +120,7 @@ export function DetailGrup({ id }: { id: bigint }) {
       })
       .then(() => muat());
 
+  const baris = <StatusTransaksi penjalan={penjalan} onLanjutTidakStabil={() => utama && jalankan(utama, true)} />;
   const tautanUndangan = `${location.origin}${location.pathname}#/grup/${id}`;
   const salin = () => void navigator.clipboard?.writeText(tautanUndangan).then(() => setDisalin(true));
   const buka = fase === "buka" ? ringkasanBuka(grup, anggota) : undefined;
@@ -133,7 +134,7 @@ export function DetailGrup({ id }: { id: bigint }) {
         <section>
           <Hitung grup={grup} sekarang={sekarang} />
           {utama ? (
-            <BlokAksi aksi={utama} penjalan={penjalan} onTekan={() => jalankan(utama)} />
+            <BlokAksi aksi={utama} penjalan={penjalan} onTekan={() => jalankan(utama)} status={baris} />
           ) : !akun ? (
             <>
               <p className="petunjuk">Kalau kamu anggota grup ini, sambungkan dompet untuk setor dan buka amplop.</p>
@@ -144,7 +145,8 @@ export function DetailGrup({ id }: { id: bigint }) {
           )}
           {(utama?.jenis === "buka" || utama?.jenis === "setor") && <PeringatanAmplop />}
           <PilihDompet />
-          <StatusTransaksi penjalan={penjalan} onLanjutTidakStabil={() => utama && jalankan(utama, true)} />
+          {/* status tetap tampil walau tombolnya hilang setelah aksi berhasil */}
+          {!utama && baris}
           {lain.map((a) => (
             <p key={a.jenis}>
               <button className="tautan" disabled={penjalan.sibuk} onClick={() => jalankan(a)}>{a.label}</button>
@@ -173,10 +175,10 @@ export function DetailGrup({ id }: { id: bigint }) {
             <li><span className="nama">Jaminan minimal</span><span className="kanan nilai">{qusdc(grup.minCollateral)}</span></li>
             <li><span className="nama">Fase setor</span><span className="kanan">{grup.period ? durasi(grup.period) : "-"}</span></li>
             <li><span className="nama">Fase buka amplop</span><span className="kanan">{grup.revealWindow ? durasi(grup.revealWindow) : "-"}</span></li>
-            <li><span className="nama">Upah kocok</span><span className="kanan">{grup.feeBps / 100}%</span></li>
+            <li><span className="nama">Upah kocok</span><span className="kanan">{persen(grup.feeBps)}</span></li>
             <li>
               <span className="nama">Jaminan untuk pemenang</span>
-              <span className="kanan">{grup.coverageBps === 10_000 ? "Penuh (100%)" : `! ${grup.coverageBps / 100}%`}</span>
+              <span className="kanan">{grup.coverageBps === 10_000 ? "Penuh (100%)" : `! ${persen(grup.coverageBps)}`}</span>
             </li>
           </ul>
           <p className="catatan">

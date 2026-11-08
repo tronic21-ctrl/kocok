@@ -1,5 +1,6 @@
 // Terjemahan error kontrak dan dompet ke kalimat sehari-hari.
-// Setiap custom error di ABI Kocok wajib punya terjemahan (dijaga test/galat.test.ts).
+// Setiap custom error di ABI Kocok wajib punya terjemahan (dijaga test/logika.test.ts).
+import { simbolToken } from "./format.ts";
 
 export const TERJEMAHAN_GALAT: Record<string, string> = {
   AlreadyJoined: "Kamu sudah bergabung di grup ini.",
@@ -15,7 +16,9 @@ export const TERJEMAHAN_GALAT: Record<string, string> = {
   NotMember: "Kamu bukan anggota grup ini.",
   NothingToWithdraw: "Tidak ada uang yang bisa ditarik.",
   ReentrancyGuardReentrantCall: "Transaksi ditolak kontrak demi keamanan. Coba lagi.",
-  SafeERC20FailedOperation: "Pemindahan QUSDC gagal. Periksa saldo dan izin QUSDC-mu.",
+  get SafeERC20FailedOperation() {
+    return `Pemindahan ${simbolToken()} gagal. Periksa saldo dan izin ${simbolToken()}-mu.`;
+  },
   TooEarly: "Belum waktunya. Tunggu sampai fase berikutnya dimulai.",
   TooLate: "Waktunya sudah lewat untuk langkah ini.",
   TransferShortfall: "Token yang masuk ke kontrak kurang dari yang seharusnya. Token ini tidak bisa dipakai.",
@@ -56,8 +59,8 @@ export function terjemahkanGalat(err: unknown): string {
   if (cariDiRantai(err, (e) => (e.code === 4001 || e.name === "UserRejectedRequestError" ? "ya" : undefined)) || /user rejected|user denied|rejected the request/i.test(semua)) {
     return "Kamu membatalkan di dompet. Tidak ada yang dikirim.";
   }
-  if (/ERC20InsufficientBalance/.test(semua)) return "Saldo QUSDC kurang.";
-  if (/ERC20InsufficientAllowance/.test(semua)) return "Izin QUSDC untuk Kocok kurang. Ulangi langkah izin.";
+  if (/ERC20InsufficientBalance/.test(semua)) return `Saldo ${simbolToken()} kurang.`;
+  if (/ERC20InsufficientAllowance/.test(semua)) return `Izin ${simbolToken()} untuk Kocok kurang. Ulangi langkah izin.`;
   if (/insufficient funds/i.test(semua)) return "Saldo QIE untuk biaya transaksi kurang.";
   if (/chain mismatch|does not match the target chain|wrong network/i.test(semua)) return "Dompet berada di jaringan lain. Pindah ke jaringan QIE dulu.";
   if (/fetch failed|network|timeout|timed out|HttpRequestError/i.test(semua)) return "Jaringan sedang bermasalah. Coba lagi sebentar lagi.";

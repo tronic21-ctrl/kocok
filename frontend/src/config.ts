@@ -15,6 +15,7 @@ export interface Jaringan {
   explorer: string | undefined;
   faucet: string | undefined;
   tokenUji: boolean; // token boleh di-mint siapa pun (MockQUSDC)
+  simbolToken: string; // nama token yang ditampilkan
 }
 
 // rpc3 sengaja tidak dipakai (keputusan Riko)
@@ -30,6 +31,7 @@ export const TESTNET: Jaringan = {
   explorer: "https://testnet.qie.digital",
   faucet: "https://www.qie.digital/faucet",
   tokenUji: true,
+  simbolToken: "MockQUSDC",
 };
 
 type Env = Record<string, string | undefined>;
@@ -49,6 +51,7 @@ export function anvilDari(env: Env): Jaringan | undefined {
     explorer: undefined,
     faucet: undefined,
     tokenUji: true,
+    simbolToken: "MockQUSDC",
   };
 }
 

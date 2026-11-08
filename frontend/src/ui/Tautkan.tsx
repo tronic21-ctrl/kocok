@@ -41,9 +41,9 @@ export function Tautkan() {
               <button className="utama" disabled={!terbaca || penjalan.sibuk} onClick={tandaTangani}>
                 {penjalan.sibuk ? "Menunggu..." : "Tanda tangani pesan"}
               </button>
+              <StatusTransaksi penjalan={penjalan} />
               <p className="akibat">Setelah tertaut, bot mengingatkan kamu setor dan buka amplop.</p>
               <PilihDompet />
-              <StatusTransaksi penjalan={penjalan} />
             </section>
           </>
         ) : (

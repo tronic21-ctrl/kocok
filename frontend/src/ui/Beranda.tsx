@@ -91,9 +91,15 @@ export function Beranda() {
             <BlokAksi
               aksi={mendesak.aksi}
               penjalan={penjalan}
+              status={<StatusTransaksi penjalan={penjalan} />}
               onTekan={() => void penjalan.jalankan((ctx) => bukaAmplop(ctx, mendesak.grup)).then(() => setMuatUlang((n) => n + 1))}
             />
             <PeringatanAmplop />
+          </section>
+        )}
+        {/* setelah amplop dibuka, bagian di atas hilang, tapi statusnya tetap tampil */}
+        {!mendesak?.aksi && (penjalan.status || penjalan.galat) && (
+          <section>
             <StatusTransaksi penjalan={penjalan} />
           </section>
         )}

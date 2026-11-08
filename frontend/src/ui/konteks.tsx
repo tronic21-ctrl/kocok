@@ -143,6 +143,8 @@ export interface Penjalan {
   sibuk: boolean;
   tidakStabil: boolean;
   jalankan: (fn: (ctx: Konteks) => Promise<unknown>) => Promise<boolean>;
+  /** Menjalankan ulang aksi terakhir (tombol "Coba lagi"). */
+  ulangi: () => Promise<boolean>;
   reset: () => void;
 }
 
@@ -153,9 +155,11 @@ export function usePenjalan(): Penjalan {
   const [galat, setGalat] = useState<string | undefined>();
   const [sibuk, setSibuk] = useState(false);
   const [tidakStabil, setTidakStabil] = useState(false);
+  const terakhir = useRef<((ctx: Konteks) => Promise<unknown>) | undefined>(undefined);
 
   const jalankan = useCallback(
     async (fn: (ctx: Konteks) => Promise<unknown>) => {
+      terakhir.current = fn;
       setGalat(undefined);
       setStatus(undefined);
       setTidakStabil(false);
@@ -189,5 +193,7 @@ export function usePenjalan(): Penjalan {
     setTidakStabil(false);
   }, []);
 
-  return { status, galat, sibuk, tidakStabil, jalankan, reset };
+  const ulangi = useCallback(() => (terakhir.current ? jalankan(terakhir.current) : Promise.resolve(false)), [jalankan]);
+
+  return { status, galat, sibuk, tidakStabil, jalankan, ulangi, reset };
 }

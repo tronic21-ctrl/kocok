@@ -11,6 +11,7 @@
   --hijau: #15803d;
   --perhatian: #b45309;
   --merah: #b91c1c;
+  --merah-tua: #7f1d1d;
 }
 
 * { box-sizing: border-box; }
@@ -82,13 +83,20 @@ ul.daftar li.bisa-ditekan { cursor: pointer; }
 .status-perhatian { color: var(--perhatian); font-weight: 700; }
 .status-biasa { color: var(--teks); }
 
-/* pesan */
-.pesan { padding: 12px 14px; border-radius: 12px; background: var(--latar-abu); margin: 16px 0 0; font-size: 16px; }
-.pesan.gagal { border-left: 4px solid var(--merah); }
-.pesan.peringatan { border-left: 4px solid var(--perhatian); }
-.pesan.berhasil { border-left: 4px solid var(--hijau); }
+/* pesan: teks biasa tanpa kotak dan tanpa garis warna */
+.pesan { margin: 16px 0 0; font-size: 16px; }
 .pesan p { margin: 0; }
 .pesan p + p { margin-top: 6px; }
+.pesan.gagal { color: var(--merah-tua); }
+
+/* baris status transaksi di bawah tombol, pola centang seperti aplikasi chat */
+.status-baris { margin: 10px 0 0; font-size: 16px; color: var(--teks-lembut); }
+.status-baris p { margin: 0; display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.status-baris p + p { margin-top: 4px; }
+.status-baris .ikon { flex-shrink: 0; margin-top: 2px; }
+.status-baris.berhasil .ikon { color: var(--hijau); }
+.status-baris.gagal { color: var(--merah-tua); }
+.status-baris.gagal p { display: block; }
 
 /* form */
 .isian { display: block; margin: 0 0 22px; }

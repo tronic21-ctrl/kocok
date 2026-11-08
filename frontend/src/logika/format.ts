@@ -3,11 +3,40 @@ import { formatUnits, parseUnits } from "viem";
 
 export const DESIMAL = 6; // QUSDC dan MockQUSDC
 
+let simbol = "QUSDC";
+
+/** Nama token yang ditampilkan. Di testnet dan anvil selalu "MockQUSDC" (diatur saat aplikasi mulai). */
+export function aturSimbolToken(nama: string): void {
+  simbol = nama;
+}
+
+export function simbolToken(): string {
+  return simbol;
+}
+
+/** Angka format Indonesia: titik untuk ribuan, koma untuk desimal, tanpa nol berlebih di belakang koma.
+ *  `desimal` = jumlah desimal satuan terkecil, `maksPecahan` = angka di belakang koma yang ditampilkan (dipotong). */
+export function angka(nilai: bigint, desimal = 0, maksPecahan = 2): string {
+  const negatif = nilai < 0n;
+  const mutlak = negatif ? -nilai : nilai;
+  const [utuh, pecahan = ""] = formatUnits(mutlak, desimal).split(".");
+  const ribuan = utuh!.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const sisa = pecahan.slice(0, maksPecahan).replace(/0+$/, "");
+  return `${negatif ? "-" : ""}${ribuan}${sisa ? "," + sisa : ""}`;
+}
+
 export function qusdc(jumlah: bigint): string {
-  const [utuh, pecahan = ""] = formatUnits(jumlah, DESIMAL).split(".");
-  const ribuan = BigInt(utuh!).toLocaleString("id-ID");
-  const sen = pecahan.replace(/0+$/, "").slice(0, 2);
-  return `${ribuan}${sen ? "," + sen : ""} QUSDC`;
+  return `${angka(jumlah, DESIMAL, 2)} ${simbol}`;
+}
+
+/** Saldo QIE (18 desimal) untuk biaya, misalnya "0,2 QIE". */
+export function qie(wei: bigint): string {
+  return `${angka(wei, 18, 4)} QIE`;
+}
+
+/** Basis poin ke persen, misalnya 6400 menjadi "64%" dan 50 menjadi "0,5%". */
+export function persen(bps: number): string {
+  return `${angka(BigInt(Math.round(bps)), 2, 2)}%`;
 }
 
 /** "100" atau "100,5" dari isian pengguna ke satuan terkecil. undefined kalau bukan angka. */

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { buatGrup } from "../chain/aksi.ts";
 import { bacaBatas, bacaMinCoverage } from "../chain/baca.ts";
 import { periksaGrup } from "../logika/aturan.ts";
-import { bacaJumlah, durasi } from "../logika/format.ts";
+import { bacaJumlah, durasi, persen, simbolToken } from "../logika/format.ts";
 import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
@@ -111,11 +111,11 @@ export function BuatGrup() {
           <small>3 sampai 20 orang. Jumlah putaran sama dengan jumlah anggota.</small>
         </label>
         <label className="isian">
-          <span>Setoran per putaran (QUSDC)</span>
+          <span>Setoran per putaran ({simbolToken()})</span>
           <input type="text" inputMode="decimal" value={setoran} onChange={(e) => setSetoran(e.target.value)} />
         </label>
         <label className="isian">
-          <span>Jaminan minimal (QUSDC)</span>
+          <span>Jaminan minimal ({simbolToken()})</span>
           <input type="text" inputMode="decimal" placeholder={`Sama dengan setoran (${setoran || 0})`} value={jaminan} onChange={(e) => setJaminan(e.target.value)} />
           <small>Dititipkan setiap anggota saat gabung. Menutup setoran yang terlewat. Paling sedikit sama dengan setoran.</small>
         </label>
@@ -145,7 +145,7 @@ export function BuatGrup() {
             <small>
               Bawaan 100%: setelah dapat giliran, sisa setoran pemenang dijamin penuh, jadi tidak ada yang bisa kabur membawa uang orang lain.
               Di bawah 100%, pemenang awal mendapat uang lebih banyak di depan, tapi kalau ia berhenti setor, anggota lain ikut menanggung kekurangannya sampai grup selesai.
-              Paling rendah untuk {size} orang: {minCov !== undefined ? `${minCov / 100}%` : "..."}.
+              Paling rendah untuk {size} orang: {minCov !== undefined ? persen(minCov) : "..."}.
             </small>
           </label>
         </details>
@@ -154,7 +154,7 @@ export function BuatGrup() {
           <div className="pesan gagal">{hasil.galat.map((g) => <p key={g}>! {g}</p>)}</div>
         )}
         {hasil && (
-          <div className="pesan peringatan">{hasil.peringatan.map((p) => <p key={p}>! {p}</p>)}</div>
+          <div className="pesan peringatan">{hasil.peringatan.map((p) => <p key={p}><span className="status-perhatian">!</span> {p}</p>)}</div>
         )}
 
         <div style={{ marginTop: 24 }}>
@@ -162,9 +162,9 @@ export function BuatGrup() {
           <button className="utama" disabled={penjalan.sibuk || !hasil || hasil.galat.length > 0} onClick={kirim}>
             {penjalan.sibuk ? "Menunggu..." : "Buat grup"}
           </button>
+          <StatusTransaksi penjalan={penjalan} />
           <p className="akibat">Membuat grup tidak memindahkan uang. Uang baru dititipkan saat anggota gabung.</p>
           <PilihDompet />
-          <StatusTransaksi penjalan={penjalan} />
         </div>
       </main>
     </>

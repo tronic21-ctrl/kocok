@@ -28,13 +28,14 @@ export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: str
 }
 
 /** Satu tombol utama dengan petunjuk singkat di atas dan akibat tegas di bawah. */
-export function BlokAksi({ aksi, penjalan, onTekan }: { aksi: Aksi; penjalan: Penjalan; onTekan: () => void }) {
+export function BlokAksi({ aksi, penjalan, onTekan, status }: { aksi: Aksi; penjalan: Penjalan; onTekan: () => void; status?: ReactNode }) {
   return (
     <div>
       <p className="petunjuk">{aksi.petunjuk}</p>
       <button className={aksi.utama ? "utama" : "kedua"} disabled={penjalan.sibuk} onClick={onTekan}>
         {penjalan.sibuk ? "Menunggu..." : aksi.label}
       </button>
+      {status}
       <p className="akibat">{aksi.akibat}</p>
     </div>
   );
@@ -48,36 +49,82 @@ const TEKS_KEADAAN: Record<StatusLangkah["keadaan"], string> = {
   gagal: "Gagal",
 };
 
-/** Keadaan transaksi. "Langkah x dari y" hanya tampil kalau langkahnya lebih dari satu. */
-export function StatusTransaksi({ penjalan, onLanjutTidakStabil }: { penjalan: Penjalan; onLanjutTidakStabil?: () => void }) {
-  const { status, galat, tidakStabil, reset } = penjalan;
-  if (!status && !galat) return null;
-  const kelas = galat ? "gagal" : status?.keadaan === "berhasil" ? "berhasil" : "";
+/** Ikon pola centang WhatsApp: jam (menunggu), satu centang (terkirim), dua centang (berhasil). */
+function IkonStatus({ keadaan }: { keadaan: StatusLangkah["keadaan"] }) {
+  const umum = { width: 20, height: 20, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, className: "ikon", "aria-hidden": true };
+  if (keadaan === "menunggu-dompet") {
+    return (
+      <svg {...umum}>
+        <circle cx="10" cy="10" r="7.5" />
+        <path d="M10 5.5V10l3 2" />
+      </svg>
+    );
+  }
+  if (keadaan === "terkirim") {
+    return (
+      <svg {...umum}>
+        <path d="M4 10.5l3.5 3.5L16 6" />
+      </svg>
+    );
+  }
   return (
-    <div className={`pesan ${kelas}`} role="status" aria-live="polite">
-      {status && (
+    <svg {...umum}>
+      <path d="M1.5 10.5L5 14l8-8" />
+      <path d="M8.5 13l1 1 8-8" />
+    </svg>
+  );
+}
+
+/** Satu baris status di bawah tombol, tanpa kotak. Tidak hilang sendiri: tetap tampil sampai aksi berikutnya.
+ *  "Langkah x dari y" hanya tampil kalau langkahnya lebih dari satu. */
+export function StatusTransaksi({ penjalan, onLanjutTidakStabil }: { penjalan: Penjalan; onLanjutTidakStabil?: () => void }) {
+  const { j } = useApp();
+  const { status, galat, tidakStabil, sibuk, reset, ulangi } = penjalan;
+  if (!status && !galat) return null;
+  const langkah = status && status.total > 1 ? `Langkah ${status.langkah} dari ${status.total}: ` : "";
+  const bukti = status?.tautan ? (
+    <>
+      {" "}
+      <a href={status.tautan} target="_blank" rel="noreferrer">Lihat bukti</a>
+    </>
+  ) : null;
+
+  if (galat) {
+    return (
+      <div className="status-baris gagal" role="status" aria-live="polite">
         <p>
-          {status.total > 1 && <b>Langkah {status.langkah} dari {status.total}: </b>}
-          {status.judul}. {galat ? "" : <>{status.keadaan === "gagal" ? "! " : ""}{TEKS_KEADAAN[status.keadaan]}.</>}
+          <b>! {langkah}{galat}</b>
+          {bukti}
         </p>
-      )}
-      {status?.tautan && (
-        <p>
-          <a href={status.tautan} target="_blank" rel="noreferrer">
-            Lihat transaksi di explorer
-          </a>
-        </p>
-      )}
-      {galat && <p><b>! {galat}</b></p>}
-      {tidakStabil && onLanjutTidakStabil && (
-        <>
-          <p>Kalau lanjut, jangan hapus data browser di HP ini sampai amplop putaran ini dibuka.</p>
+        {tidakStabil && onLanjutTidakStabil ? (
           <p>
+            Kalau lanjut, jangan hapus data browser di HP ini sampai amplop putaran ini dibuka.{" "}
             <button className="tautan" onClick={onLanjutTidakStabil}>Lanjut, buka amplop hanya dari HP ini</button>{" "}
             <button className="tautan" onClick={reset}>Batal</button>
           </p>
-        </>
-      )}
+        ) : (
+          <p>
+            <button className="tautan" disabled={sibuk} onClick={() => void ulangi()}>Coba lagi</button>
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const s = status!;
+  return (
+    <div className={`status-baris ${s.keadaan === "berhasil" ? "berhasil" : ""}`} role="status" aria-live="polite">
+      <p>
+        <IkonStatus keadaan={s.keadaan} />
+        <span>
+          {langkah}
+          {s.judul}. {TEKS_KEADAAN[s.keadaan]}.
+          {s.keadaan === "menunggu-dompet" && (
+            <> Dompet akan menampilkan kode panjang. Itu normal. Pastikan jaringannya {j.label}.</>
+          )}
+          {bukti}
+        </span>
+      </p>
     </div>
   );
 }

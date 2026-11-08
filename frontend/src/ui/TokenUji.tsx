@@ -1,9 +1,9 @@
 // Token uji (MockQUSDC) untuk testnet dan anvil saja. Diberi label jelas bahwa token ini tidak bernilai.
 import { useEffect, useState } from "react";
-import { formatEther, parseUnits } from "viem";
+import { parseUnits } from "viem";
 import { ambilTokenUji } from "../chain/aksi.ts";
 import { bacaToken } from "../chain/baca.ts";
-import { qusdc } from "../logika/format.ts";
+import { qie, qusdc, simbolToken } from "../logika/format.ts";
 import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
@@ -40,20 +40,20 @@ export function TokenUji() {
           <p className="batas">MockQUSDC hanya untuk mencoba Kocok di testnet. Tidak bisa dijual atau ditukar dengan uang.</p>
           <p className="petunjuk">Tekan sekali, lalu setujui di dompet.</p>
           <button className="utama" disabled={penjalan.sibuk} onClick={() => void penjalan.jalankan((ctx) => ambilTokenUji(ctx, JUMLAH)).then(() => setMuatUlang((n) => n + 1))}>
-            {penjalan.sibuk ? "Menunggu..." : `Ambil ${qusdc(JUMLAH).replace("QUSDC", "MockQUSDC")}`}
+            {penjalan.sibuk ? "Menunggu..." : `Ambil ${qusdc(JUMLAH)}`}
           </button>
+          <StatusTransaksi penjalan={penjalan} />
           <p className="akibat">Biaya transaksi dibayar dengan QIE testnet dari faucet.</p>
           <PilihDompet />
-          <StatusTransaksi penjalan={penjalan} />
         </section>
         {dompet && saldo && (
           <section>
             <h2>Saldo dompetmu</h2>
             <ul className="daftar">
-              <li><span className="nama">MockQUSDC (token uji)</span><span className="kanan nilai">{qusdc(saldo.qusdc).replace("QUSDC", "MockQUSDC")}</span></li>
+              <li><span className="nama">{simbolToken()} (token uji)</span><span className="kanan nilai">{qusdc(saldo.qusdc)}</span></li>
               <li>
                 <span className="nama">QIE untuk biaya</span>
-                <span className={`kanan ${saldo.qie === 0n ? "status-perhatian" : "nilai"}`}>{saldo.qie === 0n ? "! 0 QIE" : `${Number(formatEther(saldo.qie)).toFixed(4)} QIE`}</span>
+                <span className={`kanan ${saldo.qie === 0n ? "status-perhatian" : "nilai"}`}>{saldo.qie === 0n ? "! 0 QIE" : qie(saldo.qie)}</span>
               </li>
             </ul>
           </section>
