@@ -6,7 +6,9 @@ import { summariesFor } from "../ringkasan.ts";
 
 export const ATURAN = `Aturan Kocok (kontrak, tidak bisa diubah ketua):
 - Setiap anggota menitipkan jaminan saat bergabung. Setiap putaran semua menyetor jumlah yang sama.
-- Pemenang dipilih dari anggota yang menyetor dan membuka amplop (angka rahasia). Yang tidak membuka tidak ikut undian.
+- Pemenang dipilih dari anggota yang menyetor dan membuka amplop (angka rahasia). Yang tidak membuka tidak ikut undian,
+  kecuali tidak ada satu pun yang membuka: undian memakai cara cadangan (kurang acak), semua yang belum menang dan
+  tidak antre ikut, dan tidak ada denda tidak membuka.
 - Pemenang menerima pot dikurangi fee. Sebagian ditahan (tahanan) untuk menjamin setoran sisanya:
   tahanan = coverage x sisa putaran x setoran - jaminan, minimal 0. Coverage 100% berarti semua sisa setoran dijamin.
 - Kalau anggota tidak menyetor, setorannya diambil dari tahanan, lalu dari jaminan.

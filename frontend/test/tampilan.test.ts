@@ -43,7 +43,7 @@ test("akibat buka amplop satu kalimat tegas dengan batas waktu, petunjuk singkat
   const [buka] = daftarAksi(grup(), anggota(A), SABTU_14 - 100n);
   assert.equal(buka?.jenis, "buka");
   assert.equal(buka?.petunjuk, "Tekan sekali, lalu setujui di dompet.");
-  assert.equal(buka?.akibat, "Kalau belum dibuka sampai Sabtu 14.00 WIT, kamu tidak ikut undian putaran ini.");
+  assert.equal(buka?.akibat, "Kalau belum dibuka sampai Sabtu 14.00 WIT sementara anggota lain membuka, kamu tidak ikut undian putaran ini.");
   const [bukaDenda] = daftarAksi(grup({ coverageBps: 7000 }), anggota(A), SABTU_14 - 100n);
   assert.match(bukaDenda!.akibat, /dan didenda 100 QUSDC\.$/);
 });

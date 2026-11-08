@@ -85,8 +85,8 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
     if (bukaSlot !== undefined) {
       const akibat =
         g.coverageBps < FULL_COVERAGE
-          ? `Kalau tidak dibuka, kamu tidak ikut undian dan didenda 1 setoran (${qusdc(g.contribution)}).`
-          : "Kalau tidak dibuka, kamu tidak ikut undian putaran ini.";
+          ? `Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian dan didenda 1 setoran (${qusdc(g.contribution)}).`
+          : "Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini.";
       for (const m of members) {
         if (!wouldBeFined(m, g.round)) continue;
         out.push({

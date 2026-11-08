@@ -49,12 +49,13 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       label: "Buka amplop",
       petunjuk: "Tekan sekali, lalu setujui di dompet.",
       akibat:
-        `Kalau belum dibuka sampai ${witPendek(g.revealDeadline)}, kamu tidak ikut undian putaran ini` +
+        // "sementara anggota lain membuka": kalau tidak ada yang membuka, semua ikut undian cadangan tanpa denda
+        `Kalau belum dibuka sampai ${witPendek(g.revealDeadline)} sementara anggota lain membuka, kamu tidak ikut undian putaran ini` +
         (g.coverageBps < BPS ? ` dan didenda ${qusdc(g.contribution)}.` : "."),
       penjelasan:
         g.coverageBps < BPS
-          ? `Kalau tidak dibuka sebelum batas, kamu tidak ikut undian dan didenda ${qusdc(g.contribution)}.`
-          : "Kalau tidak dibuka sebelum batas, kamu tidak ikut undian putaran ini.",
+          ? `Kalau tidak dibuka sebelum batas sementara anggota lain membuka, kamu tidak ikut undian dan didenda ${qusdc(g.contribution)}.`
+          : "Kalau tidak dibuka sebelum batas sementara anggota lain membuka, kamu tidak ikut undian putaran ini.",
       utama: true,
     });
   }
@@ -169,7 +170,7 @@ export function periksaGrup(i: InputGrup, b: BatasKontrak) {
     peringatan.push("Fase setor kurang dari 24 jam. Anggota yang hanya memegang HP sekali sehari bisa terlewat dan uang jaminannya terpakai.");
   }
   if (i.revealWindow < SEHARI) {
-    peringatan.push("Fase buka amplop kurang dari 24 jam. Anggota yang terlewat tidak ikut undian putaran itu.");
+    peringatan.push("Fase buka amplop kurang dari 24 jam. Anggota yang terlewat tidak ikut undian putaran itu kalau anggota lain membuka amplopnya.");
   }
   if (i.coverageBps < BPS) {
     peringatan.push(
