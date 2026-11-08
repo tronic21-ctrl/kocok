@@ -1,6 +1,6 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
-import { durasi, persen, qusdc, simbolToken, witPendek } from "./format.ts";
+import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
 import { STATUS, type Anggota, type Grup } from "./tipe.ts";
 
 export const BPS = 10_000;
@@ -191,4 +191,18 @@ export type LangkahSetor = { tandaTangan: number; approve: boolean; total: numbe
 export function langkahSetor(o: { dompetSudahDiuji: boolean; adaCache: boolean; perluApprove: boolean }): LangkahSetor {
   const tandaTangan = o.adaCache ? 0 : o.dompetSudahDiuji ? 1 : 2;
   return { tandaTangan, approve: o.perluApprove, total: tandaTangan + (o.perluApprove ? 1 : 0) + 1 };
+}
+
+/** Ringkasan angka grup dalam kalimat, ditampilkan tepat di atas tombol "Buat grup" supaya ketua mengecek sekali lagi. */
+export function ringkasanGrup(i: InputGrup): string[] {
+  const pot = i.contribution * BigInt(i.size);
+  const upah = (pot * BigInt(i.feeBps)) / BigInt(BPS);
+  return [
+    `${i.size} anggota, ${i.size} putaran. Setiap putaran satu orang dapat giliran.`,
+    `Setoran ${qusdcLengkap(i.contribution)} per putaran.`,
+    `Jaminan ${qusdcLengkap(i.minCollateral)} per anggota, dititipkan saat gabung.`,
+    `Kalau semua setor, pot ${qusdcLengkap(pot)} per putaran, dipotong upah kocok ${persen(i.feeBps)} (${qusdcLengkap(upah)}).`,
+    `Waktu setor ${durasi(i.period)}, lalu waktu buka amplop ${durasi(i.revealWindow)}, setiap putaran.`,
+    `Jaminan untuk pemenang ${persen(i.coverageBps)} dari sisa setorannya.`,
+  ];
 }

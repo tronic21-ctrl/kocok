@@ -1,5 +1,6 @@
 // Format angka dan waktu untuk tampilan. Waktu selalu dari blok (bukan jam HP) dan ditampilkan dalam WIT.
-import { formatUnits, parseUnits } from "viem";
+import { formatUnits } from "viem";
+import { bacaAngka } from "./masukan.ts";
 
 export const DESIMAL = 6; // QUSDC dan MockQUSDC
 
@@ -29,6 +30,12 @@ export function qusdc(jumlah: bigint): string {
   return `${angka(jumlah, DESIMAL, 2)} ${simbol}`;
 }
 
+/** Seperti qusdc, tapi tanpa memotong desimal. Dipakai di ringkasan sebelum transaksi, supaya angka yang dicek
+ *  ketua persis sama dengan yang dikirim ke kontrak. */
+export function qusdcLengkap(jumlah: bigint): string {
+  return `${angka(jumlah, DESIMAL, DESIMAL)} ${simbol}`;
+}
+
 /** Saldo QIE (18 desimal) untuk biaya, misalnya "0,2 QIE". */
 export function qie(wei: bigint): string {
   return `${angka(wei, 18, 4)} QIE`;
@@ -39,11 +46,11 @@ export function persen(bps: number): string {
   return `${angka(BigInt(Math.round(bps)), 2, 2)}%`;
 }
 
-/** "100" atau "100,5" dari isian pengguna ke satuan terkecil. undefined kalau bukan angka. */
+/** "100", "1.000", atau "100,5" dari isian pengguna ke satuan terkecil token. undefined kalau formatnya salah.
+ *  Aturannya di masukan.ts, parser yang sama dengan bot Telegram. */
 export function bacaJumlah(teks: string): bigint | undefined {
-  const bersih = teks.trim().replace(/\./g, "").replace(",", ".");
-  if (!/^\d+(\.\d{1,6})?$/.test(bersih)) return undefined;
-  return parseUnits(bersih, DESIMAL);
+  const h = bacaAngka(teks, DESIMAL);
+  return h.ok ? h.nilai : undefined;
 }
 
 export function wit(detikUnix: bigint | number): string {

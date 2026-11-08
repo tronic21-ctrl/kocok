@@ -3,6 +3,7 @@
 // dan dibuang kalau memuat tautan atau alamat yang tidak ada di lembar fakta (pola penipuan dari injeksi).
 import type { Db } from "../indexer/db.ts";
 import type { Logger } from "../log.ts";
+import { bacaAngka } from "../../../frontend/src/logika/masukan.ts";
 import { persen, qusdc, simbolToken } from "../format.ts";
 import { linkedAddresses } from "../tautan.ts";
 import { askClaude, type FetchFn } from "./claude.ts";
@@ -90,13 +91,16 @@ export function createExplainer(deps: ExplainerDeps) {
 
     /** /jaminan <ukuran grup> <setoran QUSDC>. Angka dari rumus tetap, AI hanya menjelaskan. */
     async suggest(chatId: string, arg: string): Promise<string> {
-      const [sizeRaw, setoranRaw] = arg.split(/\s+/);
-      const size = Number(sizeRaw);
-      const setoran = Number(setoranRaw);
-      if (!Number.isInteger(size) || size < 3 || size > 20 || !(setoran > 0) || setoran > 1_000_000) {
-        return `Format: /jaminan <ukuran grup 3-20> <setoran ${simbolToken()}>, misalnya /jaminan 5 100`;
-      }
-      const c = BigInt(Math.round(setoran * 1e6));
+      const [sizeRaw = "", setoranRaw = ""] = arg.trim().split(/\s+/);
+      const format = `Format: /jaminan <ukuran grup 3-20> <setoran ${simbolToken()}>, misalnya /jaminan 5 1.000 atau /jaminan 5 100,5`;
+      // parser yang sama dengan frontend: titik ribuan, koma desimal, "100.5" ditolak dengan saran
+      const sizeH = bacaAngka(sizeRaw, 0);
+      const setoranH = bacaAngka(setoranRaw, 6);
+      if (sizeRaw && setoranRaw && !setoranH.ok) return `${setoranH.pesan}\n${format}`;
+      if (!sizeH.ok || !setoranH.ok) return format;
+      const size = Number(sizeH.nilai > 100n ? 0n : sizeH.nilai);
+      const c = setoranH.nilai;
+      if (size < 3 || size > 20 || c <= 0n || c > 1_000_000n * 10n ** 6n) return format;
       const addresses = linkedAddresses(deps.db, chatId);
       const facts = buildFacts(deps.db, addresses);
       const missed = (

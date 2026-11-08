@@ -109,7 +109,7 @@ test("saran /jaminan: format Indonesia, persen koma, dan MockQUSDC", async () =>
     today: () => "2026-11-08",
     minCoverageBps: async () => 6_250,
   });
-  const out = await ex.suggest("chat-1", "5 1250.5");
+  const out = await ex.suggest("chat-1", "5 1.250,5");
   assert.match(out, /setoran 1\.250,5 MockQUSDC/);
   assert.match(out, /Saran jaminan: 1\.250,5 MockQUSDC \(1x setoran\)/);
   assert.match(out, /ditahan 3\.751,5 MockQUSDC/, "4 x 1.250,5 - 1.250,5");

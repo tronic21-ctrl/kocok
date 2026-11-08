@@ -119,3 +119,11 @@ details summary { cursor: pointer; font-weight: 600; color: var(--laut); min-hei
 .nilai { font-weight: 700; }
 .kecil { font-size: 15px; color: var(--teks-lembut); }
 .nama small.alamat button { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* pesan salah ketik di bawah kolom: warna perhatian menang atas warna abu .isian small */
+.isian small.status-perhatian { color: var(--perhatian); font-weight: 700; }
+input[aria-invalid="true"] { border-color: var(--perhatian); border-width: 2px; }
+
+/* ringkasan angka grup tepat di atas tombol Buat grup */
+.ringkasan { margin-bottom: 16px; }
+.ringkasan ul.daftar li { padding: 8px 0; }

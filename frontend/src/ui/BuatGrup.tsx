@@ -1,41 +1,77 @@
 // Buat grup. Coverage 100% bawaan, coverage lebih rendah di "Mode lanjutan" dengan penjelasan risikonya.
 // Batas fase dari kontrak ditampilkan, ada peringatan fase di bawah 24 jam dan durasi total grup.
+// Semua kolom angka dibaca dengan parser yang sama dengan bot (logika/masukan.ts): titik ribuan, koma desimal.
+// Sebelum tombol "Buat grup", angka grup diulang dalam kalimat supaya ketua bisa mengecek sekali lagi.
 import { useEffect, useMemo, useState } from "react";
 import { buatGrup } from "../chain/aksi.ts";
 import { bacaBatas, bacaMinCoverage } from "../chain/baca.ts";
-import { periksaGrup } from "../logika/aturan.ts";
-import { bacaJumlah, durasi, persen, simbolToken } from "../logika/format.ts";
+import { periksaGrup, ringkasanGrup } from "../logika/aturan.ts";
+import { DESIMAL, durasi, persen, simbolToken } from "../logika/format.ts";
+import { bacaAngka, type HasilAngka } from "../logika/masukan.ts";
 import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
 const JAM = 3_600n;
 const HARI = 86_400n;
 
-function PilihFase({ nilai, ubah, pilihan }: { nilai: bigint; ubah: (v: bigint) => void; pilihan: bigint[] }) {
+/** Pesan salah ketik di bawah kolom, kalau ada. */
+function GalatIsian({ pesan }: { pesan: string | undefined }) {
+  return pesan ? <small className="status-perhatian">! {pesan}</small> : null;
+}
+
+const pesanDari = (h: HasilAngka | undefined) => (h && !h.ok ? h.pesan : undefined);
+
+function PilihFase({
+  nilai,
+  ubah,
+  pilihan,
+  galat,
+  setGalat,
+}: {
+  nilai: bigint;
+  ubah: (v: bigint) => void;
+  pilihan: bigint[];
+  galat: string | undefined;
+  setGalat: (g: string | undefined) => void;
+}) {
   const [lain, setLain] = useState("");
+  const isiLain = (teks: string) => {
+    setLain(teks);
+    if (teks.trim() === "") return setGalat(undefined);
+    const h = bacaAngka(teks, 2); // jam dengan paling banyak 2 desimal, misalnya 1,5
+    if (!h.ok) return setGalat(h.pesan);
+    if (h.nilai === 0n) return setGalat("Isi lebih dari 0 jam.");
+    setGalat(undefined);
+    ubah((h.nilai * JAM) / 100n);
+  };
   return (
     <>
       <div className="pilihan">
         {pilihan.map((p) => (
-          <button key={p.toString()} type="button" aria-pressed={nilai === p} onClick={() => ubah(p)}>
+          <button
+            key={p.toString()}
+            type="button"
+            aria-pressed={nilai === p && lain === ""}
+            onClick={() => {
+              setLain("");
+              setGalat(undefined);
+              ubah(p);
+            }}
+          >
             {durasi(p)}
           </button>
         ))}
       </div>
       <input
-        type="number"
+        type="text"
         inputMode="decimal"
-        min="0.5"
-        step="0.5"
-        placeholder="Lainnya, dalam jam"
+        placeholder="Lainnya, dalam jam (misalnya 1,5)"
         value={lain}
-        onChange={(e) => {
-          setLain(e.target.value);
-          const jam = Number(e.target.value);
-          if (jam > 0) ubah(BigInt(Math.round(jam * 3600)));
-        }}
+        onChange={(e) => isiLain(e.target.value)}
         aria-label="Lama fase dalam jam"
+        aria-invalid={galat ? true : undefined}
       />
+      <GalatIsian pesan={galat} />
     </>
   );
 }
@@ -48,34 +84,52 @@ export function BuatGrup() {
   const [jaminan, setJaminan] = useState("");
   const [period, setPeriod] = useState(3n * HARI);
   const [reveal, setReveal] = useState(HARI);
+  const [galatSetor, setGalatSetor] = useState<string | undefined>();
+  const [galatBuka, setGalatBuka] = useState<string | undefined>();
   const [fee, setFee] = useState("1");
   const [coverage, setCoverage] = useState("100");
   const [batas, setBatas] = useState<{ minPeriod: bigint; minRevealWindow: bigint } | undefined>();
   const [minCov, setMinCov] = useState<number | undefined>();
   const [idBaru, setIdBaru] = useState<bigint | undefined>();
 
+  // setiap kolom dibaca sekali di sini; hasilnya dipakai untuk pesan, pemeriksaan, dan ringkasan
+  const baca = useMemo(
+    () => ({
+      size: bacaAngka(size, 0),
+      setoran: bacaAngka(setoran, DESIMAL),
+      jaminan: jaminan.trim() === "" ? undefined : bacaAngka(jaminan, DESIMAL),
+      fee: bacaAngka(fee, 2), // persen dengan 2 desimal = basis poin
+      coverage: bacaAngka(coverage, 2),
+    }),
+    [size, setoran, jaminan, fee, coverage],
+  );
+  const adaSalahKetik =
+    Object.values(baca).some((h) => h !== undefined && !h.ok) || galatSetor !== undefined || galatBuka !== undefined;
+  const nilai = (h: HasilAngka | undefined, cadangan: bigint) => (h?.ok ? h.nilai : cadangan);
+
+  const ukuran = baca.size.ok && baca.size.nilai <= 100n ? Number(baca.size.nilai) : 0;
+  useEffect(() => {
+    if (ukuran >= 3 && ukuran <= 20) void bacaMinCoverage(pub, j, ukuran).then(setMinCov).catch(() => undefined);
+  }, [pub, j, ukuran]);
   useEffect(() => {
     void bacaBatas(pub, j).then(setBatas).catch(() => undefined);
   }, [pub, j]);
-  useEffect(() => {
-    const n = Number(size);
-    if (Number.isInteger(n) && n >= 3 && n <= 20) void bacaMinCoverage(pub, j, n).then(setMinCov).catch(() => undefined);
-  }, [pub, j, size]);
 
   const input = useMemo(() => {
-    const contribution = bacaJumlah(setoran) ?? 0n;
+    const contribution = nilai(baca.setoran, 0n);
     return {
-      size: Number(size),
+      size: ukuran,
       contribution,
-      minCollateral: bacaJumlah(jaminan) ?? contribution,
+      minCollateral: nilai(baca.jaminan, contribution),
       period,
       revealWindow: reveal,
-      feeBps: Math.round(Number(fee) * 100),
-      coverageBps: Math.round(Number(coverage) * 100),
+      feeBps: Number(nilai(baca.fee, 0n)),
+      coverageBps: Number(nilai(baca.coverage, 0n)),
     };
-  }, [size, setoran, jaminan, period, reveal, fee, coverage]);
+  }, [baca, ukuran, period, reveal]);
 
-  const hasil = batas && minCov !== undefined ? periksaGrup(input, { ...batas, minCoverageBps: minCov }) : undefined;
+  const hasil = !adaSalahKetik && batas && minCov !== undefined ? periksaGrup(input, { ...batas, minCoverageBps: minCov }) : undefined;
+  const siap = hasil !== undefined && hasil.galat.length === 0;
 
   const kirim = () =>
     void penjalan.jalankan(async (ctx) => {
@@ -107,49 +161,65 @@ export function BuatGrup() {
       <main className="isi">
         <label className="isian">
           <span>Jumlah anggota</span>
-          <input type="number" inputMode="numeric" min={3} max={20} value={size} onChange={(e) => setSize(e.target.value)} />
+          <input type="text" inputMode="numeric" value={size} onChange={(e) => setSize(e.target.value)} aria-invalid={!baca.size.ok || undefined} />
           <small>3 sampai 20 orang. Jumlah putaran sama dengan jumlah anggota.</small>
+          <GalatIsian pesan={pesanDari(baca.size)} />
         </label>
         <label className="isian">
           <span>Setoran per putaran ({simbolToken()})</span>
-          <input type="text" inputMode="decimal" value={setoran} onChange={(e) => setSetoran(e.target.value)} />
+          <input type="text" inputMode="decimal" value={setoran} onChange={(e) => setSetoran(e.target.value)} aria-invalid={!baca.setoran.ok || undefined} />
+          <small>Titik untuk ribuan, koma untuk desimal. Contoh: 1.000 atau 100,5.</small>
+          <GalatIsian pesan={pesanDari(baca.setoran)} />
         </label>
         <label className="isian">
           <span>Jaminan minimal ({simbolToken()})</span>
-          <input type="text" inputMode="decimal" placeholder={`Sama dengan setoran (${setoran || 0})`} value={jaminan} onChange={(e) => setJaminan(e.target.value)} />
+          <input
+            type="text"
+            inputMode="decimal"
+            placeholder={`Sama dengan setoran (${setoran || 0})`}
+            value={jaminan}
+            onChange={(e) => setJaminan(e.target.value)}
+            aria-invalid={(baca.jaminan && !baca.jaminan.ok) || undefined}
+          />
           <small>Dititipkan setiap anggota saat gabung. Menutup setoran yang terlewat. Paling sedikit sama dengan setoran.</small>
+          <GalatIsian pesan={pesanDari(baca.jaminan)} />
         </label>
 
         <div className="isian">
           <span><b>Lama waktu setor</b></span>
-          <PilihFase nilai={period} ubah={setPeriod} pilihan={[HARI, 3n * HARI, 7n * HARI]} />
+          <PilihFase nilai={period} ubah={setPeriod} pilihan={[HARI, 3n * HARI, 7n * HARI]} galat={galatSetor} setGalat={setGalatSetor} />
           <small className="kecil">Batas kontrak: paling cepat {batas ? durasi(batas.minPeriod) : "..."}.</small>
         </div>
         <div className="isian">
           <span><b>Lama waktu buka amplop</b></span>
-          <PilihFase nilai={reveal} ubah={setReveal} pilihan={[HARI, 2n * HARI, 3n * HARI]} />
+          <PilihFase nilai={reveal} ubah={setReveal} pilihan={[HARI, 2n * HARI, 3n * HARI]} galat={galatBuka} setGalat={setGalatBuka} />
           <small className="kecil">Batas kontrak: paling cepat {batas ? durasi(batas.minRevealWindow) : "..."}.</small>
         </div>
 
         <label className="isian">
           <span>Upah kocok (%)</span>
-          <input type="text" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} />
-          <small>Diambil dari pot setiap putaran untuk yang menekan Kocok (biasanya bot Kocok). Paling besar 2%.</small>
+          <input type="text" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} aria-invalid={!baca.fee.ok || undefined} />
+          <small>Diambil dari pot setiap putaran untuk yang menekan Kocok (biasanya bot Kocok). Paling besar 2%, misalnya 0,5.</small>
+          <GalatIsian pesan={pesanDari(baca.fee)} />
         </label>
 
-        <details>
+        <details open={!baca.coverage.ok || undefined}>
           <summary>Mode lanjutan: jaminan pemenang kurang dari 100%</summary>
           <label className="isian">
             <span>Jaminan untuk pemenang (%)</span>
-            <input type="text" inputMode="decimal" value={coverage} onChange={(e) => setCoverage(e.target.value)} />
+            <input type="text" inputMode="decimal" value={coverage} onChange={(e) => setCoverage(e.target.value)} aria-invalid={!baca.coverage.ok || undefined} />
             <small>
               Bawaan 100%: setelah dapat giliran, sisa setoran pemenang dijamin penuh, jadi tidak ada yang bisa kabur membawa uang orang lain.
               Di bawah 100%, pemenang awal mendapat uang lebih banyak di depan, tapi kalau ia berhenti setor, anggota lain ikut menanggung kekurangannya sampai grup selesai.
               Paling rendah untuk {size} orang: {minCov !== undefined ? persen(minCov) : "..."}.
             </small>
+            <GalatIsian pesan={pesanDari(baca.coverage)} />
           </label>
         </details>
 
+        {adaSalahKetik && (
+          <div className="pesan gagal"><p>! Ada angka yang belum benar. Lihat tanda ! di atas.</p></div>
+        )}
         {hasil && hasil.galat.length > 0 && (
           <div className="pesan gagal">{hasil.galat.map((g) => <p key={g}>! {g}</p>)}</div>
         )}
@@ -158,8 +228,16 @@ export function BuatGrup() {
         )}
 
         <div style={{ marginTop: 24 }}>
-          <p className="petunjuk">{dompet ? "Periksa lagi semuanya. Aturan tidak bisa diubah setelah grup dibuat." : "Sambungkan dompet untuk membuat grup."}</p>
-          <button className="utama" disabled={penjalan.sibuk || !hasil || hasil.galat.length > 0} onClick={kirim}>
+          {siap && (
+            <section className="ringkasan" aria-label="Ringkasan grup">
+              <h2>Periksa sekali lagi</h2>
+              <ul className="daftar">
+                {ringkasanGrup(input).map((k) => <li key={k}><span className="nama">{k}</span></li>)}
+              </ul>
+            </section>
+          )}
+          <p className="petunjuk">{dompet ? "Aturan tidak bisa diubah setelah grup dibuat." : "Sambungkan dompet untuk membuat grup."}</p>
+          <button className="utama" disabled={penjalan.sibuk || !siap} onClick={kirim}>
             {penjalan.sibuk ? "Menunggu..." : "Buat grup"}
           </button>
           <StatusTransaksi penjalan={penjalan} />
