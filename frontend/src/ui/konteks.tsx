@@ -1,5 +1,5 @@
 // Keadaan bersama: client baca, dompet yang tersambung, penyimpanan perangkat, dan penjalan aksi.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import type { Address, EIP1193Provider, PublicClient, WalletClient } from "viem";
 import { DompetTidakStabil, GalatAksi, type Konteks, type StatusLangkah } from "../chain/aksi.ts";
 import { buatClient } from "../chain/baca.ts";
@@ -7,6 +7,7 @@ import { cariDompet, jaringanDompet, pindahJaringan, sambung, type InfoDompet } 
 import { JARINGAN, type Jaringan } from "../config.ts";
 import type { Penyimpanan } from "../logika/amplop.ts";
 import { terjemahkanGalat } from "../logika/galat.ts";
+import { awalPenjalan, kurangiPenjalan, perluReset } from "../logika/penjalan.ts";
 
 /** localStorage kalau tersedia, kalau tidak (mode privat, dilarang browser) cukup di memori. */
 function buatPenyimpanan(): Penyimpanan {
@@ -150,24 +151,26 @@ export interface Penjalan {
   reset: () => void;
 }
 
-/** Menjalankan aksi: sambung dompet dulu kalau belum, pindah jaringan kalau salah, lalu melaporkan langkah. */
-export function usePenjalan(): Penjalan {
+/** Menjalankan aksi: sambung dompet dulu kalau belum, pindah jaringan kalau salah, lalu melaporkan langkah.
+ *  Status hanya milik akun dan grup yang sedang tampil: begitu akun di dompet berganti atau pindah grup,
+ *  status lama hilang, dan laporan terlambat dari aksi akun lama diabaikan (logika/penjalan.ts). */
+export function usePenjalan(grup?: bigint): Penjalan {
   const app = useApp();
-  const [status, setStatus] = useState<StatusLangkah | undefined>();
-  const [galat, setGalat] = useState<string | undefined>();
-  const [sibuk, setSibuk] = useState(false);
-  const [tidakStabil, setTidakStabil] = useState(false);
-  const [kunci, setKunci] = useState<string | undefined>();
+  const akun = app.dompet?.akun;
+  const lingkup = useMemo(() => ({ akun, grup: grup?.toString() }), [akun, grup]);
+  const [k, kirim] = useReducer(kurangiPenjalan, lingkup, awalPenjalan);
+  // render pertama sesudah akun berganti sudah tidak menampilkan status lama, sebelum efek di bawah menyinkronkan
+  const basi = perluReset(k.lingkup, lingkup);
+  useEffect(() => kirim({ jenis: "lingkup", lingkup }), [lingkup]);
+  const generasi = useRef(k.generasi);
+  generasi.current = basi ? k.generasi + 1 : k.generasi;
   const terakhir = useRef<{ fn: (ctx: Konteks) => Promise<unknown>; kunci?: string } | undefined>(undefined);
 
   const jalankan = useCallback(
-    async (fn: (ctx: Konteks) => Promise<unknown>, k?: string) => {
-      terakhir.current = { fn, kunci: k };
-      setKunci(k);
-      setGalat(undefined);
-      setStatus(undefined);
-      setTidakStabil(false);
-      setSibuk(true);
+    async (fn: (ctx: Konteks) => Promise<unknown>, kunciAksi?: string) => {
+      terakhir.current = { fn, kunci: kunciAksi };
+      const g = generasi.current;
+      kirim({ jenis: "mulai", generasi: g, kunci: kunciAksi });
       try {
         let d = app.dompet ?? (await app.sambungDompet());
         if (!d) return false;
@@ -178,29 +181,28 @@ export function usePenjalan(): Penjalan {
           const baru = await sambung(d.info.provider, app.j);
           d = { ...d, ...baru, chainId: chainBaru };
         }
-        await fn({ pub: app.pub, wallet: d.wallet, akun: d.akun, j: app.j, simpan: app.simpan, lapor: setStatus });
+        const lapor = (status: StatusLangkah) => kirim({ jenis: "lapor", generasi: g, status });
+        await fn({ pub: app.pub, wallet: d.wallet, akun: d.akun, j: app.j, simpan: app.simpan, lapor });
         return true;
       } catch (err) {
-        if (err instanceof DompetTidakStabil) setTidakStabil(true);
-        setGalat(err instanceof GalatAksi ? err.message : terjemahkanGalat(err));
+        const galat = err instanceof GalatAksi ? err.message : terjemahkanGalat(err);
+        kirim({ jenis: "gagal", generasi: g, galat, tidakStabil: err instanceof DompetTidakStabil });
         return false;
       } finally {
-        setSibuk(false);
+        kirim({ jenis: "selesai", generasi: g });
       }
     },
     [app],
   );
 
-  const reset = useCallback(() => {
-    setStatus(undefined);
-    setGalat(undefined);
-    setTidakStabil(false);
-  }, []);
-
+  const reset = useCallback(() => kirim({ jenis: "reset" }), []);
   const ulangi = useCallback(
     () => (terakhir.current ? jalankan(terakhir.current.fn, terakhir.current.kunci) : Promise.resolve(false)),
     [jalankan],
   );
 
-  return { status, galat, sibuk, tidakStabil, kunci, jalankan, ulangi, reset };
+  if (basi) {
+    return { status: undefined, galat: undefined, sibuk: false, tidakStabil: false, kunci: undefined, jalankan, ulangi, reset };
+  }
+  return { status: k.status, galat: k.galat, sibuk: k.sibuk, tidakStabil: k.tidakStabil, kunci: k.kunci, jalankan, ulangi, reset };
 }

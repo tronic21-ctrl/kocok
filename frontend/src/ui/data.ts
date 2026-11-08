@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bacaAnggota, bacaGrup, bacaUndian, waktuBlok } from "../chain/baca.ts";
 import { terjemahkanGalat } from "../logika/galat.ts";
+import { buatUrutan } from "../logika/urutan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { useApp } from "./konteks.tsx";
 
@@ -25,9 +26,11 @@ export function useGrup(id: bigint | undefined): DataGrup {
   const [tidakAda, setTidakAda] = useState(false);
   const [undian, setUndian] = useState<Undian[]>([]);
   const undianDibaca = useRef<string | undefined>(undefined);
+  const urutan = useRef(buatUrutan());
 
   const muat = useCallback(async () => {
     if (id === undefined) return;
+    const nomor = urutan.current.mulai();
     try {
       const g = await bacaGrup(pub, j, id, simpan);
       if (g.status === 0) {
@@ -35,6 +38,8 @@ export function useGrup(id: bigint | undefined): DataGrup {
         return;
       }
       const daftar = await Promise.all(g.members.map((a) => bacaAnggota(pub, j, id, a)));
+      // polling yang dimulai sebelum transaksi tidak boleh menimpa data yang dimuat sesudah transaksi
+      if (!urutan.current.terbaru(nomor)) return;
       setGrup(g);
       setAnggota(daftar);
       setGalat(undefined);
@@ -52,7 +57,7 @@ export function useGrup(id: bigint | undefined): DataGrup {
         }
       }
     } catch (err) {
-      setGalat(terjemahkanGalat(err));
+      if (urutan.current.terbaru(nomor)) setGalat(terjemahkanGalat(err));
     }
   }, [id, pub, j, simpan]);
 

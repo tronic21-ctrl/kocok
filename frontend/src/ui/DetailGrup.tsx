@@ -131,7 +131,7 @@ export function DetailGrup({ id }: { id: bigint }) {
   const { j, pub, dompet, sambungDompet, simpan } = useApp();
   const { grup, anggota, undian, galat, tidakAda, muat } = useGrup(id);
   const sekarang = useWaktuChain();
-  const penjalan = usePenjalan();
+  const penjalan = usePenjalan(id); // status direset saat akun berganti atau pindah grup
   const [disalin, setDisalin] = useState(false);
   const [nama, setNama] = useState(() => namaGrup(simpan, j.chainId, id));
   const [saldo, setSaldo] = useState<bigint | undefined>();
@@ -141,6 +141,8 @@ export function DetailGrup({ id }: { id: bigint }) {
   useEffect(() => {
     if (!akunDompet) return setSaldo(undefined);
     let hidup = true;
+    // jangan pakai saldo akun lama sementara saldo akun baru dibaca
+    setSaldo(undefined);
     void bacaToken(pub, j, akunDompet)
       .then((t) => hidup && setSaldo(t.saldo))
       .catch(() => undefined);
