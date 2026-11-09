@@ -2,7 +2,8 @@
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
 import { akibatTarikHadiah, akibatTarikSisa, sumberSetoranTerlewat } from "./kalimat.ts";
-import { STATUS, type Anggota, type Grup } from "./tipe.ts";
+import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
+import { bisaDitarik, kalimatTertunda } from "./uang.ts";
 
 export const BPS = 10_000;
 export const MAX_FEE_BPS = 200;
@@ -122,20 +123,22 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       utama: false,
     });
   }
-  if (anggota && anggota.won && anggota.claimable > 0n && anggota.deferredRound === 0 && anggota.debt === 0n && fase !== "selesai") {
+  // angka di tombol tarik berasal dari bisaDitarik, sumber yang sama dengan semua angka "bisa ditarik" lain
+  const tarik = anggota ? bisaDitarik(g.status, anggota) : undefined;
+  if (anggota && tarik?.cara === "tarik-hadiah") {
     aksi.push({
       jenis: "tarik-hadiah",
-      label: `Tarik hadiah ${qusdc(anggota.claimable)}`,
+      label: `Tarik hadiah ${qusdc(tarik.jumlah)}`,
       petunjuk: "Tekan, lalu setujui di dompet.",
       akibat: akibatTarikHadiah(anggota.withheld),
       penjelasan: akibatTarikHadiah(anggota.withheld),
       utama: aksi.length === 0,
     });
   }
-  if (fase === "selesai" && anggota && anggota.collateral + anggota.withheld + anggota.claimable > 0n) {
+  if (anggota && tarik?.cara === "tarik-sisa") {
     aksi.push({
       jenis: "tarik-sisa",
-      label: `Tarik semua sisa uang ${qusdc(anggota.collateral + anggota.withheld + anggota.claimable)}`,
+      label: `Tarik semua sisa uang ${qusdc(tarik.jumlah)}`,
       petunjuk: "Arisan sudah selesai. Tekan, lalu setujui di dompet.",
       // hanya komponen yang tidak 0 yang disebut
       akibat: akibatTarikSisa(anggota),
@@ -240,4 +243,26 @@ export function langkahSesudahMenang(g: Grup, m: Anggota): string | undefined {
     `Langkah berikutnya: setor ${qusdc(g.contribution)} untuk putaran ${g.round} sebelum ${witPendek(g.contributeDeadline)}. ` +
     "Pemenang tetap setor sampai arisan selesai."
   );
+}
+
+/** Baris "Bisa ditarik sekarang" untuk siapa pun, dari bisaDitarik. Kalau hadiah tertunda, alasannya ikut disebut. */
+export function teksBisaDitarik(g: Grup, m: Anggota): string {
+  const b = bisaDitarik(g.status, m);
+  return `Bisa ditarik sekarang: ${qusdc(b.jumlah)}${b.tertunda ? ` (${kalimatTertunda(b.tertunda, qusdc)})` : ""}`;
+}
+
+/** Rincian pengumuman pemenang. Baris terakhir adalah hadiah dari kocok itu (event Drawn), BUKAN angka yang bisa
+ *  ditarik: itu bisa berbeda karena utang, denda, atau penarikan sesudahnya. Angka yang bisa ditarik selalu dari
+ *  bisaDitarik (D2), hanya untuk pemenang yang melihat layarnya sendiri. */
+export function rincianPengumuman(u: Undian, g: Grup, pemenang?: Anggota): { baris: [string, string][]; bisaDitarikSekarang?: string } {
+  const pot = u.bisaDitarik + u.ditahan + u.upah;
+  return {
+    baris: [
+      [`Pot putaran ${u.putaran}`, qusdcLengkap(pot)],
+      ["Upah kocok", `- ${qusdcLengkap(u.upah)}`],
+      ["Uang ditahan", `- ${qusdcLengkap(u.ditahan)}`],
+      ["Hadiah putaran ini", `= ${qusdcLengkap(u.bisaDitarik)}`],
+    ],
+    bisaDitarikSekarang: pemenang ? teksBisaDitarik(g, pemenang) : undefined,
+  };
 }

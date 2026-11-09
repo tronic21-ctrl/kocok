@@ -1,6 +1,7 @@
 // Jadwal dan teks pengingat. Fungsi murni: tidak ada jaringan, tidak ada LLM. Teksnya template tetap,
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
 import { kalimatPotongan, sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
+import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
 import { qusdc } from "../format.ts";
 import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
 
@@ -44,10 +45,26 @@ export function wouldBeFined(m: MemberRow, round: number): boolean {
   return !m.won && !m.expelled && m.deferredRound === 0 && m.commitRound === round && m.revealedRound !== round;
 }
 
-/** Grup berjalan: hanya hadiah yang bisa ditarik, bagian yang ditahan disebut kalau ada. */
+/** Keadaan uang anggota dari baris indexer, untuk bisaDitarik (sumber tunggal angka "bisa ditarik", D2). */
+export function keadaanUang(m: MemberRow): KeadaanUang {
+  return {
+    collateral: BigInt(m.collateral),
+    withheld: BigInt(m.withheld),
+    claimable: BigInt(m.claimable),
+    debt: BigInt(m.debt),
+    deferredRound: m.deferredRound,
+  };
+}
+
+/** Grup berjalan: angka dari bisaDitarik; hadiah yang tertunda (antre atau berutang) disebut alasannya. */
 function sisaBerjalan(m: MemberRow): string {
+  const b = bisaDitarik(ACTIVE, keadaanUang(m));
+  if (b.tertunda) {
+    const t = kalimatTertunda(b.tertunda, qusdc);
+    return `Bisa ditarik sekarang ${qusdc(b.jumlah)}. ${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
+  }
   return (
-    `Bisa ditarik sekarang ${qusdc(m.claimable)}` +
+    `Bisa ditarik sekarang ${qusdc(b.jumlah)}` +
     (BigInt(m.withheld) > 0n ? `, ditahan ${qusdc(m.withheld)} untuk menjamin setoran berikutnya.` : ".")
   );
 }
@@ -61,7 +78,15 @@ export function rincianSisaAkhir(m: Pick<MemberRow, "claimable" | "withheld" | "
     ["jaminan", BigInt(m.collateral)],
   ];
   const ada = bagian.filter(([, v]) => v > 0n).map(([nama, v]) => `${nama} ${qusdc(v)}`);
-  const total = bagian.reduce((t, [, v]) => t + v, 0n);
+  // total dari bisaDitarik, sama dengan tombol Tarik semua sisa uang (D2)
+  // (utang dan antrean sudah dilunasi saat grup selesai, jadi withdraw mengirim ketiga komponen)
+  const total = bisaDitarik(COMPLETED, {
+    collateral: BigInt(m.collateral),
+    withheld: BigInt(m.withheld),
+    claimable: BigInt(m.claimable),
+    debt: 0n,
+    deferredRound: 0,
+  }).jumlah;
   const rincian = ada.length <= 2 ? ada.join(" dan ") : `${ada.slice(0, -1).join(", ")}, dan ${ada.at(-1)}`;
   return { total, rincian };
 }

@@ -5,11 +5,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createWalletClient, erc20Abi, http, type Address } from "viem";
 import { kocokAbi } from "../src/abi.ts";
-import { ambilTokenUji, bukaAmplop, buatGrup, gabung, kocok, setor, tarikSisa, type Konteks } from "../src/chain/aksi.ts";
+import { ambilTokenUji, bukaAmplop, buatGrup, gabung, kocok, setor, tarikHadiah, tarikSisa, type Konteks } from "../src/chain/aksi.ts";
 import { bacaAnggota, bacaGrup, bacaUndian, buatClient, chainViem } from "../src/chain/baca.ts";
 import { anvilDari, type Jaringan } from "../src/config.ts";
 import type { Penyimpanan } from "../src/logika/amplop.ts";
-import { daftarAksi, faseGrup, langkahSesudahMenang, wouldBeFined } from "../src/logika/aturan.ts";
+import { daftarAksi, faseGrup, langkahSesudahMenang, rincianPengumuman, teksBisaDitarik, wouldBeFined } from "../src/logika/aturan.ts";
+import { bisaDitarik } from "../src/logika/uang.ts";
 import { aturSimbolToken, qusdc, qusdcLengkap } from "../src/logika/format.ts";
 import { kalimatPotongan } from "../src/logika/kalimat.ts";
 import { statusAnggota, undianCadangan } from "../src/logika/tampilan.ts";
@@ -86,6 +87,7 @@ export async function bukaKasus(judul: string) {
   const bagian: string[] = [`### ${judul}`];
   const terkirim = new Set<string>(); // pengingat Telegram yang sudah "terkirim", seperti tabel reminders_sent
   let telegramPutaran: string[] = [];
+  let telegramMentah: { nama: string; teks: string }[] = []; // untuk pemeriksaan angka bisa ditarik
 
   for (const n of NAMA) await ambilTokenUji(ctx(akun[n]), MODAL);
   const id = await buatGrup(ctx(akun["Uji Ketua"]), {
@@ -148,23 +150,66 @@ export async function bukaKasus(judul: string) {
         if (terkirim.has(kunci)) continue;
         terkirim.add(kunci);
         telegramPutaran.push(`- ${saat}, untuk ${namaDari(r.address as Address)} (${r.kind}): "${r.text.replace(/\n/g, " / ")}"`);
+        telegramMentah.push({ nama: namaDari(r.address as Address), teks: r.text });
       }
     },
 
     /** Simpan keadaan catatan saat snapshot dibuat, supaya bisa dipulihkan bersama chain. */
     simpanCatatan: () => {
-      const salinan = { bagian: bagian.length, terkirim: new Set(terkirim), telegram: [...telegramPutaran] };
+      const salinan = { bagian: bagian.length, terkirim: new Set(terkirim), telegram: [...telegramPutaran], mentah: [...telegramMentah] };
       return () => {
         bagian.length = salinan.bagian;
         terkirim.clear();
         for (const x of salinan.terkirim) terkirim.add(x);
         telegramPutaran = [...salinan.telegram];
+        telegramMentah = [...salinan.mentah];
       };
     },
     snapshot: async () => (await anvil.pub.request({ method: "evm_snapshot" as never })) as string,
     kembali: async (snap: string) => void (await anvil.pub.request({ method: "evm_revert" as never, params: [snap] as never })),
     lupakanRahasia: () => {
       for (const s of simpanan.values()) s.data.clear();
+    },
+
+    /**
+     * Pemeriksaan D2: untuk setiap anggota, tarik betul-betul di snapshot anvil (claim atau withdraw sesuai
+     * bisaDitarik), ukur token yang masuk, lalu kembalikan. Setiap angka "bisa ditarik" di teks aplikasi dan
+     * Telegram harus sama dengan jumlah itu. Kalau ada yang beda, simulasi gagal.
+     */
+    periksaBisaDitarik: async (teksPerAnggota: Map<Nama, string[]>): Promise<number> => {
+      const { g, anggota } = await baca();
+      let diperiksa = 0;
+      for (const [i, m] of anggota.entries()) {
+        const nama = NAMA[i]!;
+        const b = bisaDitarik(g.status, m);
+        const snap = await k.snapshot();
+        const sebelum = await saldo(akun[nama]);
+        let masuk = 0n;
+        if (b.cara === "tarik-hadiah") await tarikHadiah(ctx(akun[nama]), g);
+        else if (b.cara === "tarik-sisa") await tarikSisa(ctx(akun[nama]), g);
+        else {
+          // tidak ada yang bisa ditarik: claim dan withdraw sama-sama harus gagal
+          for (const functionName of ["claim", "withdraw"] as const) {
+            const gagal = await anvil.pub
+              .simulateContract({ account: akun[nama], address: anvil.kocok, abi: kocokAbi, functionName, args: [id] })
+              .then(() => false, () => true);
+            if (!gagal) throw new Error(`${k.bagian[0]}: ${nama} ${functionName} berhasil padahal bisaDitarik 0`);
+          }
+        }
+        masuk = (await saldo(akun[nama])) - sebelum;
+        await k.kembali(snap);
+        if (masuk !== b.jumlah) throw new Error(`${k.bagian[0]}: ${nama} bisaDitarik ${b.jumlah} tapi token masuk ${masuk}`);
+        const harus = qusdc(masuk).replace(" MockQUSDC", "");
+        for (const teks of teksPerAnggota.get(nama) ?? []) {
+          for (const pola of [/Bisa ditarik sekarang:? ([\d.,]+) MockQUSDC/g, /Bisa ditarik: ([\d.,]+) MockQUSDC/g, /Tarik hadiah ([\d.,]+) MockQUSDC/g, /Tarik semua sisa uang ([\d.,]+) MockQUSDC/g]) {
+            for (const cocok of teks.matchAll(pola)) {
+              diperiksa++;
+              if (cocok[1] !== harus) throw new Error(`${k.bagian[0]}: ${nama} teks menyebut ${cocok[1]}, token masuk ${harus}: "${teks}"`);
+            }
+          }
+        }
+      }
+      return diperiksa;
     },
 
     /** Tabel akhir putaran plus teks aplikasi dan Telegram yang muncul sesudah kocok. Mengembalikan pemenangnya. */
@@ -176,7 +221,7 @@ export async function bukaKasus(judul: string) {
       const u = (await bacaUndian(anvil.pub, j, id)).find((x) => x.putaran === putaran)!;
       const pemenang = namaDari(u.pemenang) as Nama;
       const pot = u.bisaDitarik + u.ditahan + u.upah;
-      const baris = [["Anggota", "Jaminan", "Uang ditahan", "Bisa ditarik", "Utang / piutang", "Terlewat", "Antre", "Status sebelum kocok", "Status sesudah kocok", "Tombol utama sesudah kocok"]];
+      const baris = [["Anggota", "Jaminan", "Uang ditahan", "Hadiah tercatat", "Bisa ditarik sekarang", "Utang / piutang", "Terlewat", "Antre", "Status sebelum kocok", "Status sesudah kocok", "Tombol utama sesudah kocok"]];
       anggota.forEach((m, i) => {
         const nama = NAMA[i]!;
         const aksi = daftarAksi(g, m, t);
@@ -186,6 +231,7 @@ export async function bukaKasus(judul: string) {
           qusdc(m.collateral),
           qusdc(m.withheld),
           qusdc(m.claimable),
+          qusdc(bisaDitarik(g.status, m).jumlah),
           m.debt > 0n || m.credit > 0n ? `${qusdc(m.debt)} / ${qusdc(m.credit)}` : "-",
           `${m.missCount} kali`,
           m.deferredRound ? `antre sejak putaran ${m.deferredRound}` : "tidak",
@@ -216,18 +262,34 @@ export async function bukaKasus(judul: string) {
       const pemenangM = anggota[NAMA.indexOf(pemenang)]!;
       const langkah = langkahSesudahMenang(g, pemenangM);
       await k.rekamTelegram("sesudah kocok");
+      // semua teks yang menyebut angka bisa ditarik, per anggota: tombol, Uangku, pengumuman, /status, Telegram
+      const teksPerAnggota = new Map<Nama, string[]>(
+        anggota.map((m, i) => [
+          NAMA[i]!,
+          [
+            ...daftarAksi(g, m, t).map((a) => a.label),
+            teksBisaDitarik(g, m),
+            ...(NAMA[i] === pemenang ? [rincianPengumuman(u, g, m).bisaDitarikSekarang ?? ""] : []),
+            memberSummary(keGroupRow(g), keMemberRow(g, m, i)),
+            ...telegramMentah.filter((x) => x.nama === NAMA[i]).map((x) => x.teks),
+          ],
+        ]),
+      );
+      const diperiksa = await k.periksaBisaDitarik(teksPerAnggota);
       bagian.push(
         `#### Akhir putaran ${putaran}`,
-        `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Pot ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = bisa ditarik ${qusdcLengkap(u.bisaDitarik)}.`,
-        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
+        `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Pot ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = hadiah putaran ini ${qusdcLengkap(u.bisaDitarik)}.`,
+        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "${rincianPengumuman(u, g, pemenangM).bisaDitarikSekarang}"${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
         md(baris),
         `Pemberitahuan potongan di aplikasi (paling atas layar grup):\n\n${potonganApp.length ? potonganApp.join("\n") : "- tidak ada"}`,
         `Pesan Telegram selama putaran ${putaran} sampai sesudah kocok:\n\n${telegramPutaran.length ? telegramPutaran.join("\n") : "- tidak ada"}`,
+        `Pemeriksaan bisa ditarik: ${diperiksa} angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.`,
         `/status sesudah kocok:\n\n${anggota
           .map((m, i) => `- ${NAMA[i]}: ${memberSummary(keGroupRow(g), keMemberRow(g, m, i)).split("\n").slice(1).map((x) => x.replace(/^- /, "")).join("; ")}`)
           .join("\n")}`,
       );
       telegramPutaran = [];
+      telegramMentah = [];
       return pemenang;
     },
 
