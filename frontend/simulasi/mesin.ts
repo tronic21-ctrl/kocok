@@ -1,0 +1,287 @@
+// Mesin simulasi bersama untuk tabel prediksi uji testnet (docs/prediksi-grup-2.md). Bukan kode aplikasi.
+// Memakai fungsi yang sama dengan aplikasi (chain/aksi.ts, statusAnggota, daftarAksi, kalimat) dan bot
+// (dueReminders, potonganNotices, memberSummary), jadi teks di tabel persis teks yang akan tampil.
+// Akun anvil diambil lewat eth_accounts dan dipakai dalam mode unlocked (helper anvil), tanpa private key.
+import { readFileSync, writeFileSync } from "node:fs";
+import { createWalletClient, erc20Abi, http, type Address } from "viem";
+import { kocokAbi } from "../src/abi.ts";
+import { ambilTokenUji, bukaAmplop, buatGrup, gabung, kocok, setor, tarikSisa, type Konteks } from "../src/chain/aksi.ts";
+import { bacaAnggota, bacaGrup, bacaUndian, buatClient, chainViem } from "../src/chain/baca.ts";
+import { anvilDari, type Jaringan } from "../src/config.ts";
+import type { Penyimpanan } from "../src/logika/amplop.ts";
+import { daftarAksi, faseGrup, langkahSesudahMenang, wouldBeFined } from "../src/logika/aturan.ts";
+import { aturSimbolToken, qusdc, qusdcLengkap } from "../src/logika/format.ts";
+import { kalimatPotongan } from "../src/logika/kalimat.ts";
+import { statusAnggota, undianCadangan } from "../src/logika/tampilan.ts";
+import type { Anggota, Grup } from "../src/logika/tipe.ts";
+import { aturSimbolToken as aturSimbolAgent } from "../../agent/src/format.ts";
+import type { EventRow, GroupRow, MemberRow } from "../../agent/src/indexer/queries.ts";
+import { dueReminders, potonganNotices } from "../../agent/src/pengingat/jadwal.ts";
+import { memberSummary } from "../../agent/src/ringkasan.ts";
+import { PERIOD, REVEAL, startAnvil, warp, type Anvil } from "../../agent/test/helpers/anvil.ts";
+
+export const C = 100_000_000n; // setoran 100
+export const G = 100_000_000n; // jaminan 100, yang paling kecil diizinkan kontrak (minCollateral >= setoran)
+export const MODAL = 1_000_000_000n; // 1.000 MockQUSDC, sama dengan tombol Ambil 1.000 MockQUSDC
+export const APP = "https://kocokarisan.vercel.app";
+export { PERIOD, REVEAL };
+
+export type Nama = "Uji Ketua" | "Uji 2" | "Uji 3";
+export const NAMA: Nama[] = ["Uji Ketua", "Uji 2", "Uji 3"];
+
+aturSimbolToken("MockQUSDC");
+aturSimbolAgent("MockQUSDC");
+
+class Simpan implements Penyimpanan {
+  data = new Map<string, string>();
+  getItem(k: string) {
+    return this.data.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.data.set(k, v);
+  }
+}
+
+export const md = (baris: string[][]) => {
+  const [kepala, ...isi] = baris;
+  return [`| ${kepala!.join(" | ")} |`, `|${kepala!.map(() => "---").join("|")}|`, ...isi.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+};
+
+function keGroupRow(g: Grup): GroupRow {
+  return {
+    id: Number(g.id), creator: g.creator, size: g.size, round: g.round, unwonActive: g.unwonActive, feeBps: g.feeBps,
+    coverageBps: g.coverageBps, status: g.status, contribution: g.contribution.toString(), minCollateral: g.minCollateral.toString(),
+    period: Number(g.period ?? 0), revealWindow: Number(g.revealWindow ?? 0), contributeDeadline: Number(g.contributeDeadline),
+    revealDeadline: Number(g.revealDeadline), pot: g.pot.toString(), deferredCount: g.deferredCount,
+    uncoveredDebt: g.uncoveredDebt.toString(), updatedBlock: 0,
+  };
+}
+
+function keMemberRow(g: Grup, m: Anggota, posisi: number): MemberRow {
+  return {
+    groupId: Number(g.id), address: m.address, position: posisi, won: m.won, expelled: m.expelled, wonRound: m.wonRound,
+    lastPaidRound: m.lastPaidRound, commitRound: m.commitRound, revealedRound: m.revealedRound, deferredRound: m.deferredRound,
+    missCount: m.missCount, collateral: m.collateral.toString(), withheld: m.withheld.toString(), claimable: m.claimable.toString(),
+    debt: m.debt.toString(), credit: m.credit.toString(), updatedBlock: 0,
+  };
+}
+
+/** Satu kasus simulasi di anvil baru: grup 3 anggota (Uji Ketua membuat), setoran 100, jaminan 100, coverage 100%,
+ *  upah kocok 1%. Semua langkah memakai fungsi aplikasi, dan setiap akhir putaran dicatat ke `bagian`. */
+export async function bukaKasus(judul: string) {
+  const anvil: Anvil = await startAnvil();
+  const j: Jaringan = anvilDari({ VITE_KOCOK_ANVIL: anvil.kocok, VITE_TOKEN_ANVIL: anvil.token, VITE_RPC_ANVIL: anvil.url })!;
+  const akun: Record<Nama, Address> = { "Uji Ketua": anvil.accounts[1]!, "Uji 2": anvil.accounts[2]!, "Uji 3": anvil.accounts[3]! };
+  const keeper = anvil.accounts[9]!;
+  const namaDari = (a: Address): Nama | "keeper" => NAMA.find((n) => akun[n].toLowerCase() === a.toLowerCase()) ?? "keeper";
+  const simpanan = new Map<Address, Simpan>();
+  const ctx = (a: Address): Konteks => {
+    if (!simpanan.has(a)) simpanan.set(a, new Simpan());
+    const wallet = createWalletClient({ account: a, chain: chainViem(j), transport: http(anvil.url) });
+    return { pub: buatClient(j), wallet, akun: a, j, simpan: simpanan.get(a)! };
+  };
+  const sekarang = async () => (await anvil.pub.getBlock()).timestamp;
+  const saldo = (a: Address) => anvil.pub.readContract({ address: anvil.token, abi: erc20Abi, functionName: "balanceOf", args: [a] });
+
+  const bagian: string[] = [`### ${judul}`];
+  const terkirim = new Set<string>(); // pengingat Telegram yang sudah "terkirim", seperti tabel reminders_sent
+  let telegramPutaran: string[] = [];
+
+  for (const n of NAMA) await ambilTokenUji(ctx(akun[n]), MODAL);
+  const id = await buatGrup(ctx(akun["Uji Ketua"]), {
+    size: 3, contribution: C, minCollateral: G, period: BigInt(PERIOD), revealWindow: BigInt(REVEAL), feeBps: 100, coverageBps: 10_000,
+  });
+
+  const baca = async () => {
+    const g = await bacaGrup(anvil.pub, j, id);
+    const anggota = await Promise.all(NAMA.map((n) => bacaAnggota(anvil.pub, j, id, akun[n])));
+    return { g, anggota };
+  };
+
+  /** Event DueCovered grup ini dalam bentuk baris indexer agent, untuk pemberitahuan potongan. */
+  const eventPotongan = async (): Promise<EventRow[]> => {
+    const logs = await anvil.pub.getContractEvents({ address: anvil.kocok, abi: kocokAbi, eventName: "DueCovered", args: { groupId: id }, fromBlock: 0n });
+    return logs.map((l) => ({
+      tx: l.transactionHash, logIndex: l.logIndex, block: Number(l.blockNumber), name: "DueCovered", groupId: Number(id),
+      args: { groupId: id.toString(), round: l.args.round!, member: l.args.member!, fromWithheld: l.args.fromWithheld!.toString(), fromCollateral: l.args.fromCollateral!.toString() },
+    }));
+  };
+
+  const k = {
+    anvil, j, akun, keeper, id, bagian, ctx, baca, sekarang, namaDari,
+
+    gabung: async (n: Nama) => gabung(ctx(akun[n]), await bacaGrup(anvil.pub, j, id)),
+    setor: async (daftar: Nama[]) => {
+      const g = await bacaGrup(anvil.pub, j, id);
+      for (const n of daftar) await setor(ctx(akun[n]), g);
+    },
+    /** Buka amplop untuk yang disebut, hanya kalau memang harus membuka (sama dengan aplikasi). */
+    buka: async (daftar: Nama[]) => {
+      const g = await bacaGrup(anvil.pub, j, id);
+      for (const n of daftar) if (wouldBeFined(await bacaAnggota(anvil.pub, j, id, akun[n]), g.round)) await bukaAmplop(ctx(akun[n]), g);
+    },
+    keFaseBuka: async () => {
+      await warp(anvil, PERIOD + 1);
+      await k.rekamTelegram("awal buka amplop");
+    },
+    keFaseKocok: async () => warp(anvil, REVEAL + 1),
+    kocok: async () => kocok(ctx(keeper), await bacaGrup(anvil.pub, j, id)),
+
+    /** Teks status di daftar anggota untuk setiap anggota, pada waktu chain sekarang. */
+    statusSemua: async () => {
+      const { g, anggota } = await baca();
+      const t = await sekarang();
+      const fase = faseGrup(g, t);
+      const cadangan = undianCadangan(g, anggota, fase);
+      return new Map(anggota.map((m, i) => [NAMA[i]!, statusAnggota(g, m, fase, cadangan, t).teks]));
+    },
+
+    /** Pengingat dan pemberitahuan Telegram yang jatuh tempo sekarang dan belum pernah terkirim, urutan sama dengan
+     *  sendDueReminders: potongan dulu, lalu ucapan selamat dan pengingat. */
+    rekamTelegram: async (saat: string) => {
+      const { g, anggota } = await baca();
+      const t = await sekarang();
+      const baris = anggota.map((m, i) => keMemberRow(g, m, i));
+      const grup = keGroupRow(g);
+      for (const r of [...potonganNotices(grup, baris, await eventPotongan(), APP), ...dueReminders(grup, baris, Number(t), APP)]) {
+        const kunci = `${r.groupId}:${r.round}:${r.address}:${r.kind}:${r.slot}`;
+        if (terkirim.has(kunci)) continue;
+        terkirim.add(kunci);
+        telegramPutaran.push(`- ${saat}, untuk ${namaDari(r.address as Address)} (${r.kind}): "${r.text.replace(/\n/g, " / ")}"`);
+      }
+    },
+
+    /** Simpan keadaan catatan saat snapshot dibuat, supaya bisa dipulihkan bersama chain. */
+    simpanCatatan: () => {
+      const salinan = { bagian: bagian.length, terkirim: new Set(terkirim), telegram: [...telegramPutaran] };
+      return () => {
+        bagian.length = salinan.bagian;
+        terkirim.clear();
+        for (const x of salinan.terkirim) terkirim.add(x);
+        telegramPutaran = [...salinan.telegram];
+      };
+    },
+    snapshot: async () => (await anvil.pub.request({ method: "evm_snapshot" as never })) as string,
+    kembali: async (snap: string) => void (await anvil.pub.request({ method: "evm_revert" as never, params: [snap] as never })),
+    lupakanRahasia: () => {
+      for (const s of simpanan.values()) s.data.clear();
+    },
+
+    /** Tabel akhir putaran plus teks aplikasi dan Telegram yang muncul sesudah kocok. Mengembalikan pemenangnya. */
+    catatAkhir: async (putaran: number, sebelum: Map<Nama, string>): Promise<Nama> => {
+      const { g, anggota } = await baca();
+      const t = await sekarang();
+      const fase = faseGrup(g, t);
+      const cadangan = undianCadangan(g, anggota, fase);
+      const u = (await bacaUndian(anvil.pub, j, id)).find((x) => x.putaran === putaran)!;
+      const pemenang = namaDari(u.pemenang) as Nama;
+      const pot = u.bisaDitarik + u.ditahan + u.upah;
+      const baris = [["Anggota", "Jaminan", "Uang ditahan", "Bisa ditarik", "Utang / piutang", "Terlewat", "Antre", "Status sebelum kocok", "Status sesudah kocok", "Tombol utama sesudah kocok"]];
+      anggota.forEach((m, i) => {
+        const nama = NAMA[i]!;
+        const aksi = daftarAksi(g, m, t);
+        const utama = aksi.find((a) => a.utama) ?? aksi[0];
+        baris.push([
+          nama,
+          qusdc(m.collateral),
+          qusdc(m.withheld),
+          qusdc(m.claimable),
+          m.debt > 0n || m.credit > 0n ? `${qusdc(m.debt)} / ${qusdc(m.credit)}` : "-",
+          `${m.missCount} kali`,
+          m.deferredRound ? `antre sejak putaran ${m.deferredRound}` : "tidak",
+          sebelum.get(nama) ?? "-",
+          statusAnggota(g, m, fase, cadangan, t).teks,
+          utama ? `${utama.label}. _${utama.akibat}_` : "-",
+        ]);
+      });
+      // pemberitahuan potongan di aplikasi (layar grup anggota itu), dari kocok ini
+      const potonganApp = (await eventPotongan())
+        .filter((e) => Number(e.args.round) === putaran)
+        .map((e) => {
+          const i = anggota.findIndex((m) => m.address.toLowerCase() === String(e.args.member).toLowerCase());
+          const m = anggota[i]!;
+          const teks = kalimatPotongan(
+            {
+              putaran,
+              dariDitahan: BigInt(String(e.args.fromWithheld)),
+              dariJaminan: BigInt(String(e.args.fromCollateral)),
+              menangPutaranIni: m.won && m.wonRound === putaran,
+            },
+            g.contribution,
+            { jaminan: m.collateral, ditahan: m.withheld },
+            qusdc,
+          );
+          return `- ${NAMA[i]}: "! ${teks.charAt(0).toUpperCase()}${teks.slice(1)}"`;
+        });
+      const pemenangM = anggota[NAMA.indexOf(pemenang)]!;
+      const langkah = langkahSesudahMenang(g, pemenangM);
+      await k.rekamTelegram("sesudah kocok");
+      bagian.push(
+        `#### Akhir putaran ${putaran}`,
+        `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Pot ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = bisa ditarik ${qusdcLengkap(u.bisaDitarik)}.`,
+        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
+        md(baris),
+        `Pemberitahuan potongan di aplikasi (paling atas layar grup):\n\n${potonganApp.length ? potonganApp.join("\n") : "- tidak ada"}`,
+        `Pesan Telegram selama putaran ${putaran} sampai sesudah kocok:\n\n${telegramPutaran.length ? telegramPutaran.join("\n") : "- tidak ada"}`,
+        `/status sesudah kocok:\n\n${anggota
+          .map((m, i) => `- ${NAMA[i]}: ${memberSummary(keGroupRow(g), keMemberRow(g, m, i)).split("\n").slice(1).map((x) => x.replace(/^- /, "")).join("; ")}`)
+          .join("\n")}`,
+      );
+      telegramPutaran = [];
+      return pemenang;
+    },
+
+    /** Pelunasan saat grup selesai (event DebtsSettled): utang terkumpul, tidak tertutup, denda antrean. */
+    catatPelunasan: async () => {
+      const [e] = await anvil.pub.getContractEvents({ address: anvil.kocok, abi: kocokAbi, eventName: "DebtsSettled", args: { groupId: id }, fromBlock: 0n });
+      if (!e) return;
+      bagian.push(
+        `Pelunasan saat arisan selesai: utang terkumpul ${qusdc(e.args.paid!)}, utang tidak tertutup ${qusdc(e.args.uncovered!)}, denda antrean ${qusdc(e.args.fines!)}.`,
+      );
+    },
+
+    /** Jumlah di tombol Tarik semua sisa uang untuk setiap anggota, sebelum menarik. */
+    tarikAkhir: async () => {
+      const { anggota } = await baca();
+      return anggota.map((m) => qusdc(m.collateral + m.withheld + m.claimable));
+    },
+
+    /** Semua menarik sisa uang, lalu tabel saldo akhir. Gagal kalau saldo kontrak tidak 0. */
+    tarikSemuaDanCatatSaldo: async () => {
+      const g = await bacaGrup(anvil.pub, j, id);
+      for (const n of NAMA) {
+        const m = await bacaAnggota(anvil.pub, j, id, akun[n]);
+        if (m.collateral + m.withheld + m.claimable > 0n) await tarikSisa(ctx(akun[n]), g);
+      }
+      const akhir = [["Wallet", "Saldo awal", "Saldo akhir", "Selisih"]];
+      for (const n of NAMA) {
+        const s = await saldo(akun[n]);
+        akhir.push([n, qusdc(MODAL), qusdc(s), qusdc(s - MODAL)]);
+      }
+      const sk = await saldo(keeper);
+      akhir.push(["keeper", qusdc(0n), qusdc(sk), qusdc(sk)]);
+      const sKontrak = await saldo(anvil.kocok);
+      akhir.push(["kontrak Kocok", "-", qusdc(sKontrak), "-"]);
+      if (sKontrak !== 0n) throw new Error(`saldo kontrak tidak 0: ${sKontrak}`);
+      bagian.push("#### Saldo akhir setelah semua menarik", md(akhir));
+    },
+
+    tutup: () => anvil.stop(),
+  };
+  return k;
+}
+
+export type Kasus = Awaited<ReturnType<typeof bukaKasus>>;
+
+/** Menulis isi di antara dua penanda di docs/prediksi-grup-2.md. Bagian lain file tidak disentuh. */
+export function tulisBagian(nama: string, isi: string): void {
+  const file = new URL("../../docs/prediksi-grup-2.md", import.meta.url);
+  const mulai = `<!-- MULAI ${nama}: dibuat oleh frontend/simulasi, jangan diubah manual -->`;
+  const akhir = `<!-- AKHIR ${nama} -->`;
+  const dok = readFileSync(file, "utf8");
+  const a = dok.indexOf(mulai);
+  const b = dok.indexOf(akhir);
+  if (a < 0 || b < a) throw new Error(`penanda ${nama} tidak ditemukan di docs/prediksi-grup-2.md`);
+  writeFileSync(file, `${dok.slice(0, a + mulai.length)}\n\n${isi}\n\n${dok.slice(b)}`);
+  console.error(`Ditulis: ${nama} di ${file.pathname}`);
+}
