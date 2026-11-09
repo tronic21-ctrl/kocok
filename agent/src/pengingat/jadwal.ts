@@ -44,6 +44,27 @@ export function wouldBeFined(m: MemberRow, round: number): boolean {
   return !m.won && !m.expelled && m.deferredRound === 0 && m.commitRound === round && m.revealedRound !== round;
 }
 
+/** Grup berjalan: hanya hadiah yang bisa ditarik, bagian yang ditahan disebut kalau ada. */
+function sisaBerjalan(m: MemberRow): string {
+  return (
+    `Bisa ditarik sekarang ${qusdc(m.claimable)}` +
+    (BigInt(m.withheld) > 0n ? `, ditahan ${qusdc(m.withheld)} untuk menjamin setoran berikutnya.` : ".")
+  );
+}
+
+/** Grup selesai: semua sisa uang bisa ditarik sekaligus (withdraw), sama dengan tombol Tarik semua sisa uang. */
+function sisaAkhir(m: MemberRow): string {
+  const bagian: [string, bigint][] = [
+    ["hadiah", BigInt(m.claimable)],
+    ["uang ditahan", BigInt(m.withheld)],
+    ["jaminan", BigInt(m.collateral)],
+  ];
+  const ada = bagian.filter(([, v]) => v > 0n).map(([nama, v]) => `${nama} ${qusdc(v)}`);
+  const total = bagian.reduce((t, [, v]) => t + v, 0n);
+  const rincian = ada.length <= 2 ? ada.join(" dan ") : `${ada.slice(0, -1).join(", ")}, dan ${ada.at(-1)}`;
+  return `Arisan sudah selesai. Bisa ditarik sekarang ${qusdc(total)}: ${rincian}.`;
+}
+
 /** Baris tautan langsung ke layar grup di aplikasi resmi, misalnya kocokarisan.vercel.app/#/grup/1. */
 export function groupLink(appUrl: string | undefined, groupId: number): string {
   return appUrl ? `\nBuka grup: ${appUrl}/#/grup/${groupId}` : "";
@@ -110,10 +131,7 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
           address: m.address,
           kind: "menang",
           slot: 0,
-          text:
-            `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` +
-            `Bisa ditarik sekarang ${qusdc(m.claimable)}` +
-            (BigInt(m.withheld) > 0n ? `, ditahan ${qusdc(m.withheld)} untuk menjamin setoran berikutnya.` : "."),
+          text: `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` + (g.status === COMPLETED ? sisaAkhir(m) : sisaBerjalan(m)),
         });
       }
       if (m.deferredRound !== 0) {
