@@ -9,7 +9,7 @@ import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { kalimatPotongan, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
-import { ringkasanBuka, statusAnggota, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
+import { ringkasanBuka, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -296,6 +296,8 @@ export function DetailGrup({ id }: { id: bigint }) {
   };
   const buka = fase === "buka" ? ringkasanBuka(grup, anggota) : undefined;
   const cadangan = undianCadangan(grup, anggota, fase);
+  // status dihitung untuk semua anggota sekaligus (urutan kontrak), karena kuota antrean terisi satu per satu (D5)
+  const statusPer = new Map(statusDaftarSemua(grup, anggota, fase, sekarang).map((st, i) => [anggota[i]!.address.toLowerCase(), st]));
   const namaDari = (a: Address) =>
     a.toLowerCase() === akun?.toLowerCase() ? "Kamu" : (namaPanggilan(simpan, j.chainId, a) ?? singkatAlamat(a));
   const terakhir = undian.at(-1);
@@ -381,7 +383,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           )}
           <ul className="daftar">
             {urutkanAnggota(anggota, akun).map((m) => (
-              <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusAnggota(grup, m, fase, cadangan, sekarang)} />
+              <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusPer.get(m.address.toLowerCase())} />
             ))}
           </ul>
         </section>

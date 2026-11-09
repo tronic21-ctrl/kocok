@@ -25,15 +25,47 @@ function calon(m: Anggota): boolean {
   return !m.won && !m.expelled && m.deferredRound === 0;
 }
 
-/** true kalau undian putaran ini akan memakai cara cadangan (blockhash): waktu buka sudah habis dan tidak ada calon
- *  yang membuka amplop. Kontrak lalu mengundi SEMUA calon, termasuk yang tidak setor atau tidak membuka amplop. */
+export type Ramalan = "aman" | "antre" | "keluar";
+
+/**
+ * Apa yang akan dilakukan kocok (_settleDues) pada setiap anggota yang belum setor putaran ini, urut seperti
+ * g.members (kuota antrean terisi satu per satu): setoran tertutup uang ditahan dan jaminan ("aman"), masuk antrean
+ * karena jaminan tidak cukup ("antre"), atau dikeluarkan karena antrean sudah penuh ("keluar").
+ */
+export function ramalanKocok(g: Grup, anggota: Anggota[]): Ramalan[] {
+  let antre = g.deferredCount;
+  return anggota.map((m) => {
+    if (m.expelled || m.lastPaidRound === g.round) return "aman";
+    const dariDitahan = m.withheld < g.contribution ? m.withheld : g.contribution;
+    const kurang = g.contribution - dariDitahan;
+    if (kurang === 0n || m.collateral >= kurang) return "aman";
+    if (m.won || m.deferredRound !== 0) return "aman"; // kekurangannya menjadi utang, tidak antre lagi
+    if (antre >= Math.floor(g.size / 2)) return "keluar";
+    antre++;
+    return "antre";
+  });
+}
+
+/** true kalau undian putaran ini akan memakai cara cadangan (blockhash): waktu buka sudah habis, masih ada calon
+ *  sesudah kocok menutup setoran (D5), dan tidak ada calon yang membuka amplop. Kalau tidak ada calon tersisa,
+ *  pemenangnya dari antrean, bukan undian cadangan. */
 export function undianCadangan(g: Grup, anggota: Anggota[], fase: Fase): boolean {
-  return fase === "siap-dikocok" && !anggota.some((m) => calon(m) && m.revealedRound === g.round);
+  if (fase !== "siap-dikocok") return false;
+  const ramalan = ramalanKocok(g, anggota);
+  const tersisa = anggota.filter((m, i) => calon(m) && ramalan[i] === "aman");
+  return tersisa.length > 0 && !tersisa.some((m) => m.revealedRound === g.round);
+}
+
+/** Status semua anggota untuk daftar di layar grup, dengan ramalan kocok dan undian cadangan (D5). */
+export function statusDaftarSemua(g: Grup, anggota: Anggota[], fase: Fase, sekarang?: bigint): StatusAnggota[] {
+  const ramalan = fase === "buka" || fase === "siap-dikocok" ? ramalanKocok(g, anggota) : anggota.map((): Ramalan => "aman");
+  const cadangan = undianCadangan(g, anggota, fase);
+  return anggota.map((m, i) => statusAnggota(g, m, fase, cadangan, sekarang, ramalan[i]));
 }
 
 /** Status satu anggota untuk daftar di layar grup, termasuk nomor putaran giliran dan undian cadangan
  *  (kalau tidak ada yang membuka amplop, semua calon ikut, jadi tidak ada yang ditandai "Tidak ikut undian"). */
-export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false, sekarang?: bigint): StatusAnggota {
+export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false, sekarang?: bigint, ramalan: Ramalan = "aman"): StatusAnggota {
   if (m.expelled) return perhatian("Dikeluarkan");
   if (fase === "menunggu-anggota") return biasa("Sudah gabung");
   if (fase === "setor") {
@@ -49,6 +81,9 @@ export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false,
   }
   if (m.won) return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);
   if (fase === "selesai") return biasa("Selesai");
+  // kocok lebih dulu menutup setoran yang terlewat: yang jaminannya tidak cukup masuk antrean atau dikeluarkan (D5)
+  if (ramalan === "antre") return perhatian("Masuk antrean saat kocok (jaminan tidak cukup)");
+  if (ramalan === "keluar") return perhatian("Dikeluarkan saat kocok (antrean penuh)");
   if (cadangan && calon(m)) return biasa("Ikut undian cadangan");
   if (fase === "buka") {
     if (m.deferredRound !== 0) return perhatian("Antre");

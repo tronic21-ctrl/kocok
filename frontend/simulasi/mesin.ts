@@ -16,7 +16,7 @@ import { bacaPeristiwa } from "../src/chain/baca.ts";
 import type { BukuGrup } from "../../agent/src/pelunasan.ts";
 import { aturSimbolToken, qusdc, qusdcLengkap } from "../src/logika/format.ts";
 import { kalimatPotongan } from "../src/logika/kalimat.ts";
-import { statusAnggota, undianCadangan } from "../src/logika/tampilan.ts";
+import { statusDaftarSemua } from "../src/logika/tampilan.ts";
 import type { Anggota, Grup } from "../src/logika/tipe.ts";
 import { aturSimbolToken as aturSimbolAgent } from "../../agent/src/format.ts";
 import type { EventRow, GroupRow, MemberRow } from "../../agent/src/indexer/queries.ts";
@@ -147,8 +147,8 @@ export async function bukaKasus(judul: string) {
       const { g, anggota } = await baca();
       const t = await sekarang();
       const fase = faseGrup(g, t);
-      const cadangan = undianCadangan(g, anggota, fase);
-      return new Map(anggota.map((m, i) => [NAMA[i]!, statusAnggota(g, m, fase, cadangan, t).teks]));
+      const status = statusDaftarSemua(g, anggota, fase, t);
+      return new Map(anggota.map((_, i) => [NAMA[i]!, status[i]!.teks]));
     },
 
     /** Pengingat dan pemberitahuan Telegram yang jatuh tempo sekarang dan belum pernah terkirim, urutan sama dengan
@@ -231,7 +231,7 @@ export async function bukaKasus(judul: string) {
       const { g, anggota } = await baca();
       const t = await sekarang();
       const fase = faseGrup(g, t);
-      const cadangan = undianCadangan(g, anggota, fase);
+      const statusSesudah = statusDaftarSemua(g, anggota, fase, t);
       const u = (await bacaUndian(anvil.pub, j, id)).find((x) => x.putaran === putaran)!;
       const pemenang = namaDari(u.pemenang) as Nama;
       const pot = u.bisaDitarik + u.ditahan + u.upah;
@@ -250,7 +250,7 @@ export async function bukaKasus(judul: string) {
           `${m.missCount} kali`,
           m.deferredRound ? `antre sejak putaran ${m.deferredRound}` : "tidak",
           sebelum.get(nama) ?? "-",
-          statusAnggota(g, m, fase, cadangan, t).teks,
+          statusSesudah[i]!.teks,
           utama ? `${utama.label}. _${utama.akibat}_` : "-",
         ]);
       });
