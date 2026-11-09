@@ -39,6 +39,11 @@ export interface Aksi {
   utama: boolean;
 }
 
+/** Keadaan grup untuk akibat antrean yang pasti (D6): penuh, satu-satunya yang belum menang, atau antre biasa. */
+function konteksAntrean(g: Grup) {
+  return { ukuranGrup: g.size, belumMenang: g.unwonActive, antre: g.deferredCount, fmt: qusdc };
+}
+
 /** Jumlah calon undian biasa: belum menang, tidak dikeluarkan, tidak antre. Kalau hanya satu, ia tetap menang
  *  walau tidak membuka amplop (kontrak memakai undian cadangan dengan dia sebagai satu-satunya calon, tanpa denda). */
 export function jumlahCalon(g: Pick<Grup, "unwonActive" | "deferredCount">): number {
@@ -86,9 +91,9 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
         anggota.deferredRound !== 0 && !anggota.won
           ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, utangmu bertambah ${qusdc(g.contribution)} ` +
             `dan denda antrean bertambah ${qusdc(dendaAntrean(1, g.contribution))}.`
-          : `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${sumberSetoranTerlewat(anggota, g.contribution)}.`,
+          : `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${sumberSetoranTerlewat(anggota, g.contribution, konteksAntrean(g))}.`,
       penjelasan: anggota.won
-        ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. Kalau tidak setor, ${sumberSetoranTerlewat(anggota, g.contribution)}.`
+        ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. Kalau tidak setor, ${sumberSetoranTerlewat(anggota, g.contribution, konteksAntrean(g))}.`
         : anggota.deferredRound !== 0
           ? "Kamu sedang antre. Setor membuat utangmu tidak bertambah."
           : "Setoran masuk ke pot putaran ini, dan amplopmu ikut undian.",

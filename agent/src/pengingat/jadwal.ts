@@ -123,7 +123,12 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
         const akibat =
           m.deferredRound !== 0 && !m.won
             ? "Kamu sedang antre. Menyetor membuat utangmu tidak bertambah."
-            : `Kalau tidak menyetor, ${sumberSetoranTerlewat(uang, BigInt(g.contribution))}.`;
+            : `Kalau tidak menyetor, ${sumberSetoranTerlewat(uang, BigInt(g.contribution), {
+                ukuranGrup: g.size,
+                belumMenang: g.unwonActive,
+                antre: g.deferredCount,
+                fmt: qusdc,
+              })}.`;
         out.push({
           ...base,
           round: g.round,

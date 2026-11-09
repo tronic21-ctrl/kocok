@@ -1,5 +1,6 @@
 // Kalimat tentang uang yang harus mengikuti angka sebenarnya. Dipakai frontend dan bot Telegram (agent meng-import
-// file ini langsung), jadi sengaja tanpa import apa pun.
+// file ini langsung), jadi tanpa import paket apa pun (hanya file logika lain yang juga tanpa import paket).
+import { dendaAntrean } from "./bukubesar.ts";
 
 export interface UangAnggota {
   won: boolean;
@@ -13,14 +14,39 @@ export interface UangAnggota {
  * belum menang pindah ke antrean terakhir (atau dikeluarkan kalau antrean sudah penuh).
  * Hasilnya tanpa huruf besar di depan dan tanpa titik, supaya bisa disambung ke kalimat lain.
  */
-export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint): string {
+/** Keadaan grup untuk akibat antrean yang pasti (D6). Tanpa konteks, kalimatnya umum. */
+export interface KonteksAntrean {
+  ukuranGrup: number;
+  belumMenang: number; // unwonActive
+  antre: number; // deferredCount
+  fmt: (jumlah: bigint) => string;
+}
+
+export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint, konteks?: KonteksAntrean): string {
+  /** Akibat untuk anggota yang belum menang dan dananya tidak cukup, sama dengan _settleDues lalu _pickWinner. */
+  const antre = (awal: string): string => {
+    if (!konteks) return `${awal}, jadi kamu pindah ke antrean terakhir (atau dikeluarkan kalau antrean sudah penuh)`;
+    const denda = konteks.fmt(dendaAntrean(1, setoran));
+    if (konteks.antre >= Math.floor(konteks.ukuranGrup / 2)) {
+      return `${awal}, dan antrean sudah penuh, jadi kamu dikeluarkan dari grup dan sisa jaminanmu masuk ke pot`;
+    }
+    if (konteks.belumMenang === 1 && konteks.antre === 0) {
+      return (
+        `${awal}, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum ` +
+        `dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean ${denda} untuk ` +
+        "setiap putaran yang terlewat"
+      );
+    }
+    return (
+      `${awal}, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran ` +
+      `menjadi utang dan ada denda antrean ${denda} untuk setiap putaran yang terlewat`
+    );
+  };
   if (m.withheld >= setoran) return "setoran diambil dari uangmu yang ditahan";
 
   const kurang = setoran - m.withheld;
   if (m.withheld === 0n && m.collateral === 0n) {
-    return m.won
-      ? "seluruh setoran jadi utangmu, dipotong dari hadiahmu"
-      : "jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir (atau dikeluarkan kalau antrean sudah penuh)";
+    return m.won ? "seluruh setoran jadi utangmu, dipotong dari hadiahmu" : antre("jaminanmu sudah habis");
   }
   const dari =
     m.withheld > 0n
@@ -31,7 +57,7 @@ export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint): string {
   if (m.collateral >= kurang) return dari;
   return m.won
     ? `${dari}, dan kekurangannya jadi utangmu`
-    : `${dari}, tapi tidak cukup, jadi kamu pindah ke antrean terakhir (atau dikeluarkan kalau antrean sudah penuh)`;
+    : antre(`${dari}, tapi tidak cukup`);
 }
 
 /** Kalimat setelah menarik hadiah. Bagian yang ditahan hanya disebut kalau memang ada. */
