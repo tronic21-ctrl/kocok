@@ -14,6 +14,10 @@ export function memberSummary(g: GroupRow, m: MemberRow): string {
     `- Tahanan: ${qusdc(m.withheld)}`,
     `- Bisa ditarik: ${qusdc(m.claimable)}`,
   ];
+  // pemenang lama tetap wajib setor, jadi status setoran putaran ini selalu disebut selama grup berjalan
+  if (g.status === 2 && !m.expelled) {
+    lines.splice(2, 0, `- Setoran putaran ${g.round}: ${m.lastPaidRound === g.round ? "sudah masuk" : "belum masuk"}`);
+  }
   if (BigInt(m.debt) > 0n) lines.push(`- Utang ke anggota lain: ${qusdc(m.debt)}`);
   if (BigInt(m.credit) > 0n) lines.push(`- Piutang dari anggota lain: ${qusdc(m.credit)}`);
   if (m.expelled) lines.push("- Dikeluarkan dari grup");
