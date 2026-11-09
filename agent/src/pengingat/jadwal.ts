@@ -52,8 +52,9 @@ function sisaBerjalan(m: MemberRow): string {
   );
 }
 
-/** Grup selesai: semua sisa uang bisa ditarik sekaligus (withdraw), sama dengan tombol Tarik semua sisa uang. */
-function sisaAkhir(m: MemberRow): string {
+/** Sisa uang saat grup selesai (withdraw), sama dengan tombol Tarik semua sisa uang. Rincian hanya komponen
+ *  yang tidak 0, misalnya "hadiah 297 QUSDC dan jaminan 100 QUSDC". Dipakai pesan pemenang dan /status. */
+export function rincianSisaAkhir(m: Pick<MemberRow, "claimable" | "withheld" | "collateral">): { total: bigint; rincian: string } {
   const bagian: [string, bigint][] = [
     ["hadiah", BigInt(m.claimable)],
     ["uang ditahan", BigInt(m.withheld)],
@@ -62,6 +63,12 @@ function sisaAkhir(m: MemberRow): string {
   const ada = bagian.filter(([, v]) => v > 0n).map(([nama, v]) => `${nama} ${qusdc(v)}`);
   const total = bagian.reduce((t, [, v]) => t + v, 0n);
   const rincian = ada.length <= 2 ? ada.join(" dan ") : `${ada.slice(0, -1).join(", ")}, dan ${ada.at(-1)}`;
+  return { total, rincian };
+}
+
+/** Grup selesai: semua sisa uang bisa ditarik sekaligus. */
+function sisaAkhir(m: MemberRow): string {
+  const { total, rincian } = rincianSisaAkhir(m);
   return `Arisan sudah selesai. Bisa ditarik sekarang ${qusdc(total)}: ${rincian}.`;
 }
 
