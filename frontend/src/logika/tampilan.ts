@@ -30,14 +30,16 @@ export function undianCadangan(g: Grup, anggota: Anggota[], fase: Fase): boolean
 export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false): StatusAnggota {
   if (m.expelled) return perhatian("Dikeluarkan");
   if (fase === "menunggu-anggota") return biasa("Sudah gabung");
+  if (fase === "setor") {
+    // pemenang lama tetap wajib setor, jadi status setornya harus terlihat, ditambah putaran gilirannya
+    const giliran = m.won ? ` (giliran putaran ${m.wonRound})` : "";
+    if (m.lastPaidRound === g.round) return baik(`Sudah setor${giliran}`);
+    if (m.deferredRound !== 0) return perhatian("Antre, belum setor");
+    return perhatian(`Belum setor${giliran}`);
+  }
   if (m.won) return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);
   if (fase === "selesai") return biasa("Selesai");
   if (cadangan && calon(m)) return biasa("Ikut undian cadangan");
-  if (fase === "setor") {
-    if (m.lastPaidRound === g.round) return baik("Sudah setor");
-    if (m.deferredRound !== 0) return perhatian("Antre, belum setor");
-    return perhatian("Belum setor");
-  }
   if (fase === "buka") {
     if (m.deferredRound !== 0) return perhatian("Antre");
     if (m.revealedRound === g.round) return baik("Sudah buka");

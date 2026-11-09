@@ -73,7 +73,7 @@ test("tidak ada yang membuka amplop: undian cadangan tercatat, rincian uang peme
   const m1 = await bacaAnggota(anvil.pub, j, id, u1.pemenang);
   assert.equal(m1.claimable, u1.bisaDitarik);
   assert.equal(m1.withheld, u1.ditahan);
-  assert.equal(statusAnggota(await bacaGrup(anvil.pub, j, id), m1, "setor", false).teks, "Sudah dapat giliran (putaran 1)");
+  assert.equal(statusAnggota(await bacaGrup(anvil.pub, j, id), m1, "setor", false).teks, "! Belum setor (giliran putaran 1)");
 
   // putaran 2: satu calon membuka amplop, jadi undian biasa
   g = await bacaGrup(anvil.pub, j, id);
