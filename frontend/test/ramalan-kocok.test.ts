@@ -29,7 +29,7 @@ test("tidak setor dan jaminan tidak cukup: diramalkan masuk antrean, bukan undia
   assert.deepEqual(statusDaftarSemua(g(), C3, "siap-dikocok").map((s) => s.teks), [
     "Sudah dapat giliran (putaran 1)",
     "Sudah dapat giliran (putaran 2)",
-    "! Masuk antrean saat kocok (jaminan tidak cukup)",
+    "Masuk antrean saat kocok, lalu dapat giliran putaran ini",
   ]);
 });
 

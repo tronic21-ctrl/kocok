@@ -29,9 +29,20 @@ test("antre dan tidak ada calon lagi: dapat giliran putaran ini lewat antrean (u
   ]);
 });
 
-test("baru masuk antrean di kocok ini (kasus C3): label D5 tetap, tidak ditandai menang lewat antrean", () => {
+test("baru masuk antrean di kocok ini dan pasti menang (kasus C3): masuk antrean dulu, lalu dapat giliran, tanpa tanda !", () => {
   const daftar = [m(K), m(D, { wonRound: 2 }), m(X, { won: false, wonRound: 0, lastPaidRound: 2, missCount: 1, collateral: 0n })];
-  assert.equal(statusDaftarSemua(g({ deferredCount: 0 }), daftar, "siap-dikocok")[2]!.teks, "! Masuk antrean saat kocok (jaminan tidak cukup)");
+  const status = statusDaftarSemua(g({ deferredCount: 0 }), daftar, "siap-dikocok")[2]!;
+  assert.equal(status.teks, "Masuk antrean saat kocok, lalu dapat giliran putaran ini");
+  assert.equal(status.jenis, "biasa");
+});
+
+test("baru masuk antrean di kocok ini tapi sudah ada yang antre lebih dulu: label D5 tetap dengan !", () => {
+  // D antre sejak putaran 2 dan menang lebih dulu lewat antrean; X baru masuk antrean di kocok ini dan menunggu
+  // (grup 5 anggota: kuota antrean 2, jadi X masih muat)
+  const daftar = [m(K), m(D, { won: false, wonRound: 0, deferredRound: 2, missCount: 2, collateral: 0n, debt: C }), m(X, { won: false, wonRound: 0, lastPaidRound: 2, missCount: 1, collateral: 0n })];
+  const teks = statusDaftarSemua(g({ size: 5, deferredCount: 1, unwonActive: 2 }), daftar, "siap-dikocok").map((s) => s.teks);
+  assert.equal(teks[1], "Dapat giliran putaran ini lewat antrean");
+  assert.equal(teks[2], "! Masuk antrean saat kocok (jaminan tidak cukup)");
 });
 
 test("masih ada calon: anggota yang antre tetap menunggu", () => {
