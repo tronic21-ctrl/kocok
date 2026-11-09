@@ -54,10 +54,10 @@ test("status yang perlu perhatian selalu diawali tanda !, tidak hanya warna", ()
   const cases: [Partial<Anggota>, string][] = [
     [{}, "! Belum buka"],
     [{ revealedRound: 2 }, "Sudah buka"],
-    [{ won: true, wonRound: 1 }, "Sudah dapat giliran"],
+    [{ won: true, wonRound: 1 }, "Sudah dapat giliran (putaran 1)"],
     [{ deferredRound: 2 }, "! Antre"],
     [{ expelled: true }, "! Dikeluarkan"],
-    [{ commitRound: 1, lastPaidRound: 1 }, "! Tidak ikut undian"],
+    [{ commitRound: 1, lastPaidRound: 1 }, "! Tidak menyerahkan amplop"],
   ];
   for (const [o, teks] of cases) {
     const s = statusAnggota(g, anggota(A, o), fase);

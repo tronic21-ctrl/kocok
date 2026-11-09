@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import type { Address } from "viem";
 import { daftarAksi } from "../src/logika/aturan.ts";
 import { akibatTarikHadiah, sumberSetoranTerlewat, TEKS_UNDIAN_CADANGAN } from "../src/logika/kalimat.ts";
-import { statusDaftar, undianCadangan } from "../src/logika/tampilan.ts";
+import { statusAnggota, undianCadangan } from "../src/logika/tampilan.ts";
 import { STATUS, type Anggota, type Grup } from "../src/logika/tipe.ts";
 
 const A = "0x1111111111111111111111111111111111111111" as Address;
@@ -66,10 +66,10 @@ test("tidak ada yang membuka amplop: undian cadangan, semua yang belum dapat gil
   assert.equal(undianCadangan(g, daftar, sesudahBatas), true);
   assert.equal(undianCadangan(g, daftar, "buka"), false, "belum pasti selama waktu buka belum habis");
   assert.deepEqual(
-    daftar.map((m) => statusDaftar(g, m, sesudahBatas, true).teks),
+    daftar.map((m) => statusAnggota(g, m, sesudahBatas, true).teks),
     ["Sudah dapat giliran (putaran 1)", "Ikut undian cadangan", "Ikut undian cadangan"],
   );
-  assert.ok(!daftar.some((m) => statusDaftar(g, m, sesudahBatas, true).teks.includes("Tidak ikut undian")));
+  assert.ok(!daftar.some((m) => statusAnggota(g, m, sesudahBatas, true).teks.includes("Tidak ikut undian")));
   assert.match(TEKS_UNDIAN_CADANGAN, /^Tidak ada yang membuka amplop\. Undian memakai cara cadangan/);
 });
 
@@ -77,13 +77,13 @@ test("ada yang membuka amplop: undian biasa, yang tidak membuka memang tidak iku
   const g = grup();
   const daftar = [anggota(A, { revealedRound: 2 }), anggota(B)];
   assert.equal(undianCadangan(g, daftar, "siap-dikocok"), false);
-  assert.deepEqual(daftar.map((m) => statusDaftar(g, m, "siap-dikocok", false).teks), ["Ikut undian", "! Tidak ikut undian"]);
+  assert.deepEqual(daftar.map((m) => statusAnggota(g, m, "siap-dikocok", false).teks), ["Ikut undian", "! Tidak ikut undian"]);
 });
 
 test("fase buka: yang tidak setor ditandai tidak menyerahkan amplop, bukan tidak ikut undian", () => {
-  const s = statusDaftar(grup(), anggota(B, { commitRound: 1, lastPaidRound: 1 }), "buka", false);
+  const s = statusAnggota(grup(), anggota(B, { commitRound: 1, lastPaidRound: 1 }), "buka", false);
   assert.equal(s.teks, "! Tidak menyerahkan amplop");
-  assert.equal(statusDaftar(grup(), anggota(B, { won: true, wonRound: 1 }), "buka", false).teks, "Sudah dapat giliran (putaran 1)");
+  assert.equal(statusAnggota(grup(), anggota(B, { won: true, wonRound: 1 }), "buka", false).teks, "Sudah dapat giliran (putaran 1)");
 });
 
 test("baris status tidak pernah ada di antara tombol dan kalimat akibatnya", () => {

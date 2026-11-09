@@ -8,7 +8,7 @@ import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { TEKS_UNDIAN_CADANGAN } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
-import { ringkasanBuka, statusDaftar, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
+import { ringkasanBuka, statusAnggota, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -275,7 +275,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           )}
           <ul className="daftar">
             {urutkanAnggota(anggota, akun).map((m) => (
-              <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusDaftar(grup, m, fase, cadangan)} />
+              <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusAnggota(grup, m, fase, cadangan)} />
             ))}
           </ul>
         </section>

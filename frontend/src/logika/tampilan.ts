@@ -14,28 +14,6 @@ const perhatian = (teks: string): StatusAnggota => ({ teks: `! ${teks}`, jenis: 
 const baik = (teks: string): StatusAnggota => ({ teks, jenis: "baik" });
 const biasa = (teks: string): StatusAnggota => ({ teks, jenis: "biasa" });
 
-export function statusAnggota(g: Grup, m: Anggota, fase: Fase): StatusAnggota {
-  if (m.expelled) return perhatian("Dikeluarkan");
-  if (fase === "menunggu-anggota") return biasa("Sudah gabung");
-  if (fase === "selesai") return m.won ? biasa(`Dapat giliran putaran ${m.wonRound}`) : biasa("Selesai");
-  if (fase === "setor") {
-    if (m.lastPaidRound === g.round) return baik("Sudah setor");
-    if (m.deferredRound !== 0) return perhatian("Antre, belum setor");
-    return perhatian("Belum setor");
-  }
-  if (fase === "buka") {
-    if (m.won) return biasa("Sudah dapat giliran");
-    if (m.deferredRound !== 0) return perhatian("Antre");
-    if (m.revealedRound === g.round) return baik("Sudah buka");
-    if (wouldBeFined(m, g.round)) return perhatian("Belum buka");
-    return perhatian("Tidak ikut undian");
-  }
-  // siap-dikocok
-  if (m.won) return biasa("Sudah dapat giliran");
-  if (m.revealedRound === g.round) return baik("Ikut undian");
-  return perhatian("Tidak ikut undian");
-}
-
 /** Calon undian biasa: belum menang, tidak dikeluarkan, tidak antre. Sama dengan _collectCandidates di kontrak. */
 function calon(m: Anggota): boolean {
   return !m.won && !m.expelled && m.deferredRound === 0;
@@ -47,14 +25,29 @@ export function undianCadangan(g: Grup, anggota: Anggota[], fase: Fase): boolean
   return fase === "siap-dikocok" && !anggota.some((m) => calon(m) && m.revealedRound === g.round);
 }
 
-/** Status untuk daftar anggota di layar grup. Sama dengan statusAnggota, ditambah nomor putaran giliran dan
- *  keadaan undian cadangan (semua calon ikut, jadi tidak ada yang ditandai "Tidak ikut undian"). */
-export function statusDaftar(g: Grup, m: Anggota, fase: Fase, cadangan: boolean): StatusAnggota {
-  if (m.won && !m.expelled && fase !== "menunggu-anggota") return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);
+/** Status satu anggota untuk daftar di layar grup, termasuk nomor putaran giliran dan undian cadangan
+ *  (kalau tidak ada yang membuka amplop, semua calon ikut, jadi tidak ada yang ditandai "Tidak ikut undian"). */
+export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false): StatusAnggota {
+  if (m.expelled) return perhatian("Dikeluarkan");
+  if (fase === "menunggu-anggota") return biasa("Sudah gabung");
+  if (m.won) return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);
+  if (fase === "selesai") return biasa("Selesai");
   if (cadangan && calon(m)) return biasa("Ikut undian cadangan");
-  // saat fase buka belum pasti undian biasa: kalau tidak ada yang membuka, yang tidak setor pun ikut undian cadangan
-  if (fase === "buka" && calon(m) && m.commitRound !== g.round) return perhatian("Tidak menyerahkan amplop");
-  return statusAnggota(g, m, fase);
+  if (fase === "setor") {
+    if (m.lastPaidRound === g.round) return baik("Sudah setor");
+    if (m.deferredRound !== 0) return perhatian("Antre, belum setor");
+    return perhatian("Belum setor");
+  }
+  if (fase === "buka") {
+    if (m.deferredRound !== 0) return perhatian("Antre");
+    if (m.revealedRound === g.round) return baik("Sudah buka");
+    if (wouldBeFined(m, g.round)) return perhatian("Belum buka");
+    // belum pasti undian biasa: kalau tidak ada yang membuka, yang tidak setor pun ikut undian cadangan
+    return perhatian("Tidak menyerahkan amplop");
+  }
+  // siap-dikocok, undian biasa
+  if (m.revealedRound === g.round) return baik("Ikut undian");
+  return perhatian("Tidak ikut undian");
 }
 
 /** Judul daftar saat fase buka: "3 dari 4 sudah buka". Penyebutnya hanya yang ikut undian putaran ini,

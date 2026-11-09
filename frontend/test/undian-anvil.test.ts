@@ -8,7 +8,7 @@ import { bacaAnggota, bacaGrup, bacaUndian, buatClient, chainViem } from "../src
 import { anvilDari, type Jaringan } from "../src/config.ts";
 import type { Penyimpanan } from "../src/logika/amplop.ts";
 import { faseGrup } from "../src/logika/aturan.ts";
-import { statusDaftar, undianCadangan } from "../src/logika/tampilan.ts";
+import { statusAnggota, undianCadangan } from "../src/logika/tampilan.ts";
 import { PERIOD, REVEAL, startAnvil, warp, type Anvil } from "../../agent/test/helpers/anvil.ts";
 
 const C = 100_000_000n;
@@ -59,7 +59,7 @@ test("tidak ada yang membuka amplop: undian cadangan tercatat, rincian uang peme
   const fase = faseGrup(g, sekarang);
   assert.equal(fase, "siap-dikocok");
   assert.equal(undianCadangan(g, daftar, fase), true);
-  assert.deepEqual(daftar.map((m) => statusDaftar(g, m, fase, true).teks), Array(3).fill("Ikut undian cadangan"));
+  assert.deepEqual(daftar.map((m) => statusAnggota(g, m, fase, true).teks), Array(3).fill("Ikut undian cadangan"));
 
   await kocok(ctx(pengocok), g);
   const simpan = new Simpan();
@@ -73,7 +73,7 @@ test("tidak ada yang membuka amplop: undian cadangan tercatat, rincian uang peme
   const m1 = await bacaAnggota(anvil.pub, j, id, u1.pemenang);
   assert.equal(m1.claimable, u1.bisaDitarik);
   assert.equal(m1.withheld, u1.ditahan);
-  assert.equal(statusDaftar(await bacaGrup(anvil.pub, j, id), m1, "setor", false).teks, "Sudah dapat giliran (putaran 1)");
+  assert.equal(statusAnggota(await bacaGrup(anvil.pub, j, id), m1, "setor", false).teks, "Sudah dapat giliran (putaran 1)");
 
   // putaran 2: satu calon membuka amplop, jadi undian biasa
   g = await bacaGrup(anvil.pub, j, id);
