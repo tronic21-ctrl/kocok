@@ -2,12 +2,12 @@
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
 import { kalimatPotongan, sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
-import { kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
+import { kalimatDenda, kalimatDendaAntre, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
 import { qusdc } from "../format.ts";
 import type { BukuGrup } from "../pelunasan.ts";
 import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
 
-export type Kind = "setor" | "buka" | "menang" | "antre" | "potong";
+export type Kind = "setor" | "buka" | "menang" | "antre" | "potong" | "denda";
 
 export interface Reminder {
   groupId: number;
@@ -186,7 +186,8 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
           slot: 0,
           text:
             `${tag}: jaminanmu habis di putaran ${m.deferredRound}, jadi kamu pindah ke antrean terakhir. ` +
-            `Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.`,
+            `Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu. ` +
+            kalimatDendaAntre(m.missCount, BigInt(g.contribution), qusdc),
         });
       }
     }
@@ -226,6 +227,24 @@ export function potonganNotices(g: GroupRow, members: MemberRow[], events: Event
       slot: 0,
       text: `Kocok grup #${g.id}: ${kalimatPotongan(p, BigInt(g.contribution), sisa, qusdc)}${groupLink(appUrl, g.id)}`,
     });
+  }
+  return out;
+}
+
+/** Alamat singkat untuk pesan Telegram (bot tidak tahu nama panggilan), misalnya 0x1234...abcd. */
+function singkat(alamat: string): string {
+  return /^0x[0-9a-fA-F]{40}$/.test(alamat) ? `${alamat.slice(0, 6)}...${alamat.slice(-4)}` : alamat;
+}
+
+/** Saat arisan selesai (D1): pesan untuk yang membayar denda antrean dan yang menerima bagiannya, dari buku besar.
+ *  Tidak ada pesan kalau buku besar tidak cocok dengan keadaan on-chain. */
+export function dendaNotices(g: GroupRow, members: MemberRow[], buku?: BukuGrup, appUrl?: string): Reminder[] {
+  if (g.status !== COMPLETED || !buku?.cocok) return [];
+  const out: Reminder[] = [];
+  for (const m of members) {
+    const teks = kalimatDenda(buku.buku, m.address, BigInt(g.contribution), qusdc, singkat);
+    if (!teks) continue;
+    out.push({ groupId: g.id, round: g.round, address: m.address, kind: "denda", slot: 0, text: `Kocok grup #${g.id}: ${teks}${groupLink(appUrl, g.id)}` });
   }
   return out;
 }

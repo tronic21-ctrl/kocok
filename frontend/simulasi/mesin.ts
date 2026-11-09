@@ -11,7 +11,7 @@ import { anvilDari, type Jaringan } from "../src/config.ts";
 import type { Penyimpanan } from "../src/logika/amplop.ts";
 import { daftarAksi, faseGrup, langkahSesudahMenang, rincianPengumuman, teksBisaDitarik, wouldBeFined } from "../src/logika/aturan.ts";
 import { bisaDitarik } from "../src/logika/uang.ts";
-import { bukuCocok, putarBukuBesar, rincianPenarikan } from "../src/logika/bukubesar.ts";
+import { bukuCocok, kalimatDenda, putarBukuBesar, rincianPenarikan } from "../src/logika/bukubesar.ts";
 import { bacaPeristiwa } from "../src/chain/baca.ts";
 import type { BukuGrup } from "../../agent/src/pelunasan.ts";
 import { aturSimbolToken, qusdc, qusdcLengkap } from "../src/logika/format.ts";
@@ -20,7 +20,7 @@ import { statusAnggota, undianCadangan } from "../src/logika/tampilan.ts";
 import type { Anggota, Grup } from "../src/logika/tipe.ts";
 import { aturSimbolToken as aturSimbolAgent } from "../../agent/src/format.ts";
 import type { EventRow, GroupRow, MemberRow } from "../../agent/src/indexer/queries.ts";
-import { dueReminders, potonganNotices } from "../../agent/src/pengingat/jadwal.ts";
+import { dendaNotices, dueReminders, potonganNotices } from "../../agent/src/pengingat/jadwal.ts";
 import { memberSummary } from "../../agent/src/ringkasan.ts";
 import { PERIOD, REVEAL, startAnvil, warp, type Anvil } from "../../agent/test/helpers/anvil.ts";
 
@@ -159,7 +159,7 @@ export async function bukaKasus(judul: string) {
       const baris = anggota.map((m, i) => keMemberRow(g, m, i));
       const grup = keGroupRow(g);
       const buku = await bukuSekarang();
-      for (const r of [...potonganNotices(grup, baris, await eventPotongan(), APP), ...dueReminders(grup, baris, Number(t), APP, buku)]) {
+      for (const r of [...potonganNotices(grup, baris, await eventPotongan(), APP), ...dueReminders(grup, baris, Number(t), APP, buku), ...dendaNotices(grup, baris, buku, APP)]) {
         const kunci = `${r.groupId}:${r.round}:${r.address}:${r.kind}:${r.slot}`;
         if (terkirim.has(kunci)) continue;
         terkirim.add(kunci);
@@ -297,7 +297,12 @@ export async function bukaKasus(judul: string) {
         `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Pot ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = hadiah putaran ini ${qusdcLengkap(u.bisaDitarik)}.`,
         `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "${rincianPengumuman(u, g, pemenangM, rincian(pemenangM.address)).bisaDitarikSekarang}"${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
         md(baris),
-        `Panel Uangku di aplikasi:\n\n${anggota.map((m, i) => `- ${NAMA[i]}: "${teksBisaDitarik(g, m, rincian(m.address))}"`).join("\n")}`,
+        `Panel Uangku di aplikasi:\n\n${anggota
+          .map((m, i) => {
+            const denda = buku ? kalimatDenda(buku.buku, m.address, g.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
+            return `- ${NAMA[i]}: "${teksBisaDitarik(g, m, rincian(m.address))}"${denda ? ` lalu "${denda}"` : ""}`;
+          })
+          .join("\n")}`,
         `Pemberitahuan potongan di aplikasi (paling atas layar grup):\n\n${potonganApp.length ? potonganApp.join("\n") : "- tidak ada"}`,
         `Pesan Telegram selama putaran ${putaran} sampai sesudah kocok:\n\n${telegramPutaran.length ? telegramPutaran.join("\n") : "- tidak ada"}`,
         `Pemeriksaan bisa ditarik: ${diperiksa} angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.`,

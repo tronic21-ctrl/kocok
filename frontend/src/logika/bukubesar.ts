@@ -362,3 +362,62 @@ export function bukuCocok(buku: BukuBesar, daftar: { address: string; collateral
     return !!b && b.jaminan === m.collateral && b.ditahan === m.withheld && b.hadiah === m.claimable;
   });
 }
+
+const daftarNama = (xs: string[]) => (xs.length <= 2 ? xs.join(" dan ") : `${xs.slice(0, -1).join(", ")}, dan ${xs.at(-1)}`);
+
+/** Denda antrean penuh untuk sejumlah putaran terlewat (Kocok._collectQueueFines, sebelum dibatasi sisa dana). */
+export function dendaAntrean(terlewat: number, setoran: bigint): bigint {
+  return (BigInt(terlewat) * setoran * MISS_FINE_BPS) / BPS;
+}
+
+/** Selama antre (D1): berapa denda sejauh ini, kenapa, dan kepada siapa. Angka pastinya dihitung saat arisan selesai. */
+export function kalimatDendaAntre(terlewat: number, setoran: bigint, fmt: (jumlah: bigint) => string): string {
+  return (
+    "Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang terlewat " +
+    `(sejauh ini ${terlewat} kali, ${fmt(dendaAntrean(terlewat, setoran))}). ` +
+    "Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu."
+  );
+}
+
+/**
+ * Saat arisan selesai (D1): kalimat untuk pembayar denda antrean (berapa, kenapa, kepada siapa) dan untuk penerima
+ * bagian denda (berapa, dari siapa, kenapa). undefined kalau anggota ini tidak membayar dan tidak menerima, atau
+ * pelunasan di buku besar tidak cocok dengan event.
+ */
+export function kalimatDenda(
+  buku: BukuBesar,
+  alamat: string,
+  setoran: bigint,
+  fmt: (jumlah: bigint) => string,
+  nama: (alamat: string) => string,
+): string | undefined {
+  const m = buku.anggota.get(alamat.toLowerCase());
+  const p = m?.pelunasan;
+  const hasil = buku.pelunasan;
+  if (!m || !p || !hasil?.cocokEvent) return undefined;
+  const semua = buku.urutan.map((a) => buku.anggota.get(a)!);
+  const pembayar = semua.filter((x) => (x.pelunasan?.dendaDibayar ?? 0n) > 0n);
+  const penerima = semua.filter((x) => (x.pelunasan?.bagianDenda ?? 0n) > 0n);
+  const bagian: string[] = [];
+  if (p.dendaDibayar > 0n) {
+    const terbatas = p.dendaDibayar < dendaAntrean(m.terlewat, setoran) ? ", dipotong sebatas sisa uangmu" : "";
+    const kepada = penerima.filter((x) => x.alamat !== m.alamat).map((x) => nama(x.alamat));
+    bagian.push(
+      `Denda antrean ${fmt(p.dendaDibayar)} dipotong dari uangmu: 10% setoran untuk setiap putaran yang terlewat ` +
+        `(${m.terlewat} kali${terbatas}). ` +
+        (hasil.caraBagiDenda === "piutang"
+          ? `Denda itu dibagikan kepada ${daftarNama(kepada)}, yang menanggung kekurangan setoran${pembayar.length > 1 ? " anggota yang antre" : "mu"}.`
+          : `Denda itu dibagi rata kepada ${daftarNama(kepada)}, anggota yang tidak antre.`),
+    );
+  }
+  if (p.bagianDenda > 0n) {
+    const dari = pembayar.filter((x) => x.alamat !== m.alamat).map((x) => nama(x.alamat));
+    bagian.push(
+      `Kamu menerima bagian denda antrean ${fmt(p.bagianDenda)} dari ${daftarNama(dari)}, ` +
+        (hasil.caraBagiDenda === "piutang"
+          ? `karena kamu menanggung kekurangan setoran${dari.length > 1 ? " mereka" : "nya"}.`
+          : "dibagi rata ke anggota yang tidak antre."),
+    );
+  }
+  return bagian.length ? bagian.join(" ") : undefined;
+}

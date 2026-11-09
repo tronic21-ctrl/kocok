@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
-import { bukuCocok, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
+import { bukuCocok, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
 import { daftarAksi, faseGrup, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
@@ -63,7 +63,22 @@ function teksPotongan(p: Potongan, setoran: bigint, m: Anggota, sebutSisa: boole
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-function Uangku({ g, m, potongan, setoran, rincian }: { g: Grup; m: Anggota; potongan: Potongan[]; setoran: bigint; rincian?: [string, bigint][] }) {
+function Uangku({
+  g,
+  m,
+  potongan,
+  setoran,
+  rincian,
+  denda,
+}: {
+  g: Grup;
+  m: Anggota;
+  potongan: Potongan[];
+  setoran: bigint;
+  rincian?: [string, bigint][];
+  /** Kalimat denda antrean saat arisan selesai, untuk pembayar atau penerima (D1). */
+  denda?: string;
+}) {
   const baris: [string, bigint][] = [
     ["Jaminan", m.collateral],
     ["Uang ditahan", m.withheld],
@@ -98,8 +113,10 @@ function Uangku({ g, m, potongan, setoran, rincian }: { g: Grup; m: Anggota; pot
       {m.deferredRound !== 0 && (
         <p className="catatan">
           <b>! Kamu sedang antre sejak putaran {m.deferredRound}.</b> Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.
+          {g.status !== 3 && <> {kalimatDendaAntre(m.missCount, setoran, qusdc)}</>}
         </p>
       )}
+      {denda && <p className="catatan">{denda}</p>}
     </section>
   );
 }
@@ -283,6 +300,7 @@ export function DetailGrup({ id }: { id: bigint }) {
   const terakhir = undian.at(-1);
   const bukuSah = buku && bukuCocok(buku, anggota) ? buku : undefined;
   const rincianSaya = bukuSah && saya ? rincianPenarikan(bukuSah, saya.address) : undefined;
+  const dendaSaya = bukuSah && saya ? kalimatDenda(bukuSah, saya.address, grup.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
   const sub =
     fase === "menunggu-anggota" ? `Grup ${id}, belum mulai` : fase === "selesai" ? `Grup ${id}, selesai` : `Grup ${id}, putaran ${grup.round} dari ${grup.size}`;
 
@@ -352,7 +370,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           ))}
         </section>
 
-        {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} />}
+        {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} denda={dendaSaya} />}
 
         <section>
           <h2>{buka ? buka.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
