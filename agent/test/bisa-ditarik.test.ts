@@ -19,10 +19,10 @@ const m = (o: Partial<MemberRow> = {}): MemberRow => ({
 });
 
 test("/status grup berjalan: berutang berarti belum bisa ditarik, dengan alasannya", () => {
-  assert.match(memberSummary(g(2), m()), /- Bisa ditarik: 197 QUSDC$/m);
+  assert.match(memberSummary(g(2), m()), /- Bisa ditarik sekarang: 197 QUSDC$/m);
   assert.match(
     memberSummary(g(2), m({ debt: "100000000" })),
-    /- Bisa ditarik: 0 QUSDC \(hadiah 197 QUSDC menunggu sampai arisan selesai karena kamu masih berutang\)/,
+    /- Bisa ditarik sekarang: 0 QUSDC \(hadiah 197 QUSDC menunggu sampai arisan selesai karena kamu masih berutang\)/,
   );
 });
 

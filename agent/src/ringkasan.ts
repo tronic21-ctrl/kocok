@@ -21,7 +21,7 @@ function sisaSelesai(m: MemberRow, rincianBuku?: [string, bigint][] | null): str
 /** Grup berjalan: angka dari bisaDitarik (D2), dengan alasan kalau hadiah tertunda. */
 function sisaBerjalan(g: GroupRow, m: MemberRow): string {
   const b = bisaDitarik(g.status, keadaanUang(m));
-  return `- Bisa ditarik: ${qusdc(b.jumlah)}${b.tertunda ? ` (${kalimatTertunda(b.tertunda, qusdc)})` : ""}`;
+  return `- Bisa ditarik sekarang: ${qusdc(b.jumlah)}${b.tertunda ? ` (${kalimatTertunda(b.tertunda, qusdc)})` : ""}`;
 }
 
 export function memberSummary(g: GroupRow, m: MemberRow, rincian?: [string, bigint][] | null): string {

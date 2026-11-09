@@ -19,7 +19,7 @@ const m = (o: Partial<MemberRow> = {}): MemberRow => ({
 test("grup selesai: /status menyebut total yang bisa ditarik, sama dengan tombol Tarik semua sisa uang", () => {
   const teks = memberSummary(g(3), m());
   assert.match(teks, /\n- Bisa ditarik sekarang: 397 QUSDC \(hadiah 197 QUSDC, uang ditahan 100 QUSDC, dan jaminan 100 QUSDC\)$/);
-  assert.doesNotMatch(teks, /- Bisa ditarik: 197/);
+  assert.doesNotMatch(teks, /- Bisa ditarik sekarang: 197/);
 });
 
 test("grup selesai: hanya komponen yang tidak 0 yang disebut", () => {
@@ -28,5 +28,5 @@ test("grup selesai: hanya komponen yang tidak 0 yang disebut", () => {
 });
 
 test("grup berjalan: baris Bisa ditarik tetap hanya hadiah", () => {
-  assert.match(memberSummary(g(2), m()), /- Bisa ditarik: 197 QUSDC/);
+  assert.match(memberSummary(g(2), m()), /- Bisa ditarik sekarang: 197 QUSDC/);
 });
