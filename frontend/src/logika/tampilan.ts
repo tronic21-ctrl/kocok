@@ -25,7 +25,7 @@ function calon(m: Anggota): boolean {
   return !m.won && !m.expelled && m.deferredRound === 0;
 }
 
-export type Ramalan = "aman" | "antre" | "keluar";
+export type Ramalan = "aman" | "antre" | "keluar" | "menang-antrean";
 
 /**
  * Apa yang akan dilakukan kocok (_settleDues) pada setiap anggota yang belum setor putaran ini, urut seperti
@@ -60,6 +60,22 @@ export function undianCadangan(g: Grup, anggota: Anggota[], fase: Fase): boolean
 export function statusDaftarSemua(g: Grup, anggota: Anggota[], fase: Fase, sekarang?: bigint): StatusAnggota[] {
   const ramalan = fase === "buka" || fase === "siap-dikocok" ? ramalanKocok(g, anggota) : anggota.map((): Ramalan => "aman");
   const cadangan = undianCadangan(g, anggota, fase);
+  // _nextInQueue: kalau tidak ada calon tersisa, yang paling dulu antre menang; kalau sama, urutan bergabung (urutan
+  // g.members). Hanya yang sudah antre sebelum kocok: yang baru masuk antrean di kocok ini selalu lebih akhir, dan
+  // labelnya tetap "Masuk antrean saat kocok" (D5).
+  if ((fase === "buka" || fase === "siap-dikocok") && !anggota.some((m, i) => calon(m) && ramalan[i] === "aman")) {
+    let terpilih = -1;
+    let paling = Infinity;
+    anggota.forEach((m, i) => {
+      if (m.won || m.expelled) return;
+      const sejak = m.deferredRound;
+      if (sejak && sejak < paling) {
+        paling = sejak;
+        terpilih = i;
+      }
+    });
+    if (terpilih >= 0) ramalan[terpilih] = "menang-antrean";
+  }
   return anggota.map((m, i) => statusAnggota(g, m, fase, cadangan, sekarang, ramalan[i]));
 }
 
@@ -81,6 +97,9 @@ export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false,
   }
   if (m.won) return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);
   if (fase === "selesai") return biasa("Selesai");
+  if (ramalan === "menang-antrean") {
+    return biasa("Dapat giliran putaran ini lewat antrean");
+  }
   // kocok lebih dulu menutup setoran yang terlewat: yang jaminannya tidak cukup masuk antrean atau dikeluarkan (D5)
   if (ramalan === "antre") return perhatian("Masuk antrean saat kocok (jaminan tidak cukup)");
   if (ramalan === "keluar") return perhatian("Dikeluarkan saat kocok (antrean penuh)");
@@ -93,6 +112,7 @@ export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false,
     return perhatian("Tidak menyerahkan amplop");
   }
   // siap-dikocok, undian biasa
+  if (m.deferredRound !== 0) return perhatian("Antre, belum dapat giliran putaran ini");
   if (m.revealedRound === g.round) return baik("Ikut undian");
   return perhatian("Tidak ikut undian");
 }
