@@ -14,6 +14,12 @@ const perhatian = (teks: string): StatusAnggota => ({ teks: `! ${teks}`, jenis: 
 const baik = (teks: string): StatusAnggota => ({ teks, jenis: "baik" });
 const biasa = (teks: string): StatusAnggota => ({ teks, jenis: "biasa" });
 
+/** Awal sepertiga terakhir fase setor, saat pengingat kedua Telegram dikirim. */
+function mulaiSepertigaAkhir(g: Grup): bigint {
+  const period = g.period ?? 0n;
+  return g.contributeDeadline - period + (period * 2n) / 3n;
+}
+
 /** Calon undian biasa: belum menang, tidak dikeluarkan, tidak antre. Sama dengan _collectCandidates di kontrak. */
 function calon(m: Anggota): boolean {
   return !m.won && !m.expelled && m.deferredRound === 0;
@@ -27,7 +33,7 @@ export function undianCadangan(g: Grup, anggota: Anggota[], fase: Fase): boolean
 
 /** Status satu anggota untuk daftar di layar grup, termasuk nomor putaran giliran dan undian cadangan
  *  (kalau tidak ada yang membuka amplop, semua calon ikut, jadi tidak ada yang ditandai "Tidak ikut undian"). */
-export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false): StatusAnggota {
+export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false, sekarang?: bigint): StatusAnggota {
   if (m.expelled) return perhatian("Dikeluarkan");
   if (fase === "menunggu-anggota") return biasa("Sudah gabung");
   if (fase === "setor") {
@@ -35,6 +41,10 @@ export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false)
     const giliran = m.won ? ` (giliran putaran ${m.wonRound})` : "";
     if (m.lastPaidRound === g.round) return baik(`Sudah setor${giliran}`);
     if (m.deferredRound !== 0) return perhatian("Antre, belum setor");
+    // pemenang undian terakhir baru saja melihat ucapan selamat: tanpa "!" sampai sepertiga terakhir fase setor
+    if (m.won && m.wonRound === g.round - 1 && sekarang !== undefined && g.period && sekarang < mulaiSepertigaAkhir(g)) {
+      return biasa(`Belum setor${giliran}`);
+    }
     return perhatian(`Belum setor${giliran}`);
   }
   if (m.won) return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);

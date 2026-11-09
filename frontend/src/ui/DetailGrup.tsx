@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { bacaPotongan, bacaToken } from "../chain/baca.ts";
-import { daftarAksi, faseGrup, pesanSaldoKurang, type Aksi } from "../logika/aturan.ts";
+import { daftarAksi, faseGrup, langkahSesudahMenang, pesanSaldoKurang, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { kalimatPotongan, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
@@ -98,7 +98,9 @@ function Uangku({ m, potongan, setoran }: { m: Anggota; potongan: Potongan[]; se
 }
 
 /** Pengumuman undian terakhir. Pemenang melihat ucapan selamat dan rincian uangnya, anggota lain melihat siapa pemenangnya. */
-function Pengumuman({ u, kamu, nama }: { u: Undian; kamu: boolean; nama: string }) {
+/** Urutan di layar pemenang (catatan 6 prediksi grup 2): ucapan selamat dan rincian, lalu langkah berikutnya dengan
+ *  kalimat tenang, lalu tombol setor. Tanda "!" baru muncul di sepertiga terakhir fase setor. */
+function Pengumuman({ u, kamu, nama, langkah }: { u: Undian; kamu: boolean; nama: string; langkah?: string }) {
   const pot = u.bisaDitarik + u.ditahan + u.upah;
   return (
     <section className="pengumuman" aria-live="polite">
@@ -114,6 +116,7 @@ function Pengumuman({ u, kamu, nama }: { u: Undian; kamu: boolean; nama: string 
           {u.ditahan > 0n && (
             <p className="catatan">Uang ditahan dipakai kalau kamu tidak setor di putaran berikutnya. Sisanya kembali ke dompetmu saat arisan selesai.</p>
           )}
+          {langkah && <p className="petunjuk" style={{ marginTop: 12 }}>{langkah}</p>}
         </>
       ) : (
         <h2>Pemenang putaran {u.putaran}: {nama}</h2>
@@ -255,7 +258,12 @@ export function DetailGrup({ id }: { id: bigint }) {
           </section>
         )}
         {terakhir && (
-          <Pengumuman u={terakhir} kamu={terakhir.pemenang.toLowerCase() === akun?.toLowerCase()} nama={namaDari(terakhir.pemenang)} />
+          <Pengumuman
+            u={terakhir}
+            kamu={terakhir.pemenang.toLowerCase() === akun?.toLowerCase()}
+            nama={namaDari(terakhir.pemenang)}
+            langkah={saya ? langkahSesudahMenang(grup, saya) : undefined}
+          />
         )}
         <section>
           <Hitung grup={grup} sekarang={sekarang} />
@@ -313,7 +321,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           )}
           <ul className="daftar">
             {urutkanAnggota(anggota, akun).map((m) => (
-              <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusAnggota(grup, m, fase, cadangan)} />
+              <BarisAnggota key={m.address} alamat={m.address} kamu={m.address.toLowerCase() === akun?.toLowerCase()} status={statusAnggota(grup, m, fase, cadangan, sekarang)} />
             ))}
           </ul>
         </section>

@@ -23,7 +23,8 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
   for (const g of listGroups(db)) {
     const members = listMembers(db, g.id);
     // pemberitahuan setoran yang diambil saat kocok ikut dikirim, sekali per anggota per putaran
-    const notices = [...dueReminders(g, members, now, appUrl), ...potonganNotices(g, members, listEvents(db, g.id), appUrl)];
+    // pemberitahuan potongan lebih dulu, baru ucapan selamat dan pengingat setor putaran berikutnya
+    const notices = [...potonganNotices(g, members, listEvents(db, g.id), appUrl), ...dueReminders(g, members, now, appUrl)];
     for (const r of notices) {
       if (already.get(r.groupId, r.round, r.address, r.kind, r.slot)) continue;
       const target = channel.target(r.address);

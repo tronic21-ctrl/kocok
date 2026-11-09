@@ -230,3 +230,14 @@ export function pesanSaldoKurang(tokenUji: boolean, butuh: bigint, saldo: bigint
   const rincian = `Butuh ${qusdc(butuh)}, saldomu ${qusdc(saldo)}.`;
   return tokenUji ? `Saldo kurang, ambil token uji dulu. ${rincian}` : `Saldo ${simbolToken()} kurang. ${rincian}`;
 }
+
+/** Kalimat tenang di bawah ucapan selamat, untuk pemenang undian terakhir selama grup berjalan: langkah berikutnya
+ *  adalah setor putaran ini, karena pemenang tetap wajib setor. Tanpa tanda "!" (catatan 6 prediksi grup 2). */
+export function langkahSesudahMenang(g: Grup, m: Anggota): string | undefined {
+  if (g.status !== STATUS.Active || !m.won || m.wonRound !== g.round - 1) return undefined;
+  if (m.lastPaidRound === g.round) return `Setoranmu untuk putaran ${g.round} sudah masuk.`;
+  return (
+    `Langkah berikutnya: setor ${qusdc(g.contribution)} untuk putaran ${g.round} sebelum ${witPendek(g.contributeDeadline)}. ` +
+    "Pemenang tetap setor sampai arisan selesai."
+  );
+}

@@ -162,6 +162,8 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
       }
     }
   }
+  // ucapan selamat lebih dulu, baru pengingat setor putaran berikutnya (urutan stabil untuk jenis lain)
+  out.sort((a, b) => Number(b.kind === "menang") - Number(a.kind === "menang"));
   // setiap pengingat membawa tautan langsung ke grupnya
   const link = groupLink(appUrl, g.id);
   return link ? out.map((r) => ({ ...r, text: r.text + link })) : out;
