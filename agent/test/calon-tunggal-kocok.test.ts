@@ -1,6 +1,7 @@
 // Temuan uji C1 (pemenang putaran 1: Uji Ketua), putaran 2 fase buka: Uji 2 tidak setor dan jaminannya habis, jadi
 // kocok memasukkannya ke antrean sebelum memilih pemenang. Uji 3 satu-satunya calon, tapi pengingat buka amplop masih
 // memakai kalimat "sementara anggota lain membuka" karena unwonActive - deferredCount masih 2.
+// Juga: pengingat setor untuk anggota antre harus menyebut akibat yang sama dengan tombol aplikasi (utang dan denda).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { GroupRow, MemberRow } from "../src/indexer/queries.ts";
@@ -36,4 +37,11 @@ test("uji C1 putaran 2: yang lain akan masuk antrean saat kocok, pengingat buka 
 test("yang tidak setor masih punya jaminan: ikut undian cadangan, pengingat buka amplop biasa", () => {
   const uji2 = m("0xB", 1, { lastPaidRound: 1, commitRound: 0 });
   assert.match(buka(uji2)[0]!.text, /sementara anggota lain membuka/);
+});
+
+test("pengingat setor anggota antre: akibat sama dengan tombol aplikasi, utang dan denda antrean bertambah", () => {
+  const antre = m("0xB", 1, { lastPaidRound: 1, commitRound: 0, deferredRound: 2, missCount: 2, collateral: "0", debt: "100000000" });
+  const grup = g({ round: 3, unwonActive: 1, deferredCount: 1, contributeDeadline: T0 + 3600, revealDeadline: T0 + 5400 });
+  const teks = dueReminders(grup, [antre], T0 + 10).find((r) => r.kind === "setor")!.text;
+  assert.match(teks, /Kamu sedang antre\. Kalau tidak menyetor, utangmu bertambah 100 QUSDC dan denda antrean bertambah 10 QUSDC\./);
 });

@@ -2,7 +2,7 @@
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
 import { kalimatPotongan, sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
-import { kalimatDenda, kalimatDendaAntre, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
+import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
 import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
 import { qusdc } from "../format.ts";
 import type { BukuGrup } from "../pelunasan.ts";
@@ -134,7 +134,7 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
         const uang = { won: m.won, withheld: BigInt(m.withheld), collateral: BigInt(m.collateral) };
         const akibat =
           m.deferredRound !== 0 && !m.won
-            ? "Kamu sedang antre. Menyetor membuat utangmu tidak bertambah."
+            ? `Kamu sedang antre. Kalau tidak menyetor, ${akibatTidakSetorAntre(BigInt(g.contribution), qusdc)}.`
             : `Kalau tidak menyetor, ${sumberSetoranTerlewat(uang, BigInt(g.contribution), {
                 ukuranGrup: g.size,
                 belumMenang: g.unwonActive,

@@ -3,7 +3,7 @@
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
 import { akibatTarikHadiah, akibatTarikSisa, sumberSetoranTerlewat } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
-import { dendaAntrean, kalimatRincian } from "./bukubesar.ts";
+import { akibatTidakSetorAntre, kalimatRincian } from "./bukubesar.ts";
 import { bisaDitarik, kalimatTertunda } from "./uang.ts";
 import { calonSaatKocok } from "./ramalan.ts";
 
@@ -91,8 +91,7 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       // sumber potongan mengikuti angka sebenarnya: uang ditahan 0 berarti diambil dari jaminan
       akibat:
         anggota.deferredRound !== 0 && !anggota.won
-          ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, utangmu bertambah ${qusdc(g.contribution)} ` +
-            `dan denda antrean bertambah ${qusdc(dendaAntrean(1, g.contribution))}.`
+          ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${akibatTidakSetorAntre(g.contribution, qusdc)}.`
           : `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${sumberSetoranTerlewat(anggota, g.contribution, konteksAntrean(g))}.`,
       penjelasan: anggota.won
         ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. Kalau tidak setor, ${sumberSetoranTerlewat(anggota, g.contribution, konteksAntrean(g))}.`

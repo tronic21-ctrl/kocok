@@ -370,6 +370,12 @@ export function dendaAntrean(terlewat: number, setoran: bigint): bigint {
   return (BigInt(terlewat) * setoran * MISS_FINE_BPS) / BPS;
 }
 
+/** Anggota antre yang tidak setor putaran ini: setoran itu menjadi utang dan denda antrean naik satu putaran.
+ *  Dipakai tombol Setor di aplikasi dan pengingat setor Telegram, supaya isinya sama. */
+export function akibatTidakSetorAntre(setoran: bigint, fmt: (jumlah: bigint) => string): string {
+  return `utangmu bertambah ${fmt(setoran)} dan denda antrean bertambah ${fmt(dendaAntrean(1, setoran))}`;
+}
+
 /** Selama antre (D1): berapa denda sejauh ini, kenapa, dan kepada siapa. Angka pastinya dihitung saat arisan selesai. */
 export function kalimatDendaAntre(terlewat: number, setoran: bigint, fmt: (jumlah: bigint) => string): string {
   return (
