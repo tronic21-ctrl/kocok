@@ -115,15 +115,22 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
         g.coverageBps < FULL_COVERAGE
           ? `Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian dan didenda 1 setoran (${qusdc(g.contribution)}).`
           : "Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini.";
+      // calon satu-satunya tetap menang walau tidak membuka (undian cadangan dengan satu calon, tanpa denda),
+      // jadi cukup satu pesan informasi di awal fase buka, tanpa kalimat "sementara anggota lain membuka"
+      const calonTunggal = g.unwonActive - g.deferredCount <= 1;
       for (const m of members) {
         if (!wouldBeFined(m, g.round)) continue;
+        if (calonTunggal && bukaSlot !== 0) continue;
         out.push({
           ...base,
           round: g.round,
           address: m.address,
           kind: "buka",
           slot: bukaSlot,
-          text: `${tag}, putaran ${g.round}: amplopmu belum dibuka. Buka sebelum ${wit(g.revealDeadline)}. ${akibat}`,
+          text: calonTunggal
+            ? `${tag}, putaran ${g.round}: kamu satu-satunya yang belum dapat giliran, jadi kamu tetap dapat giliran putaran ini ` +
+              "walau amplop tidak dibuka, tanpa denda. Membuka amplop tidak wajib."
+            : `${tag}, putaran ${g.round}: amplopmu belum dibuka. Buka sebelum ${wit(g.revealDeadline)}. ${akibat}`,
         });
       }
     }

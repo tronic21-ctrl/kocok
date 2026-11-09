@@ -37,13 +37,28 @@ export interface Aksi {
   utama: boolean;
 }
 
+/** Jumlah calon undian biasa: belum menang, tidak dikeluarkan, tidak antre. Kalau hanya satu, ia tetap menang
+ *  walau tidak membuka amplop (kontrak memakai undian cadangan dengan dia sebagai satu-satunya calon, tanpa denda). */
+export function jumlahCalon(g: Pick<Grup, "unwonActive" | "deferredCount">): number {
+  return g.unwonActive - g.deferredCount;
+}
+
 /** Aksi yang tersedia untuk orang ini (anggota atau bukan), urut dari yang paling penting. */
 export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bisaGabung = true): Aksi[] {
   const fase = faseGrup(g, sekarang);
   const anggota = m?.joined ? m : undefined;
   const aksi: Aksi[] = [];
 
-  if (fase === "buka" && anggota && wouldBeFined(anggota, g.round)) {
+  if (fase === "buka" && anggota && wouldBeFined(anggota, g.round) && jumlahCalon(g) <= 1) {
+    aksi.push({
+      jenis: "buka",
+      label: "Buka amplop (tidak wajib)",
+      petunjuk: "Kamu satu-satunya yang belum dapat giliran.",
+      akibat: "Dibuka atau tidak, kamu tetap dapat giliran putaran ini, tanpa denda.",
+      penjelasan: "Kamu satu-satunya yang belum dapat giliran. Dibuka atau tidak, kamu tetap dapat giliran putaran ini, tanpa denda.",
+      utama: false,
+    });
+  } else if (fase === "buka" && anggota && wouldBeFined(anggota, g.round)) {
     aksi.push({
       jenis: "buka",
       label: "Buka amplop",

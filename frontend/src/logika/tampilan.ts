@@ -1,6 +1,6 @@
 // Status setiap anggota untuk daftar. Status tidak pernah dibedakan lewat warna saja:
 // yang perlu perhatian selalu diawali "!", dan semua status punya teks.
-import { faseGrup, wouldBeFined, type Fase } from "./aturan.ts";
+import { faseGrup, jumlahCalon, wouldBeFined, type Fase } from "./aturan.ts";
 import type { Anggota, Grup } from "./tipe.ts";
 
 export type JenisStatus = "baik" | "perhatian" | "biasa";
@@ -43,7 +43,7 @@ export function statusAnggota(g: Grup, m: Anggota, fase: Fase, cadangan = false)
   if (fase === "buka") {
     if (m.deferredRound !== 0) return perhatian("Antre");
     if (m.revealedRound === g.round) return baik("Sudah buka");
-    if (wouldBeFined(m, g.round)) return perhatian("Belum buka");
+    if (wouldBeFined(m, g.round)) return jumlahCalon(g) <= 1 ? biasa("Belum buka (tidak wajib)") : perhatian("Belum buka");
     // belum pasti undian biasa: kalau tidak ada yang membuka, yang tidak setor pun ikut undian cadangan
     return perhatian("Tidak menyerahkan amplop");
   }
