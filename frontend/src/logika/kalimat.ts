@@ -41,6 +41,18 @@ export function akibatTarikHadiah(withheld: bigint): string {
     : "Uang giliranmu pindah ke dompetmu.";
 }
 
+/** Kalimat tombol Tarik semua sisa uang: hanya komponen yang tidak 0, misalnya "Hadiah yang belum ditarik pindah
+ *  ke dompetmu." kalau jaminan dan uang ditahan sudah 0. */
+export function akibatTarikSisa(m: { collateral: bigint; withheld: bigint; claimable: bigint }): string {
+  const ada = [
+    m.collateral > 0n ? "jaminan" : undefined,
+    m.withheld > 0n ? "uang yang ditahan" : undefined,
+    m.claimable > 0n ? "hadiah yang belum ditarik" : undefined,
+  ].filter((x) => x !== undefined);
+  const daftar = ada.length <= 2 ? ada.join(" dan ") : `${ada.slice(0, -1).join(", ")}, dan ${ada.at(-1)}`;
+  return `${daftar.charAt(0).toUpperCase()}${daftar.slice(1)} pindah ke dompetmu.`;
+}
+
 export const TEKS_UNDIAN_CADANGAN =
   "Tidak ada yang membuka amplop. Undian memakai cara cadangan, dan semua yang belum dapat giliran tetap ikut. " +
   "Cara cadangan ini kurang acak dibanding amplop.";

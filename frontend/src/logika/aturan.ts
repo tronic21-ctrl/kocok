@@ -1,7 +1,7 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
-import { akibatTarikHadiah, sumberSetoranTerlewat } from "./kalimat.ts";
+import { akibatTarikHadiah, akibatTarikSisa, sumberSetoranTerlewat } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup } from "./tipe.ts";
 
 export const BPS = 10_000;
@@ -137,8 +137,9 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       jenis: "tarik-sisa",
       label: `Tarik semua sisa uang ${qusdc(anggota.collateral + anggota.withheld + anggota.claimable)}`,
       petunjuk: "Arisan sudah selesai. Tekan, lalu setujui di dompet.",
-      akibat: "Jaminan, uang yang ditahan, dan hadiah yang belum ditarik pindah ke dompetmu.",
-      penjelasan: "Arisan sudah selesai. Jaminan, uang yang ditahan, dan hadiah yang belum ditarik dipindahkan ke dompetmu.",
+      // hanya komponen yang tidak 0 yang disebut
+      akibat: akibatTarikSisa(anggota),
+      penjelasan: `Arisan sudah selesai. ${akibatTarikSisa(anggota)}`,
       utama: true,
     });
   }
