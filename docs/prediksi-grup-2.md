@@ -72,13 +72,13 @@ Tarik akhir = jumlah di tombol Tarik semua sisa uang (jaminan + uang ditahan + h
 
 Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.17 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.25 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.25 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.25 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.25 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -92,36 +92,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.25 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.25 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.25 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji 3**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.47 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 3".
+Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.55 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 3".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.55 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.55 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.55 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -135,20 +135,20 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.47 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.55 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.55 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.55 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -203,13 +203,13 @@ Pelunasan saat arisan selesai: utang terkumpul 0 MockQUSDC, utang tidak tertutup
 
 Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.17 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.25 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.25 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.25 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.25 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -223,36 +223,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.25 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.25 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.25 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji Ketua**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.47 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.55 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.55 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.55 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.55 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
 
 Panel Uangku di aplikasi:
 
@@ -266,20 +266,20 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.47 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.55 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.55 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.55 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -334,13 +334,13 @@ Pelunasan saat arisan selesai: utang terkumpul 0 MockQUSDC, utang tidak tertutup
 
 Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.17 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.26 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -354,36 +354,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.55 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.25 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji Ketua**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.47 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.56 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.47 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -397,21 +397,21 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.47 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.47 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari uangmu yang ditahan. Sisa jaminanmu sekarang 100 MockQUSDC, uang ditahan 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -466,13 +466,13 @@ Pelunasan saat arisan selesai: utang terkumpul 0 MockQUSDC, utang tidak tertutup
 
 Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.17 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.26 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.17 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -486,36 +486,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.47 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.17 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.17 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji 3**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.48 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 3".
+Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.56 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 3".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -529,21 +529,21 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.47 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.47 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari uangmu yang ditahan. Sisa jaminanmu sekarang 100 MockQUSDC, uang ditahan 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -598,13 +598,13 @@ Pelunasan saat arisan selesai: utang terkumpul 0 MockQUSDC, utang tidak tertutup
 
 Pemenang: **Uji 3**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.18 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
+Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.26 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari uangmu yang ditahan._ |
 
 Panel Uangku di aplikasi:
 
@@ -618,36 +618,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.48 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 2".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.56 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji Ketua | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari uangmu yang ditahan._ |
 
 Panel Uangku di aplikasi:
 
@@ -661,20 +661,20 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -729,13 +729,13 @@ Pelunasan saat arisan selesai: utang terkumpul 0 MockQUSDC, utang tidak tertutup
 
 Pemenang: **Uji 3**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.18 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
+Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.26 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari uangmu yang ditahan._ |
 
 Panel Uangku di aplikasi:
 
@@ -749,36 +749,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji Ketua**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.48 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.56 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
-| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari uangmu yang ditahan._ |
 
 Panel Uangku di aplikasi:
 
@@ -792,20 +792,20 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -860,13 +860,13 @@ Pelunasan saat arisan selesai: utang terkumpul 0 MockQUSDC, utang tidak tertutup
 
 Pemenang: **Uji 3**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.18 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
+Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.26 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari uangmu yang ditahan._ |
 
 Panel Uangku di aplikasi:
 
@@ -880,36 +880,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji Ketua**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.48 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.56 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -923,21 +923,21 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari uangmu yang ditahan. Sisa jaminanmu sekarang 100 MockQUSDC, uang ditahan 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -992,13 +992,13 @@ Pelunasan saat arisan selesai: utang terkumpul 0 MockQUSDC, utang tidak tertutup
 
 Pemenang: **Uji 3**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.18 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
+Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.26 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari uangmu yang ditahan._ |
 
 Panel Uangku di aplikasi:
 
@@ -1012,36 +1012,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.48 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 2".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.56 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -1055,21 +1055,21 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari uangmu yang ditahan. Sisa jaminanmu sekarang 100 MockQUSDC, uang ditahan 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -1147,7 +1147,7 @@ Pemenang putaran 1 dan 2 acak di antara anggota yang membuka amplop, jadi nama U
 
 | Kasus | Pemenang P1 | Pemenang P2 | Pemenang P3 | Tarik akhir Uji Ketua | Tarik akhir Uji 2 | Tarik akhir Uji 3 |
 |---|---|---|---|---|---|---|
-| C1 | Uji 2 | Uji Ketua | Uji 3 | 418 MockQUSDC | 397 MockQUSDC | 177 MockQUSDC |
+| C1 | Uji Ketua | Uji 2 | Uji 3 | 397 MockQUSDC | 418 MockQUSDC | 177 MockQUSDC |
 | C2 | Uji 2 | Uji Ketua | Uji 3 | 428 MockQUSDC | 397 MockQUSDC | 68 MockQUSDC |
 | C3 | Uji Ketua | Uji 2 | Uji 3 | 407 MockQUSDC | 407 MockQUSDC | 178 MockQUSDC |
 
@@ -1157,20 +1157,20 @@ Pemenang putaran 1 dan 2 acak di antara anggota yang membuka amplop, jadi nama U
 
 #### Akhir putaran 1
 
-Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
+Pemenang: **Uji Ketua**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.18 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.26 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
 
 Panel Uangku di aplikasi:
 
-- Uji Ketua: "Bisa ditarik sekarang: 0 MockQUSDC"
-- Uji 2: "Bisa ditarik sekarang: 197 MockQUSDC"
+- Uji Ketua: "Bisa ditarik sekarang: 197 MockQUSDC"
+- Uji 2: "Bisa ditarik sekarang: 0 MockQUSDC"
 - Uji 3: "Bisa ditarik sekarang: 0 MockQUSDC"
 
 Pemberitahuan potongan di aplikasi (paling atas layar grup):
@@ -1179,41 +1179,41 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (potong): "Kocok grup #1: kamu belum setor di putaran 1, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 2
 
-Pemenang: **Uji Ketua**. Pot 200 MockQUSDC - upah kocok 2 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 198 MockQUSDC.
+Pemenang: **Uji 2**. Pot 200 MockQUSDC - upah kocok 2 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 198 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 198 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.48 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 198 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.56 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 198 MockQUSDC | 198 MockQUSDC | 0 MockQUSDC / 100 MockQUSDC | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 100 MockQUSDC / 0 MockQUSDC | 2 kali | antre sejak putaran 2 | ! Masuk antrean saat kocok (jaminan tidak cukup) | ! Antre, belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, utangmu bertambah 100 MockQUSDC dan denda antrean bertambah 10 MockQUSDC._ |
+| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 198 MockQUSDC | 198 MockQUSDC | 0 MockQUSDC / 100 MockQUSDC | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 100 MockQUSDC / 0 MockQUSDC | 2 kali | antre sejak putaran 2 | ! Masuk antrean saat kocok (jaminan tidak cukup) | ! Antre, belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.56 WIT, utangmu bertambah 100 MockQUSDC dan denda antrean bertambah 10 MockQUSDC._ |
 
 Panel Uangku di aplikasi:
 
-- Uji Ketua: "Bisa ditarik sekarang: 198 MockQUSDC"
-- Uji 2: "Bisa ditarik sekarang: 197 MockQUSDC"
+- Uji Ketua: "Bisa ditarik sekarang: 197 MockQUSDC"
+- Uji 2: "Bisa ditarik sekarang: 198 MockQUSDC"
 - Uji 3: "Bisa ditarik sekarang: 0 MockQUSDC"
 
 Pemberitahuan potongan di aplikasi (paling atas layar grup):
@@ -1222,21 +1222,21 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (potong): "Kocok grup #1: kamu belum setor di putaran 2, dan jaminan serta uang ditahanmu sudah habis. Setoran 100 MockQUSDC menjadi utangmu, dipotong dari hadiahmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 198 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kamu sedang antre. Menyetor membuat utangmu tidak bertambah. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 198 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.56 WIT. Kamu sedang antre. Menyetor membuat utangmu tidak bertambah. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (antre): "Kocok grup #1: jaminanmu habis di putaran 2, jadi kamu pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu. Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang terlewat (sejauh ini 2 kali, 20 MockQUSDC). Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 198 MockQUSDC; Piutang dari anggota lain: 100 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Antre sejak putaran 2; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC; Utang ke anggota lain: 100 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 198 MockQUSDC; Piutang dari anggota lain: 100 MockQUSDC
+- Uji 3: Antre sejak putaran 2; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC; Utang ke anggota lain: 100 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -1246,15 +1246,15 @@ Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 3!" den
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 318 MockQUSDC | 418 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 2) | Sudah dapat giliran (putaran 2) | Tarik semua sisa uang 418 MockQUSDC. _Jaminan dan hadiah yang belum ditarik pindah ke dompetmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 397 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | Sudah dapat giliran (putaran 1) | Tarik semua sisa uang 397 MockQUSDC. _Jaminan, uang yang ditahan, dan hadiah yang belum ditarik pindah ke dompetmu._ |
+| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 397 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | Sudah dapat giliran (putaran 1) | Tarik semua sisa uang 397 MockQUSDC. _Jaminan, uang yang ditahan, dan hadiah yang belum ditarik pindah ke dompetmu._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 318 MockQUSDC | 418 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 2) | Sudah dapat giliran (putaran 2) | Tarik semua sisa uang 418 MockQUSDC. _Jaminan dan hadiah yang belum ditarik pindah ke dompetmu._ |
 | Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 177 MockQUSDC | 177 MockQUSDC | - | 2 kali | antre sejak putaran 2 | Dapat giliran putaran ini lewat antrean | Sudah dapat giliran (putaran 3) | Tarik semua sisa uang 177 MockQUSDC. _Hadiah yang belum ditarik pindah ke dompetmu._ |
 
 Panel Uangku di aplikasi:
 
-- Uji Ketua: "Bisa ditarik sekarang: 418 MockQUSDC (jaminan 100 MockQUSDC, hadiah 198 MockQUSDC, pelunasan piutang 100 MockQUSDC, dan bagian denda antrean 20 MockQUSDC)" lalu "Kamu menerima bagian denda antrean 20 MockQUSDC dari Uji 3, karena kamu menanggung kekurangan setorannya."
-- Uji 2: "Bisa ditarik sekarang: 397 MockQUSDC (jaminan 100 MockQUSDC, uang ditahan 100 MockQUSDC, dan hadiah 197 MockQUSDC)"
-- Uji 3: "Bisa ditarik sekarang: 177 MockQUSDC (hadiah 297 MockQUSDC, dikurangi pelunasan utang 100 MockQUSDC dan denda antrean 20 MockQUSDC)" lalu "Denda antrean 20 MockQUSDC dipotong dari uangmu: 10% setoran untuk setiap putaran yang terlewat (2 kali). Denda itu dibagikan kepada Uji Ketua, yang menanggung kekurangan setoranmu."
+- Uji Ketua: "Bisa ditarik sekarang: 397 MockQUSDC (jaminan 100 MockQUSDC, uang ditahan 100 MockQUSDC, dan hadiah 197 MockQUSDC)"
+- Uji 2: "Bisa ditarik sekarang: 418 MockQUSDC (jaminan 100 MockQUSDC, hadiah 198 MockQUSDC, pelunasan piutang 100 MockQUSDC, dan bagian denda antrean 20 MockQUSDC)" lalu "Kamu menerima bagian denda antrean 20 MockQUSDC dari Uji 3, karena kamu menanggung kekurangan setorannya."
+- Uji 3: "Bisa ditarik sekarang: 177 MockQUSDC (hadiah 297 MockQUSDC, dikurangi pelunasan utang 100 MockQUSDC dan denda antrean 20 MockQUSDC)" lalu "Denda antrean 20 MockQUSDC dipotong dari uangmu: 10% setoran untuk setiap putaran yang terlewat (2 kali). Denda itu dibagikan kepada Uji 2, yang menanggung kekurangan setoranmu."
 
 Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
@@ -1263,15 +1263,15 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 Pesan Telegram selama putaran 3 sampai sesudah kocok:
 
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 3! Arisan sudah selesai. Bisa ditarik sekarang 177 MockQUSDC: hadiah 297 MockQUSDC, dikurangi pelunasan utang 100 MockQUSDC dan denda antrean 20 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (denda): "Kocok grup #1: Kamu menerima bagian denda antrean 20 MockQUSDC dari 0x90f7...b906, karena kamu menanggung kekurangan setorannya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (denda): "Kocok grup #1: Denda antrean 20 MockQUSDC dipotong dari uangmu: 10% setoran untuk setiap putaran yang terlewat (2 kali). Denda itu dibagikan kepada 0x7099...79c8, yang menanggung kekurangan setoranmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (denda): "Kocok grup #1: Kamu menerima bagian denda antrean 20 MockQUSDC dari 0x90f7...b906, karena kamu menanggung kekurangan setorannya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (denda): "Kocok grup #1: Denda antrean 20 MockQUSDC dipotong dari uangmu: 10% setoran untuk setiap putaran yang terlewat (2 kali). Denda itu dibagikan kepada 0x3c44...93bc, yang menanggung kekurangan setoranmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 11 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 2; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 418 MockQUSDC (jaminan 100 MockQUSDC, hadiah 198 MockQUSDC, pelunasan piutang 100 MockQUSDC, dan bagian denda antrean 20 MockQUSDC)
-- Uji 2: Sudah dapat giliran di putaran 1; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 397 MockQUSDC (jaminan 100 MockQUSDC, uang ditahan 100 MockQUSDC, dan hadiah 197 MockQUSDC)
+- Uji Ketua: Sudah dapat giliran di putaran 1; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 397 MockQUSDC (jaminan 100 MockQUSDC, uang ditahan 100 MockQUSDC, dan hadiah 197 MockQUSDC)
+- Uji 2: Sudah dapat giliran di putaran 2; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 418 MockQUSDC (jaminan 100 MockQUSDC, hadiah 198 MockQUSDC, pelunasan piutang 100 MockQUSDC, dan bagian denda antrean 20 MockQUSDC)
 - Uji 3: Sudah dapat giliran di putaran 3; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 177 MockQUSDC (hadiah 297 MockQUSDC, dikurangi pelunasan utang 100 MockQUSDC dan denda antrean 20 MockQUSDC)
 
 Pelunasan saat arisan selesai: utang terkumpul 100 MockQUSDC, utang tidak tertutup 0 MockQUSDC, denda antrean 20 MockQUSDC.
@@ -1280,8 +1280,8 @@ Pelunasan saat arisan selesai: utang terkumpul 100 MockQUSDC, utang tidak tertut
 
 | Wallet | Saldo awal | Saldo akhir | Selisih |
 |---|---|---|---|
-| Uji Ketua | 1.000 MockQUSDC | 1.018 MockQUSDC | 18 MockQUSDC |
-| Uji 2 | 1.000 MockQUSDC | 997 MockQUSDC | -3 MockQUSDC |
+| Uji Ketua | 1.000 MockQUSDC | 997 MockQUSDC | -3 MockQUSDC |
+| Uji 2 | 1.000 MockQUSDC | 1.018 MockQUSDC | 18 MockQUSDC |
 | Uji 3 | 1.000 MockQUSDC | 977 MockQUSDC | -23 MockQUSDC |
 | keeper | 0 MockQUSDC | 8 MockQUSDC | 8 MockQUSDC |
 | kontrak Kocok | - | 0 MockQUSDC | - |
@@ -1292,13 +1292,13 @@ Pelunasan saat arisan selesai: utang terkumpul 100 MockQUSDC, utang tidak tertut
 
 Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.18 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.26 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.26 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
 
 Panel Uangku di aplikasi:
 
@@ -1312,36 +1312,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.56 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.26 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (potong): "Kocok grup #1: kamu belum setor di putaran 1, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.26 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji Ketua**. Pot 200 MockQUSDC - upah kocok 2 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 198 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 198 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.48 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 198 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.57 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 198 MockQUSDC | 198 MockQUSDC | 0 MockQUSDC / 100 MockQUSDC | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 100 MockQUSDC / 0 MockQUSDC | 2 kali | antre sejak putaran 2 | ! Masuk antrean saat kocok (jaminan tidak cukup) | ! Antre, belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.48 WIT, utangmu bertambah 100 MockQUSDC dan denda antrean bertambah 10 MockQUSDC._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 198 MockQUSDC | 198 MockQUSDC | 0 MockQUSDC / 100 MockQUSDC | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 100 MockQUSDC / 0 MockQUSDC | 2 kali | antre sejak putaran 2 | ! Masuk antrean saat kocok (jaminan tidak cukup) | ! Antre, belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, utangmu bertambah 100 MockQUSDC dan denda antrean bertambah 10 MockQUSDC._ |
 
 Panel Uangku di aplikasi:
 
@@ -1355,21 +1355,21 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.56 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (potong): "Kocok grup #1: kamu belum setor di putaran 2, dan jaminan serta uang ditahanmu sudah habis. Setoran 100 MockQUSDC menjadi utangmu, dipotong dari hadiahmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 198 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.48 WIT. Kamu sedang antre. Menyetor membuat utangmu tidak bertambah. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kamu sedang antre. Menyetor membuat utangmu tidak bertambah. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (antre): "Kocok grup #1: jaminanmu habis di putaran 2, jadi kamu pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu. Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang terlewat (sejauh ini 2 kali, 20 MockQUSDC). Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 198 MockQUSDC; Piutang dari anggota lain: 100 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 3: Antre sejak putaran 2; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC; Utang ke anggota lain: 100 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 198 MockQUSDC; Piutang dari anggota lain: 100 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 3: Antre sejak putaran 2; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC; Utang ke anggota lain: 100 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -1426,13 +1426,13 @@ Pelunasan saat arisan selesai: utang terkumpul 100 MockQUSDC, utang tidak tertut
 
 Pemenang: **Uji Ketua**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.18 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.27 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.18 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -1446,36 +1446,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.48 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.18 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.27 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.27 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.27 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.18 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji 2**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 297 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.49 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 2".
+Pengumuman di aplikasi: untuk Uji 2 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 297 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.57 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 2".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, setoran diambil dari jaminanmu._ |
-| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 297 MockQUSDC | 297 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, setoran diambil dari jaminanmu._ |
+| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
 
 Panel Uangku di aplikasi:
 
@@ -1489,20 +1489,20 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.48 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 2 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.57 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (potong): "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 297 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 2: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 297 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 2: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 297 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -1514,7 +1514,7 @@ Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 3!" den
 |---|---|---|---|---|---|---|---|---|---|---|
 | Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 207 MockQUSDC | 407 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | Sudah dapat giliran (putaran 1) | Tarik semua sisa uang 407 MockQUSDC. _Jaminan, uang yang ditahan, dan hadiah yang belum ditarik pindah ke dompetmu._ |
 | Uji 2 | 100 MockQUSDC | 0 MockQUSDC | 307 MockQUSDC | 407 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 2) | Sudah dapat giliran (putaran 2) | Tarik semua sisa uang 407 MockQUSDC. _Jaminan dan hadiah yang belum ditarik pindah ke dompetmu._ |
-| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 178 MockQUSDC | 178 MockQUSDC | - | 2 kali | antre sejak putaran 3 | ! Masuk antrean saat kocok (jaminan tidak cukup) | Sudah dapat giliran (putaran 3) | Tarik semua sisa uang 178 MockQUSDC. _Hadiah yang belum ditarik pindah ke dompetmu._ |
+| Uji 3 | 0 MockQUSDC | 0 MockQUSDC | 178 MockQUSDC | 178 MockQUSDC | - | 2 kali | antre sejak putaran 3 | Masuk antrean saat kocok, lalu dapat giliran putaran ini | Sudah dapat giliran (putaran 3) | Tarik semua sisa uang 178 MockQUSDC. _Hadiah yang belum ditarik pindah ke dompetmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -1636,13 +1636,13 @@ buka amplop, dengan teks yang sama. Waktu di tabel simulasi adalah waktu anvil.
 
 Pemenang: **Uji Ketua**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.19 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.27 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.19 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.19 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.19 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -1656,36 +1656,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.19 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.19 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.27 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.27 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (potong): "Kocok grup #1: kamu belum setor di putaran 1, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.19 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.19 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.19 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji 3**. Pot 200 MockQUSDC - upah kocok 2 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 198 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 198 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.49 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 3".
+Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 198 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.57 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji 3".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, setoran diambil dari uangmu yang ditahan._ |
-| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 100 MockQUSDC / 0 MockQUSDC | 2 kali | antre sejak putaran 2 | ! Masuk antrean saat kocok (jaminan tidak cukup) | ! Antre, belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, utangmu bertambah 100 MockQUSDC dan denda antrean bertambah 10 MockQUSDC._ |
-| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 198 MockQUSDC | 198 MockQUSDC | 0 MockQUSDC / 100 MockQUSDC | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, setoran diambil dari jaminanmu._ |
+| Uji Ketua | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 100 MockQUSDC / 0 MockQUSDC | 2 kali | antre sejak putaran 2 | ! Masuk antrean saat kocok (jaminan tidak cukup) | ! Antre, belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, utangmu bertambah 100 MockQUSDC dan denda antrean bertambah 10 MockQUSDC._ |
+| Uji 3 | 100 MockQUSDC | 0 MockQUSDC | 198 MockQUSDC | 198 MockQUSDC | 0 MockQUSDC / 100 MockQUSDC | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, setoran diambil dari jaminanmu._ |
 
 Panel Uangku di aplikasi:
 
@@ -1699,21 +1699,21 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.49 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.57 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (potong): "Kocok grup #1: kamu belum setor di putaran 2, dan jaminan serta uang ditahanmu sudah habis. Setoran 100 MockQUSDC menjadi utangmu, dipotong dari hadiahmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 198 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kamu sedang antre. Menyetor membuat utangmu tidak bertambah. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kamu sedang antre. Menyetor membuat utangmu tidak bertambah. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (antre): "Kocok grup #1: jaminanmu habis di putaran 2, jadi kamu pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu. Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang terlewat (sejauh ini 2 kali, 20 MockQUSDC). Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
-- Uji 2: Antre sejak putaran 2; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC; Utang ke anggota lain: 100 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 198 MockQUSDC; Piutang dari anggota lain: 100 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
+- Uji 2: Antre sejak putaran 2; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC; Utang ke anggota lain: 100 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 198 MockQUSDC; Piutang dari anggota lain: 100 MockQUSDC
 
 #### Akhir putaran 3
 
@@ -1769,13 +1769,13 @@ Pelunasan saat arisan selesai: utang terkumpul 100 MockQUSDC, utang tidak tertut
 
 Pemenang: **Uji 3**. Pot 300 MockQUSDC - upah kocok 3 MockQUSDC - uang ditahan 100 MockQUSDC = hadiah putaran ini 197 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 14.19 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
+Pengumuman di aplikasi: untuk Uji 3 "Selamat, kamu dapat giliran putaran 1!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 197 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 2 sebelum Senin 17.27 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 1: Uji 3".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.19 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.19 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
-| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 14.19 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 0 kali | tidak | Ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | - | 1 kali | tidak | ! Tidak ikut undian | ! Belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat._ |
+| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 17.27 WIT, setoran diambil dari uangmu yang ditahan._ |
 
 Panel Uangku di aplikasi:
 
@@ -1789,36 +1789,36 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 1 sampai sesudah kocok:
 
-- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 12.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.19 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 13.19 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji Ketua (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 2 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal setor, untuk Uji 3 (setor): "Kocok grup #1, putaran 1: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.27 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji 3 (buka): "Kocok grup #1, putaran 1: amplopmu belum dibuka. Buka sebelum 9 Nov, 16.27 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (potong): "Kocok grup #1: kamu belum setor di putaran 1, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 3 (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 1! Bisa ditarik sekarang 197 MockQUSDC, ditahan 100 MockQUSDC untuk menjamin setoran berikutnya. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.19 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.19 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 14.19 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 2: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 17.27 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 9 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 2: Belum dapat giliran; Setoran putaran 2: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 2: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 2
 
 Pemenang: **Uji Ketua**. Pot 200 MockQUSDC - upah kocok 2 MockQUSDC - uang ditahan 0 MockQUSDC = hadiah putaran ini 198 MockQUSDC.
 
-Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 198 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 15.49 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
+Pengumuman di aplikasi: untuk Uji Ketua "Selamat, kamu dapat giliran putaran 2!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "Bisa ditarik sekarang: 198 MockQUSDC", lalu "Langkah berikutnya: setor 100 MockQUSDC untuk putaran 3 sebelum Senin 18.57 WIT. Pemenang tetap setor sampai arisan selesai.". Untuk anggota lain "Pemenang putaran 2: Uji Ketua".
 
 | Anggota | Jaminan | Uang ditahan | Hadiah tercatat | Bisa ditarik sekarang | Utang / piutang | Terlewat | Antre | Status sebelum kocok | Status sesudah kocok | Tombol utama sesudah kocok |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 198 MockQUSDC | 198 MockQUSDC | 0 MockQUSDC / 100 MockQUSDC | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, setoran diambil dari jaminanmu._ |
-| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 100 MockQUSDC / 0 MockQUSDC | 2 kali | antre sejak putaran 2 | ! Masuk antrean saat kocok (jaminan tidak cukup) | ! Antre, belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, utangmu bertambah 100 MockQUSDC dan denda antrean bertambah 10 MockQUSDC._ |
-| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 15.49 WIT, setoran diambil dari uangmu yang ditahan._ |
+| Uji Ketua | 100 MockQUSDC | 0 MockQUSDC | 198 MockQUSDC | 198 MockQUSDC | 0 MockQUSDC / 100 MockQUSDC | 0 kali | tidak | Ikut undian | Belum setor (giliran putaran 2) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, setoran diambil dari jaminanmu._ |
+| Uji 2 | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 0 MockQUSDC | 100 MockQUSDC / 0 MockQUSDC | 2 kali | antre sejak putaran 2 | ! Masuk antrean saat kocok (jaminan tidak cukup) | ! Antre, belum setor | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, utangmu bertambah 100 MockQUSDC dan denda antrean bertambah 10 MockQUSDC._ |
+| Uji 3 | 100 MockQUSDC | 100 MockQUSDC | 197 MockQUSDC | 197 MockQUSDC | - | 0 kali | tidak | Sudah dapat giliran (putaran 1) | ! Belum setor (giliran putaran 1) | Setor 100 MockQUSDC. _Kalau belum setor sampai Senin 18.57 WIT, setoran diambil dari uangmu yang ditahan._ |
 
 Panel Uangku di aplikasi:
 
@@ -1832,21 +1832,21 @@ Pemberitahuan potongan di aplikasi (paling atas layar grup):
 
 Pesan Telegram selama putaran 2 sampai sesudah kocok:
 
-- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 14.49 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- awal buka amplop, untuk Uji Ketua (buka): "Kocok grup #1, putaran 2: amplopmu belum dibuka. Buka sebelum 9 Nov, 17.57 WIT. Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (potong): "Kocok grup #1: kamu belum setor di putaran 2, dan jaminan serta uang ditahanmu sudah habis. Setoran 100 MockQUSDC menjadi utangmu, dipotong dari hadiahmu. Sisa jaminanmu sekarang 0 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji Ketua (menang): "Kocok grup #1: selamat, kamu dapat giliran putaran 2! Bisa ditarik sekarang 198 MockQUSDC. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kamu sedang antre. Menyetor membuat utangmu tidak bertambah. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
-- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 15.49 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji Ketua (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, setoran diambil dari jaminanmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 2 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kamu sedang antre. Menyetor membuat utangmu tidak bertambah. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
+- sesudah kocok, untuk Uji 3 (setor): "Kocok grup #1, putaran 3: setoran 100 MockQUSDC belum masuk. Batas setor 9 Nov, 18.57 WIT. Kalau tidak menyetor, setoran diambil dari uangmu yang ditahan. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 - sesudah kocok, untuk Uji 2 (antre): "Kocok grup #1: jaminanmu habis di putaran 2, jadi kamu pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu. Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang terlewat (sejauh ini 2 kali, 20 MockQUSDC). Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu. / Buka grup: https://kocokarisan.vercel.app/#/grup/1"
 
 Pemeriksaan bisa ditarik: 10 angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.
 
 /status sesudah kocok:
 
-- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 198 MockQUSDC; Piutang dari anggota lain: 100 MockQUSDC
-- Uji 2: Antre sejak putaran 2; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik: 0 MockQUSDC; Utang ke anggota lain: 100 MockQUSDC
-- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik: 197 MockQUSDC
+- Uji Ketua: Sudah dapat giliran di putaran 2; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 198 MockQUSDC; Piutang dari anggota lain: 100 MockQUSDC
+- Uji 2: Antre sejak putaran 2; Setoran putaran 3: belum masuk; Jaminan: 0 MockQUSDC; Uang ditahan: 0 MockQUSDC; Bisa ditarik sekarang: 0 MockQUSDC; Utang ke anggota lain: 100 MockQUSDC
+- Uji 3: Sudah dapat giliran di putaran 1; Setoran putaran 3: belum masuk; Jaminan: 100 MockQUSDC; Uang ditahan: 100 MockQUSDC; Bisa ditarik sekarang: 197 MockQUSDC
 
 #### Akhir putaran 3
 

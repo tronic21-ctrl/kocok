@@ -12,7 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "uji:simulasi": "node simulasi/grup-2.ts && node simulasi/kasus-c.ts && node simulasi/uji-c1.ts"
   },
   "dependencies": {
     "react": "19.1.10",

@@ -20,6 +20,7 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 7. **Lapisan baru hanya dimulai kalau Riko menulis "mulai lapisan N".** Perubahan aturan bukan perintah untuk mulai bekerja.
 8. **Kontrak dibekukan.** Tidak ada fitur baru di `src/Kocok.sol`, hanya perbaikan bug. Lapisan 2 dan seterusnya bekerja di luar kontrak.
 9. **Jangan pernah memakai `npx` atau `npm` sebelum `source scripts/dev-env.sh`** (dari root repo) di shell yang sama. Tanpa itu, `npx` versi Windows yang jalan dan bisa mengunduh paket asing dari internet. Untuk menjalankan alat, pakai `npm run <script>` dari `package.json` (misalnya `npm run typecheck`, `npm test`, `npm run build`), atau `npm exec --no -- <alat>` yang gagal kalau alatnya tidak terpasang. Jangan pakai `npx <alat>`.
+10. **Simulasi uang wajib dijalankan sebelum melapor** kalau perubahan menyentuh angka atau teks uang (label "Bisa ditarik", hadiah, jaminan, utang, denda, status yang menyebut nominal, atau logika di `frontend/src/logika/` dan `agent/src/` yang menghitungnya). Perintahnya satu: `source scripts/dev-env.sh && cd frontend && npm run uji:simulasi`. Perintah itu menjalankan 13 kasus di anvil dan menarik uang betul-betul untuk memastikan angka di teks aplikasi dan Telegram sama dengan token yang benar-benar masuk; kalau ada yang beda, perintahnya gagal. Jalankan sekali di akhir pekerjaan, bukan setiap commit. Perintah ini menulis ulang tabel di `docs/prediksi-grup-2.md`, jadi sertakan hasilnya di commit.
 
 ## Perintah
 
