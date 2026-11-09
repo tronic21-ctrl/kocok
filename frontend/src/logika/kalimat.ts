@@ -62,6 +62,9 @@ export interface Potongan {
   putaran: number;
   dariDitahan: bigint;
   dariJaminan: bigint;
+  /** Anggota ini menang di putaran yang sama (lewat antrean): kekurangannya tidak menjadi utang, kontrak
+   *  hanya membuat pot putaran itu lebih kecil (_recordShortfalls melewati pemenang). */
+  menangPutaranIni?: boolean;
 }
 
 /**
@@ -82,11 +85,15 @@ export function kalimatPotongan(
     p.dariJaminan > 0n ? { jumlah: p.dariJaminan, dari: "dari jaminanmu" } : undefined,
   ].filter((x) => x !== undefined);
 
+  const akibatKurang = (apa: string) =>
+    p.menangPutaranIni
+      ? `Karena kamu pemenang putaran ini, ${apa} tidak menjadi utang, tetapi pot yang kamu terima berkurang sebesar itu.`
+      : `${apa.charAt(0).toUpperCase()}${apa.slice(1)} menjadi utangmu, dipotong dari hadiahmu.`;
   let teks: string;
   if (sumber.length === 0) {
     teks =
       `kamu belum setor di putaran ${p.putaran}, dan jaminan serta uang ditahanmu sudah habis. ` +
-      `Setoran ${fmt(setoran)} menjadi utangmu, dipotong dari hadiahmu.`;
+      akibatKurang(`setoran ${fmt(setoran)}`);
   } else if (kurang === 0n && sumber.length === 1) {
     teks = `kamu belum setor di putaran ${p.putaran}, jadi setoran ${fmt(setoran)} diambil ${sumber[0]!.dari}.`;
   } else {
@@ -95,7 +102,7 @@ export function kalimatPotongan(
       kurang === 0n
         ? `kamu belum setor di putaran ${p.putaran}, jadi setoran ${fmt(setoran)} diambil ${rincian}.`
         : `kamu belum setor di putaran ${p.putaran}, jadi dari setoran ${fmt(setoran)} diambil ${rincian}. ` +
-          `Kurangnya ${fmt(kurang)} menjadi utangmu, dipotong dari hadiahmu.`;
+          akibatKurang(`kurangnya ${fmt(kurang)}`);
   }
   if (sisa) {
     const sebutDitahan = p.dariDitahan > 0n || sisa.ditahan > 0n;

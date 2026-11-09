@@ -52,8 +52,13 @@ function Hitung({ grup, sekarang }: { grup: Grup; sekarang: bigint }) {
 }
 
 /** Kalimat potongan dengan huruf besar di depan, untuk layar. Sisa jaminan hanya untuk potongan terbaru. */
-function teksPotongan(p: Potongan, setoran: bigint, sisa?: Anggota): string {
-  const t = kalimatPotongan(p, setoran, sisa ? { jaminan: sisa.collateral, ditahan: sisa.withheld } : undefined, qusdc);
+function teksPotongan(p: Potongan, setoran: bigint, m: Anggota, sebutSisa: boolean): string {
+  const t = kalimatPotongan(
+    { ...p, menangPutaranIni: m.won && m.wonRound === p.putaran },
+    setoran,
+    sebutSisa ? { jaminan: m.collateral, ditahan: m.withheld } : undefined,
+    qusdc,
+  );
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
@@ -82,7 +87,7 @@ function Uangku({ m, potongan, setoran }: { m: Anggota; potongan: Potongan[]; se
           <ul className="daftar">
             {potongan.map((p, i) => (
               <li key={p.putaran}>
-                <span className="nama">{teksPotongan(p, setoran, i === potongan.length - 1 ? m : undefined)}</span>
+                <span className="nama">{teksPotongan(p, setoran, m, i === potongan.length - 1)}</span>
               </li>
             ))}
           </ul>
@@ -254,7 +259,7 @@ export function DetailGrup({ id }: { id: bigint }) {
         {saya && terakhir && potongan.at(-1)?.putaran === terakhir.putaran && (
           // pemberitahuan dari kocok terakhir: setoranmu diambil dari jaminan atau uang ditahan
           <section className="pesan peringatan" role="status">
-            <p><span className="status-perhatian">!</span> {teksPotongan(potongan.at(-1)!, grup.contribution, saya)}</p>
+            <p><span className="status-perhatian">!</span> {teksPotongan(potongan.at(-1)!, grup.contribution, saya, true)}</p>
           </section>
         )}
         {terakhir && (

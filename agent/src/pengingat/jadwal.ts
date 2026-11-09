@@ -182,7 +182,12 @@ export function potonganNotices(g: GroupRow, members: MemberRow[], events: Event
     if (e.name !== "DueCovered" || Number(e.args.round) !== putaranKocok) continue;
     const address = String(e.args.member);
     const m = members.find((x) => x.address.toLowerCase() === address.toLowerCase());
-    const p = { putaran: putaranKocok, dariDitahan: BigInt(String(e.args.fromWithheld)), dariJaminan: BigInt(String(e.args.fromCollateral)) };
+    const p = {
+      putaran: putaranKocok,
+      dariDitahan: BigInt(String(e.args.fromWithheld)),
+      dariJaminan: BigInt(String(e.args.fromCollateral)),
+      menangPutaranIni: !!m && m.won && m.wonRound === putaranKocok,
+    };
     const sisa = m ? { jaminan: BigInt(m.collateral), ditahan: BigInt(m.withheld) } : undefined;
     out.push({
       groupId: g.id,
