@@ -261,7 +261,7 @@ export function DetailGrup({ id }: { id: bigint }) {
   const akun = dompet?.akun;
   const saya = akun ? anggota.find((m) => m.address.toLowerCase() === akun.toLowerCase()) : undefined;
   const fase = faseGrup(grup, sekarang);
-  const aksi = daftarAksi(grup, saya, sekarang);
+  const aksi = daftarAksi(grup, saya, sekarang, true, anggota);
   // setelah gabung, "Keluar" bukan tombol utama: yang utama adalah mengajak anggota lain
   const sudahGabung = fase === "menunggu-anggota" && !!saya?.joined;
   const utama = aksi.find((a) => a.utama) ?? (sudahGabung ? undefined : aksi[0]);

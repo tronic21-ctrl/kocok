@@ -5,6 +5,7 @@ import { akibatTarikHadiah, akibatTarikSisa, sumberSetoranTerlewat } from "./kal
 import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
 import { dendaAntrean, kalimatRincian } from "./bukubesar.ts";
 import { bisaDitarik, kalimatTertunda } from "./uang.ts";
+import { calonSaatKocok } from "./ramalan.ts";
 
 export const BPS = 10_000;
 export const MAX_FEE_BPS = 200;
@@ -50,13 +51,14 @@ export function jumlahCalon(g: Pick<Grup, "unwonActive" | "deferredCount">): num
   return g.unwonActive - g.deferredCount;
 }
 
-/** Aksi yang tersedia untuk orang ini (anggota atau bukan), urut dari yang paling penting. */
-export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bisaGabung = true): Aksi[] {
+/** Aksi yang tersedia untuk orang ini (anggota atau bukan), urut dari yang paling penting. `semua` = daftar anggota
+ *  lengkap grup, supaya calon tunggal dikenali juga saat anggota lain baru masuk antrean saat kocok. */
+export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bisaGabung = true, semua?: Anggota[]): Aksi[] {
   const fase = faseGrup(g, sekarang);
   const anggota = m?.joined ? m : undefined;
   const aksi: Aksi[] = [];
 
-  if (fase === "buka" && anggota && wouldBeFined(anggota, g.round) && jumlahCalon(g) <= 1) {
+  if (fase === "buka" && anggota && wouldBeFined(anggota, g.round) && calonSaatKocok(g, semua) <= 1) {
     aksi.push({
       jenis: "buka",
       label: "Buka amplop (tidak wajib)",

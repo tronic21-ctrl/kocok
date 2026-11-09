@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { bukaAmplop } from "../chain/aksi.ts";
 import { bacaAnggota, bacaGrup, pindaiGrupku, waktuBlok } from "../chain/baca.ts";
-import { daftarAksi, faseGrup, type Aksi } from "../logika/aturan.ts";
+import { daftarAksi, faseGrup, wouldBeFined, type Aksi } from "../logika/aturan.ts";
 import { singkatAlamat } from "../logika/format.ts";
 import { namaGrup } from "../logika/nama.ts";
 import type { Grup } from "../logika/tipe.ts";
@@ -58,7 +58,11 @@ export function Beranda() {
           const g = await bacaGrup(pub, j, id, simpan);
           const m = await bacaAnggota(pub, j, id, dompet.akun);
           if (!m.joined) continue; // sudah keluar
-          const aksi = daftarAksi(g, m, w.waktu, false).find((a) => a.utama);
+          // calon tunggal baru terlihat dari daftar lengkap (yang lain mungkin masuk antrean saat kocok), jadi daftar
+          // anggota hanya dibaca saat fase buka dan amplop orang ini belum dibuka
+          const perluSemua = faseGrup(g, w.waktu) === "buka" && wouldBeFined(m, g.round);
+          const semua = perluSemua ? await Promise.all(g.members.map((a) => bacaAnggota(pub, j, id, a))) : undefined;
+          const aksi = daftarAksi(g, m, w.waktu, false, semua).find((a) => a.utama);
           hasil.push({ grup: g, aksi });
         }
         if (hidup) {

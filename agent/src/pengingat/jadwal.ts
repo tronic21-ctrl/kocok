@@ -3,6 +3,7 @@
 import { kalimatPotongan, sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
 import { kalimatDenda, kalimatDendaAntre, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
+import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
 import { qusdc } from "../format.ts";
 import type { BukuGrup } from "../pelunasan.ts";
 import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
@@ -45,6 +46,17 @@ function slotFor(now: number, start: number, end: number): number | undefined {
 /** Sama persis dengan himpunan yang didenda di _findNonRevealers. Inilah sasaran pengingat buka amplop (R3-1). */
 export function wouldBeFined(m: MemberRow, round: number): boolean {
   return !m.won && !m.expelled && m.deferredRound === 0 && m.commitRound === round && m.revealedRound !== round;
+}
+
+/** Baris indexer dalam bentuk yang dipakai ramalan kocok (frontend/src/logika/ramalan.ts). */
+function grupRamalan(g: GroupRow) {
+  return { contribution: BigInt(g.contribution), deferredCount: g.deferredCount, size: g.size, round: g.round, unwonActive: g.unwonActive };
+}
+function anggotaRamalan(m: MemberRow) {
+  return {
+    won: m.won, expelled: m.expelled, lastPaidRound: m.lastPaidRound, deferredRound: m.deferredRound,
+    withheld: BigInt(m.withheld), collateral: BigInt(m.collateral),
+  };
 }
 
 /** Keadaan uang anggota dari baris indexer, untuk bisaDitarik (sumber tunggal angka "bisa ditarik", D2). */
@@ -150,8 +162,9 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
           ? `Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian dan didenda 1 setoran (${qusdc(g.contribution)}).`
           : "Kalau tidak dibuka sementara anggota lain membuka, kamu tidak ikut undian putaran ini.";
       // calon satu-satunya tetap menang walau tidak membuka (undian cadangan dengan satu calon, tanpa denda),
-      // jadi cukup satu pesan informasi di awal fase buka, tanpa kalimat "sementara anggota lain membuka"
-      const calonTunggal = g.unwonActive - g.deferredCount <= 1;
+      // jadi cukup satu pesan informasi di awal fase buka, tanpa kalimat "sementara anggota lain membuka".
+      // Yang akan masuk antrean atau dikeluarkan saat kocok tidak dihitung sebagai calon (sama dengan aplikasi).
+      const calonTunggal = calonSaatKocok(grupRamalan(g), members.map(anggotaRamalan)) <= 1;
       for (const m of members) {
         if (!wouldBeFined(m, g.round)) continue;
         if (calonTunggal && bukaSlot !== 0) continue;
