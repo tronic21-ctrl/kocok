@@ -69,7 +69,7 @@ test("angka resmi tampil lebih dulu, lalu jawaban AI berlabel", async () => {
   const ex = createExplainer(deps(seed(), { fetchFn: fakeFetch(answer("Tahanan menjamin 3 setoran lagi."), captured) }));
   const out = await ex.explain(CHAT, QUESTION);
   assert.ok(out.indexOf("Angka resmi") < out.indexOf(AI_LABEL));
-  assert.match(out, /Tahanan: 300 QUSDC/);
+  assert.match(out, /Uang ditahan: 300 QUSDC/);
   assert.match(out, /Tahanan menjamin 3 setoran lagi/);
 });
 

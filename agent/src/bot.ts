@@ -93,7 +93,7 @@ export async function handleMessage(msg: TelegramMessage, deps: BotDeps): Promis
 
     case "/tanya":
       if (!deps.explain) return reply("Fitur penjelasan belum aktif.");
-      if (!arg) return reply("Tulis pertanyaannya, misalnya: /tanya kenapa tahananku 300?");
+      if (!arg) return reply("Tulis pertanyaannya, misalnya: /tanya kenapa uang ditahan punyaku 300?");
       return reply(await deps.explain(chatId, arg));
 
     case "/jaminan":

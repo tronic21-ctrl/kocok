@@ -89,7 +89,7 @@ test("ringkasan /status dan lembar fakta: format Indonesia dan MockQUSDC", () =>
   aturSimbolToken("MockQUSDC");
   const { text } = buildFacts(seed(), [ADDR]);
   assert.match(text, /Jaminan: 2\.501 MockQUSDC/);
-  assert.match(text, /Tahanan: 3\.751,5 MockQUSDC/);
+  assert.match(text, /Uang ditahan: 3\.751,5 MockQUSDC/);
   assert.match(text, /Bisa ditarik: 1\.234,56 MockQUSDC/);
   assert.match(text, /Setoran per putaran: 1\.250,5 MockQUSDC, jaminan minimal: 2\.501 MockQUSDC/);
   assert.match(text, /Coverage grup: 64%, fee: 0,5%/);

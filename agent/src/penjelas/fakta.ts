@@ -9,15 +9,16 @@ export const ATURAN = `Aturan Kocok (kontrak, tidak bisa diubah ketua):
 - Pemenang dipilih dari anggota yang menyetor dan membuka amplop (angka rahasia). Yang tidak membuka tidak ikut undian,
   kecuali tidak ada satu pun yang membuka: undian memakai cara cadangan (kurang acak), semua yang belum menang dan
   tidak antre ikut, dan tidak ada denda tidak membuka.
-- Pemenang menerima pot dikurangi fee. Sebagian ditahan (tahanan) untuk menjamin setoran sisanya:
-  tahanan = coverage x sisa putaran x setoran - jaminan, minimal 0. Coverage 100% berarti semua sisa setoran dijamin.
-- Kalau anggota tidak menyetor, setorannya diambil dari tahanan, lalu dari jaminan.
+- Pemenang menerima pot dikurangi fee. Sebagian ditahan (uang ditahan) untuk menjamin setoran sisanya:
+  uang ditahan = coverage x sisa putaran x setoran - jaminan, minimal 0. Coverage 100% berarti semua sisa setoran dijamin.
+- Kalau anggota tidak menyetor, setorannya diambil dari uang ditahan, lalu dari jaminan.
 - Anggota yang belum menang dan jaminannya habis pindah ke antrean terakhir: tetap dapat giliran paling akhir,
   setoran yang terlewat menjadi utang dan dipotong dari hadiahnya, ditambah denda 10% setoran per putaran terlewat.
 - Antrean dibatasi setengah grup. Yang melewati batas dikeluarkan.
 - Di grup dengan coverage di bawah 100%, yang menyerahkan amplop tapi tidak membukanya didenda 1 setoran.
 - Utang dan piutang antaranggota dilunasi saat grup selesai, lalu setiap orang menarik sisa uangnya.
-- Tidak ada admin. Agent tidak bisa memindahkan uang siapa pun.`;
+- Tidak ada admin. Agent tidak bisa memindahkan uang siapa pun.
+- Sebut "uang ditahan", bukan "tahanan".`;
 
 export interface FactSheet {
   text: string;

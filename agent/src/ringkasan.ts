@@ -18,7 +18,7 @@ export function memberSummary(g: GroupRow, m: MemberRow): string {
     `Grup #${g.id} (${STATUS[g.status] ?? g.status}), putaran ${g.round} dari ${g.size}`,
     m.won ? `- Sudah dapat giliran di putaran ${m.wonRound}` : m.deferredRound !== 0 ? `- Antre sejak putaran ${m.deferredRound}` : "- Belum dapat giliran",
     `- Jaminan: ${qusdc(m.collateral)}`,
-    `- Tahanan: ${qusdc(m.withheld)}`,
+    `- Uang ditahan: ${qusdc(m.withheld)}`,
     g.status === 3 ? sisaSelesai(m) : `- Bisa ditarik: ${qusdc(m.claimable)}`,
   ];
   // pemenang lama tetap wajib setor, jadi status setoran putaran ini selalu disebut selama grup berjalan
