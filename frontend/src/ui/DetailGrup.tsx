@@ -110,7 +110,8 @@ function Uangku({
           </ul>
         </>
       )}
-      {m.deferredRound !== 0 && (
+      {/* yang sudah menang tidak lagi antre, walau masuk antrean dan menang di kocok yang sama (D4) */}
+      {m.deferredRound !== 0 && !m.won && (
         <p className="catatan">
           <b>! Kamu sedang antre sejak putaran {m.deferredRound}.</b> Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.
           {g.status !== 3 && <> {kalimatDendaAntre(m.missCount, setoran, qusdc)}</>}

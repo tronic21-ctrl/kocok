@@ -177,7 +177,8 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
           text: `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` + (g.status === COMPLETED ? sisaAkhir(m, buku?.rincian(m.address)) : sisaBerjalan(m)),
         });
       }
-      if (m.deferredRound !== 0) {
+      // yang sudah menang tidak lagi antre, walau masuk antrean dan menang di kocok yang sama (D4)
+      if (m.deferredRound !== 0 && !m.won) {
         out.push({
           ...base,
           round: m.deferredRound,
