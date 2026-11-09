@@ -94,3 +94,14 @@ export function listEvents(db: Db, groupId: number, limit = 200): EventRow[] {
     .all(groupId, limit) as { tx: string; logIndex: number; block: number; name: string; groupId: number; args: string }[];
   return rows.map((r) => ({ ...r, args: JSON.parse(r.args) as Record<string, unknown> }));
 }
+
+/** Semua event satu grup, urut seperti terjadi di chain (untuk buku besar pelunasan). */
+export function listGroupEvents(db: Db, groupId: number): EventRow[] {
+  const rows = db
+    .prepare(
+      `SELECT tx, log_index AS logIndex, block, name, group_id AS groupId, args FROM events
+       WHERE group_id = ? ORDER BY block ASC, log_index ASC`,
+    )
+    .all(groupId) as { tx: string; logIndex: number; block: number; name: string; groupId: number; args: string }[];
+  return rows.map((r) => ({ ...r, args: JSON.parse(r.args) as Record<string, unknown> }));
+}

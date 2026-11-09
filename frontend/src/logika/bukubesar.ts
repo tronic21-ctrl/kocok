@@ -1,0 +1,364 @@
+// Buku besar grup: memutar ulang event Kocok dengan langkah yang sama seperti kontrak, untuk rincian yang tidak
+// disimpan kontrak per anggota (D3: hadiah, pelunasan piutang, bagian denda; D1: denda antrean dan penerimanya).
+// Setiap langkah di sini meniru fungsi kontrak dengan nama yang disebut di komentarnya. Hasilnya selalu dicocokkan:
+// total pelunasan dengan event DebtsSettled, dan (di pemanggil) keadaan anggota dengan getMember on-chain. Kalau
+// tidak cocok, rincian tidak ditampilkan, supaya aplikasi dan bot tidak pernah menampilkan rincian yang salah.
+// Dipakai frontend dan agent (agent meng-import file ini langsung), jadi sengaja tanpa import apa pun.
+
+export interface Peristiwa {
+  nama: string;
+  args: Record<string, unknown>;
+}
+
+export interface BukuAnggota {
+  alamat: string;
+  jaminan: bigint;
+  ditahan: bigint;
+  hadiah: bigint; // claimable
+  utang: bigint;
+  piutang: bigint;
+  terlewat: number; // missCount
+  antre: number; // deferredRound
+  keluar: boolean;
+  menang: boolean;
+  /** Keadaan tepat sebelum pelunasan saat grup selesai, dan apa yang terjadi saat pelunasan. */
+  pelunasan?: {
+    jaminanSebelum: bigint;
+    ditahanSebelum: bigint;
+    hadiahSebelum: bigint;
+    bagianSisaPot: bigint;
+    bayarUtang: bigint;
+    utangHangus: bigint;
+    terimaPiutang: bigint;
+    dendaDibayar: bigint;
+    bagianDenda: bigint;
+  };
+}
+
+export interface HasilPelunasan {
+  utangTerkumpul: bigint;
+  utangTakTertutup: bigint;
+  denda: bigint;
+  /** Denda dibagi sebanding piutang (ke yang menanggung), atau rata ke anggota yang tidak antre. */
+  caraBagiDenda: "piutang" | "rata" | "tidak-ada";
+  /** true kalau hitungan di sini sama dengan angka di event DebtsSettled. */
+  cocokEvent: boolean;
+}
+
+export interface BukuBesar {
+  anggota: Map<string, BukuAnggota>;
+  urutan: string[]; // urutan g.members di kontrak
+  pelunasan?: HasilPelunasan;
+}
+
+const BPS = 10_000n;
+const MISS_FINE_BPS = 1_000n; // Kocok.MISS_FINE_BPS: denda antrean 10% setoran per putaran terlewat
+
+const big = (v: unknown): bigint => BigInt(String(v ?? 0));
+const num = (v: unknown): number => Number(v ?? 0);
+const kecil = (v: unknown): string => String(v).toLowerCase();
+
+export function putarBukuBesar(peristiwa: Peristiwa[], setoran: bigint): BukuBesar {
+  const anggota = new Map<string, BukuAnggota>();
+  let urutan: string[] = [];
+  let pot = 0n;
+  let kekurangan = new Map<string, bigint>(); // _settleDues: shortfalls putaran berjalan
+  let dendaBuka: { alamat: string; diambil: bigint; utang: bigint }[] = []; // _chargeRevealFines putaran berjalan
+  let pelunasan: HasilPelunasan | undefined;
+  const ambil = (a: unknown) => anggota.get(kecil(a));
+
+  /** _takeFunds: dari hadiah, lalu uang ditahan, lalu jaminan. */
+  const ambilDana = (m: BukuAnggota, jumlah: bigint): bigint => {
+    let diambil = m.hadiah < jumlah ? m.hadiah : jumlah;
+    m.hadiah -= diambil;
+    let bagian = m.ditahan < jumlah - diambil ? m.ditahan : jumlah - diambil;
+    m.ditahan -= bagian;
+    diambil += bagian;
+    bagian = m.jaminan < jumlah - diambil ? m.jaminan : jumlah - diambil;
+    m.jaminan -= bagian;
+    return diambil + bagian;
+  };
+
+  for (const { nama, args } of peristiwa) {
+    switch (nama) {
+      case "Joined": {
+        const alamat = kecil(args.member);
+        anggota.set(alamat, {
+          alamat, jaminan: big(args.collateral), ditahan: 0n, hadiah: 0n, utang: 0n, piutang: 0n,
+          terlewat: 0, antre: 0, keluar: false, menang: false,
+        });
+        urutan.push(alamat);
+        break;
+      }
+      case "Left": {
+        // leave: tukar dengan anggota terakhir lalu pop
+        const alamat = kecil(args.member);
+        const i = urutan.indexOf(alamat);
+        if (i >= 0) {
+          urutan[i] = urutan[urutan.length - 1]!;
+          urutan.pop();
+        }
+        anggota.delete(alamat);
+        break;
+      }
+      case "Contributed":
+        pot += setoran;
+        break;
+      case "DueCovered": {
+        // _settleDues: uang ditahan dulu, lalu jaminan; sisanya kekurangan
+        const m = ambil(args.member);
+        if (!m) break;
+        const dariDitahan = big(args.fromWithheld);
+        const dariJaminan = big(args.fromCollateral);
+        m.ditahan -= dariDitahan;
+        m.jaminan -= dariJaminan;
+        if (setoran - dariDitahan > 0n) m.terlewat++;
+        pot += dariDitahan + dariJaminan;
+        const kurang = setoran - dariDitahan - dariJaminan;
+        if (kurang > 0n) kekurangan.set(m.alamat, kurang);
+        break;
+      }
+      case "Deferred": {
+        const m = ambil(args.member);
+        if (m) m.antre = num(args.round);
+        break;
+      }
+      case "Expelled": {
+        // _settleDues: uang ditahan diambil sampai satu setoran, lalu seluruh jaminan; semuanya masuk pot
+        const m = ambil(args.member);
+        if (!m) break;
+        const hangus = big(args.forfeited);
+        const dariDitahan = m.ditahan < setoran ? m.ditahan : setoran;
+        m.ditahan -= dariDitahan;
+        m.jaminan -= hangus - dariDitahan;
+        m.terlewat++;
+        m.keluar = true;
+        pot += hangus;
+        break;
+      }
+      case "RevealFined": {
+        // _chargeRevealFines: dari jaminan, kekurangannya jadi utang; dibagikan saat pemenang diketahui
+        const m = ambil(args.member);
+        if (!m) break;
+        const diambil = big(args.fromCollateral);
+        const utang = big(args.toDebt);
+        m.jaminan -= diambil;
+        m.utang += utang;
+        dendaBuka.push({ alamat: m.alamat, diambil, utang });
+        break;
+      }
+      case "Drawn": {
+        const pemenang = kecil(args.winner);
+        // _recordShortfalls: kekurangan anggota lain menjadi utangnya dan piutang pemenang
+        let total = 0n;
+        for (const [alamat, kurang] of kekurangan) {
+          if (alamat === pemenang) continue;
+          anggota.get(alamat)!.utang += kurang;
+          total += kurang;
+        }
+        const w = anggota.get(pemenang);
+        if (w) w.piutang += total;
+        // _shareRevealFines: dibagi rata ke yang tidak didenda, bukan pemenang, dan tidak dikeluarkan
+        if (dendaBuka.length > 0) {
+          const didenda = new Set(dendaBuka.map((d) => d.alamat));
+          let diambil = dendaBuka.reduce((t, d) => t + d.diambil, 0n);
+          let utang = dendaBuka.reduce((t, d) => t + d.utang, 0n);
+          const penerima = urutan.map((a) => anggota.get(a)!).filter((m) => !didenda.has(m.alamat) && m.alamat !== pemenang && !m.keluar);
+          let sisa = BigInt(penerima.length);
+          for (const m of penerima) {
+            const bagianAmbil = diambil / sisa;
+            const bagianUtang = utang / sisa;
+            m.jaminan += bagianAmbil;
+            m.piutang += bagianUtang;
+            diambil -= bagianAmbil;
+            utang -= bagianUtang;
+            sisa--;
+          }
+        }
+        // _payWinner
+        if (w) {
+          w.ditahan += big(args.withheld);
+          w.hadiah += big(args.toClaim);
+          w.menang = true;
+        }
+        pot = 0n;
+        kekurangan = new Map();
+        dendaBuka = [];
+        break;
+      }
+      case "DebtsSettled": {
+        pelunasan = lunasi(anggota, urutan, pot, setoran, ambilDana, args);
+        pot = 0n;
+        kekurangan = new Map();
+        dendaBuka = [];
+        break;
+      }
+      case "Claimed": {
+        const m = ambil(args.member);
+        if (m) m.hadiah -= big(args.amount);
+        break;
+      }
+      case "Withdrawn": {
+        const m = ambil(args.member);
+        if (m) {
+          m.jaminan = 0n;
+          m.ditahan = 0n;
+          m.hadiah = 0n;
+        }
+        break;
+      }
+    }
+  }
+  return { anggota, urutan, pelunasan };
+}
+
+/** _finish (sisa pot dibagi rata lewat jaminan) lalu _settleDebts dan _collectQueueFines. */
+function lunasi(
+  anggota: Map<string, BukuAnggota>,
+  urutan: string[],
+  pot: bigint,
+  setoran: bigint,
+  ambilDana: (m: BukuAnggota, jumlah: bigint) => bigint,
+  args: Record<string, unknown>,
+): HasilPelunasan {
+  const daftar = urutan.map((a) => anggota.get(a)!);
+  for (const m of daftar) {
+    m.pelunasan = {
+      jaminanSebelum: m.jaminan, ditahanSebelum: m.ditahan, hadiahSebelum: m.hadiah, bagianSisaPot: 0n,
+      bayarUtang: 0n, utangHangus: 0n, terimaPiutang: 0n, dendaDibayar: 0n, bagianDenda: 0n,
+    };
+  }
+  // _finish: pot tanpa pemenang dibagi rata ke anggota yang tidak dikeluarkan, sisa pembagian ke yang pertama
+  if (pot > 0n) {
+    const aktif = daftar.filter((m) => !m.keluar);
+    if (aktif.length > 0) {
+      const bagian = pot / BigInt(aktif.length);
+      const debu = pot - bagian * BigInt(aktif.length);
+      aktif.forEach((m, i) => {
+        const dapat = bagian + (i === 0 ? debu : 0n);
+        m.jaminan += dapat;
+        m.pelunasan!.bagianSisaPot = dapat;
+      });
+    }
+  }
+  // _settleDebts
+  let kumpul = 0n;
+  let takTertutup = 0n;
+  let totalPiutang = 0n;
+  const bobot = new Map<string, bigint>();
+  for (const m of daftar) {
+    const diambil = ambilDana(m, m.utang);
+    const sisa = m.utang - diambil;
+    kumpul += diambil;
+    const impas = sisa < m.piutang ? sisa : m.piutang;
+    takTertutup += sisa - impas;
+    bobot.set(m.alamat, m.piutang);
+    m.piutang -= impas;
+    m.pelunasan!.bayarUtang = diambil;
+    m.pelunasan!.utangHangus = sisa - impas;
+    m.utang = 0n;
+    totalPiutang += m.piutang;
+  }
+  let dibayar = 0n;
+  let pertama: BukuAnggota | undefined;
+  for (const m of daftar) {
+    if (m.piutang === 0n) continue;
+    const bagian = totalPiutang === kumpul ? m.piutang : (m.piutang * kumpul) / totalPiutang;
+    m.hadiah += bagian;
+    m.pelunasan!.terimaPiutang += bagian;
+    dibayar += bagian;
+    m.piutang = 0n;
+    pertama ??= m;
+  }
+  if (kumpul > dibayar && pertama) {
+    pertama.hadiah += kumpul - dibayar;
+    pertama.pelunasan!.terimaPiutang += kumpul - dibayar;
+  }
+  // _collectQueueFines
+  let totalBobot = [...bobot.values()].reduce((t, v) => t + v, 0n);
+  let cara: HasilPelunasan["caraBagiDenda"] = "piutang";
+  if (totalBobot === 0n) {
+    cara = "rata";
+    for (const m of daftar) {
+      if (m.antre === 0 && !m.keluar) {
+        bobot.set(m.alamat, 1n);
+        totalBobot++;
+      }
+    }
+  }
+  let denda = 0n;
+  if (totalBobot > 0n) {
+    for (const m of daftar) {
+      if (m.antre === 0) continue;
+      const kena = ambilDana(m, (BigInt(m.terlewat) * setoran * MISS_FINE_BPS) / BPS);
+      m.pelunasan!.dendaDibayar = kena;
+      denda += kena;
+    }
+    let dibagi = 0n;
+    let pertamaDenda: BukuAnggota | undefined;
+    for (const m of daftar) {
+      const b = bobot.get(m.alamat) ?? 0n;
+      if (b === 0n) continue;
+      const bagian = (denda * b) / totalBobot;
+      m.hadiah += bagian;
+      m.pelunasan!.bagianDenda += bagian;
+      dibagi += bagian;
+      pertamaDenda ??= m;
+    }
+    if (denda > dibagi && pertamaDenda) {
+      pertamaDenda.hadiah += denda - dibagi;
+      pertamaDenda.pelunasan!.bagianDenda += denda - dibagi;
+    }
+  }
+  if (denda === 0n) cara = "tidak-ada";
+  return {
+    utangTerkumpul: kumpul,
+    utangTakTertutup: takTertutup,
+    denda,
+    caraBagiDenda: cara,
+    cocokEvent: kumpul === big(args.paid) && takTertutup === big(args.uncovered) && denda === big(args.fines),
+  };
+}
+
+/**
+ * Rincian jumlah yang bisa ditarik saat grup selesai, sebagai pasangan [nama, jumlah] yang jumlahnya sama persis
+ * dengan jaminan + uang ditahan + hadiah. Pengurang bernilai negatif. Hanya komponen yang tidak 0.
+ * undefined kalau grup belum selesai, sudah ditarik, atau pelunasan tidak cocok dengan event (jangan tampilkan).
+ */
+export function rincianPenarikan(buku: BukuBesar, alamat: string): [string, bigint][] | undefined {
+  const m = buku.anggota.get(alamat.toLowerCase());
+  const p = m?.pelunasan;
+  if (!m || !p || !buku.pelunasan?.cocokEvent) return undefined;
+  const r: [string, bigint][] = [
+    ["jaminan", p.jaminanSebelum],
+    ["uang ditahan", p.ditahanSebelum],
+    ["hadiah", p.hadiahSebelum],
+    ["bagian sisa pot", p.bagianSisaPot],
+    ["pelunasan piutang", p.terimaPiutang],
+    ["bagian denda antrean", p.bagianDenda],
+    ["pelunasan utang", -p.bayarUtang],
+    ["denda antrean", -p.dendaDibayar],
+  ];
+  const ada = r.filter(([, v]) => v !== 0n);
+  const total = ada.reduce((t, [, v]) => t + v, 0n);
+  // sudah ditarik (Withdrawn) atau ada perubahan lain: rincian tidak lagi menjelaskan sisa yang ada
+  if (total !== m.jaminan + m.ditahan + m.hadiah) return undefined;
+  return ada;
+}
+
+/** "hadiah 297 QUSDC, dikurangi pelunasan utang 100 QUSDC dan denda antrean 20 QUSDC". */
+export function kalimatRincian(rincian: [string, bigint][], fmt: (jumlah: bigint) => string): string {
+  const daftar = (xs: string[]) => (xs.length <= 2 ? xs.join(" dan ") : `${xs.slice(0, -1).join(", ")}, dan ${xs.at(-1)}`);
+  const tambah = rincian.filter(([, v]) => v > 0n).map(([n, v]) => `${n} ${fmt(v)}`);
+  const kurang = rincian.filter(([, v]) => v < 0n).map(([n, v]) => `${n} ${fmt(-v)}`);
+  return kurang.length ? `${daftar(tambah)}, dikurangi ${daftar(kurang)}` : daftar(tambah);
+}
+
+/** true kalau buku besar sama dengan keadaan on-chain semua anggota (jaminan, uang ditahan, hadiah). Rincian hanya
+ *  dipakai kalau cocok, supaya hitungan yang meleset tidak pernah tampil sebagai rincian resmi. */
+export function bukuCocok(buku: BukuBesar, daftar: { address: string; collateral: bigint; withheld: bigint; claimable: bigint }[]): boolean {
+  return daftar.every((m) => {
+    const b = buku.anggota.get(m.address.toLowerCase());
+    return !!b && b.jaminan === m.collateral && b.ditahan === m.withheld && b.hadiah === m.claimable;
+  });
+}

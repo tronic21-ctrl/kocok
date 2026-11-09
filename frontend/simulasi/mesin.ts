@@ -11,6 +11,9 @@ import { anvilDari, type Jaringan } from "../src/config.ts";
 import type { Penyimpanan } from "../src/logika/amplop.ts";
 import { daftarAksi, faseGrup, langkahSesudahMenang, rincianPengumuman, teksBisaDitarik, wouldBeFined } from "../src/logika/aturan.ts";
 import { bisaDitarik } from "../src/logika/uang.ts";
+import { bukuCocok, putarBukuBesar, rincianPenarikan } from "../src/logika/bukubesar.ts";
+import { bacaPeristiwa } from "../src/chain/baca.ts";
+import type { BukuGrup } from "../../agent/src/pelunasan.ts";
 import { aturSimbolToken, qusdc, qusdcLengkap } from "../src/logika/format.ts";
 import { kalimatPotongan } from "../src/logika/kalimat.ts";
 import { statusAnggota, undianCadangan } from "../src/logika/tampilan.ts";
@@ -109,6 +112,16 @@ export async function bukaKasus(judul: string) {
     }));
   };
 
+  /** Buku besar dari event chain, hanya saat grup selesai. Simulasi gagal kalau tidak cocok dengan chain atau event. */
+  const bukuSekarang = async (): Promise<BukuGrup | undefined> => {
+    const { g, anggota } = await baca();
+    if (g.status !== 3) return undefined;
+    const buku = putarBukuBesar(await bacaPeristiwa(anvil.pub, j, id), g.contribution);
+    if (!buku.pelunasan?.cocokEvent) throw new Error(`${bagian[0]}: buku besar tidak cocok dengan event DebtsSettled`);
+    if (!bukuCocok(buku, anggota)) throw new Error(`${bagian[0]}: buku besar tidak cocok dengan keadaan anggota on-chain`);
+    return { buku, cocok: true, rincian: (a) => rincianPenarikan(buku, a) ?? null };
+  };
+
   const k = {
     anvil, j, akun, keeper, id, bagian, ctx, baca, sekarang, namaDari,
 
@@ -145,7 +158,8 @@ export async function bukaKasus(judul: string) {
       const t = await sekarang();
       const baris = anggota.map((m, i) => keMemberRow(g, m, i));
       const grup = keGroupRow(g);
-      for (const r of [...potonganNotices(grup, baris, await eventPotongan(), APP), ...dueReminders(grup, baris, Number(t), APP)]) {
+      const buku = await bukuSekarang();
+      for (const r of [...potonganNotices(grup, baris, await eventPotongan(), APP), ...dueReminders(grup, baris, Number(t), APP, buku)]) {
         const kunci = `${r.groupId}:${r.round}:${r.address}:${r.kind}:${r.slot}`;
         if (terkirim.has(kunci)) continue;
         terkirim.add(kunci);
@@ -262,15 +276,17 @@ export async function bukaKasus(judul: string) {
       const pemenangM = anggota[NAMA.indexOf(pemenang)]!;
       const langkah = langkahSesudahMenang(g, pemenangM);
       await k.rekamTelegram("sesudah kocok");
+      const buku = await bukuSekarang();
+      const rincian = (a: Address) => buku?.rincian(a) ?? undefined;
       // semua teks yang menyebut angka bisa ditarik, per anggota: tombol, Uangku, pengumuman, /status, Telegram
       const teksPerAnggota = new Map<Nama, string[]>(
         anggota.map((m, i) => [
           NAMA[i]!,
           [
             ...daftarAksi(g, m, t).map((a) => a.label),
-            teksBisaDitarik(g, m),
-            ...(NAMA[i] === pemenang ? [rincianPengumuman(u, g, m).bisaDitarikSekarang ?? ""] : []),
-            memberSummary(keGroupRow(g), keMemberRow(g, m, i)),
+            teksBisaDitarik(g, m, rincian(m.address)),
+            ...(NAMA[i] === pemenang ? [rincianPengumuman(u, g, m, rincian(m.address)).bisaDitarikSekarang ?? ""] : []),
+            memberSummary(keGroupRow(g), keMemberRow(g, m, i), buku?.rincian(m.address)),
             ...telegramMentah.filter((x) => x.nama === NAMA[i]).map((x) => x.teks),
           ],
         ]),
@@ -279,13 +295,14 @@ export async function bukaKasus(judul: string) {
       bagian.push(
         `#### Akhir putaran ${putaran}`,
         `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Pot ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = hadiah putaran ini ${qusdcLengkap(u.bisaDitarik)}.`,
-        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "${rincianPengumuman(u, g, pemenangM).bisaDitarikSekarang}"${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
+        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "${rincianPengumuman(u, g, pemenangM, rincian(pemenangM.address)).bisaDitarikSekarang}"${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
         md(baris),
+        `Panel Uangku di aplikasi:\n\n${anggota.map((m, i) => `- ${NAMA[i]}: "${teksBisaDitarik(g, m, rincian(m.address))}"`).join("\n")}`,
         `Pemberitahuan potongan di aplikasi (paling atas layar grup):\n\n${potonganApp.length ? potonganApp.join("\n") : "- tidak ada"}`,
         `Pesan Telegram selama putaran ${putaran} sampai sesudah kocok:\n\n${telegramPutaran.length ? telegramPutaran.join("\n") : "- tidak ada"}`,
         `Pemeriksaan bisa ditarik: ${diperiksa} angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.`,
         `/status sesudah kocok:\n\n${anggota
-          .map((m, i) => `- ${NAMA[i]}: ${memberSummary(keGroupRow(g), keMemberRow(g, m, i)).split("\n").slice(1).map((x) => x.replace(/^- /, "")).join("; ")}`)
+          .map((m, i) => `- ${NAMA[i]}: ${memberSummary(keGroupRow(g), keMemberRow(g, m, i), buku?.rincian(m.address)).split("\n").slice(1).map((x) => x.replace(/^- /, "")).join("; ")}`)
           .join("\n")}`,
       );
       telegramPutaran = [];

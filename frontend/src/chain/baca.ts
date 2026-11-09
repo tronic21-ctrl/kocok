@@ -5,6 +5,7 @@ import { kocokAbi } from "../abi.ts";
 import type { Jaringan } from "../config.ts";
 import type { Penyimpanan } from "../logika/amplop.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
+import type { Peristiwa } from "../logika/bukubesar.ts";
 import type { Potongan } from "../logika/kalimat.ts";
 
 export function chainViem(j: Jaringan) {
@@ -239,4 +240,23 @@ export async function bacaPotongan(client: PublicClient, j: Jaringan, id: bigint
   return [...daftar.values()]
     .sort((x, y) => x.putaran - y.putaran)
     .map((p) => ({ putaran: p.putaran, dariDitahan: BigInt(p.dariDitahan), dariJaminan: BigInt(p.dariJaminan) }));
+}
+
+/** Semua event satu grup, urut seperti terjadi di chain, untuk buku besar pelunasan (D1, D3). Dipakai hanya saat
+ *  grup sudah selesai. Mulai dari blok pembuatan grup kalau sudah diketahui. */
+export async function bacaPeristiwa(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan): Promise<Peristiwa[]> {
+  const blokBuat = simpan?.getItem(kunciBlokBuat(j, id));
+  const mulai = blokBuat ? BigInt(blokBuat) : j.startBlock;
+  const terbaru = await client.getBlockNumber({ cacheTime: 0 });
+  const hasil: { blok: bigint; indeks: number; p: Peristiwa }[] = [];
+  for (let awal = mulai; awal <= terbaru; awal += j.logChunk) {
+    const akhir = awal + j.logChunk - 1n < terbaru ? awal + j.logChunk - 1n : terbaru;
+    const logs = await client.getContractEvents({ address: j.kocok, abi: kocokAbi, fromBlock: awal, toBlock: akhir });
+    for (const l of logs) {
+      const args = (l.args ?? {}) as Record<string, unknown>;
+      if (args.groupId !== id) continue;
+      hasil.push({ blok: l.blockNumber, indeks: l.logIndex, p: { nama: l.eventName, args } });
+    }
+  }
+  return hasil.sort((a, b) => (a.blok === b.blok ? a.indeks - b.indeks : a.blok < b.blok ? -1 : 1)).map((x) => x.p);
 }

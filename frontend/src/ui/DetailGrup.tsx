@@ -2,7 +2,8 @@
 // saat menekan tombol. Satu tombol utama menurut keadaan grup dan orang ini.
 import { useEffect, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
-import { bacaPotongan, bacaToken } from "../chain/baca.ts";
+import { bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
+import { bukuCocok, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
 import { daftarAksi, faseGrup, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
@@ -62,7 +63,7 @@ function teksPotongan(p: Potongan, setoran: bigint, m: Anggota, sebutSisa: boole
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-function Uangku({ g, m, potongan, setoran }: { g: Grup; m: Anggota; potongan: Potongan[]; setoran: bigint }) {
+function Uangku({ g, m, potongan, setoran, rincian }: { g: Grup; m: Anggota; potongan: Potongan[]; setoran: bigint; rincian?: [string, bigint][] }) {
   const baris: [string, bigint][] = [
     ["Jaminan", m.collateral],
     ["Uang ditahan", m.withheld],
@@ -81,7 +82,7 @@ function Uangku({ g, m, potongan, setoran }: { g: Grup; m: Anggota; potongan: Po
         ))}
       </ul>
       {/* angka yang bisa ditarik dari bisaDitarik, sama dengan tombol tarik (D2) */}
-      <p className="akibat">{teksBisaDitarik(g, m)}</p>
+      <p className="akibat">{teksBisaDitarik(g, m, rincian)}</p>
       {potongan.length > 0 && (
         <>
           <h2 style={{ marginTop: 16 }}>Setoran yang diambil otomatis</h2>
@@ -106,9 +107,23 @@ function Uangku({ g, m, potongan, setoran }: { g: Grup; m: Anggota; potongan: Po
 /** Pengumuman undian terakhir. Pemenang melihat ucapan selamat dan rincian uangnya, anggota lain melihat siapa pemenangnya. */
 /** Urutan di layar pemenang (catatan 6 prediksi grup 2): ucapan selamat dan rincian, lalu langkah berikutnya dengan
  *  kalimat tenang, lalu tombol setor. Tanda "!" baru muncul di sepertiga terakhir fase setor. */
-function Pengumuman({ u, grup, pemenang, nama, langkah }: { u: Undian; grup: Grup; pemenang?: Anggota; nama: string; langkah?: string }) {
+function Pengumuman({
+  u,
+  grup,
+  pemenang,
+  nama,
+  langkah,
+  rincian,
+}: {
+  u: Undian;
+  grup: Grup;
+  pemenang?: Anggota;
+  nama: string;
+  langkah?: string;
+  rincian?: [string, bigint][];
+}) {
   // pemenang = anggota yang sedang melihat layarnya sendiri; angka yang bisa ditarik dari bisaDitarik (D2)
-  const r = rincianPengumuman(u, grup, pemenang);
+  const r = rincianPengumuman(u, grup, pemenang, rincian);
   return (
     <section className="pengumuman" aria-live="polite">
       {pemenang ? (
@@ -167,6 +182,7 @@ export function DetailGrup({ id }: { id: bigint }) {
   const [nama, setNama] = useState(() => namaGrup(simpan, j.chainId, id));
   const [saldo, setSaldo] = useState<bigint | undefined>();
   const [potongan, setPotongan] = useState<Potongan[]>([]);
+  const [buku, setBuku] = useState<BukuBesar | undefined>();
   const akunDompet = dompet?.akun;
   const putaran = grup?.round;
   // saldo token dibaca begitu dompet tersambung, supaya "saldo kurang" tampil sebelum dompet diminta apa pun
@@ -195,6 +211,17 @@ export function DetailGrup({ id }: { id: bigint }) {
       hidup = false;
     };
   }, [pub, j, id, akunDompet, simpan, putaran, status]);
+  // grup selesai: buku besar event grup untuk rincian pelunasan (D3); dipakai hanya kalau cocok dengan chain
+  useEffect(() => {
+    if (status !== 3) return setBuku(undefined);
+    let hidup = true;
+    void bacaPeristiwa(pub, j, id, simpan)
+      .then((p) => hidup && setBuku(putarBukuBesar(p, grup!.contribution)))
+      .catch(() => undefined);
+    return () => {
+      hidup = false;
+    };
+  }, [pub, j, id, simpan, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (tidakAda) {
     return (
@@ -254,6 +281,8 @@ export function DetailGrup({ id }: { id: bigint }) {
   const namaDari = (a: Address) =>
     a.toLowerCase() === akun?.toLowerCase() ? "Kamu" : (namaPanggilan(simpan, j.chainId, a) ?? singkatAlamat(a));
   const terakhir = undian.at(-1);
+  const bukuSah = buku && bukuCocok(buku, anggota) ? buku : undefined;
+  const rincianSaya = bukuSah && saya ? rincianPenarikan(bukuSah, saya.address) : undefined;
   const sub =
     fase === "menunggu-anggota" ? `Grup ${id}, belum mulai` : fase === "selesai" ? `Grup ${id}, selesai` : `Grup ${id}, putaran ${grup.round} dari ${grup.size}`;
 
@@ -274,6 +303,7 @@ export function DetailGrup({ id }: { id: bigint }) {
             pemenang={saya && terakhir.pemenang.toLowerCase() === akun?.toLowerCase() ? saya : undefined}
             nama={namaDari(terakhir.pemenang)}
             langkah={saya ? langkahSesudahMenang(grup, saya) : undefined}
+            rincian={rincianSaya}
           />
         )}
         <section>
@@ -322,7 +352,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           ))}
         </section>
 
-        {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} />}
+        {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} />}
 
         <section>
           <h2>{buka ? buka.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>

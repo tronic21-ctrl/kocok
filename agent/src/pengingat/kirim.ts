@@ -3,6 +3,7 @@ import type { Db } from "../indexer/db.ts";
 import { listEvents, listGroups, listMembers } from "../indexer/queries.ts";
 import { errorText } from "../jaringan.ts";
 import type { Logger } from "../log.ts";
+import { bukuGrup } from "../pelunasan.ts";
 import { dueReminders, potonganNotices } from "./jadwal.ts";
 
 export interface Channel {
@@ -24,7 +25,8 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
     const members = listMembers(db, g.id);
     // pemberitahuan setoran yang diambil saat kocok ikut dikirim, sekali per anggota per putaran
     // pemberitahuan potongan lebih dulu, baru ucapan selamat dan pengingat setor putaran berikutnya
-    const notices = [...potonganNotices(g, members, listEvents(db, g.id), appUrl), ...dueReminders(g, members, now, appUrl)];
+    const buku = bukuGrup(db, g, members); // hanya grup selesai: rincian pelunasan (D3)
+    const notices = [...potonganNotices(g, members, listEvents(db, g.id), appUrl), ...dueReminders(g, members, now, appUrl, buku)];
     for (const r of notices) {
       if (already.get(r.groupId, r.round, r.address, r.kind, r.slot)) continue;
       const target = channel.target(r.address);

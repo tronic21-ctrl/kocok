@@ -2,7 +2,9 @@
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
 import { kalimatPotongan, sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
+import { kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
 import { qusdc } from "../format.ts";
+import type { BukuGrup } from "../pelunasan.ts";
 import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
 
 export type Kind = "setor" | "buka" | "menang" | "antre" | "potong";
@@ -91,10 +93,12 @@ export function rincianSisaAkhir(m: Pick<MemberRow, "claimable" | "withheld" | "
   return { total, rincian };
 }
 
-/** Grup selesai: semua sisa uang bisa ditarik sekaligus. */
-function sisaAkhir(m: MemberRow): string {
-  const { total, rincian } = rincianSisaAkhir(m);
-  return `Arisan sudah selesai. Bisa ditarik sekarang ${qusdc(total)}: ${rincian}.`;
+/** Grup selesai: semua sisa uang bisa ditarik sekaligus. Rincian dari buku besar kalau ada (D3): undefined = tanpa
+ *  buku besar (rincian komponen biasa), null = buku besar tidak cocok (total saja). */
+function sisaAkhir(m: MemberRow, rincian?: [string, bigint][] | null): string {
+  const { total, rincian: biasa } = rincianSisaAkhir(m);
+  const teks = rincian === undefined ? biasa : rincian === null ? "" : kalimatRincian(rincian, qusdc);
+  return `Arisan sudah selesai. Bisa ditarik sekarang ${qusdc(total)}${teks ? `: ${teks}` : ""}.`;
 }
 
 /** Baris tautan langsung ke layar grup di aplikasi resmi, misalnya kocokarisan.vercel.app/#/grup/1. */
@@ -102,7 +106,7 @@ export function groupLink(appUrl: string | undefined, groupId: number): string {
   return appUrl ? `\nBuka grup: ${appUrl}/#/grup/${groupId}` : "";
 }
 
-export function dueReminders(g: GroupRow, members: MemberRow[], now: number, appUrl?: string): Reminder[] {
+export function dueReminders(g: GroupRow, members: MemberRow[], now: number, appUrl?: string, buku?: BukuGrup): Reminder[] {
   const out: Reminder[] = [];
   const base = { groupId: g.id };
   const tag = `Kocok grup #${g.id}`;
@@ -170,7 +174,7 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
           address: m.address,
           kind: "menang",
           slot: 0,
-          text: `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` + (g.status === COMPLETED ? sisaAkhir(m) : sisaBerjalan(m)),
+          text: `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` + (g.status === COMPLETED ? sisaAkhir(m, buku?.rincian(m.address)) : sisaBerjalan(m)),
         });
       }
       if (m.deferredRound !== 0) {
