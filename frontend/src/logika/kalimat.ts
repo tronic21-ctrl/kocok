@@ -44,3 +44,50 @@ export function akibatTarikHadiah(withheld: bigint): string {
 export const TEKS_UNDIAN_CADANGAN =
   "Tidak ada yang membuka amplop. Undian memakai cara cadangan, dan semua yang belum dapat giliran tetap ikut. " +
   "Cara cadangan ini kurang acak dibanding amplop.";
+
+/** Setoran yang diambil otomatis saat kocok (event DueCovered). */
+export interface Potongan {
+  putaran: number;
+  dariDitahan: bigint;
+  dariJaminan: bigint;
+}
+
+/**
+ * Pemberitahuan untuk anggota yang setorannya diambil saat kocok karena belum setor: berapa, dari mana, kekurangan
+ * yang menjadi utang, dan sisa jaminannya. Diawali huruf kecil supaya bisa disambung ("Kocok grup #1: ...").
+ * `fmt` memformat jumlah token (frontend dan agent punya format sendiri, file ini tanpa import).
+ */
+export function kalimatPotongan(
+  p: Potongan,
+  setoran: bigint,
+  sisa: { jaminan: bigint; ditahan: bigint } | undefined,
+  fmt: (jumlah: bigint) => string,
+): string {
+  const diambil = p.dariDitahan + p.dariJaminan;
+  const kurang = setoran > diambil ? setoran - diambil : 0n;
+  const sumber = [
+    p.dariDitahan > 0n ? { jumlah: p.dariDitahan, dari: "dari uangmu yang ditahan" } : undefined,
+    p.dariJaminan > 0n ? { jumlah: p.dariJaminan, dari: "dari jaminanmu" } : undefined,
+  ].filter((x) => x !== undefined);
+
+  let teks: string;
+  if (sumber.length === 0) {
+    teks =
+      `kamu belum setor di putaran ${p.putaran}, dan jaminan serta uang ditahanmu sudah habis. ` +
+      `Setoran ${fmt(setoran)} menjadi utangmu, dipotong dari hadiahmu.`;
+  } else if (kurang === 0n && sumber.length === 1) {
+    teks = `kamu belum setor di putaran ${p.putaran}, jadi setoran ${fmt(setoran)} diambil ${sumber[0]!.dari}.`;
+  } else {
+    const rincian = sumber.map((s) => `${fmt(s.jumlah)} ${s.dari}`).join(" dan ");
+    teks =
+      kurang === 0n
+        ? `kamu belum setor di putaran ${p.putaran}, jadi setoran ${fmt(setoran)} diambil ${rincian}.`
+        : `kamu belum setor di putaran ${p.putaran}, jadi dari setoran ${fmt(setoran)} diambil ${rincian}. ` +
+          `Kurangnya ${fmt(kurang)} menjadi utangmu, dipotong dari hadiahmu.`;
+  }
+  if (sisa) {
+    const sebutDitahan = p.dariDitahan > 0n || sisa.ditahan > 0n;
+    teks += ` Sisa jaminanmu sekarang ${fmt(sisa.jaminan)}${sebutDitahan ? `, uang ditahan ${fmt(sisa.ditahan)}` : ""}.`;
+  }
+  return teks;
+}

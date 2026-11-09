@@ -1,10 +1,10 @@
 // Jadwal dan teks pengingat. Fungsi murni: tidak ada jaringan, tidak ada LLM. Teksnya template tetap,
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
-import { sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
+import { kalimatPotongan, sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
 import { qusdc } from "../format.ts";
-import type { GroupRow, MemberRow } from "../indexer/queries.ts";
+import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
 
-export type Kind = "setor" | "buka" | "menang" | "antre";
+export type Kind = "setor" | "buka" | "menang" | "antre" | "potong";
 
 export interface Reminder {
   groupId: number;
@@ -158,4 +158,31 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
   // setiap pengingat membawa tautan langsung ke grupnya
   const link = groupLink(appUrl, g.id);
   return link ? out.map((r) => ({ ...r, text: r.text + link })) : out;
+}
+
+/**
+ * Pemberitahuan setoran yang diambil otomatis saat kocok (event DueCovered): berapa, dari mana, dan sisa jaminan.
+ * Hanya untuk kocok terakhir grup ini, supaya grup lama tidak dibanjiri pesan saat layanan diperbarui.
+ * Kalimatnya sama dengan aplikasi (frontend/src/logika/kalimat.ts).
+ */
+export function potonganNotices(g: GroupRow, members: MemberRow[], events: EventRow[], appUrl?: string): Reminder[] {
+  if (g.status !== ACTIVE && g.status !== COMPLETED) return [];
+  const putaranKocok = g.status === COMPLETED ? g.round : g.round - 1;
+  const out: Reminder[] = [];
+  for (const e of events) {
+    if (e.name !== "DueCovered" || Number(e.args.round) !== putaranKocok) continue;
+    const address = String(e.args.member);
+    const m = members.find((x) => x.address.toLowerCase() === address.toLowerCase());
+    const p = { putaran: putaranKocok, dariDitahan: BigInt(String(e.args.fromWithheld)), dariJaminan: BigInt(String(e.args.fromCollateral)) };
+    const sisa = m ? { jaminan: BigInt(m.collateral), ditahan: BigInt(m.withheld) } : undefined;
+    out.push({
+      groupId: g.id,
+      round: putaranKocok,
+      address,
+      kind: "potong",
+      slot: 0,
+      text: `Kocok grup #${g.id}: ${kalimatPotongan(p, BigInt(g.contribution), sisa, qusdc)}${groupLink(appUrl, g.id)}`,
+    });
+  }
+  return out;
 }

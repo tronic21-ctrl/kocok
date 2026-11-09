@@ -5,6 +5,7 @@ import { kocokAbi } from "../abi.ts";
 import type { Jaringan } from "../config.ts";
 import type { Penyimpanan } from "../logika/amplop.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
+import type { Potongan } from "../logika/kalimat.ts";
 
 export function chainViem(j: Jaringan) {
   return defineChain({
@@ -202,4 +203,40 @@ export async function bacaUndian(client: PublicClient, j: Jaringan, id: bigint, 
   return [...daftar.values()]
     .sort((x, y) => x.putaran - y.putaran)
     .map((u) => ({ ...u, bisaDitarik: BigInt(u.bisaDitarik), ditahan: BigInt(u.ditahan), upah: BigInt(u.upah) }));
+}
+
+/** Setoran milik `akun` yang diambil otomatis saat kocok (event DueCovered, difilter grup dan anggota), urut
+ *  putaran. Disimpan per akun dan hanya membaca blok baru, sama seperti riwayat undian. */
+export async function bacaPotongan(client: PublicClient, j: Jaringan, id: bigint, akun: Address, simpan?: Penyimpanan): Promise<Potongan[]> {
+  const kunci = `kocok:potongan:${j.chainId}:${j.kocok.toLowerCase()}:${id}:${akun.toLowerCase()}`;
+  type Tersimpan = { blok: string; daftar: { putaran: number; dariDitahan: string; dariJaminan: string }[] };
+  let data: Tersimpan | undefined;
+  try {
+    data = JSON.parse(simpan?.getItem(kunci) ?? "null") as Tersimpan | undefined;
+  } catch {
+    data = undefined;
+  }
+  const blokBuat = simpan?.getItem(kunciBlokBuat(j, id));
+  const mulai = data ? BigInt(data.blok) + 1n : blokBuat ? BigInt(blokBuat) : j.startBlock;
+  const daftar = new Map((data?.daftar ?? []).map((p) => [p.putaran, p]));
+  const terbaru = await client.getBlockNumber({ cacheTime: 0 });
+  for (let awal = mulai; awal <= terbaru; awal += j.logChunk) {
+    const akhir = awal + j.logChunk - 1n < terbaru ? awal + j.logChunk - 1n : terbaru;
+    const logs = await client.getContractEvents({
+      address: j.kocok,
+      abi: kocokAbi,
+      eventName: "DueCovered",
+      args: { groupId: id, member: akun },
+      fromBlock: awal,
+      toBlock: akhir,
+    });
+    for (const l of logs) {
+      const a = l.args;
+      daftar.set(a.round!, { putaran: a.round!, dariDitahan: a.fromWithheld!.toString(), dariJaminan: a.fromCollateral!.toString() });
+    }
+    simpan?.setItem(kunci, JSON.stringify({ blok: akhir.toString(), daftar: [...daftar.values()] }));
+  }
+  return [...daftar.values()]
+    .sort((x, y) => x.putaran - y.putaran)
+    .map((p) => ({ putaran: p.putaran, dariDitahan: BigInt(p.dariDitahan), dariJaminan: BigInt(p.dariJaminan) }));
 }

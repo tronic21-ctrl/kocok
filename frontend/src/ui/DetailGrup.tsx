@@ -2,11 +2,11 @@
 // saat menekan tombol. Satu tombol utama menurut keadaan grup dan orang ini.
 import { useEffect, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
-import { bacaToken } from "../chain/baca.ts";
+import { bacaPotongan, bacaToken } from "../chain/baca.ts";
 import { daftarAksi, faseGrup, pesanSaldoKurang, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
-import { TEKS_UNDIAN_CADANGAN } from "../logika/kalimat.ts";
+import { kalimatPotongan, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
 import { ringkasanBuka, statusAnggota, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
@@ -51,7 +51,13 @@ function Hitung({ grup, sekarang }: { grup: Grup; sekarang: bigint }) {
   );
 }
 
-function Uangku({ m }: { m: Anggota }) {
+/** Kalimat potongan dengan huruf besar di depan, untuk layar. Sisa jaminan hanya untuk potongan terbaru. */
+function teksPotongan(p: Potongan, setoran: bigint, sisa?: Anggota): string {
+  const t = kalimatPotongan(p, setoran, sisa ? { jaminan: sisa.collateral, ditahan: sisa.withheld } : undefined, qusdc);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+function Uangku({ m, potongan, setoran }: { m: Anggota; potongan: Potongan[]; setoran: bigint }) {
   const baris: [string, bigint][] = [
     ["Jaminan", m.collateral],
     ["Uang ditahan", m.withheld],
@@ -70,6 +76,18 @@ function Uangku({ m }: { m: Anggota }) {
           </li>
         ))}
       </ul>
+      {potongan.length > 0 && (
+        <>
+          <h2 style={{ marginTop: 16 }}>Setoran yang diambil otomatis</h2>
+          <ul className="daftar">
+            {potongan.map((p, i) => (
+              <li key={p.putaran}>
+                <span className="nama">{teksPotongan(p, setoran, i === potongan.length - 1 ? m : undefined)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {m.deferredRound !== 0 && (
         <p className="catatan">
           <b>! Kamu sedang antre sejak putaran {m.deferredRound}.</b> Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.
@@ -135,6 +153,7 @@ export function DetailGrup({ id }: { id: bigint }) {
   const [disalin, setDisalin] = useState(false);
   const [nama, setNama] = useState(() => namaGrup(simpan, j.chainId, id));
   const [saldo, setSaldo] = useState<bigint | undefined>();
+  const [potongan, setPotongan] = useState<Potongan[]>([]);
   const akunDompet = dompet?.akun;
   const putaran = grup?.round;
   // saldo token dibaca begitu dompet tersambung, supaya "saldo kurang" tampil sebelum dompet diminta apa pun
@@ -150,6 +169,19 @@ export function DetailGrup({ id }: { id: bigint }) {
       hidup = false;
     };
   }, [pub, j, akunDompet, putaran, penjalan.sibuk]);
+  // setoran yang diambil otomatis saat kocok, untuk akun ini (event DueCovered)
+  const status = grup?.status;
+  useEffect(() => {
+    setPotongan([]);
+    if (!akunDompet) return;
+    let hidup = true;
+    void bacaPotongan(pub, j, id, akunDompet, simpan)
+      .then((p) => hidup && setPotongan(p))
+      .catch(() => undefined);
+    return () => {
+      hidup = false;
+    };
+  }, [pub, j, id, akunDompet, simpan, putaran, status]);
 
   if (tidakAda) {
     return (
@@ -216,6 +248,12 @@ export function DetailGrup({ id }: { id: bigint }) {
     <>
       <Bilah judul={judulGrup} sub={sub} kembali />
       <main className="isi">
+        {saya && terakhir && potongan.at(-1)?.putaran === terakhir.putaran && (
+          // pemberitahuan dari kocok terakhir: setoranmu diambil dari jaminan atau uang ditahan
+          <section className="pesan peringatan" role="status">
+            <p><span className="status-perhatian">!</span> {teksPotongan(potongan.at(-1)!, grup.contribution, saya)}</p>
+          </section>
+        )}
         {terakhir && (
           <Pengumuman u={terakhir} kamu={terakhir.pemenang.toLowerCase() === akun?.toLowerCase()} nama={namaDari(terakhir.pemenang)} />
         )}
@@ -265,7 +303,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           ))}
         </section>
 
-        {saya && <Uangku m={saya} />}
+        {saya && <Uangku m={saya} potongan={potongan} setoran={grup.contribution} />}
 
         <section>
           <h2>{buka ? buka.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
