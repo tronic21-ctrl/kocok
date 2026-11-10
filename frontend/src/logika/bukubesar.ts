@@ -363,6 +363,18 @@ export function bukuCocok(buku: BukuBesar, daftar: { address: string; collateral
   });
 }
 
+/** true kalau grup selesai tapi buku besar belum ada (pembacaan gagal) atau belum cocok dengan keadaan on-chain.
+ *  Log blok kocok terakhir bisa belum tersedia di RPC tepat sesudah kocok, jadi event dibaca ulang sampai cocok,
+ *  bukan sekali saat status berubah (temuan 0 uji C1: rincian pembayar denda hilang). */
+export function bukuPerluDibacaUlang(
+  status: number,
+  buku: BukuBesar | undefined,
+  daftar: { address: string; collateral: bigint; withheld: bigint; claimable: bigint }[],
+): boolean {
+  if (status !== 3 || daftar.length === 0) return false;
+  return !buku || !bukuCocok(buku, daftar);
+}
+
 const daftarNama = (xs: string[]) => (xs.length <= 2 ? xs.join(" dan ") : `${xs.slice(0, -1).join(", ")}, dan ${xs.at(-1)}`);
 
 /** Denda antrean penuh untuk sejumlah putaran terlewat (Kocok._collectQueueFines, sebelum dibatasi sisa dana). */

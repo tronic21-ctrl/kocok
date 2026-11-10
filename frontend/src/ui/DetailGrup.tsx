@@ -1,9 +1,9 @@
 // Detail grup dari tautan undangan #/grup/<id>. Bisa dilihat tanpa dompet (baca saja); dompet baru diminta
 // saat menekan tombol. Satu tombol utama menurut keadaan grup dan orang ini.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
-import { bukuCocok, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
+import { bukuCocok, bukuPerluDibacaUlang, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
 import { daftarAksi, faseGrup, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
@@ -229,17 +229,29 @@ export function DetailGrup({ id }: { id: bigint }) {
       hidup = false;
     };
   }, [pub, j, id, akunDompet, simpan, putaran, status]);
-  // grup selesai: buku besar event grup untuk rincian pelunasan (D3); dipakai hanya kalau cocok dengan chain
+  // grup selesai: buku besar event grup untuk rincian pelunasan (D3); dipakai hanya kalau cocok dengan chain.
+  // Dibaca ulang di setiap pemuatan data (15 detik) selama belum cocok: tepat sesudah kocok, log blok terakhir bisa
+  // belum tersedia di RPC, atau satu pembacaan gagal (temuan 0 uji C1).
+  const [ulangBuku, setUlangBuku] = useState(0);
+  const bacaBuku = useRef(false);
   useEffect(() => {
     if (status !== 3) return setBuku(undefined);
     let hidup = true;
+    bacaBuku.current = true;
     void bacaPeristiwa(pub, j, id, simpan)
       .then((p) => hidup && setBuku(putarBukuBesar(p, grup!.contribution)))
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (hidup) bacaBuku.current = false;
+      });
     return () => {
       hidup = false;
+      bacaBuku.current = false;
     };
-  }, [pub, j, id, simpan, status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pub, j, id, simpan, status, ulangBuku]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!bacaBuku.current && bukuPerluDibacaUlang(status ?? 0, buku, anggota)) setUlangBuku((n) => n + 1);
+  }, [anggota]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (tidakAda) {
     return (
