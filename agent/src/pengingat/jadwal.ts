@@ -204,7 +204,8 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
           kind: "antre",
           slot: 0,
           text:
-            `${tag}: jaminanmu habis di putaran ${m.deferredRound}, jadi kamu pindah ke antrean terakhir. ` +
+            // deferredRound = putaran masuk antrean, bukan putaran jaminan habis (temuan 4 uji C1); sama dengan aplikasi
+            `${tag}: kamu sedang antre sejak putaran ${m.deferredRound}. ` +
             `Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu. ` +
             kalimatDendaAntre(m.missCount, BigInt(g.contribution), qusdc),
         });
