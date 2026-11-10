@@ -1,6 +1,8 @@
 // Indexer: membaca event Kocok per potongan blok, lalu memotret status grup dan anggota lewat eth_call.
 // Event dipakai untuk riwayat dan untuk period/revealWindow (tidak ada di getGroup). Angka uang selalu
-// diambil dari status kontrak terbaru, bukan dihitung ulang dari event.
+// diambil dari status kontrak, bukan dihitung ulang dari event. Status dipotret di blok `safe`, blok yang sama
+// dengan event terakhir yang dibaca, supaya keadaan dan event selalu sejalan: pesan dari keadaan (pengingat setor
+// putaran baru, antre) tidak mendahului pesan dari event (potongan), dan buku besar cocok (temuan 2 uji C1).
 import type { PublicClient } from "viem";
 import { kocokAbi } from "../abi.ts";
 import type { NetworkConfig } from "../config.ts";
@@ -47,7 +49,7 @@ export async function syncOnce(client: PublicClient, net: NetworkConfig, db: Db,
   }
 
   // grup baru, grup yang ada event-nya, dan grup yang belum selesai selalu dipotret ulang
-  const count = await readGroupCount(client, net.kocok);
+  const count = await readGroupCount(client, net.kocok, safe);
   const known = db.prepare("SELECT id, status FROM groups").all() as { id: number; status: number }[];
   const knownIds = new Map(known.map((g) => [BigInt(g.id), g.status]));
   for (let id = 1n; id <= count; id++) {
@@ -56,8 +58,8 @@ export async function syncOnce(client: PublicClient, net: NetworkConfig, db: Db,
   }
 
   for (const id of touched) {
-    const full = await readGroupFull(client, net.kocok, id);
-    saveGroup(db, full, latest);
+    const full = await readGroupFull(client, net.kocok, id, safe);
+    saveGroup(db, full, safe);
   }
 
   if (newEvents > 0 || touched.size > 0) {

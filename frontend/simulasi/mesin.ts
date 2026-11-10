@@ -20,7 +20,7 @@ import { peringatanBelumSetor, statusDaftarSemua, type PeringatanBelumSetor } fr
 import type { Anggota, Grup } from "../src/logika/tipe.ts";
 import { aturSimbolToken as aturSimbolAgent } from "../../agent/src/format.ts";
 import type { EventRow, GroupRow, MemberRow } from "../../agent/src/indexer/queries.ts";
-import { dendaNotices, dueReminders, potonganNotices } from "../../agent/src/pengingat/jadwal.ts";
+import { pesanGrup } from "../../agent/src/pengingat/jadwal.ts";
 import { memberSummary } from "../../agent/src/ringkasan.ts";
 import { PERIOD, REVEAL, startAnvil, warp, type Anvil } from "../../agent/test/helpers/anvil.ts";
 
@@ -160,15 +160,15 @@ export async function bukaKasus(judul: string) {
       return new Map(anggota.map((_, i) => [NAMA[i]!, status[i]!.teks]));
     },
 
-    /** Pengingat dan pemberitahuan Telegram yang jatuh tempo sekarang dan belum pernah terkirim, urutan sama dengan
-     *  sendDueReminders: potongan dulu, lalu ucapan selamat dan pengingat. */
+    /** Pengingat dan pemberitahuan Telegram yang jatuh tempo sekarang dan belum pernah terkirim, dengan urutan kirim
+     *  yang sama dengan sendDueReminders (pesanGrup): potongan, ucapan selamat, antre, denda, lalu setor dan buka. */
     rekamTelegram: async (saat: string) => {
       const { g, anggota } = await baca();
       const t = await sekarang();
       const baris = anggota.map((m, i) => keMemberRow(g, m, i));
       const grup = keGroupRow(g);
       const buku = await bukuSekarang();
-      for (const r of [...potonganNotices(grup, baris, await eventPotongan(), APP), ...dueReminders(grup, baris, Number(t), APP, buku), ...dendaNotices(grup, baris, buku, APP)]) {
+      for (const r of pesanGrup(grup, baris, await eventPotongan(), Number(t), APP, buku)) {
         const kunci = `${r.groupId}:${r.round}:${r.address}:${r.kind}:${r.slot}`;
         if (terkirim.has(kunci)) continue;
         terkirim.add(kunci);

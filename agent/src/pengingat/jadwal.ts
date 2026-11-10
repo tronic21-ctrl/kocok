@@ -211,11 +211,28 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
       }
     }
   }
-  // ucapan selamat lebih dulu, baru pengingat setor putaran berikutnya (urutan stabil untuk jenis lain)
-  out.sort((a, b) => Number(b.kind === "menang") - Number(a.kind === "menang"));
+  // ucapan selamat lebih dulu, lalu antre, baru pengingat setor dan buka (urutan stabil dalam satu jenis)
+  urutkan(out);
   // setiap pengingat membawa tautan langsung ke grupnya
   const link = groupLink(appUrl, g.id);
   return link ? out.map((r) => ({ ...r, text: r.text + link })) : out;
+}
+
+/** Urutan kirim pesan satu grup (temuan 2 uji C1): apa yang terjadi saat kocok dulu (potongan, ucapan selamat,
+ *  antre, denda), baru apa yang harus dilakukan berikutnya (setor, buka amplop). */
+const URUTAN: Record<Kind, number> = { potong: 0, menang: 1, antre: 2, denda: 3, setor: 4, buka: 5 };
+
+function urutkan(r: Reminder[]): Reminder[] {
+  return r.sort((a, b) => URUTAN[a.kind] - URUTAN[b.kind]);
+}
+
+/** Semua pesan satu grup yang jatuh tempo, dalam urutan kirim. Dipakai sendDueReminders dan simulasi. */
+export function pesanGrup(g: GroupRow, members: MemberRow[], events: EventRow[], now: number, appUrl?: string, buku?: BukuGrup): Reminder[] {
+  return urutkan([
+    ...potonganNotices(g, members, events, appUrl),
+    ...dueReminders(g, members, now, appUrl, buku),
+    ...dendaNotices(g, members, buku, appUrl), // saat arisan selesai: pembayar dan penerima denda antrean (D1)
+  ]);
 }
 
 /**

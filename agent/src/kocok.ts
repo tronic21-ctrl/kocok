@@ -37,13 +37,13 @@ export interface MemberState {
   credit: bigint;
 }
 
-export async function readGroupCount(client: PublicClient, kocok: Address): Promise<bigint> {
-  return client.readContract({ address: kocok, abi: kocokAbi, functionName: "groupCount" });
+export async function readGroupCount(client: PublicClient, kocok: Address, blockNumber?: bigint): Promise<bigint> {
+  return client.readContract({ address: kocok, abi: kocokAbi, functionName: "groupCount", blockNumber });
 }
 
-export async function readGroup(client: PublicClient, kocok: Address, id: bigint): Promise<GroupState> {
+export async function readGroup(client: PublicClient, kocok: Address, id: bigint, blockNumber?: bigint): Promise<GroupState> {
   const [creator, size, round, unwonActive, feeBps, status, contribution, minCollateral, cdl, rdl, pot] =
-    await client.readContract({ address: kocok, abi: kocokAbi, functionName: "getGroup", args: [id] });
+    await client.readContract({ address: kocok, abi: kocokAbi, functionName: "getGroup", args: [id], blockNumber });
   return {
     id,
     creator,
@@ -61,11 +61,12 @@ export async function readGroup(client: PublicClient, kocok: Address, id: bigint
 }
 
 /** Status lengkap satu grup, termasuk angka yang tidak ada di getGroup. owedRounds sengaja tidak dipakai:
- *  fungsi itu mengembalikan 0 untuk anggota antrean, padahal utangnya masih ada di debt. */
-export async function readGroupFull(client: PublicClient, kocok: Address, id: bigint) {
-  const base = { address: kocok, abi: kocokAbi } as const;
+ *  fungsi itu mengembalikan 0 untuk anggota antrean, padahal utangnya masih ada di debt.
+ *  `blockNumber` = baca keadaan di blok itu (indexer: blok yang sama dengan event terakhir yang dibaca). */
+export async function readGroupFull(client: PublicClient, kocok: Address, id: bigint, blockNumber?: bigint) {
+  const base = { address: kocok, abi: kocokAbi, blockNumber } as const;
   const [group, coverageBps, deferredCount, uncoveredDebt, addresses] = await Promise.all([
-    readGroup(client, kocok, id),
+    readGroup(client, kocok, id, blockNumber),
     client.readContract({ ...base, functionName: "getCoverageBps", args: [id] }),
     client.readContract({ ...base, functionName: "getDeferredCount", args: [id] }),
     client.readContract({ ...base, functionName: "getUncoveredDebt", args: [id] }),
