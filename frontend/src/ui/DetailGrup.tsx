@@ -9,7 +9,7 @@ import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { kalimatPotongan, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
-import { jenisUndian, kalimatCalonTunggal, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
+import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -322,8 +322,14 @@ export function DetailGrup({ id }: { id: bigint }) {
   // satu calon tersisa: giliran pasti miliknya, bukan undian cadangan yang "kurang acak" (temuan 5 uji C1)
   const undianIni = jenisUndian(grup, anggota, fase);
   const namaGiliran = (i: number) => (anggota[i]!.address.toLowerCase() === akun?.toLowerCase() ? undefined : namaDari(anggota[i]!.address));
-  const keteranganUndian = undianIni?.jenis === "tunggal" ? kalimatCalonTunggal(namaGiliran(undianIni.calon), grup.round) : undefined;
-  const bukaTampil = undianIni?.jenis === "tunggal" ? undefined : buka;
+  // tidak ada calon tersisa: tidak ada undian, bukan "0 dari 0 sudah buka" dan cara cadangan (temuan 6 uji C1)
+  const keteranganUndian =
+    undianIni?.jenis === "tunggal"
+      ? kalimatCalonTunggal(namaGiliran(undianIni.calon), grup.round)
+      : undianIni?.jenis === "antrean"
+        ? kalimatTanpaUndian(grup.round, undianIni.pemenang < 0 ? null : namaGiliran(undianIni.pemenang))
+        : undefined;
+  const bukaTampil = undianIni?.jenis === "undian" ? buka : undefined;
   const bukuSah = buku && bukuCocok(buku, anggota) ? buku : undefined;
   const rincianSaya = bukuSah && saya ? rincianPenarikan(bukuSah, saya.address) : undefined;
   const dendaSaya = bukuSah && saya ? kalimatDenda(bukuSah, saya.address, grup.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;

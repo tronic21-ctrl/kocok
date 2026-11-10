@@ -82,6 +82,14 @@ export function kalimatCalonTunggal(nama: string | undefined, putaran?: number):
   return nama ? `${nama} satu-satunya calon, jadi ${giliran} pasti miliknya.` : `Kamu satu-satunya calon, jadi ${giliran} pasti milikmu.`;
 }
 
+/** Tidak ada calon tersisa sesudah kocok menutup setoran: tidak ada undian, giliran milik yang paling dulu antre
+ *  (temuan 6 uji C1). `nama` undefined = kamu, null = tidak ada pemenang dari antrean. */
+export function kalimatTanpaUndian(putaran: number, nama: string | undefined | null): string {
+  const awal = "Tidak ada undian di putaran ini.";
+  if (nama === null) return awal;
+  return `${awal} Giliran putaran ${putaran} ${nama === undefined ? "milikmu" : `milik ${nama}`} lewat antrean.`;
+}
+
 /**
  * true kalau undian terakhir memakai cara cadangan dengan satu calon saja. Calon saat itu dihitung dari keadaan
  * sesudah kocok: belum menang sebelum putaran itu, tidak dikeluarkan, dan tidak antre sampai putaran itu (yang masuk
