@@ -38,7 +38,7 @@ function PilihFase({
   const isiLain = (teks: string) => {
     setLain(teks);
     if (teks.trim() === "") return setGalat(undefined);
-    const h = bacaDurasi(teks); // "1", "0,5", "1 jam", "30 menit"
+    const h = bacaDurasi(teks); // "30 menit", "1 jam", "2 hari"; angka tanpa satuan ditanya satuannya
     if (!h.ok) return setGalat(h.pesan);
     setGalat(undefined);
     ubah(h.detik);
@@ -64,10 +64,10 @@ function PilihFase({
       <input
         type="text"
         inputMode="decimal"
-        placeholder="Lainnya, misalnya 1 jam atau 30 menit"
+        placeholder="Lainnya, misalnya 2 hari, 1 jam, atau 30 menit"
         value={lain}
         onChange={(e) => isiLain(e.target.value)}
-        aria-label="Lama fase lainnya, dalam jam atau menit"
+        aria-label="Lama fase lainnya, dengan satuan menit, jam, atau hari"
         aria-invalid={galat ? true : undefined}
       />
       <GalatIsian pesan={galat} />

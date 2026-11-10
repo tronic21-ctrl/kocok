@@ -40,19 +40,26 @@ function pesanSalah(t: string, desimal: number): string {
   return "Angka belum benar. Pakai titik untuk ribuan dan koma untuk desimal, misalnya 1.000 atau 100,5.";
 }
 
-export const PESAN_DURASI = "Tulis angkanya saja dalam jam, misalnya 1 atau 0,5.";
+export const PESAN_DURASI = "Tulis angka dan satuannya: menit, jam, atau hari. Misalnya 2 hari atau 30 menit.";
+
+/** Angka tanpa satuan: aplikasi bertanya, tidak menebak (temuan 8 uji C1: dulu dianggap jam, padahal tombolnya hari). */
+export function pesanTanpaSatuan(angka: string): string {
+  return `Satuannya menit, jam, atau hari? Tulis misalnya ${angka} jam atau ${angka} hari.`;
+}
 
 export type HasilDurasi = { ok: true; detik: bigint } | { ok: false; pesan: string };
 
+const DETIK_PER: Record<string, bigint> = { menit: 60n, mnt: 60n, m: 60n, jam: 3_600n, j: 3_600n, hari: 86_400n };
+
 /**
- * Lama fase dari kolom "Lainnya". Tanpa satuan berarti jam: "1", "0,5", "1 jam", "1,5 jam", "30 menit", "90mnt".
- * Semua kesalahan memakai satu pesan sederhana, bukan pesan soal titik dan koma.
+ * Lama fase dari kolom "Lainnya", selalu dengan satuan: "30 menit", "90mnt", "1 jam", "1,5 jam", "2 hari".
+ * Angka tanpa satuan ditolak dengan pertanyaan satuannya. Kesalahan lain memakai satu pesan sederhana.
  */
 export function bacaDurasi(teks: string): HasilDurasi {
-  const cocok = /^\s*(\S+?)\s*(jam|j|menit|mnt|m)?\.?\s*$/i.exec(teks);
+  const cocok = /^\s*(\S+?)\s*(hari|jam|j|menit|mnt|m)?\.?\s*$/i.exec(teks);
   if (!cocok) return { ok: false, pesan: PESAN_DURASI };
   const h = bacaAngka(cocok[1]!, 2); // nilai x 100
   if (!h.ok || h.nilai === 0n) return { ok: false, pesan: PESAN_DURASI };
-  const menit = /^m/i.test(cocok[2] ?? "");
-  return { ok: true, detik: (h.nilai * (menit ? 60n : 3_600n)) / 100n };
+  if (!cocok[2]) return { ok: false, pesan: pesanTanpaSatuan(cocok[1]!) };
+  return { ok: true, detik: (h.nilai * DETIK_PER[cocok[2].toLowerCase()]!) / 100n };
 }

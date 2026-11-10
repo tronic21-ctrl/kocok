@@ -24,20 +24,20 @@ const detik = (teks: string) => {
   return h.detik;
 };
 
-test("kolom durasi menerima jam tanpa satuan, 1 jam, dan 30 menit", () => {
-  assert.equal(detik("1"), 3_600n);
-  assert.equal(detik("0,5"), 1_800n);
+test("kolom durasi menerima menit, jam, dan hari dengan satuannya", () => {
   assert.equal(detik("1 jam"), 3_600n);
   assert.equal(detik("1,5 jam"), 5_400n);
   assert.equal(detik("2 Jam"), 7_200n);
   assert.equal(detik("30 menit"), 1_800n);
   assert.equal(detik("90mnt"), 5_400n);
   assert.equal(detik(" 24 jam "), 86_400n);
+  assert.equal(detik("1 hari"), 86_400n);
+  assert.equal(detik("0,5 hari"), 43_200n);
 });
 
 test("kolom durasi yang salah memakai satu pesan sederhana, bukan pesan titik dan koma", () => {
-  assert.equal(PESAN_DURASI, "Tulis angkanya saja dalam jam, misalnya 1 atau 0,5.");
-  for (const t of ["1.5", "abc", "0", "1 hari", "jam", "-1", "1,234"]) {
+  assert.equal(PESAN_DURASI, "Tulis angka dan satuannya: menit, jam, atau hari. Misalnya 2 hari atau 30 menit.");
+  for (const t of ["1.5", "abc", "0", "1 minggu", "jam", "-1", "1,234"]) {
     const h = bacaDurasi(t);
     assert.ok(!h.ok, `${t} seharusnya ditolak`);
     assert.equal(h.pesan, PESAN_DURASI, t);
