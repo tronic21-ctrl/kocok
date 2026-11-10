@@ -4,7 +4,7 @@ import { faseGrup, jumlahCalon, wouldBeFined, type Fase } from "./aturan.ts";
 import { calonSaatKocok, ramalanKocok, type Ramalan } from "./ramalan.ts";
 import { akibatTidakSetorAntre, dendaAntrean } from "./bukubesar.ts";
 import { qusdc } from "./format.ts";
-import type { Anggota, Grup } from "./tipe.ts";
+import type { Anggota, Grup, Undian } from "./tipe.ts";
 
 export type JenisStatus = "baik" | "perhatian" | "biasa";
 
@@ -61,6 +61,39 @@ export function ramalanLengkap(g: Grup, anggota: Anggota[], fase: Fase): Ramalan
     if (terpilih >= 0) ramalan[terpilih] = ramalan[terpilih] === "antre" ? "antre-lalu-menang" : "menang-antrean";
   }
   return ramalan;
+}
+
+/** Undian putaran ini sebelum kocok: undian biasa, satu calon tersisa (pasti miliknya), atau tanpa undian karena
+ *  tidak ada calon tersisa sesudah kocok menutup setoran (pemenang dari antrean). Hanya fase buka dan siap-dikocok. */
+export type JenisUndian = { jenis: "undian" } | { jenis: "tunggal"; calon: number } | { jenis: "antrean"; pemenang: number };
+
+export function jenisUndian(g: Grup, anggota: Anggota[], fase: Fase): JenisUndian | undefined {
+  if (fase !== "buka" && fase !== "siap-dikocok") return undefined;
+  const ramalan = ramalanLengkap(g, anggota, fase);
+  const tersisa = anggota.map((m, i) => (calon(m) && ramalan[i] === "aman" ? i : -1)).filter((i) => i >= 0);
+  if (tersisa.length === 1) return { jenis: "tunggal", calon: tersisa[0]! };
+  if (tersisa.length > 0) return { jenis: "undian" };
+  return { jenis: "antrean", pemenang: ramalan.findIndex((r) => r === "menang-antrean" || r === "antre-lalu-menang") };
+}
+
+/** Satu calon: tidak ada yang diacak, jadi giliran itu pasti miliknya (temuan 5 uji C1). `nama` undefined = kamu. */
+export function kalimatCalonTunggal(nama: string | undefined, putaran?: number): string {
+  const giliran = putaran ? `giliran putaran ${putaran}` : "giliran ini";
+  return nama ? `${nama} satu-satunya calon, jadi ${giliran} pasti miliknya.` : `Kamu satu-satunya calon, jadi ${giliran} pasti milikmu.`;
+}
+
+/**
+ * true kalau undian terakhir memakai cara cadangan dengan satu calon saja. Calon saat itu dihitung dari keadaan
+ * sesudah kocok: belum menang sebelum putaran itu, tidak dikeluarkan, dan tidak antre sampai putaran itu (yang masuk
+ * antrean di kocok itu sudah bukan calon). Hanya untuk undian terbaru, supaya keadaan sesudahnya tidak ikut terhitung.
+ */
+export function satuCalonDiUndian(u: Undian, g: Grup, anggota: Anggota[]): boolean {
+  const terbaru = g.status === 3 ? g.round === u.putaran : g.round === u.putaran + 1;
+  if (!u.cadangan || !terbaru) return false;
+  const calonSaatItu = anggota.filter(
+    (m) => !m.expelled && (!m.won || m.wonRound >= u.putaran) && (m.deferredRound === 0 || m.deferredRound > u.putaran),
+  );
+  return calonSaatItu.length === 1;
 }
 
 /** Status semua anggota untuk daftar di layar grup, dengan ramalan kocok dan undian cadangan (D5). */

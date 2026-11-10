@@ -9,7 +9,7 @@ import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { kalimatPotongan, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
-import { peringatanBelumSetor, ringkasanBuka, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
+import { jenisUndian, kalimatCalonTunggal, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -132,6 +132,7 @@ function Pengumuman({
   nama,
   langkah,
   rincian,
+  satuCalon,
 }: {
   u: Undian;
   grup: Grup;
@@ -139,6 +140,8 @@ function Pengumuman({
   nama: string;
   langkah?: string;
   rincian?: [string, bigint][];
+  /** Undian cadangan dengan satu calon: tidak ada yang diacak (temuan 5 uji C1). */
+  satuCalon: boolean;
 }) {
   // pemenang = anggota yang sedang melihat layarnya sendiri; angka yang bisa ditarik dari bisaDitarik (D2)
   const r = rincianPengumuman(u, grup, pemenang, rincian);
@@ -164,7 +167,8 @@ function Pengumuman({
       ) : (
         <h2>Pemenang putaran {u.putaran}: {nama}</h2>
       )}
-      {u.cadangan && (
+      {u.cadangan && satuCalon && <p className="catatan">{kalimatCalonTunggal(pemenang ? undefined : nama)}</p>}
+      {u.cadangan && !satuCalon && (
         <p className="catatan">Putaran ini diundi dengan cara cadangan karena tidak ada yang membuka amplop. Cara cadangan ini kurang acak dibanding amplop.</p>
       )}
     </section>
@@ -315,6 +319,11 @@ export function DetailGrup({ id }: { id: bigint }) {
   const namaDari = (a: Address) =>
     a.toLowerCase() === akun?.toLowerCase() ? "Kamu" : (namaPanggilan(simpan, j.chainId, a) ?? singkatAlamat(a));
   const terakhir = undian.at(-1);
+  // satu calon tersisa: giliran pasti miliknya, bukan undian cadangan yang "kurang acak" (temuan 5 uji C1)
+  const undianIni = jenisUndian(grup, anggota, fase);
+  const namaGiliran = (i: number) => (anggota[i]!.address.toLowerCase() === akun?.toLowerCase() ? undefined : namaDari(anggota[i]!.address));
+  const keteranganUndian = undianIni?.jenis === "tunggal" ? kalimatCalonTunggal(namaGiliran(undianIni.calon), grup.round) : undefined;
+  const bukaTampil = undianIni?.jenis === "tunggal" ? undefined : buka;
   const bukuSah = buku && bukuCocok(buku, anggota) ? buku : undefined;
   const rincianSaya = bukuSah && saya ? rincianPenarikan(bukuSah, saya.address) : undefined;
   const dendaSaya = bukuSah && saya ? kalimatDenda(bukuSah, saya.address, grup.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
@@ -339,11 +348,12 @@ export function DetailGrup({ id }: { id: bigint }) {
             nama={namaDari(terakhir.pemenang)}
             langkah={saya ? langkahSesudahMenang(grup, saya) : undefined}
             rincian={rincianSaya}
+            satuCalon={satuCalonDiUndian(terakhir, grup, anggota)}
           />
         )}
         <section>
           <Hitung grup={grup} sekarang={sekarang} />
-          {cadangan && (
+          {cadangan && !keteranganUndian && (
             <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {TEKS_UNDIAN_CADANGAN}</p></div>
           )}
           {belumSetor && (
@@ -393,9 +403,10 @@ export function DetailGrup({ id }: { id: bigint }) {
         {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} denda={dendaSaya} />}
 
         <section>
-          <h2>{buka ? buka.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
-          {buka && buka.total < anggota.length && buka.sudah > 0 && <p className="sub">Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut undian putaran ini.</p>}
-          {buka && buka.sudah === 0 && (
+          <h2>{bukaTampil ? bukaTampil.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
+          {keteranganUndian && <p className="sub">{keteranganUndian}</p>}
+          {bukaTampil && bukaTampil.total < anggota.length && bukaTampil.sudah > 0 && <p className="sub">Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut undian putaran ini.</p>}
+          {bukaTampil && bukaTampil.sudah === 0 && (
             <p className="sub">Kalau sampai batas tidak ada yang membuka amplop, undian memakai cara cadangan dan semua yang belum dapat giliran ikut.</p>
           )}
           <ul className="daftar">
