@@ -233,11 +233,10 @@ export function statusAnggota(
     const giliran = m.won ? ` (giliran putaran ${m.wonRound})` : "";
     if (m.lastPaidRound === g.round) return baik(`Sudah setor${giliran}`);
     if (m.deferredRound !== 0) return perhatian("Antre, belum setor");
-    // tanpa "!" sampai sepertiga terakhir fase setor (saat pengingat kedua Telegram dikirim): untuk anggota yang belum
-    // menang (temuan 9 uji C1) dan pemenang undian terakhir yang baru saja melihat ucapan selamat. Pemenang lama dan
-    // yang antre tetap bertanda "!".
+    // tanpa "!" sampai sepertiga terakhir fase setor (saat pengingat kedua Telegram dikirim), untuk semua anggota yang
+    // belum setor, termasuk pemenang (temuan 9 uji C1, keputusan Riko). Yang antre sudah bertanda "!" di atas.
     const tenang = sekarang !== undefined && !!g.period && sekarang < mulaiSepertigaAkhir(g);
-    if (tenang && (!m.won || m.wonRound === g.round - 1)) return biasa(`Belum setor${giliran}`);
+    if (tenang) return biasa(`Belum setor${giliran}`);
     return perhatian(`Belum setor${giliran}`);
   }
   if (m.won) return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);

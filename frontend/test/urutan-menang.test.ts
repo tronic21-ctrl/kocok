@@ -37,9 +37,9 @@ test("sepertiga terakhir fase setor: tanda ! muncul, sama dengan pengingat kedua
   assert.equal(s.jenis, "perhatian");
 });
 
-test("pemenang lama (bukan undian terakhir) dan tanpa waktu: tetap bertanda !", () => {
+test("pemenang lama (bukan undian terakhir) di awal fase setor: tanpa tanda !; tanpa waktu: tetap bertanda !", () => {
   const lama = { ...g, round: 3 };
-  assert.equal(statusAnggota(lama, pemenang(), "setor", false, BATAS - PERIOD + 60n).teks, "! Belum setor (giliran putaran 1)");
+  assert.equal(statusAnggota(lama, pemenang(), "setor", false, BATAS - PERIOD + 60n).teks, "Belum setor (giliran putaran 1)");
   assert.equal(statusAnggota(g, pemenang(), "setor").teks, "! Belum setor (giliran putaran 1)");
 });
 
