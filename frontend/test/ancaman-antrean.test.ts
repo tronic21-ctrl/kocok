@@ -24,7 +24,7 @@ const akibat = (grup: Grup) => daftarAksi(grup, habis, BATAS - 100n).find((a) =>
 test("satu-satunya yang belum menang dan antrean kosong: tetap dapat giliran putaran ini (kasus C3)", () => {
   assert.equal(
     akibat(g()),
-    "Kalau belum setor sampai Sabtu 14.00 WIT, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran " +
+    "Jaminanmu sudah habis. Kalau belum setor sampai Sabtu 14.00 WIT, kamu masuk antrean, tetapi tetap dapat giliran " +
       "putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, " +
       "dan ada denda antrean 10 QUSDC untuk setiap putaran yang terlewat.",
   );
@@ -34,7 +34,7 @@ test("antrean masih ada tempat: antre sampai akhir, utang, dan denda, tanpa anca
   const teks = akibat(g({ size: 5, unwonActive: 3 }));
   assert.equal(
     teks,
-    "Kalau belum setor sampai Sabtu 14.00 WIT, jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir: tetap dapat " +
+    "Jaminanmu sudah habis. Kalau belum setor sampai Sabtu 14.00 WIT, kamu pindah ke antrean terakhir: tetap dapat " +
       "giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 QUSDC untuk setiap putaran yang terlewat.",
   );
   assert.doesNotMatch(teks, /dikeluarkan/);
@@ -43,7 +43,6 @@ test("antrean masih ada tempat: antre sampai akhir, utang, dan denda, tanpa anca
 test("antrean sudah penuh: dikeluarkan, tanpa menyebut antrean", () => {
   assert.equal(
     akibat(g({ size: 3, unwonActive: 2, deferredCount: 1 })),
-    "Kalau belum setor sampai Sabtu 14.00 WIT, jaminanmu sudah habis, dan antrean sudah penuh, jadi kamu dikeluarkan dari " +
-      "grup dan sisa jaminanmu masuk ke pot.",
+    "Jaminanmu sudah habis. Kalau belum setor sampai Sabtu 14.00 WIT, kamu dikeluarkan dari grup karena antrean sudah penuh.",
   );
 });

@@ -19,6 +19,6 @@ const m: MemberRow = {
 
 test("pengingat setor putaran terakhir (kasus C3): akibat sebenarnya, tanpa ancaman dikeluarkan", () => {
   const teks = dueReminders(g, [m], T0 + 10).find((r) => r.kind === "setor")!.text;
-  assert.match(teks, /Kalau tidak menyetor, jaminanmu sudah habis, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran\./);
+  assert.match(teks, /Jaminanmu sudah habis\. Kalau tidak menyetor, kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum dapat giliran\./);
   assert.doesNotMatch(teks, /dikeluarkan/);
 });

@@ -23,30 +23,35 @@ export interface KonteksAntrean {
 }
 
 export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint, konteks?: KonteksAntrean): string {
-  /** Akibat untuk anggota yang belum menang dan dananya tidak cukup, sama dengan _settleDues lalu _pickWinner. */
-  const antre = (awal: string): string => {
-    if (!konteks) return `${awal}, jadi kamu pindah ke antrean terakhir (atau dikeluarkan kalau antrean sudah penuh)`;
+  /** Akibat untuk anggota yang belum menang dan dananya tidak cukup, sama dengan _settleDues lalu _pickWinner.
+   *  `awal` kosong kalau jaminan sudah habis: itu keadaan sekarang, disebut di depan oleh kalimatTidakSetor. */
+  const antre = (awal?: string): string => {
+    const di = (teks: string) => (awal ? `${awal}, ${teks}` : teks);
+    const jadi = (teks: string) => (awal ? `${awal}, jadi ${teks}` : teks);
+    if (!konteks) return jadi("kamu pindah ke antrean terakhir (atau dikeluarkan kalau antrean sudah penuh)");
     const denda = konteks.fmt(dendaAntrean(1, setoran));
     if (konteks.antre >= Math.floor(konteks.ukuranGrup / 2)) {
-      return `${awal}, dan antrean sudah penuh, jadi kamu dikeluarkan dari grup dan sisa jaminanmu masuk ke pot`;
+      return awal
+        ? di("dan antrean sudah penuh, jadi kamu dikeluarkan dari grup dan sisa jaminanmu masuk ke pot")
+        : "kamu dikeluarkan dari grup karena antrean sudah penuh";
     }
     if (konteks.belumMenang === 1 && konteks.antre === 0) {
-      return (
-        `${awal}, jadi kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum ` +
-        `dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean ${denda} untuk ` +
-        "setiap putaran yang terlewat"
+      return jadi(
+        "kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum " +
+          `dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean ${denda} untuk ` +
+          "setiap putaran yang terlewat",
       );
     }
-    return (
-      `${awal}, jadi kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran ` +
-      `menjadi utang dan ada denda antrean ${denda} untuk setiap putaran yang terlewat`
+    return jadi(
+      "kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran " +
+        `menjadi utang dan ada denda antrean ${denda} untuk setiap putaran yang terlewat`,
     );
   };
   if (m.withheld >= setoran) return "setoran diambil dari uangmu yang ditahan";
 
   const kurang = setoran - m.withheld;
   if (m.withheld === 0n && m.collateral === 0n) {
-    return m.won ? "seluruh setoran jadi utangmu, dipotong dari hadiahmu" : antre("jaminanmu sudah habis");
+    return m.won ? "seluruh setoran jadi utangmu, dipotong dari hadiahmu" : antre();
   }
   const dari =
     m.withheld > 0n
@@ -58,6 +63,17 @@ export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint, konteks?:
   return m.won
     ? `${dari}, dan kekurangannya jadi utangmu`
     : antre(`${dari}, tapi tidak cukup`);
+}
+
+/**
+ * Kalimat lengkap akibat tidak setor, dengan syarat di depan ("Kalau tidak menyetor", "Kalau belum setor sampai ...").
+ * Dipakai tombol setor di aplikasi dan pengingat Telegram. Jaminan yang sudah habis adalah keadaan sekarang, bukan
+ * akibat tidak setor, jadi disebut lebih dulu (temuan 3 uji C1): "Jaminanmu sudah habis. Kalau tidak menyetor, kamu
+ * pindah ke antrean terakhir...".
+ */
+export function kalimatTidakSetor(m: UangAnggota, setoran: bigint, syarat: string, konteks?: KonteksAntrean): string {
+  const habis = !m.won && m.withheld === 0n && m.collateral === 0n;
+  return `${habis ? "Jaminanmu sudah habis. " : ""}${syarat}, ${sumberSetoranTerlewat(m, setoran, konteks)}.`;
 }
 
 /** Kalimat setelah menarik hadiah. Bagian yang ditahan hanya disebut kalau memang ada. */

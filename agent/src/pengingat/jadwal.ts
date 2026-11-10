@@ -1,6 +1,6 @@
 // Jadwal dan teks pengingat. Fungsi murni: tidak ada jaringan, tidak ada LLM. Teksnya template tetap,
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
-import { kalimatPotongan, sumberSetoranTerlewat } from "../../../frontend/src/logika/kalimat.ts";
+import { kalimatPotongan, kalimatTidakSetor } from "../../../frontend/src/logika/kalimat.ts";
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
 import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
 import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
@@ -135,12 +135,12 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
         const akibat =
           m.deferredRound !== 0 && !m.won
             ? `Kamu sedang antre. Kalau tidak menyetor, ${akibatTidakSetorAntre(BigInt(g.contribution), qusdc)}.`
-            : `Kalau tidak menyetor, ${sumberSetoranTerlewat(uang, BigInt(g.contribution), {
+            : kalimatTidakSetor(uang, BigInt(g.contribution), "Kalau tidak menyetor", {
                 ukuranGrup: g.size,
                 belumMenang: g.unwonActive,
                 antre: g.deferredCount,
                 fmt: qusdc,
-              })}.`;
+              });
         out.push({
           ...base,
           round: g.round,

@@ -1,7 +1,7 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
-import { akibatTarikHadiah, akibatTarikSisa, sumberSetoranTerlewat } from "./kalimat.ts";
+import { akibatTarikHadiah, akibatTarikSisa, kalimatTidakSetor } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
 import { akibatTidakSetorAntre, kalimatRincian } from "./bukubesar.ts";
 import { bisaDitarik, kalimatTertunda } from "./uang.ts";
@@ -92,9 +92,9 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       akibat:
         anggota.deferredRound !== 0 && !anggota.won
           ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${akibatTidakSetorAntre(g.contribution, qusdc)}.`
-          : `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${sumberSetoranTerlewat(anggota, g.contribution, konteksAntrean(g))}.`,
+          : kalimatTidakSetor(anggota, g.contribution, `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}`, konteksAntrean(g)),
       penjelasan: anggota.won
-        ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. Kalau tidak setor, ${sumberSetoranTerlewat(anggota, g.contribution, konteksAntrean(g))}.`
+        ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. ${kalimatTidakSetor(anggota, g.contribution, "Kalau tidak setor", konteksAntrean(g))}`
         : anggota.deferredRound !== 0
           ? "Kamu sedang antre. Setor membuat utangmu tidak bertambah."
           : "Setoran masuk ke pot putaran ini, dan amplopmu ikut undian.",

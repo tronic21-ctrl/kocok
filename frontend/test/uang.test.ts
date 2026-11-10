@@ -36,7 +36,7 @@ test("sumber setoran terlewat mengikuti urutan kontrak: uang ditahan, lalu jamin
   assert.equal(s(true, 0n, 0n), "seluruh setoran jadi utangmu, dipotong dari hadiahmu");
   assert.equal(s(false, 0n, C), "setoran diambil dari jaminanmu");
   assert.match(s(false, 0n, C / 2n), /^setoran diambil dari jaminanmu, tapi tidak cukup, jadi kamu pindah ke antrean terakhir/);
-  assert.match(s(false, 0n, 0n), /^jaminanmu sudah habis, jadi kamu pindah ke antrean terakhir/);
+  assert.match(s(false, 0n, 0n), /^kamu pindah ke antrean terakhir/);
 });
 
 test("pemenang dengan uang ditahan 0: tombol setor menyebut jaminan, tarik hadiah tidak menyebut bagian yang ditahan", () => {
