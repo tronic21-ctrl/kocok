@@ -2,7 +2,7 @@
 // Bot ini tidak bisa mengirim transaksi: proses ini tidak punya kunci keeper.
 import type { Db } from "./indexer/db.ts";
 import { wit } from "./pengingat/jadwal.ts";
-import { summariesFor } from "./ringkasan.ts";
+import { summariesFor, teksStatus } from "./ringkasan.ts";
 import { finishLink, linkedAddresses, startLink, unlink } from "./tautan.ts";
 import type { TelegramMessage } from "./telegram.ts";
 
@@ -88,7 +88,7 @@ export async function handleMessage(msg: TelegramMessage, deps: BotDeps): Promis
       const addresses = linkedAddresses(deps.db, chatId);
       if (addresses.length === 0) return reply("Belum ada alamat yang tertaut. Pakai /tautkan <alamat>.");
       const items = summariesFor(deps.db, addresses);
-      return reply(items.length ? items.map((i) => i.text).join("\n\n") : "Alamatmu belum ikut grup mana pun.");
+      return reply(items.length ? teksStatus(items) : "Alamatmu belum ikut grup mana pun.");
     }
 
     case "/tanya":

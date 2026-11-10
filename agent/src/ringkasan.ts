@@ -53,3 +53,16 @@ export function summariesFor(db: Db, addresses: string[]): { group: GroupRow; me
   }
   return out;
 }
+
+type ItemStatus = { group: GroupRow; member: MemberRow; text: string };
+
+/** Balasan /status: grup selesai yang tidak menyisakan uang untuk alamat ini diringkas jadi satu baris di akhir,
+ *  supaya grup lama tidak memenuhi balasan dengan angka 0 (temuan 10 uji C1). */
+export function teksStatus(items: ItemStatus[]): string {
+  const kosong = (i: ItemStatus) =>
+    i.group.status === 3 && BigInt(i.member.collateral) + BigInt(i.member.withheld) + BigInt(i.member.claimable) === 0n;
+  const lengkap = items.filter((i) => !kosong(i)).map((i) => i.text);
+  const ids = items.filter(kosong).map((i) => `#${i.group.id}`);
+  const daftar = ids.length <= 2 ? ids.join(" dan ") : `${ids.slice(0, -1).join(", ")}, dan ${ids.at(-1)}`;
+  return [...lengkap, ...(ids.length ? [`Grup selesai tanpa sisa uang: ${daftar}.`] : [])].join("\n\n");
+}
