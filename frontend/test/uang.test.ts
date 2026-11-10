@@ -82,7 +82,7 @@ test("ada yang membuka amplop: undian biasa, yang tidak membuka memang tidak iku
 
 test("fase buka: yang tidak setor ditandai tidak menyerahkan amplop, bukan tidak ikut undian", () => {
   const s = statusAnggota(grup(), anggota(B, { commitRound: 1, lastPaidRound: 1 }), "buka", false);
-  assert.equal(s.teks, "! Tidak menyerahkan amplop");
+  assert.equal(s.teks, "! Tidak setor, setoran diambil dari jaminan saat kocok");
   assert.equal(statusAnggota(grup(), anggota(B, { won: true, wonRound: 1 }), "buka", false).teks, "Sudah dapat giliran (putaran 1)");
 });
 

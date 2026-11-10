@@ -16,7 +16,7 @@ import { bacaPeristiwa } from "../src/chain/baca.ts";
 import type { BukuGrup } from "../../agent/src/pelunasan.ts";
 import { aturSimbolToken, qusdc, qusdcLengkap } from "../src/logika/format.ts";
 import { kalimatPotongan } from "../src/logika/kalimat.ts";
-import { statusDaftarSemua } from "../src/logika/tampilan.ts";
+import { peringatanBelumSetor, statusDaftarSemua, type PeringatanBelumSetor } from "../src/logika/tampilan.ts";
 import type { Anggota, Grup } from "../src/logika/tipe.ts";
 import { aturSimbolToken as aturSimbolAgent } from "../../agent/src/format.ts";
 import type { EventRow, GroupRow, MemberRow } from "../../agent/src/indexer/queries.ts";
@@ -91,6 +91,7 @@ export async function bukaKasus(judul: string) {
   const terkirim = new Set<string>(); // pengingat Telegram yang sudah "terkirim", seperti tabel reminders_sent
   let telegramPutaran: string[] = [];
   let telegramMentah: { nama: string; teks: string }[] = []; // untuk pemeriksaan angka bisa ditarik
+  let peringatanBuka = new Map<Nama, PeringatanBelumSetor>(); // kalimat untuk yang tidak setor, dicatat di awal fase buka
 
   for (const n of NAMA) await ambilTokenUji(ctx(akun[n]), MODAL);
   const id = await buatGrup(ctx(akun["Uji Ketua"]), {
@@ -138,6 +139,14 @@ export async function bukaKasus(judul: string) {
     keFaseBuka: async () => {
       await warp(anvil, PERIOD + 1);
       await k.rekamTelegram("awal buka amplop");
+      // yang tidak setor diberi tahu sebelum kocok; sisanya diperiksa terhadap chain sesudah kocok (catatAkhir)
+      const { g, anggota } = await baca();
+      const fase = faseGrup(g, await sekarang());
+      peringatanBuka = new Map();
+      for (const [i, m] of anggota.entries()) {
+        const p = peringatanBelumSetor(g, anggota, m.address, fase);
+        if (p) peringatanBuka.set(NAMA[i]!, p);
+      }
     },
     keFaseKocok: async () => warp(anvil, REVEAL + 1),
     kocok: async () => kocok(ctx(keeper), await bacaGrup(anvil.pub, j, id)),
@@ -275,6 +284,17 @@ export async function bukaKasus(judul: string) {
         });
       const pemenangM = anggota[NAMA.indexOf(pemenang)]!;
       const langkah = langkahSesudahMenang(g, pemenangM);
+      // sisa yang disebut kalimat belum setor harus sama dengan chain sesudah kocok (uang ditahan pemenang bertambah
+      // dari hadiahnya sendiri, jadi untuk pemenang hanya jaminan yang dibandingkan)
+      for (const [nama, p] of peringatanBuka) {
+        const m = anggota[NAMA.indexOf(nama)]!;
+        const ditahanCocok = nama === pemenang || m.withheld === p.sisa.ditahan;
+        if (m.collateral !== p.sisa.jaminan || !ditahanCocok) {
+          throw new Error(`${bagian[0]}: ${nama} kalimat belum setor menyebut sisa ${p.sisa.jaminan}/${p.sisa.ditahan}, chain ${m.collateral}/${m.withheld}: "${p.teks}"`);
+        }
+      }
+      const belumSetorApp = [...peringatanBuka].map(([nama, p]) => `- ${nama}: "! ${p.teks}"`);
+      peringatanBuka = new Map();
       await k.rekamTelegram("sesudah kocok");
       const buku = await bukuSekarang();
       const rincian = (a: Address) => buku?.rincian(a) ?? undefined;
@@ -303,6 +323,7 @@ export async function bukaKasus(judul: string) {
             return `- ${NAMA[i]}: "${teksBisaDitarik(g, m, rincian(m.address))}"${denda ? ` lalu "${denda}"` : ""}`;
           })
           .join("\n")}`,
+        `Peringatan di aplikasi untuk yang tidak setor, sejak awal fase buka sampai kocok (sisa sudah dicocokkan dengan chain sesudah kocok):\n\n${belumSetorApp.length ? belumSetorApp.join("\n") : "- tidak ada"}`,
         `Pemberitahuan potongan di aplikasi (paling atas layar grup):\n\n${potonganApp.length ? potonganApp.join("\n") : "- tidak ada"}`,
         `Pesan Telegram selama putaran ${putaran} sampai sesudah kocok:\n\n${telegramPutaran.length ? telegramPutaran.join("\n") : "- tidak ada"}`,
         `Pemeriksaan bisa ditarik: ${diperiksa} angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.`,

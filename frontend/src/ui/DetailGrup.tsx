@@ -9,7 +9,7 @@ import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { kalimatPotongan, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
-import { ringkasanBuka, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
+import { peringatanBelumSetor, ringkasanBuka, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -308,6 +308,8 @@ export function DetailGrup({ id }: { id: bigint }) {
   };
   const buka = fase === "buka" ? ringkasanBuka(grup, anggota) : undefined;
   const cadangan = undianCadangan(grup, anggota, fase);
+  // tidak setor: beri tahu sebelum kocok berapa yang akan diambil dari jaminan atau uang ditahan (temuan 1 uji C1)
+  const belumSetor = saya ? peringatanBelumSetor(grup, anggota, saya.address, fase) : undefined;
   // status dihitung untuk semua anggota sekaligus (urutan kontrak), karena kuota antrean terisi satu per satu (D5)
   const statusPer = new Map(statusDaftarSemua(grup, anggota, fase, sekarang).map((st, i) => [anggota[i]!.address.toLowerCase(), st]));
   const namaDari = (a: Address) =>
@@ -344,6 +346,9 @@ export function DetailGrup({ id }: { id: bigint }) {
           {cadangan && (
             <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {TEKS_UNDIAN_CADANGAN}</p></div>
           )}
+          {belumSetor && (
+            <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {belumSetor.teks}</p></div>
+          )}
           {saldoKurang && (
             <div className="pesan peringatan">
               <p>
@@ -366,7 +371,7 @@ export function DetailGrup({ id }: { id: bigint }) {
               <p className="petunjuk">Kalau kamu anggota grup ini, sambungkan dompet untuk setor dan buka amplop.</p>
               <button className="utama" onClick={() => void sambungDompet()}>Sambung dompet</button>
             </>
-          ) : (
+          ) : belumSetor ? null : (
             <p className="petunjuk">{saya ? "Tidak ada yang perlu kamu lakukan sekarang." : "Dompet ini bukan anggota grup ini."}</p>
           )}
           {(utama?.jenis === "buka" || utama?.jenis === "setor") && <PeringatanAmplop />}

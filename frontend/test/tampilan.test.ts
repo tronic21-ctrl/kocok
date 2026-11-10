@@ -57,7 +57,7 @@ test("status yang perlu perhatian selalu diawali tanda !, tidak hanya warna", ()
     [{ won: true, wonRound: 1 }, "Sudah dapat giliran (putaran 1)"],
     [{ deferredRound: 2 }, "! Antre"],
     [{ expelled: true }, "! Dikeluarkan"],
-    [{ commitRound: 1, lastPaidRound: 1 }, "! Tidak menyerahkan amplop"],
+    [{ commitRound: 1, lastPaidRound: 1 }, "! Tidak setor, setoran diambil dari jaminan saat kocok"],
   ];
   for (const [o, teks] of cases) {
     const s = statusAnggota(g, anggota(A, o), fase);
