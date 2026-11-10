@@ -9,6 +9,7 @@ import type { NetworkConfig } from "../config.ts";
 import { readGroupCount, readGroupFull, Status, type GroupFull } from "../kocok.ts";
 import type { Logger } from "../log.ts";
 import { getMeta, setMeta, toJson, type Db } from "./db.ts";
+import { errorText } from "../jaringan.ts";
 
 const LAST_BLOCK = "lastIndexedBlock";
 
@@ -21,8 +22,20 @@ export interface SyncResult {
 
 export async function syncOnce(client: PublicClient, net: NetworkConfig, db: Db, log: Logger): Promise<SyncResult | undefined> {
   const latest = await client.getBlockNumber({ cacheTime: 0 });
-  const safe = latest - net.confirmations;
+  let safe = latest - net.confirmations;
   if (safe < net.startBlock) return undefined;
+  // Keadaan dipotret di `safe`, selalu `confirmations` blok di belakang ujung chain berapa pun lamanya layanan mati.
+  // Jalan pengganti kalau RPC menolak eth_call di blok lama (node yang membuang state lama): event dan keadaan
+  // sama-sama dibaca sampai blok terbaru, supaya tetap sejalan.
+  let count: bigint;
+  try {
+    count = await readGroupCount(client, net.kocok, safe);
+  } catch (err) {
+    log.warn("RPC menolak baca keadaan di blok lama, event dan keadaan dibaca sampai blok terbaru", { block: safe, error: errorText(err) });
+    safe = latest;
+    count = await readGroupCount(client, net.kocok);
+  }
+  const blokKeadaan = safe === latest ? undefined : safe;
 
   const stored = getMeta(db, LAST_BLOCK);
   const last = stored === undefined ? net.startBlock - 1n : BigInt(stored);
@@ -49,7 +62,6 @@ export async function syncOnce(client: PublicClient, net: NetworkConfig, db: Db,
   }
 
   // grup baru, grup yang ada event-nya, dan grup yang belum selesai selalu dipotret ulang
-  const count = await readGroupCount(client, net.kocok, safe);
   const known = db.prepare("SELECT id, status FROM groups").all() as { id: number; status: number }[];
   const knownIds = new Map(known.map((g) => [BigInt(g.id), g.status]));
   for (let id = 1n; id <= count; id++) {
@@ -58,7 +70,7 @@ export async function syncOnce(client: PublicClient, net: NetworkConfig, db: Db,
   }
 
   for (const id of touched) {
-    const full = await readGroupFull(client, net.kocok, id, safe);
+    const full = await readGroupFull(client, net.kocok, id, blokKeadaan);
     saveGroup(db, full, safe);
   }
 

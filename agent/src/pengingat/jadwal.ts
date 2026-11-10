@@ -118,7 +118,20 @@ export function groupLink(appUrl: string | undefined, groupId: number): string {
   return appUrl ? `\nBuka grup: ${appUrl}/#/grup/${groupId}` : "";
 }
 
-export function dueReminders(g: GroupRow, members: MemberRow[], now: number, appUrl?: string, buku?: BukuGrup): Reminder[] {
+/**
+ * Pengingat dan ucapan selamat yang jatuh tempo. `events` dan `sejakBlok` (batas blok pesan, lihat sendDueReminders)
+ * dipakai untuk ucapan selamat pemenang yang sudah menarik hadiahnya sebelum layanan sempat mengirim, misalnya karena
+ * layanan mati. Tanpa keduanya, perilakunya sama dengan sebelumnya.
+ */
+export function dueReminders(
+  g: GroupRow,
+  members: MemberRow[],
+  now: number,
+  appUrl?: string,
+  buku?: BukuGrup,
+  events?: EventRow[],
+  sejakBlok?: number,
+): Reminder[] {
   const out: Reminder[] = [];
   const base = { groupId: g.id };
   const tag = `Kocok grup #${g.id}`;
@@ -194,6 +207,26 @@ export function dueReminders(g: GroupRow, members: MemberRow[], now: number, app
           slot: 0,
           text: `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` + (g.status === COMPLETED ? sisaAkhir(m, buku?.rincian(m.address)) : sisaBerjalan(m)),
         });
+      } else if (m.won && events && sejakBlok !== undefined) {
+        // hadiah sudah ditarik sebelum ucapan selamat terkirim (layanan mati): ucapan tetap dikirim, tanpa angka
+        // "bisa ditarik" yang sudah 0
+        const sama = (a: unknown) => String(a).toLowerCase() === m.address.toLowerCase();
+        const drawn = events.find((e) => e.name === "Drawn" && Number(e.args.round) === m.wonRound && sama(e.args.winner));
+        const tarik = drawn && events.filter((e) => (e.name === "Claimed" || e.name === "Withdrawn") && sama(e.args.member) && e.block >= drawn.block);
+        if (drawn && drawn.block >= sejakBlok && tarik && tarik.length > 0) {
+          out.push({
+            ...base,
+            round: m.wonRound,
+            address: m.address,
+            kind: "menang",
+            slot: 0,
+            text:
+              `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` +
+              (tarik.some((e) => e.name === "Claimed")
+                ? `Hadiah ${qusdc(String(drawn.args.toClaim))} dari giliran ini sudah kamu tarik.`
+                : "Arisan sudah selesai dan semua sisa uangmu sudah kamu tarik."),
+          });
+        }
       }
       // yang sudah menang tidak lagi antre, walau masuk antrean dan menang di kocok yang sama (D4)
       if (m.deferredRound !== 0 && !m.won) {
@@ -227,38 +260,56 @@ function urutkan(r: Reminder[]): Reminder[] {
   return r.sort((a, b) => URUTAN[a.kind] - URUTAN[b.kind]);
 }
 
-/** Semua pesan satu grup yang jatuh tempo, dalam urutan kirim. Dipakai sendDueReminders dan simulasi. */
-export function pesanGrup(g: GroupRow, members: MemberRow[], events: EventRow[], now: number, appUrl?: string, buku?: BukuGrup): Reminder[] {
+/** Semua pesan satu grup yang jatuh tempo, dalam urutan kirim. Dipakai sendDueReminders dan simulasi.
+ *  `sejakBlok`: potongan dan ucapan selamat dari kocok sejak blok ini tetap dikirim walau sudah lewat satu kocok. */
+export function pesanGrup(
+  g: GroupRow,
+  members: MemberRow[],
+  events: EventRow[],
+  now: number,
+  appUrl?: string,
+  buku?: BukuGrup,
+  sejakBlok?: number,
+): Reminder[] {
   return urutkan([
-    ...potonganNotices(g, members, events, appUrl),
-    ...dueReminders(g, members, now, appUrl, buku),
+    ...potonganNotices(g, members, events, appUrl, sejakBlok),
+    ...dueReminders(g, members, now, appUrl, buku, events, sejakBlok),
     ...dendaNotices(g, members, buku, appUrl), // saat arisan selesai: pembayar dan penerima denda antrean (D1)
   ]);
 }
 
 /**
  * Pemberitahuan setoran yang diambil otomatis saat kocok (event DueCovered): berapa, dari mana, dan sisa jaminan.
- * Hanya untuk kocok terakhir grup ini, supaya grup lama tidak dibanjiri pesan saat layanan diperbarui.
+ * Kocok terakhir grup ini selalu; kocok sebelumnya hanya kalau eventnya sejak `sejakBlok` (pesan yang tertinggal
+ * karena layanan mati), supaya grup lama tidak dibanjiri pesan saat layanan baru dipasang. Sisa jaminan hanya
+ * disebut untuk kocok terakhir, karena keadaan yang diketahui adalah keadaan sekarang.
  * Kalimatnya sama dengan aplikasi (frontend/src/logika/kalimat.ts).
  */
-export function potonganNotices(g: GroupRow, members: MemberRow[], events: EventRow[], appUrl?: string): Reminder[] {
+export function potonganNotices(g: GroupRow, members: MemberRow[], events: EventRow[], appUrl?: string, sejakBlok?: number): Reminder[] {
   if (g.status !== ACTIVE && g.status !== COMPLETED) return [];
   const putaranKocok = g.status === COMPLETED ? g.round : g.round - 1;
   const out: Reminder[] = [];
-  for (const e of events) {
-    if (e.name !== "DueCovered" || Number(e.args.round) !== putaranKocok) continue;
+  const dipakai = events
+    .filter((e) => {
+      if (e.name !== "DueCovered") return false;
+      const r = Number(e.args.round);
+      return r === putaranKocok || (sejakBlok !== undefined && e.block >= sejakBlok && r < putaranKocok);
+    })
+    .sort((a, b) => a.block - b.block || a.logIndex - b.logIndex);
+  for (const e of dipakai) {
+    const putaran = Number(e.args.round);
     const address = String(e.args.member);
     const m = members.find((x) => x.address.toLowerCase() === address.toLowerCase());
     const p = {
-      putaran: putaranKocok,
+      putaran,
       dariDitahan: BigInt(String(e.args.fromWithheld)),
       dariJaminan: BigInt(String(e.args.fromCollateral)),
-      menangPutaranIni: !!m && m.won && m.wonRound === putaranKocok,
+      menangPutaranIni: !!m && m.won && m.wonRound === putaran,
     };
-    const sisa = m ? { jaminan: BigInt(m.collateral), ditahan: BigInt(m.withheld) } : undefined;
+    const sisa = m && putaran === putaranKocok ? { jaminan: BigInt(m.collateral), ditahan: BigInt(m.withheld) } : undefined;
     out.push({
       groupId: g.id,
-      round: putaranKocok,
+      round: putaran,
       address,
       kind: "potong",
       slot: 0,

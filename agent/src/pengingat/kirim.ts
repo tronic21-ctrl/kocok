@@ -1,5 +1,5 @@
 // Mengirim pengingat yang jatuh tempo, sekali per (grup, putaran, anggota, jenis, slot).
-import type { Db } from "../indexer/db.ts";
+import { getMeta, setMeta, type Db } from "../indexer/db.ts";
 import { listEvents, listGroups, listMembers } from "../indexer/queries.ts";
 import { errorText } from "../jaringan.ts";
 import type { Logger } from "../log.ts";
@@ -20,13 +20,21 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
   const mark = db.prepare(
     "INSERT OR IGNORE INTO reminders_sent (group_id, round, address, kind, slot, sent_at) VALUES (?, ?, ?, ?, ?, ?)",
   );
+  // batas blok pesan: diisi sekali saat layanan pertama kali mengirim (blok terakhir yang sudah dibaca). Potongan dan
+  // ucapan selamat dari kocok sejak blok ini tidak boleh hilang walau layanan mati melewati satu kocok atau lebih;
+  // kocok sebelum layanan dipasang tidak dikirim ulang. Pengingat setor dan buka tetap hanya yang masih berlaku.
+  let sejak = getMeta(db, "pesanSejakBlok");
+  if (sejak === undefined) {
+    sejak = String(Number(getMeta(db, "lastIndexedBlock") ?? "0") + 1);
+    setMeta(db, "pesanSejakBlok", sejak);
+  }
   let sent = 0;
   for (const g of listGroups(db)) {
     const members = listMembers(db, g.id);
     // urutan kirim dari pesanGrup: potongan, ucapan selamat, antre, denda, lalu pengingat setor dan buka. Dikirim
     // satu per satu (menunggu setiap kiriman selesai), jadi urutan di Telegram sama dengan urutan ini.
     const buku = bukuGrup(db, g, members); // hanya grup selesai: rincian pelunasan (D3)
-    const notices = pesanGrup(g, members, listEvents(db, g.id), now, appUrl, buku);
+    const notices = pesanGrup(g, members, listEvents(db, g.id), now, appUrl, buku, Number(sejak));
     for (const r of notices) {
       if (already.get(r.groupId, r.round, r.address, r.kind, r.slot)) continue;
       const target = channel.target(r.address);
