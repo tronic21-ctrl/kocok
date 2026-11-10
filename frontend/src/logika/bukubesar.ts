@@ -21,6 +21,8 @@ export interface BukuAnggota {
   antre: number; // deferredRound
   keluar: boolean;
   menang: boolean;
+  /** Jumlah yang sudah ditarik ke dompet (event Claimed dan Withdrawn). */
+  ditarik: bigint;
   /** Keadaan tepat sebelum pelunasan saat grup selesai, dan apa yang terjadi saat pelunasan. */
   pelunasan?: {
     jaminanSebelum: bigint;
@@ -85,7 +87,7 @@ export function putarBukuBesar(peristiwa: Peristiwa[], setoran: bigint): BukuBes
         const alamat = kecil(args.member);
         anggota.set(alamat, {
           alamat, jaminan: big(args.collateral), ditahan: 0n, hadiah: 0n, utang: 0n, piutang: 0n,
-          terlewat: 0, antre: 0, keluar: false, menang: false,
+          terlewat: 0, antre: 0, keluar: false, menang: false, ditarik: 0n,
         });
         urutan.push(alamat);
         break;
@@ -195,12 +197,16 @@ export function putarBukuBesar(peristiwa: Peristiwa[], setoran: bigint): BukuBes
       }
       case "Claimed": {
         const m = ambil(args.member);
-        if (m) m.hadiah -= big(args.amount);
+        if (m) {
+          m.hadiah -= big(args.amount);
+          m.ditarik += big(args.amount);
+        }
         break;
       }
       case "Withdrawn": {
         const m = ambil(args.member);
         if (m) {
+          m.ditarik += big(args.amount);
           m.jaminan = 0n;
           m.ditahan = 0n;
           m.hadiah = 0n;

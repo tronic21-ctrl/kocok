@@ -9,7 +9,7 @@ import { ambilTokenUji, bukaAmplop, buatGrup, gabung, kocok, setor, tarikHadiah,
 import { bacaAnggota, bacaGrup, bacaUndian, buatClient, chainViem } from "../src/chain/baca.ts";
 import { anvilDari, type Jaringan } from "../src/config.ts";
 import type { Penyimpanan } from "../src/logika/amplop.ts";
-import { daftarAksi, faseGrup, langkahSesudahMenang, rincianPengumuman, teksBisaDitarik, wouldBeFined } from "../src/logika/aturan.ts";
+import { daftarAksi, faseGrup, langkahSesudahMenang, rincianPengumuman, sudahDitarik, teksBisaDitarik, wouldBeFined } from "../src/logika/aturan.ts";
 import { bisaDitarik } from "../src/logika/uang.ts";
 import { bukuCocok, kalimatDenda, putarBukuBesar, rincianPenarikan } from "../src/logika/bukubesar.ts";
 import { bacaPeristiwa } from "../src/chain/baca.ts";
@@ -17,7 +17,7 @@ import type { BukuGrup } from "../../agent/src/pelunasan.ts";
 import { aturSimbolToken, qusdc, qusdcLengkap } from "../src/logika/format.ts";
 import { kalimatPotongan } from "../src/logika/kalimat.ts";
 import { peringatanBelumSetor, statusDaftarSemua, type PeringatanBelumSetor } from "../src/logika/tampilan.ts";
-import type { Anggota, Grup } from "../src/logika/tipe.ts";
+import type { Anggota, Grup, Undian } from "../src/logika/tipe.ts";
 import { aturSimbolToken as aturSimbolAgent } from "../../agent/src/format.ts";
 import type { EventRow, GroupRow, MemberRow } from "../../agent/src/indexer/queries.ts";
 import { pesanGrup } from "../../agent/src/pengingat/jadwal.ts";
@@ -92,6 +92,17 @@ export async function bukaKasus(judul: string) {
   let telegramPutaran: string[] = [];
   let telegramMentah: { nama: string; teks: string }[] = []; // untuk pemeriksaan angka bisa ditarik
   let peringatanBuka = new Map<Nama, PeringatanBelumSetor>(); // kalimat untuk yang tidak setor, dicatat di awal fase buka
+  const ditarikNyata = new Map<Nama, bigint>(); // token yang betul-betul masuk dompet lewat claim dan withdraw
+  /** Jumlah "sudah kamu tarik" di teks aplikasi harus sama dengan token yang betul-betul ditarik. */
+  const periksaSudahDitarik = (g: Grup, anggota: Anggota[], undian: Undian[], buku: BukuGrup | undefined) =>
+    anggota.map((m, i) => {
+      const nama = NAMA[i]!;
+      const d = sudahDitarik(g, m, undian, buku?.buku) ?? 0n;
+      if (d !== (ditarikNyata.get(nama) ?? 0n)) {
+        throw new Error(`${bagian[0]}: ${nama} teks sudah ditarik ${d}, token yang ditarik ${ditarikNyata.get(nama) ?? 0n}`);
+      }
+      return d;
+    });
 
   for (const n of NAMA) await ambilTokenUji(ctx(akun[n]), MODAL);
   const id = await buatGrup(ctx(akun["Uji Ketua"]), {
@@ -150,6 +161,12 @@ export async function bukaKasus(judul: string) {
     },
     keFaseKocok: async () => warp(anvil, REVEAL + 1),
     kocok: async () => kocok(ctx(keeper), await bacaGrup(anvil.pub, j, id)),
+    /** Pemenang menarik hadiahnya di tengah arisan (tombol Tarik hadiah), seperti di uji C1 testnet. */
+    tarikHadiah: async (n: Nama) => {
+      const sebelum = await saldo(akun[n]);
+      await tarikHadiah(ctx(akun[n]), await bacaGrup(anvil.pub, j, id));
+      ditarikNyata.set(n, (ditarikNyata.get(n) ?? 0n) + (await saldo(akun[n])) - sebelum);
+    },
 
     /** Teks status di daftar anggota untuk setiap anggota, pada waktu chain sekarang. */
     statusSemua: async () => {
@@ -241,7 +258,8 @@ export async function bukaKasus(judul: string) {
       const t = await sekarang();
       const fase = faseGrup(g, t);
       const statusSesudah = statusDaftarSemua(g, anggota, fase, t);
-      const u = (await bacaUndian(anvil.pub, j, id)).find((x) => x.putaran === putaran)!;
+      const semuaUndian = await bacaUndian(anvil.pub, j, id);
+      const u = semuaUndian.find((x) => x.putaran === putaran)!;
       const pemenang = namaDari(u.pemenang) as Nama;
       const pot = u.bisaDitarik + u.ditahan + u.upah;
       const baris = [["Anggota", "Jaminan", "Uang ditahan", "Hadiah tercatat", "Bisa ditarik sekarang", "Utang / piutang", "Terlewat", "Antre", "Status sebelum kocok", "Status sesudah kocok", "Tombol utama sesudah kocok"]];
@@ -298,14 +316,15 @@ export async function bukaKasus(judul: string) {
       await k.rekamTelegram("sesudah kocok");
       const buku = await bukuSekarang();
       const rincian = (a: Address) => buku?.rincian(a) ?? undefined;
+      const ditarik = periksaSudahDitarik(g, anggota, semuaUndian, buku);
       // semua teks yang menyebut angka bisa ditarik, per anggota: tombol, Uangku, pengumuman, /status, Telegram
       const teksPerAnggota = new Map<Nama, string[]>(
         anggota.map((m, i) => [
           NAMA[i]!,
           [
             ...daftarAksi(g, m, t).map((a) => a.label),
-            teksBisaDitarik(g, m, rincian(m.address)),
-            ...(NAMA[i] === pemenang ? [rincianPengumuman(u, g, m, rincian(m.address)).bisaDitarikSekarang ?? ""] : []),
+            teksBisaDitarik(g, m, rincian(m.address), ditarik[i]),
+            ...(NAMA[i] === pemenang ? [rincianPengumuman(u, g, m, rincian(m.address), ditarik[i]).bisaDitarikSekarang ?? ""] : []),
             memberSummary(keGroupRow(g), keMemberRow(g, m, i), buku?.rincian(m.address)),
             ...telegramMentah.filter((x) => x.nama === NAMA[i]).map((x) => x.teks),
           ],
@@ -315,12 +334,12 @@ export async function bukaKasus(judul: string) {
       bagian.push(
         `#### Akhir putaran ${putaran}`,
         `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Pot ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = hadiah putaran ini ${qusdcLengkap(u.bisaDitarik)}.`,
-        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "${rincianPengumuman(u, g, pemenangM, rincian(pemenangM.address)).bisaDitarikSekarang}"${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
+        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "${rincianPengumuman(u, g, pemenangM, rincian(pemenangM.address), ditarik[NAMA.indexOf(pemenang)]).bisaDitarikSekarang}"${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
         md(baris),
         `Panel Uangku di aplikasi:\n\n${anggota
           .map((m, i) => {
             const denda = buku ? kalimatDenda(buku.buku, m.address, g.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
-            return `- ${NAMA[i]}: "${teksBisaDitarik(g, m, rincian(m.address))}"${denda ? ` lalu "${denda}"` : ""}`;
+            return `- ${NAMA[i]}: "${teksBisaDitarik(g, m, rincian(m.address), ditarik[i])}"${denda ? ` lalu "${denda}"` : ""}`;
           })
           .join("\n")}`,
         `Peringatan di aplikasi untuk yang tidak setor, sejak awal fase buka sampai kocok (sisa sudah dicocokkan dengan chain sesudah kocok):\n\n${belumSetorApp.length ? belumSetorApp.join("\n") : "- tidak ada"}`,
@@ -356,8 +375,19 @@ export async function bukaKasus(judul: string) {
       const g = await bacaGrup(anvil.pub, j, id);
       for (const n of NAMA) {
         const m = await bacaAnggota(anvil.pub, j, id, akun[n]);
+        const sebelum = await saldo(akun[n]);
         if (m.collateral + m.withheld + m.claimable > 0n) await tarikSisa(ctx(akun[n]), g);
+        ditarikNyata.set(n, (ditarikNyata.get(n) ?? 0n) + (await saldo(akun[n])) - sebelum);
       }
+      // sesudah semua menarik: Uangku menyebut berapa yang sudah ditarik, dicocokkan dengan token yang masuk
+      const sesudah = await baca();
+      const bukuAkhir = await bukuSekarang();
+      const ditarik = periksaSudahDitarik(sesudah.g, sesudah.anggota, await bacaUndian(anvil.pub, j, id), bukuAkhir);
+      bagian.push(
+        `Panel Uangku sesudah semua menarik (jumlah sudah ditarik dicocokkan dengan token yang masuk):\n\n${sesudah.anggota
+          .map((m, i) => `- ${NAMA[i]}: "${teksBisaDitarik(sesudah.g, m, bukuAkhir?.rincian(m.address) ?? undefined, ditarik[i])}"`)
+          .join("\n")}`,
+      );
       const akhir = [["Wallet", "Saldo awal", "Saldo akhir", "Selisih"]];
       for (const n of NAMA) {
         const s = await saldo(akun[n]);

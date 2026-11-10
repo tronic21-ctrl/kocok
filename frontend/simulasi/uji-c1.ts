@@ -31,15 +31,19 @@ async function jalankan(pemenang1: Nama): Promise<string> {
       pulihkan();
       k.lupakanRahasia();
     }
-    // putaran 2: Uji 2 tidak setor lagi dan masuk antrean; yang belum menang setor dan membuka amplop
+    // putaran 2: Uji 2 tidak setor lagi dan masuk antrean; yang belum menang setor dan membuka amplop.
+    // Pemenang putaran 1 menarik hadiahnya di putaran ini, sama dengan uji C1 di testnet.
+    await k.tarikHadiah(pemenang1);
     await k.setor(["Uji Ketua", "Uji 3"]);
     await k.keFaseBuka();
     await k.buka(["Uji Ketua", "Uji 3"]);
     await k.keFaseKocok();
     const sebelum2 = await k.statusSemua();
     await k.kocok();
-    await k.catatAkhir(2, sebelum2);
-    // putaran 3: semua setor, termasuk Uji 2 yang antre; tidak ada amplop yang perlu dibuka
+    const pemenang2 = await k.catatAkhir(2, sebelum2);
+    // putaran 3: semua setor, termasuk Uji 2 yang antre; tidak ada amplop yang perlu dibuka.
+    // Pemenang putaran 2 menarik hadiahnya di putaran ini, sama dengan uji C1 di testnet.
+    await k.tarikHadiah(pemenang2);
     await k.setor(["Uji Ketua", "Uji 2", "Uji 3"]);
     await k.keFaseBuka();
     await k.buka(["Uji Ketua", "Uji 2", "Uji 3"]);

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
 import { bukuCocok, bukuPerluDibacaUlang, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
-import { daftarAksi, faseGrup, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
+import { daftarAksi, faseGrup, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { kalimatPotongan, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
@@ -70,12 +70,15 @@ function Uangku({
   setoran,
   rincian,
   denda,
+  ditarik,
 }: {
   g: Grup;
   m: Anggota;
   potongan: Potongan[];
   setoran: bigint;
   rincian?: [string, bigint][];
+  /** Jumlah yang sudah ditarik ke dompet (temuan 7 uji C1). */
+  ditarik?: bigint;
   /** Kalimat denda antrean saat arisan selesai, untuk pembayar atau penerima (D1). */
   denda?: string;
 }) {
@@ -97,7 +100,7 @@ function Uangku({
         ))}
       </ul>
       {/* angka yang bisa ditarik dari bisaDitarik, sama dengan tombol tarik (D2) */}
-      <p className="akibat">{teksBisaDitarik(g, m, rincian)}</p>
+      <p className="akibat">{teksBisaDitarik(g, m, rincian, ditarik)}</p>
       {potongan.length > 0 && (
         <>
           <h2 style={{ marginTop: 16 }}>Setoran yang diambil otomatis</h2>
@@ -133,6 +136,7 @@ function Pengumuman({
   langkah,
   rincian,
   satuCalon,
+  ditarik,
 }: {
   u: Undian;
   grup: Grup;
@@ -142,9 +146,10 @@ function Pengumuman({
   rincian?: [string, bigint][];
   /** Undian cadangan dengan satu calon: tidak ada yang diacak (temuan 5 uji C1). */
   satuCalon: boolean;
+  ditarik?: bigint;
 }) {
   // pemenang = anggota yang sedang melihat layarnya sendiri; angka yang bisa ditarik dari bisaDitarik (D2)
-  const r = rincianPengumuman(u, grup, pemenang, rincian);
+  const r = rincianPengumuman(u, grup, pemenang, rincian, ditarik);
   return (
     <section className="pengumuman" aria-live="polite">
       {pemenang ? (
@@ -332,6 +337,7 @@ export function DetailGrup({ id }: { id: bigint }) {
   const bukaTampil = undianIni?.jenis === "undian" ? buka : undefined;
   const bukuSah = buku && bukuCocok(buku, anggota) ? buku : undefined;
   const rincianSaya = bukuSah && saya ? rincianPenarikan(bukuSah, saya.address) : undefined;
+  const ditarikSaya = saya ? sudahDitarik(grup, saya, undian, bukuSah) : undefined;
   const dendaSaya = bukuSah && saya ? kalimatDenda(bukuSah, saya.address, grup.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
   const sub =
     fase === "menunggu-anggota" ? `Grup ${id}, belum mulai` : fase === "selesai" ? `Grup ${id}, selesai` : `Grup ${id}, putaran ${grup.round} dari ${grup.size}`;
@@ -355,6 +361,7 @@ export function DetailGrup({ id }: { id: bigint }) {
             langkah={saya ? langkahSesudahMenang(grup, saya) : undefined}
             rincian={rincianSaya}
             satuCalon={satuCalonDiUndian(terakhir, grup, anggota)}
+            ditarik={ditarikSaya}
           />
         )}
         <section>
@@ -406,7 +413,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           ))}
         </section>
 
-        {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} denda={dendaSaya} />}
+        {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} denda={dendaSaya} ditarik={ditarikSaya} />}
 
         <section>
           <h2>{bukaTampil ? bukaTampil.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>

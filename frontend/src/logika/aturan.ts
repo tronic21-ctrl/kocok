@@ -3,7 +3,7 @@
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
 import { akibatTarikHadiah, akibatTarikSisa, kalimatTidakSetor } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
-import { akibatTidakSetorAntre, kalimatRincian } from "./bukubesar.ts";
+import { akibatTidakSetorAntre, kalimatRincian, type BukuBesar } from "./bukubesar.ts";
 import { bisaDitarik, kalimatTertunda } from "./uang.ts";
 import { calonSaatKocok } from "./ramalan.ts";
 
@@ -255,10 +255,25 @@ export function langkahSesudahMenang(g: Grup, m: Anggota): string | undefined {
 
 /** Baris "Bisa ditarik sekarang" untuk siapa pun, dari bisaDitarik. Kalau hadiah tertunda, alasannya ikut disebut.
  *  Saat grup selesai, rincian dari buku besar (D3) memisahkan hadiah, pelunasan piutang, dan bagian denda. */
-export function teksBisaDitarik(g: Grup, m: Anggota, rincian?: [string, bigint][]): string {
+export function teksBisaDitarik(g: Grup, m: Anggota, rincian?: [string, bigint][], ditarik?: bigint): string {
   const b = bisaDitarik(g.status, m);
   const keterangan = b.tertunda ? kalimatTertunda(b.tertunda, qusdc) : rincian && b.jumlah > 0n ? kalimatRincian(rincian, qusdc) : "";
-  return `Bisa ditarik sekarang: ${qusdc(b.jumlah)}${keterangan ? ` (${keterangan})` : ""}`;
+  // uang yang sudah ditarik disebut, supaya hadiah di kartu Selamat dan "0" di sini tidak tampak bertentangan
+  const sudah = ditarik && ditarik > 0n ? `. ${qusdc(ditarik)} sudah kamu tarik.` : "";
+  return `Bisa ditarik sekarang: ${qusdc(b.jumlah)}${keterangan ? ` (${keterangan})` : ""}${sudah}`;
+}
+
+/**
+ * Jumlah yang sudah ditarik anggota ini ke dompetnya (temuan 7 uji C1). Grup berjalan: hadiah hanya berkurang lewat
+ * claim, yang selalu menarik semuanya, jadi selisih hadiah dari event Drawn dan hadiah tercatat. Grup selesai: dari
+ * event Claimed dan Withdrawn di buku besar (hanya kalau buku besar cocok dengan chain). undefined = tidak diketahui.
+ */
+export function sudahDitarik(g: Grup, m: Anggota, undian: Undian[], buku?: BukuBesar): bigint | undefined {
+  if (g.status === STATUS.Completed) return buku?.anggota.get(m.address.toLowerCase())?.ditarik;
+  if (g.status !== STATUS.Active || !m.won) return undefined;
+  const u = undian.find((x) => x.putaran === m.wonRound);
+  if (!u || u.pemenang.toLowerCase() !== m.address.toLowerCase()) return undefined;
+  return u.bisaDitarik > m.claimable ? u.bisaDitarik - m.claimable : 0n;
 }
 
 /** Rincian pengumuman pemenang. Baris terakhir adalah hadiah dari kocok itu (event Drawn), BUKAN angka yang bisa
@@ -269,6 +284,7 @@ export function rincianPengumuman(
   g: Grup,
   pemenang?: Anggota,
   rincian?: [string, bigint][],
+  ditarik?: bigint,
 ): { baris: [string, string][]; bisaDitarikSekarang?: string } {
   const pot = u.bisaDitarik + u.ditahan + u.upah;
   return {
@@ -278,6 +294,6 @@ export function rincianPengumuman(
       ["Uang ditahan", `- ${qusdcLengkap(u.ditahan)}`],
       ["Hadiah putaran ini", `= ${qusdcLengkap(u.bisaDitarik)}`],
     ],
-    bisaDitarikSekarang: pemenang ? teksBisaDitarik(g, pemenang, rincian) : undefined,
+    bisaDitarikSekarang: pemenang ? teksBisaDitarik(g, pemenang, rincian, ditarik) : undefined,
   };
 }
