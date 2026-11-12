@@ -1,5 +1,5 @@
 // Format angka dan waktu untuk tampilan. Waktu selalu dari blok (bukan jam HP) dan ditampilkan dalam WIT.
-import { formatUnits } from "viem";
+import { formatUnits, getAddress, isAddress } from "viem";
 import { bacaAngka } from "./masukan.ts";
 
 export const DESIMAL = 6; // QUSDC dan MockQUSDC
@@ -111,8 +111,10 @@ export function sisaWaktu(batas: bigint, sekarang: bigint): string {
   return batas > sekarang ? `${durasi(batas - sekarang)} lagi` : "sudah lewat";
 }
 
+/** Alamat singkat, selalu format checksum (temuan 7 uji testnet grup 3: buku besar menyimpan alamat huruf kecil). */
 export function singkatAlamat(alamat: string): string {
-  return `${alamat.slice(0, 6)}...${alamat.slice(-4)}`;
+  const a = isAddress(alamat, { strict: false }) ? getAddress(alamat) : alamat;
+  return `${a.slice(0, 6)}...${a.slice(-4)}`;
 }
 
 /** Membuang titik (atau tanda baca) di akhir judul langkah, supaya "judul. Keadaan." tidak menjadi "lain.. Menunggu". */

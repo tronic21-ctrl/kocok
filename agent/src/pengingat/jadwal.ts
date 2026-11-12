@@ -4,6 +4,7 @@ import { kalimatPotongan, kalimatTidakSetor } from "../../../frontend/src/logika
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
 import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
 import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
+import { getAddress } from "viem";
 import { qusdc } from "../format.ts";
 import type { BukuGrup } from "../pelunasan.ts";
 import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
@@ -319,9 +320,12 @@ export function potonganNotices(g: GroupRow, members: MemberRow[], events: Event
   return out;
 }
 
-/** Alamat singkat untuk pesan Telegram (bot tidak tahu nama panggilan), misalnya 0x1234...abcd. */
-function singkat(alamat: string): string {
-  return /^0x[0-9a-fA-F]{40}$/.test(alamat) ? `${alamat.slice(0, 6)}...${alamat.slice(-4)}` : alamat;
+/** Alamat singkat untuk pesan Telegram (bot tidak tahu nama panggilan), misalnya 0x4143...cbA7. Selalu checksum, sama
+ *  dengan aplikasi (temuan 7 uji testnet grup 3: buku besar menyimpan alamat huruf kecil). */
+export function singkat(alamat: string): string {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(alamat)) return alamat;
+  const a = getAddress(alamat);
+  return `${a.slice(0, 6)}...${a.slice(-4)}`;
 }
 
 /** Saat arisan selesai (D1): pesan untuk yang membayar denda antrean dan yang menerima bagiannya, dari buku besar.
