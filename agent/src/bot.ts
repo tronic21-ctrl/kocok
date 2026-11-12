@@ -3,6 +3,7 @@
 import type { Db } from "./indexer/db.ts";
 import { wit } from "./pengingat/jadwal.ts";
 import { summariesFor, teksStatus } from "./ringkasan.ts";
+import type { Kunci } from "./kunci.ts";
 import { finishLink, linkedAddresses, startLink, unlink } from "./tautan.ts";
 import type { TelegramMessage } from "./telegram.ts";
 
@@ -15,6 +16,8 @@ export interface BotDeps {
   suggest?: (chatId: string, arg: string) => Promise<string>;
   /** Alamat aplikasi resmi, misalnya https://kocokarisan.vercel.app, untuk petunjuk /tautkan. */
   appUrl?: string;
+  /** Kunci kirim bersama loop pengingat: penautan dan balasan "Tertaut" selesai sebelum pengingat pertama. */
+  kunci?: Kunci;
 }
 
 /** Tautan t.me/<bot>?start=tautkan_<alamat> dari aplikasi membawa alamat, jadi pengguna tidak perlu mengetiknya. */
@@ -76,9 +79,13 @@ export async function handleMessage(msg: TelegramMessage, deps: BotDeps): Promis
       return tautkan(arg);
 
     case "/bukti": {
-      const res = await finishLink(deps.db, chatId, arg, deps.now());
-      if ("error" in res) return reply(res.error);
-      return reply(`Tertaut: ${res.address}. Pengingat setor dan buka amplop akan dikirim ke chat ini.`);
+      // menyimpan tautan dan membalas "Tertaut" di dalam kunci kirim: pengingat pertama baru dikirim sesudahnya
+      const tautkanBukti = async () => {
+        const res = await finishLink(deps.db, chatId, arg, deps.now());
+        if ("error" in res) return reply(res.error);
+        return reply(`Tertaut: ${res.address}. Pengingat setor dan buka amplop akan dikirim ke chat ini.`);
+      };
+      return deps.kunci ? deps.kunci(tautkanBukti) : tautkanBukti();
     }
 
     case "/lepas":

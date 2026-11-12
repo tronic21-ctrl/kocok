@@ -10,6 +10,7 @@ import { erc20Abi, getAddress, parseUnits } from "viem";
 import { kocokAbi } from "./abi.ts";
 import { startApi } from "./api.ts";
 import { handleMessage } from "./bot.ts";
+import { buatKunci } from "./kunci.ts";
 import { chainTime, createChain } from "./chain.ts";
 import { args, sleep } from "./cli.ts";
 import { keeperFeeStatus, overdueDraws } from "./health.ts";
@@ -116,6 +117,9 @@ const api = await startApi({
 });
 log.info("layanan mulai", { network: net.name, kocok: net.kocok, api: `http://127.0.0.1:${opt.port}`, kanal, db: dbPath });
 
+// kunci kirim bersama: penautan (/bukti) dan loop pengingat tidak mengirim bersamaan (temuan 8 uji testnet grup 3)
+const kunci = buatKunci();
+
 let stopping = false;
 process.on("SIGINT", () => (stopping = true));
 process.on("SIGTERM", () => (stopping = true));
@@ -135,6 +139,7 @@ async function botLoop() {
           explain: explainer.explain,
           suggest: explainer.suggest,
           appUrl: net.appUrl,
+          kunci,
         }).catch((err) => log.warn("pesan bot gagal diproses", { error: errorText(err) }));
       }
     } catch (err) {
@@ -153,7 +158,7 @@ async function mainLoop() {
       status.lastSyncAt = new Date().toISOString();
       status.lastError = undefined;
       await checkKeeper(Number(now.timestamp));
-      await sendDueReminders(db, channel, Number(now.timestamp), log, net.appUrl);
+      await kunci(() => sendDueReminders(db, channel, Number(now.timestamp), log, net.appUrl));
     } catch (err) {
       status.lastError = errorText(err);
       log.warn("sinkron gagal, dicoba lagi", { error: status.lastError });
