@@ -7,7 +7,7 @@ import { singkatAlamat, tanpaTitikAkhir } from "../logika/format.ts";
 import { namaPanggilan, simpanNama } from "../logika/nama.ts";
 import { bukanSitusResmi, pesanPenting } from "../logika/situs.ts";
 import { SITUS_RESMI } from "../config.ts";
-import type { StatusAnggota } from "../logika/tampilan.ts";
+import { statusDiBawah, type StatusAnggota } from "../logika/tampilan.ts";
 import { useApp, type Penjalan } from "./konteks.tsx";
 
 export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: string; kembali?: boolean; merek?: boolean }) {
@@ -254,6 +254,8 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
   const [teks, setTeks] = useState("");
   const [kembar, setKembar] = useState<Address[]>([]);
   const nama = kamu ? "Kamu" : namaPanggilan(simpan, j.chainId, alamat);
+  // status panjang turun ke bawah nama, supaya kolom nama tidak terjepit dan alamat tidak patah (temuan 1 grup 3)
+  const bawah = !!status && statusDiBawah(status.teks);
 
   const simpanNamaIni = () => {
     setKembar(simpanNama(simpan, j.chainId, alamat, teks));
@@ -270,11 +272,11 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
             <button className="kedua" onClick={simpanNamaIni}>Simpan</button>
           </span>
         ) : (
-          <b>{nama ?? singkatAlamat(alamat)}</b>
+          <b className={nama ? undefined : "alamat-pendek"}>{nama ?? singkatAlamat(alamat)}</b>
         )}
         <small className="alamat">
           {/* alamat singkat selalu tampil kecil di bawah nama; kalau belum ada nama, alamat sudah jadi judulnya */}
-          {(nama || ubah) && singkatAlamat(alamat)}
+          {(nama || ubah) && <span className="alamat-pendek">{singkatAlamat(alamat)}</span>}
           {!kamu && !ubah && (
             <>
               {nama ? " " : ""}
@@ -285,8 +287,9 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
           )}
         </small>
         {kembar.length > 0 && <small className="status-perhatian">! Nama ini juga dipakai untuk {kembar.map(singkatAlamat).join(", ")}</small>}
+        {status && bawah && <small className={`status-bawah status-${status.jenis}`}>{status.teks}</small>}
       </span>
-      {status && <span className={`kanan status-${status.jenis}`}>{status.teks}</span>}
+      {status && !bawah && <span className={`kanan status-${status.jenis}`}>{status.teks}</span>}
       {kanan && <span className="kanan">{kanan}</span>}
     </li>
   );

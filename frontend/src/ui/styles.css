@@ -77,6 +77,11 @@ ul.daftar li.bisa-ditekan { cursor: pointer; }
 .nama small { display: block; font-size: 14px; color: var(--teks-lembut); }
 .nama small.alamat { font-family: ui-monospace, monospace; }
 .kanan { text-align: right; white-space: nowrap; font-size: 16px; }
+/* alamat pendek (0x01C8...7752) tidak pernah patah; status panjang di baris kedua di bawah nama */
+.alamat-pendek { white-space: nowrap; }
+.nama b.alamat-pendek { overflow-wrap: normal; }
+.nama small.status-bawah { font-size: 16px; margin-top: 2px; }
+.nama small.status-bawah.status-biasa { color: var(--teks); }
 
 /* status: warna hanya pelengkap, teks selalu ada */
 .status-baik { color: var(--hijau); font-weight: 600; }

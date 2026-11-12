@@ -263,6 +263,14 @@ export function statusAnggota(
   return perhatian("Tidak ikut undian");
 }
 
+/** Status sepanjang ini (karakter, termasuk "! ") masih muat di kanan baris anggota pada layar 360 px bersama nama
+ *  dan alamat pendek. Yang lebih panjang turun ke baris kedua di bawah nama (temuan 1 uji testnet grup 3). */
+export const STATUS_PENDEK_MAKS = 14;
+
+export function statusDiBawah(teks: string): boolean {
+  return teks.length > STATUS_PENDEK_MAKS;
+}
+
 /** Judul daftar saat fase buka: "3 dari 4 sudah buka". Penyebutnya hanya yang ikut undian putaran ini,
  *  jadi anggota yang sudah dapat giliran atau antre tidak ditunggu. */
 export function ringkasanBuka(g: Grup, anggota: Anggota[]) {
