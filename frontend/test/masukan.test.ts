@@ -70,7 +70,7 @@ test("ringkasan Buat grup dalam kalimat, angka persis tanpa dipotong", () => {
     "5 anggota, 5 putaran. Setiap putaran satu orang dapat giliran.",
     "Setoran 1.000 MockQUSDC per putaran.",
     "Jaminan 1.500,25 MockQUSDC per anggota, dititipkan saat gabung.",
-    "Kalau semua setor, pot 5.000 MockQUSDC per putaran, dipotong upah kocok 0,5% (25 MockQUSDC).",
+    "Kalau semua setor, uang terkumpul 5.000 MockQUSDC per putaran, dipotong upah kocok 0,5% (25 MockQUSDC).",
     "Waktu setor 3 hari, lalu waktu buka amplop 1 hari, setiap putaran.",
     "Jaminan untuk pemenang 100% dari sisa setorannya.",
   ]);
