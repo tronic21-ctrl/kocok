@@ -114,7 +114,7 @@ test("layanan mati dua kocok dan lebih dari 500 blok: semua potongan dan ucapan 
 
   const untukBolos = outbox.filter((o) => o.untuk.toLowerCase() === bolos.toLowerCase()).map((o) => o.teks);
   assert.match(untukBolos[0]!, /kamu belum setor di putaran 1, jadi setoran 100 QUSDC diambil dari jaminanmu\./);
-  assert.match(untukBolos[1]!, /kamu belum setor di putaran 2, dan jaminan serta uang ditahanmu sudah habis/);
+  assert.match(untukBolos[1]!, /kamu belum setor di putaran 2, dan jaminanmu sudah habis/);
   assert.match(untukBolos[2]!, /kamu sedang antre sejak putaran 2/);
   assert.equal(untukBolos.some((t) => /putaran [12]: setoran 100 QUSDC belum masuk/.test(t)), false, "pengingat setor yang lewat waktu tidak dikirim");
   const untukW1 = outbox.filter((o) => o.untuk.toLowerCase() === w1!.toLowerCase()).map((o) => o.teks);

@@ -11,7 +11,7 @@ const fmt = (n: bigint) => `${n / 1_000_000n} MockQUSDC`;
 test("tidak setor dan menang di putaran yang sama: bukan utang, pot yang diterima berkurang", () => {
   assert.equal(
     kalimatPotongan({ putaran: 3, dariDitahan: 0n, dariJaminan: 0n, menangPutaranIni: true }, C, { jaminan: 0n, ditahan: 0n }, fmt),
-    "kamu belum setor di putaran 3, dan jaminan serta uang ditahanmu sudah habis. Karena kamu pemenang putaran ini, " +
+    "kamu belum setor di putaran 3, dan jaminanmu sudah habis. Karena kamu pemenang putaran ini, " +
       "setoran 100 MockQUSDC tidak menjadi utang, tetapi uang yang kamu terima berkurang sebesar itu. Sisa jaminanmu sekarang 0 MockQUSDC.",
   );
   assert.equal(

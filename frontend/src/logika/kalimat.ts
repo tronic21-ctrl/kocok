@@ -107,6 +107,9 @@ export interface Potongan {
   /** Anggota ini menang di putaran yang sama (lewat antrean): kekurangannya tidak menjadi utang, kontrak
    *  hanya membuat pot putaran itu lebih kecil (_recordShortfalls melewati pemenang). */
   menangPutaranIni?: boolean;
+  /** Anggota ini sudah menang di putaran sebelumnya, jadi punya uang ditahan. Yang belum pernah menang hanya punya
+   *  jaminan, jadi uang ditahan tidak disebut (temuan 9 uji testnet grup 3). */
+  pernahMenang?: boolean;
 }
 
 /** Versi pendek untuk banner paling atas layar grup; rinciannya di bagian "Setoran yang diambil otomatis"
@@ -115,7 +118,7 @@ export function kalimatPotonganPendek(p: Potongan): string {
   const awal =
     p.dariDitahan + p.dariJaminan > 0n
       ? `Kamu belum setor di putaran ${p.putaran}, jadi setoranmu diambil otomatis saat kocok.`
-      : `Kamu belum setor di putaran ${p.putaran}, dan tidak ada jaminan yang bisa diambil saat kocok.`;
+      : `Kamu belum setor di putaran ${p.putaran}, dan tidak ada ${p.pernahMenang ? "uang ditahan atau jaminan" : "jaminan"} yang bisa diambil saat kocok.`;
   return `${awal} Rinciannya di bagian "Setoran yang diambil otomatis".`;
 }
 
@@ -144,7 +147,7 @@ export function kalimatPotongan(
   let teks: string;
   if (sumber.length === 0) {
     teks =
-      `kamu belum setor di putaran ${p.putaran}, dan jaminan serta uang ditahanmu sudah habis. ` +
+      `kamu belum setor di putaran ${p.putaran}, dan ${p.pernahMenang ? "jaminan serta uang ditahanmu" : "jaminanmu"} sudah habis. ` +
       akibatKurang(`setoran ${fmt(setoran)}`);
   } else if (kurang === 0n && sumber.length === 1) {
     teks = `kamu belum setor di putaran ${p.putaran}, jadi setoran ${fmt(setoran)} diambil ${sumber[0]!.dari}.`;

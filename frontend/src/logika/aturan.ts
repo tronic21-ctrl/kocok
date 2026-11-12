@@ -321,5 +321,5 @@ export function bannerPotonganRingkas(p: Potongan, g: Grup, m: Anggota, fase: Fa
   if (masihPerlu) return undefined;
   return p.dariDitahan + p.dariJaminan > 0n
     ? `Putaran ${p.putaran}: setoranmu diambil otomatis saat kocok.`
-    : `Putaran ${p.putaran}: tidak ada jaminan yang bisa diambil saat kocok.`;
+    : `Putaran ${p.putaran}: tidak ada ${p.pernahMenang ? "uang ditahan atau jaminan" : "jaminan"} yang bisa diambil saat kocok.`;
 }

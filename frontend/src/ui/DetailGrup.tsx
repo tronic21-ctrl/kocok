@@ -55,7 +55,7 @@ function Hitung({ grup, sekarang }: { grup: Grup; sekarang: bigint }) {
 /** Kalimat potongan dengan huruf besar di depan, untuk layar. Sisa jaminan hanya untuk potongan terbaru. */
 function teksPotongan(p: Potongan, setoran: bigint, m: Anggota, sebutSisa: boolean): string {
   const t = kalimatPotongan(
-    { ...p, menangPutaranIni: m.won && m.wonRound === p.putaran },
+    { ...p, menangPutaranIni: m.won && m.wonRound === p.putaran, pernahMenang: m.won && m.wonRound < p.putaran },
     setoran,
     sebutSisa ? { jaminan: m.collateral, ditahan: m.withheld } : undefined,
     qusdc,
@@ -338,7 +338,10 @@ export function DetailGrup({ id }: { id: bigint }) {
   const bukuSah = buku && bukuCocok(buku, anggota) ? buku : undefined;
   const rincianSaya = bukuSah && saya ? rincianPenarikan(bukuSah, saya.address) : undefined;
   const ditarikSaya = saya ? sudahDitarik(grup, saya, undian, bukuSah) : undefined;
-  const potonganTerakhir = potongan.at(-1);
+  const potonganAkhir = potongan.at(-1);
+  // uang ditahan hanya disebut untuk anggota yang sudah menang sebelum putaran itu (temuan 9 uji testnet grup 3)
+  const potonganTerakhir =
+    potonganAkhir && saya ? { ...potonganAkhir, pernahMenang: saya.won && saya.wonRound < potonganAkhir.putaran } : potonganAkhir;
   const pemenangSaya = saya && terakhir && terakhir.pemenang.toLowerCase() === akun?.toLowerCase() ? saya : undefined;
   const ringkasSelamat = terakhir ? kartuSelamatRingkas(terakhir, grup, pemenangSaya, ditarikSaya) : undefined;
   const dendaSaya = bukuSah && saya ? kalimatDenda(bukuSah, saya.address, grup.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;

@@ -306,6 +306,7 @@ export function potonganNotices(g: GroupRow, members: MemberRow[], events: Event
       dariDitahan: BigInt(String(e.args.fromWithheld)),
       dariJaminan: BigInt(String(e.args.fromCollateral)),
       menangPutaranIni: !!m && m.won && m.wonRound === putaran,
+      pernahMenang: !!m && m.won && m.wonRound < putaran,
     };
     const sisa = m && putaran === putaranKocok ? { jaminan: BigInt(m.collateral), ditahan: BigInt(m.withheld) } : undefined;
     out.push({

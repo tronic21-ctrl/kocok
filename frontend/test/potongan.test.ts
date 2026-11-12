@@ -38,7 +38,7 @@ test("tidak cukup: kekurangannya menjadi utang", () => {
   );
   assert.equal(
     kalimatPotongan({ putaran: 2, dariDitahan: 0n, dariJaminan: 0n }, C, undefined, fmt),
-    "kamu belum setor di putaran 2, dan jaminan serta uang ditahanmu sudah habis. " +
+    "kamu belum setor di putaran 2, dan jaminanmu sudah habis. " +
       "Setoran 100 MockQUSDC menjadi utangmu, dipotong dari hadiahmu.",
   );
 });
