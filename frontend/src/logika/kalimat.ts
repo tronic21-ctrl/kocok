@@ -109,6 +109,16 @@ export interface Potongan {
   menangPutaranIni?: boolean;
 }
 
+/** Versi pendek untuk banner paling atas layar grup; rinciannya di bagian "Setoran yang diambil otomatis"
+ *  (temuan 2 uji testnet grup 3: kalimat lengkap tidak perlu tampil dua kali). */
+export function kalimatPotonganPendek(p: Potongan): string {
+  const awal =
+    p.dariDitahan + p.dariJaminan > 0n
+      ? `Kamu belum setor di putaran ${p.putaran}, jadi setoranmu diambil otomatis saat kocok.`
+      : `Kamu belum setor di putaran ${p.putaran}, dan tidak ada jaminan yang bisa diambil saat kocok.`;
+  return `${awal} Rinciannya di bagian "Setoran yang diambil otomatis".`;
+}
+
 /**
  * Pemberitahuan untuk anggota yang setorannya diambil saat kocok karena belum setor: berapa, dari mana, kekurangan
  * yang menjadi utang, dan sisa jaminannya. Diawali huruf kecil supaya bisa disambung ("Kocok grup #1: ...").

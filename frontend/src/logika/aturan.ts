@@ -1,7 +1,7 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
-import { akibatTarikHadiah, akibatTarikSisa, kalimatTidakSetor } from "./kalimat.ts";
+import { akibatTarikHadiah, akibatTarikSisa, kalimatTidakSetor, type Potongan } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
 import { akibatTidakSetorAntre, kalimatRincian, type BukuBesar } from "./bukubesar.ts";
 import { bisaDitarik, kalimatTertunda } from "./uang.ts";
@@ -296,4 +296,30 @@ export function rincianPengumuman(
     ],
     bisaDitarikSekarang: pemenang ? teksBisaDitarik(g, pemenang, rincian, ditarik) : undefined,
   };
+}
+
+/**
+ * Kartu Selamat diciutkan jadi satu baris riwayat kalau hadiahnya sudah ditarik dan tidak ada lagi yang bisa ditarik:
+ * di grup berjalan berarti putaran sudah berganti dan hadiah sudah ditarik (temuan 3 uji testnet grup 3). undefined =
+ * tampilkan kartu lengkap. Hanya untuk pemenang yang melihat layarnya sendiri.
+ */
+export function kartuSelamatRingkas(u: Undian, g: Grup, pemenang: Anggota | undefined, ditarik: bigint | undefined): string | undefined {
+  if (!pemenang || !ditarik || ditarik === 0n) return undefined;
+  if (bisaDitarik(g.status, pemenang).jumlah > 0n) return undefined;
+  if (g.status === STATUS.Active && g.round <= u.putaran) return undefined;
+  return `Putaran ${u.putaran}: kamu dapat giliran. ${qusdc(ditarik)} sudah kamu tarik.`;
+}
+
+/**
+ * Banner potongan dari kocok terakhir diciutkan jadi satu baris riwayat kalau sudah tidak ada yang perlu dilakukan:
+ * sudah setor putaran ini, waktu setornya sudah lewat, atau grup selesai dan semua uang sudah ditarik.
+ * undefined = tampilkan banner.
+ */
+export function bannerPotonganRingkas(p: Potongan, g: Grup, m: Anggota, fase: Fase): string | undefined {
+  const masihPerlu =
+    g.status === STATUS.Completed ? bisaDitarik(g.status, m).jumlah > 0n : fase === "setor" && m.lastPaidRound !== g.round;
+  if (masihPerlu) return undefined;
+  return p.dariDitahan + p.dariJaminan > 0n
+    ? `Putaran ${p.putaran}: setoranmu diambil otomatis saat kocok.`
+    : `Putaran ${p.putaran}: tidak ada jaminan yang bisa diambil saat kocok.`;
 }

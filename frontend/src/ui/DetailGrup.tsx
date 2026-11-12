@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
 import { bukuCocok, bukuPerluDibacaUlang, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
-import { daftarAksi, faseGrup, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
+import { bannerPotonganRingkas, daftarAksi, faseGrup, kartuSelamatRingkas, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
-import { kalimatPotongan, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
+import { kalimatPotongan, kalimatPotonganPendek, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
 import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
@@ -338,6 +338,9 @@ export function DetailGrup({ id }: { id: bigint }) {
   const bukuSah = buku && bukuCocok(buku, anggota) ? buku : undefined;
   const rincianSaya = bukuSah && saya ? rincianPenarikan(bukuSah, saya.address) : undefined;
   const ditarikSaya = saya ? sudahDitarik(grup, saya, undian, bukuSah) : undefined;
+  const potonganTerakhir = potongan.at(-1);
+  const pemenangSaya = saya && terakhir && terakhir.pemenang.toLowerCase() === akun?.toLowerCase() ? saya : undefined;
+  const ringkasSelamat = terakhir ? kartuSelamatRingkas(terakhir, grup, pemenangSaya, ditarikSaya) : undefined;
   const dendaSaya = bukuSah && saya ? kalimatDenda(bukuSah, saya.address, grup.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
   const sub =
     fase === "menunggu-anggota" ? `Grup ${id}, belum mulai` : fase === "selesai" ? `Grup ${id}, selesai` : `Grup ${id}, putaran ${grup.round} dari ${grup.size}`;
@@ -346,13 +349,19 @@ export function DetailGrup({ id }: { id: bigint }) {
     <>
       <Bilah judul={judulGrup} sub={sub} kembali />
       <main className="isi">
-        {saya && terakhir && potongan.at(-1)?.putaran === terakhir.putaran && (
-          // pemberitahuan dari kocok terakhir: setoranmu diambil dari jaminan atau uang ditahan
-          <section className="pesan peringatan" role="status">
-            <p><span className="status-perhatian">!</span> {teksPotongan(potongan.at(-1)!, grup.contribution, saya, true)}</p>
-          </section>
+        {saya && terakhir && potonganTerakhir?.putaran === terakhir.putaran && (
+          // pemberitahuan dari kocok terakhir, versi pendek (rincian di Uangku); satu baris riwayat kalau sudah tidak
+          // ada yang perlu dilakukan (temuan 2 dan 3 uji testnet grup 3)
+          bannerPotonganRingkas(potonganTerakhir, grup, saya, fase) ? (
+            <p className="riwayat">{bannerPotonganRingkas(potonganTerakhir, grup, saya, fase)}</p>
+          ) : (
+            <section className="pesan peringatan" role="status">
+              <p><span className="status-perhatian">!</span> {kalimatPotonganPendek(potonganTerakhir)}</p>
+            </section>
+          )
         )}
-        {terakhir && (
+        {terakhir && ringkasSelamat && <p className="riwayat">{ringkasSelamat}</p>}
+        {terakhir && !ringkasSelamat && (
           <Pengumuman
             u={terakhir}
             grup={grup}

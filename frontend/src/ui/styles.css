@@ -136,3 +136,6 @@ input[aria-invalid="true"] { border-color: var(--perhatian); border-width: 2px; 
 /* pengumuman undian terakhir di atas layar grup */
 .pengumuman h2 { font-size: 21px; }
 .pengumuman ul.daftar li { padding: 8px 0; }
+
+/* baris riwayat: kartu Selamat dan banner potongan yang sudah tidak perlu tindakan, diciutkan jadi satu baris */
+.riwayat { margin: 0 0 12px; font-size: 15px; color: var(--teks-lembut); }
