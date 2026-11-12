@@ -185,10 +185,13 @@ export async function bukaKasus(judul: string) {
       const baris = anggota.map((m, i) => keMemberRow(g, m, i));
       const grup = keGroupRow(g);
       const buku = await bukuSekarang();
-      for (const r of pesanGrup(grup, baris, await eventPotongan(), Number(t), APP, buku)) {
-        const kunci = `${r.groupId}:${r.round}:${r.address}:${r.kind}:${r.slot}`;
+      const kunciDari = (r: { groupId: number; round: number; address: string; kind: string; slot: number }) =>
+        `${r.groupId}:${r.round}:${r.address}:${r.kind}:${r.slot}`;
+      for (const r of pesanGrup(grup, baris, await eventPotongan(), Number(t), APP, buku, undefined, (x) => terkirim.has(kunciDari(x)))) {
+        const kunci = kunciDari(r);
         if (terkirim.has(kunci)) continue;
         terkirim.add(kunci);
+        for (const x of r.tandaiJuga ?? []) terkirim.add(kunciDari({ ...r, ...x }));
         telegramPutaran.push(`- ${saat}, untuk ${namaDari(r.address as Address)} (${r.kind}): "${r.text.replace(/\n/g, " / ")}"`);
         telegramMentah.push({ nama: namaDari(r.address as Address), teks: r.text });
       }

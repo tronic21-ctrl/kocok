@@ -9,7 +9,7 @@ import { qusdc } from "../format.ts";
 import type { BukuGrup } from "../pelunasan.ts";
 import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
 
-export type Kind = "setor" | "buka" | "menang" | "antre" | "potong" | "denda";
+export type Kind = "setor" | "buka" | "menang" | "antre" | "potong" | "denda" | "selesai";
 
 export interface Reminder {
   groupId: number;
@@ -18,6 +18,8 @@ export interface Reminder {
   kind: Kind;
   slot: number; // 0 = awal fase, 1 = sepertiga waktu tersisa
   text: string;
+  /** Pesan lain yang isinya sudah tercakup pesan ini: ikut ditandai terkirim, supaya tidak dikirim terpisah nanti. */
+  tandaiJuga?: { round: number; kind: Kind; slot: number }[];
 }
 
 const ACTIVE = 2;
@@ -132,6 +134,8 @@ export function dueReminders(
   buku?: BukuGrup,
   events?: EventRow[],
   sejakBlok?: number,
+  /** Pesan yang sudah pernah terkirim (tabel reminders_sent). Dipakai untuk pesan selesai, lihat di bawah. */
+  sudah?: (r: Reminder) => boolean,
 ): Reminder[] {
   const out: Reminder[] = [];
   const base = { groupId: g.id };
@@ -246,6 +250,21 @@ export function dueReminders(
       }
     }
   }
+  // Arisan selesai: setiap anggota yang masih punya saldo mendapat pesan selesai dengan jumlah dari bisaDitarik
+  // (temuan 10 uji testnet grup 3). Kalau ucapan selamat yang belum terkirim sudah memuat sisa uangnya (pemenang yang
+  // hadiahnya belum ditarik), pesan selesai tidak dikirim terpisah tetapi ikut ditandai terkirim, jadi tidak dobel
+  // walau layanan restart. Ucapan selamat yang sudah terkirim saat grup berjalan tidak menggantikan pesan selesai.
+  if (g.status === COMPLETED) {
+    for (const m of members) {
+      if (rincianSisaAkhir(m).total === 0n) continue;
+      const menang = out.find((r) => r.kind === "menang" && r.address === m.address && BigInt(m.claimable) > 0n);
+      if (menang && !sudah?.(menang)) {
+        menang.tandaiJuga = [...(menang.tandaiJuga ?? []), { round: g.round, kind: "selesai", slot: 0 }];
+        continue;
+      }
+      out.push({ ...base, round: g.round, address: m.address, kind: "selesai", slot: 0, text: `${tag}: ${sisaAkhir(m, buku?.rincian(m.address))}` });
+    }
+  }
   // ucapan selamat lebih dulu, lalu antre, baru pengingat setor dan buka (urutan stabil dalam satu jenis)
   urutkan(out);
   // setiap pengingat membawa tautan langsung ke grupnya
@@ -255,7 +274,7 @@ export function dueReminders(
 
 /** Urutan kirim pesan satu grup (temuan 2 uji C1): apa yang terjadi saat kocok dulu (potongan, ucapan selamat,
  *  antre, denda), baru apa yang harus dilakukan berikutnya (setor, buka amplop). */
-const URUTAN: Record<Kind, number> = { potong: 0, menang: 1, antre: 2, denda: 3, setor: 4, buka: 5 };
+const URUTAN: Record<Kind, number> = { potong: 0, menang: 1, antre: 2, selesai: 3, denda: 4, setor: 5, buka: 6 };
 
 function urutkan(r: Reminder[]): Reminder[] {
   return r.sort((a, b) => URUTAN[a.kind] - URUTAN[b.kind]);
@@ -271,10 +290,11 @@ export function pesanGrup(
   appUrl?: string,
   buku?: BukuGrup,
   sejakBlok?: number,
+  sudah?: (r: Reminder) => boolean,
 ): Reminder[] {
   return urutkan([
     ...potonganNotices(g, members, events, appUrl, sejakBlok),
-    ...dueReminders(g, members, now, appUrl, buku, events, sejakBlok),
+    ...dueReminders(g, members, now, appUrl, buku, events, sejakBlok, sudah),
     ...dendaNotices(g, members, buku, appUrl), // saat arisan selesai: pembayar dan penerima denda antrean (D1)
   ]);
 }

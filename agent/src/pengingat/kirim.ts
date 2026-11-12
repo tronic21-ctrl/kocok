@@ -4,7 +4,7 @@ import { listEvents, listGroups, listMembers } from "../indexer/queries.ts";
 import { errorText } from "../jaringan.ts";
 import type { Logger } from "../log.ts";
 import { bukuGrup } from "../pelunasan.ts";
-import { pesanGrup } from "./jadwal.ts";
+import { pesanGrup, type Reminder } from "./jadwal.ts";
 
 export interface Channel {
   name: string;
@@ -34,7 +34,8 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
     // urutan kirim dari pesanGrup: potongan, ucapan selamat, antre, denda, lalu pengingat setor dan buka. Dikirim
     // satu per satu (menunggu setiap kiriman selesai), jadi urutan di Telegram sama dengan urutan ini.
     const buku = bukuGrup(db, g, members); // hanya grup selesai: rincian pelunasan (D3)
-    const notices = pesanGrup(g, members, listEvents(db, g.id), now, appUrl, buku, Number(sejak));
+    const sudah = (r: Reminder) => !!already.get(r.groupId, r.round, r.address, r.kind, r.slot);
+    const notices = pesanGrup(g, members, listEvents(db, g.id), now, appUrl, buku, Number(sejak), sudah);
     for (const r of notices) {
       if (already.get(r.groupId, r.round, r.address, r.kind, r.slot)) continue;
       const target = channel.target(r.address);
@@ -46,6 +47,7 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
         continue;
       }
       mark.run(r.groupId, r.round, r.address, r.kind, r.slot, now);
+      for (const t of r.tandaiJuga ?? []) mark.run(r.groupId, t.round, r.address, t.kind, t.slot, now);
       sent++;
       log.info("pengingat terkirim", { kanal: channel.name, groupId: r.groupId, round: r.round, address: r.address, kind: r.kind, slot: r.slot });
     }
