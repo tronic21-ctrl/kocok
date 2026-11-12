@@ -51,7 +51,7 @@ test("pengumuman pemenang: hadiah putaran ini dipisah dari bisa ditarik sekarang
   const u: Undian = { putaran: 3, pemenang: A, bisaDitarik: 297_000_000n, ditahan: 0n, upah: 3_000_000n, cadangan: false };
   const r = rincianPengumuman(u, g(), m());
   assert.deepEqual(r.baris, [
-    ["Pot putaran 3", "300 QUSDC"],
+    ["Uang terkumpul putaran 3", "300 QUSDC"],
     ["Upah kocok", "- 3 QUSDC"],
     ["Uang ditahan", "- 0 QUSDC"],
     ["Hadiah putaran ini", "= 297 QUSDC"],

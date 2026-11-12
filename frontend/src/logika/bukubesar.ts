@@ -339,7 +339,7 @@ export function rincianPenarikan(buku: BukuBesar, alamat: string): [string, bigi
     ["jaminan", p.jaminanSebelum],
     ["uang ditahan", p.ditahanSebelum],
     ["hadiah", p.hadiahSebelum],
-    ["bagian sisa pot", p.bagianSisaPot],
+    ["bagian sisa uang terkumpul", p.bagianSisaPot],
     ["pelunasan piutang", p.terimaPiutang],
     ["bagian denda antrean", p.bagianDenda],
     ["pelunasan utang", -p.bayarUtang],

@@ -206,7 +206,7 @@ export function BuatGrup() {
         <label className="isian">
           <span>Upah kocok (%)</span>
           <input type="text" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} aria-invalid={!baca.fee.ok || undefined} />
-          <small>Diambil dari pot setiap putaran untuk yang menekan Kocok (biasanya bot Kocok). Paling besar 2%, misalnya 0,5.</small>
+          <small>Diambil dari uang terkumpul setiap putaran untuk yang menekan Kocok (biasanya bot Kocok). Paling besar 2%, misalnya 0,5.</small>
           <GalatIsian pesan={pesanDari(baca.fee)} />
         </label>
 

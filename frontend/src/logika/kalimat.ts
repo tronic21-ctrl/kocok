@@ -32,13 +32,13 @@ export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint, konteks?:
     const denda = konteks.fmt(dendaAntrean(1, setoran));
     if (konteks.antre >= Math.floor(konteks.ukuranGrup / 2)) {
       return awal
-        ? di("dan antrean sudah penuh, jadi kamu dikeluarkan dari grup dan sisa jaminanmu masuk ke pot")
+        ? di("dan antrean sudah penuh, jadi kamu dikeluarkan dari grup dan sisa jaminanmu masuk ke uang terkumpul putaran ini")
         : "kamu dikeluarkan dari grup karena antrean sudah penuh";
     }
     if (konteks.belumMenang === 1 && konteks.antre === 0) {
       return jadi(
         "kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum " +
-          `dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, dan ada denda antrean ${denda} untuk ` +
+          `dapat giliran. Kurangnya setoran membuat uang terkumpul putaran ini lebih kecil, dan ada denda antrean ${denda} untuk ` +
           "setiap putaran yang terlewat",
       );
     }
@@ -139,7 +139,7 @@ export function kalimatPotongan(
 
   const akibatKurang = (apa: string) =>
     p.menangPutaranIni
-      ? `Karena kamu pemenang putaran ini, ${apa} tidak menjadi utang, tetapi pot yang kamu terima berkurang sebesar itu.`
+      ? `Karena kamu pemenang putaran ini, ${apa} tidak menjadi utang, tetapi uang yang kamu terima berkurang sebesar itu.`
       : `${apa.charAt(0).toUpperCase()}${apa.slice(1)} menjadi utangmu, dipotong dari hadiahmu.`;
   let teks: string;
   if (sumber.length === 0) {

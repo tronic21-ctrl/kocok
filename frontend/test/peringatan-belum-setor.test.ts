@@ -90,7 +90,7 @@ test("antrean penuh: dikeluarkan dan sisa jaminan masuk pot", () => {
   assert.equal(
     p.teks,
     "Kamu tidak setor di putaran 2 dan jaminanmu tidak cukup, sementara antrean sudah penuh. Saat kocok, kamu dikeluarkan dari grup " +
-      "dan sisa jaminanmu 40 MockQUSDC masuk ke pot.",
+      "dan sisa jaminanmu 40 MockQUSDC masuk ke uang terkumpul putaran ini.",
   );
 });
 

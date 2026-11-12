@@ -22,6 +22,6 @@ const e: EventRow = {
 
 test("menang lewat antrean di putaran yang sama: pesan tidak menyebut utang", () => {
   const [n] = potonganNotices(g, [m], [e]);
-  assert.match(n!.text, /Karena kamu pemenang putaran ini, setoran 100 QUSDC tidak menjadi utang, tetapi pot yang kamu terima berkurang sebesar itu\./);
+  assert.match(n!.text, /Karena kamu pemenang putaran ini, setoran 100 QUSDC tidak menjadi utang, tetapi uang yang kamu terima berkurang sebesar itu\./);
   assert.doesNotMatch(n!.text, /menjadi utangmu/);
 });

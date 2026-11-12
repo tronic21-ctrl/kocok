@@ -333,7 +333,7 @@ export async function bukaKasus(judul: string) {
       const diperiksa = await k.periksaBisaDitarik(teksPerAnggota);
       bagian.push(
         `#### Akhir putaran ${putaran}`,
-        `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Pot ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = hadiah putaran ini ${qusdcLengkap(u.bisaDitarik)}.`,
+        `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Uang terkumpul ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = hadiah putaran ini ${qusdcLengkap(u.bisaDitarik)}.`,
         `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "${rincianPengumuman(u, g, pemenangM, rincian(pemenangM.address), ditarik[NAMA.indexOf(pemenang)]).bisaDitarikSekarang}"${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
         md(baris),
         `Panel Uangku di aplikasi:\n\n${anggota

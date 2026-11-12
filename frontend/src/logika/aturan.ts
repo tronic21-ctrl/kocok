@@ -97,7 +97,7 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
         ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. ${kalimatTidakSetor(anggota, g.contribution, "Kalau tidak setor", konteksAntrean(g))}`
         : anggota.deferredRound !== 0
           ? "Kamu sedang antre. Setor membuat utangmu tidak bertambah."
-          : "Setoran masuk ke pot putaran ini, dan amplopmu ikut undian.",
+          : "Setoran masuk ke uang terkumpul putaran ini, dan amplopmu ikut undian.",
       utama: true,
     });
   }
@@ -230,7 +230,7 @@ export function ringkasanGrup(i: InputGrup): string[] {
     `${i.size} anggota, ${i.size} putaran. Setiap putaran satu orang dapat giliran.`,
     `Setoran ${qusdcLengkap(i.contribution)} per putaran.`,
     `Jaminan ${qusdcLengkap(i.minCollateral)} per anggota, dititipkan saat gabung.`,
-    `Kalau semua setor, pot ${qusdcLengkap(pot)} per putaran, dipotong upah kocok ${persen(i.feeBps)} (${qusdcLengkap(upah)}).`,
+    `Kalau semua setor, uang terkumpul ${qusdcLengkap(pot)} per putaran, dipotong upah kocok ${persen(i.feeBps)} (${qusdcLengkap(upah)}).`,
     `Waktu setor ${durasi(i.period)}, lalu waktu buka amplop ${durasi(i.revealWindow)}, setiap putaran.`,
     `Jaminan untuk pemenang ${persen(i.coverageBps)} dari sisa setorannya.`,
   ];
@@ -289,7 +289,7 @@ export function rincianPengumuman(
   const pot = u.bisaDitarik + u.ditahan + u.upah;
   return {
     baris: [
-      [`Pot putaran ${u.putaran}`, qusdcLengkap(pot)],
+      [`Uang terkumpul putaran ${u.putaran}`, qusdcLengkap(pot)],
       ["Upah kocok", `- ${qusdcLengkap(u.upah)}`],
       ["Uang ditahan", `- ${qusdcLengkap(u.ditahan)}`],
       ["Hadiah putaran ini", `= ${qusdcLengkap(u.bisaDitarik)}`],

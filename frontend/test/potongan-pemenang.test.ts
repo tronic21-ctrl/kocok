@@ -12,12 +12,12 @@ test("tidak setor dan menang di putaran yang sama: bukan utang, pot yang diterim
   assert.equal(
     kalimatPotongan({ putaran: 3, dariDitahan: 0n, dariJaminan: 0n, menangPutaranIni: true }, C, { jaminan: 0n, ditahan: 0n }, fmt),
     "kamu belum setor di putaran 3, dan jaminan serta uang ditahanmu sudah habis. Karena kamu pemenang putaran ini, " +
-      "setoran 100 MockQUSDC tidak menjadi utang, tetapi pot yang kamu terima berkurang sebesar itu. Sisa jaminanmu sekarang 0 MockQUSDC.",
+      "setoran 100 MockQUSDC tidak menjadi utang, tetapi uang yang kamu terima berkurang sebesar itu. Sisa jaminanmu sekarang 0 MockQUSDC.",
   );
   assert.equal(
     kalimatPotongan({ putaran: 3, dariDitahan: 0n, dariJaminan: 30_000_000n, menangPutaranIni: true }, C, undefined, fmt),
     "kamu belum setor di putaran 3, jadi dari setoran 100 MockQUSDC diambil 30 MockQUSDC dari jaminanmu. Karena kamu pemenang " +
-      "putaran ini, kurangnya 70 MockQUSDC tidak menjadi utang, tetapi pot yang kamu terima berkurang sebesar itu.",
+      "putaran ini, kurangnya 70 MockQUSDC tidak menjadi utang, tetapi uang yang kamu terima berkurang sebesar itu.",
   );
 });
 

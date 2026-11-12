@@ -25,7 +25,7 @@ test("satu-satunya yang belum menang dan antrean kosong: tetap dapat giliran put
   assert.equal(
     akibat(g()),
     "Jaminanmu sudah habis. Kalau belum setor sampai Sabtu 14.00 WIT, kamu masuk antrean, tetapi tetap dapat giliran " +
-      "putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat pot putaran ini lebih kecil, " +
+      "putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat uang terkumpul putaran ini lebih kecil, " +
       "dan ada denda antrean 10 QUSDC untuk setiap putaran yang terlewat.",
   );
 });

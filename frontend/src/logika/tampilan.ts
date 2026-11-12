@@ -169,7 +169,7 @@ export function peringatanBelumSetor(g: Grup, anggota: Anggota[], alamat: string
       return teks(
         `Kamu sedang antre dan tidak setor di putaran ${n}. Saat kocok, kamu tetap dapat giliran putaran ini lewat antrean` +
           (sumber.length ? `, ${ambil()}` : "") +
-          (kurang > 0n ? `, tetapi kurangnya setoran ${qusdc(kurang)} membuat pot yang kamu terima lebih kecil` : "") +
+          (kurang > 0n ? `, tetapi kurangnya setoran ${qusdc(kurang)} membuat uang yang kamu terima lebih kecil` : "") +
           `${dendaNaik ? `,${dendaNaik}` : ""}.`,
       );
     }
@@ -186,7 +186,7 @@ export function peringatanBelumSetor(g: Grup, anggota: Anggota[], alamat: string
     const hangus = dariDitahan + dariJaminan;
     return teks(
       `Kamu tidak setor di putaran ${n} dan jaminanmu tidak cukup, sementara antrean sudah penuh. Saat kocok, kamu dikeluarkan dari grup` +
-        (hangus > 0n ? ` dan sisa jaminanmu ${qusdc(hangus)} masuk ke pot.` : "."),
+        (hangus > 0n ? ` dan sisa jaminanmu ${qusdc(hangus)} masuk ke uang terkumpul putaran ini.` : "."),
     );
   }
   if (ramalan === "antre" || ramalan === "antre-lalu-menang") {
@@ -196,7 +196,7 @@ export function peringatanBelumSetor(g: Grup, anggota: Anggota[], alamat: string
         awal +
           (sumber.length ? `${ambil()}, ` : "") +
           `kamu masuk antrean, lalu tetap dapat giliran putaran ini karena tidak ada calon lain. Kurangnya setoran ${qusdc(kurang)} ` +
-          `membuat pot putaran ini lebih kecil, dan ada denda antrean ${denda} untuk setiap putaran yang terlewat.`,
+          `membuat uang terkumpul putaran ini lebih kecil, dan ada denda antrean ${denda} untuk setiap putaran yang terlewat.`,
       );
     }
     return teks(
