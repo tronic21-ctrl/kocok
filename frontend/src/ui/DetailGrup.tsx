@@ -460,8 +460,8 @@ export function DetailGrup({ id }: { id: bigint }) {
             </li>
             <li><span className="nama">Setoran per putaran</span><span className="kanan nilai">{qusdc(grup.contribution)}</span></li>
             <li><span className="nama">Jaminan minimal</span><span className="kanan nilai">{qusdc(grup.minCollateral)}</span></li>
-            <li><span className="nama">Fase setor</span><span className="kanan">{grup.period ? durasi(grup.period) : "-"}</span></li>
-            <li><span className="nama">Fase buka amplop</span><span className="kanan">{grup.revealWindow ? durasi(grup.revealWindow) : "-"}</span></li>
+            <li><span className="nama">Waktu setor</span><span className="kanan">{grup.period ? durasi(grup.period) : "-"}</span></li>
+            <li><span className="nama">Waktu buka amplop</span><span className="kanan">{grup.revealWindow ? durasi(grup.revealWindow) : "-"}</span></li>
             <li><span className="nama">Upah kocok</span><span className="kanan">{persen(grup.feeBps)}</span></li>
             <li>
               <span className="nama">Jaminan untuk pemenang</span>

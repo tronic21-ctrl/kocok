@@ -185,8 +185,8 @@ export function periksaGrup(i: InputGrup, b: BatasKontrak) {
   if (!Number.isInteger(i.size) || i.size < 3 || i.size > 20) galat.push("Jumlah anggota harus 3 sampai 20 orang.");
   if (i.contribution <= 0n) galat.push("Setoran harus lebih dari 0.");
   if (i.minCollateral < i.contribution) galat.push("Jaminan minimal harus sama dengan atau lebih besar dari setoran.");
-  if (i.period < b.minPeriod) galat.push(`Fase setor paling cepat ${durasi(b.minPeriod)} (batas kontrak).`);
-  if (i.revealWindow < b.minRevealWindow) galat.push(`Fase buka amplop paling cepat ${durasi(b.minRevealWindow)} (batas kontrak).`);
+  if (i.period < b.minPeriod) galat.push(`Waktu setor paling cepat ${durasi(b.minPeriod)}.`);
+  if (i.revealWindow < b.minRevealWindow) galat.push(`Waktu buka amplop paling cepat ${durasi(b.minRevealWindow)}.`);
   if (i.period > MAX_PHASE || i.revealWindow > MAX_PHASE) galat.push("Satu fase paling lama 90 hari.");
   if (i.feeBps < 0 || i.feeBps > MAX_FEE_BPS) galat.push("Fee paling besar 2%.");
   if (i.coverageBps > BPS || i.coverageBps < b.minCoverageBps) {
@@ -194,10 +194,10 @@ export function periksaGrup(i: InputGrup, b: BatasKontrak) {
   }
 
   if (i.period < SEHARI) {
-    peringatan.push("Fase setor kurang dari 24 jam. Anggota yang hanya memegang HP sekali sehari bisa terlewat dan uang jaminannya terpakai.");
+    peringatan.push("Waktu setor kurang dari 24 jam. Anggota yang hanya memegang HP sekali sehari bisa terlewat dan uang jaminannya terpakai.");
   }
   if (i.revealWindow < SEHARI) {
-    peringatan.push("Fase buka amplop kurang dari 24 jam. Anggota yang terlewat tidak ikut undian putaran itu kalau anggota lain membuka amplopnya.");
+    peringatan.push("Waktu buka amplop kurang dari 24 jam. Anggota yang terlewat tidak ikut undian putaran itu kalau anggota lain membuka amplopnya.");
   }
   if (i.coverageBps < BPS) {
     peringatan.push(

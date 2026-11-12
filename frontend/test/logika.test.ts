@@ -185,8 +185,8 @@ test("form buat grup: galat sama dengan kontrak, peringatan fase pendek dan dura
   assert.doesNotMatch(ok.peringatan.join(" "), /kurang dari 24 jam/);
 
   const pendek = periksaGrup({ ...baik, period: 3600n, revealWindow: 1800n }, batas);
-  assert.match(pendek.peringatan.join(" "), /Fase setor kurang dari 24 jam/);
-  assert.match(pendek.peringatan.join(" "), /Fase buka amplop kurang dari 24 jam/);
+  assert.match(pendek.peringatan.join(" "), /Waktu setor kurang dari 24 jam/);
+  assert.match(pendek.peringatan.join(" "), /Waktu buka amplop kurang dari 24 jam/);
 
   const salah = periksaGrup({ ...baik, size: 2, minCollateral: C - 1n, period: 60n, feeBps: 300, coverageBps: 4000 }, batas);
   assert.equal(salah.galat.length, 5);

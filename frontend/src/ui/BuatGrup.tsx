@@ -67,7 +67,7 @@ function PilihFase({
         placeholder="Lainnya, misalnya 2 hari, 1 jam, atau 30 menit"
         value={lain}
         onChange={(e) => isiLain(e.target.value)}
-        aria-label="Lama fase lainnya, dengan satuan menit, jam, atau hari"
+        aria-label="Lama waktu lainnya, dengan satuan menit, jam, atau hari"
         aria-invalid={galat ? true : undefined}
       />
       <GalatIsian pesan={galat} />
@@ -195,12 +195,12 @@ export function BuatGrup() {
         <div className="isian">
           <span><b>Lama waktu setor</b></span>
           <PilihFase nilai={period} ubah={setPeriod} pilihan={[HARI, 3n * HARI, 7n * HARI]} galat={galatSetor} setGalat={setGalatSetor} />
-          <small className="kecil">Batas kontrak: paling cepat {batas ? durasi(batas.minPeriod) : "..."}.</small>
+          <small className="kecil">Paling cepat {batas ? durasi(batas.minPeriod) : "..."}.</small>
         </div>
         <div className="isian">
           <span><b>Lama waktu buka amplop</b></span>
           <PilihFase nilai={reveal} ubah={setReveal} pilihan={[HARI, 2n * HARI, 3n * HARI]} galat={galatBuka} setGalat={setGalatBuka} />
-          <small className="kecil">Batas kontrak: paling cepat {batas ? durasi(batas.minRevealWindow) : "..."}.</small>
+          <small className="kecil">Paling cepat {batas ? durasi(batas.minRevealWindow) : "..."}.</small>
         </div>
 
         <label className="isian">
