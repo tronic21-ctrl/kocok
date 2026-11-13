@@ -33,6 +33,24 @@ Satu orang dengan **dua alamat** diperlakukan sebagai satu anggota curang. Ia ma
 - **Admin QUSDC** bisa memberi seseorang kuasa mencetak token dan membakar token dari alamat mana pun, termasuk saldo Kocok (lihat bagian Token). Karena itu mainnet hanya dipakai dengan jumlah kecil.
 
 - **Dua alamat saat anggota jujur banyak yang lupa membuka.** Kalau anggota jujur yang lupa lebih banyak dari anggota jujur yang membuka, penyerang dua alamat bisa memilih membuka satu atau dua alamatnya tanpa denda, karena denda batal. Peluangnya mengarahkan giliran naik (contoh 5 orang: dari 2/3 ke sekitar 11/12). Yang didapat hanya giliran awal, dan untung uangnya dibatasi kredit. Model tabel coverage menganggap semua anggota jujur membuka, jadi kasus ini belum masuk tabel.
+- **Anggota terakhir memilih membuka amplop atau tidak.** Rahasia yang sudah dibuka terlihat publik (calldata `reveal`
+  dan `g.seed`), jadi calon yang membuka paling akhir bisa menghitung dua hasil sebelum memutuskan: kalau ia membuka,
+  pemenang diundi di antara semua yang membuka termasuk dirinya; kalau tidak, di antara yang lain saja. Di coverage
+  100% menahan amplop tidak didenda (`_fineNonRevealers` langsung kembali), jadi pilihan ini gratis. **Uang tidak bisa
+  diambil**, dan **ia tidak bisa memenangkan dirinya sendiri**: kalau menahan, ia tidak ikut undian; kalau membuka,
+  peluangnya tetap 1/n. Yang bisa ia lakukan hanya memilih siapa orang lain yang menang. Dampak per putaran, kalau n calon
+  semuanya menyetor dan ia yang terakhir membuka (dengan 2 calon tidak ada pilihan):
+
+  | Calon (n) | Peluang ia bisa memindahkan pemenang, (n-2)/n | Peluang teman menang: normal ke dibantu | Peluang lawan menang: normal ke dihalangi |
+  |---|---|---|---|
+  | 3 | 1/3 | 33% ke 50% | 33% ke 17% |
+  | 5 | 3/5 | 20% ke 35% | 20% ke 5% |
+  | 10 | 4/5 | 10% ke 19% | 10% ke 1% |
+
+  Penanganan tanpa mengubah kontrak: sesudah kocok, aplikasi dan bot menyebut siapa yang menyerahkan amplop tapi tidak
+  membukanya di putaran itu (dari event `Contributed` dan `Revealed`), dan pengingat mendorong semua anggota membuka lebih
+  awal. Coverage di bawah 100% membuat menahan amplop didenda, tapi membawa risiko kredit, jadi tidak disarankan untuk
+  pengguna sasaran.
 - **Batas fase mainnet hanya di skrip deploy.** Bytecode yang sama bisa di-deploy dengan fase 1 detik. Batas 24 jam dan 12 jam hanya berlaku untuk alamat resmi Kocok, jadi frontend hanya mengenali alamat resmi dan menampilkan `MIN_PERIOD` dan `MIN_REVEAL_WINDOW`.
 
 Hal lain yang diterima apa adanya ada di bagian "Hal yang diterima apa adanya".
