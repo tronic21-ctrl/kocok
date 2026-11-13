@@ -26,7 +26,7 @@ test("satu-satunya yang belum menang dan antrean kosong: tetap dapat giliran put
     akibat(g()),
     "Jaminanmu sudah habis. Kalau belum setor sampai Sabtu 14.00 WIT, kamu masuk antrean, tetapi tetap dapat giliran " +
       "putaran ini karena kamu satu-satunya yang belum dapat giliran. Kurangnya setoran membuat uang terkumpul putaran ini lebih kecil, " +
-      "dan ada denda antrean 10 QUSDC untuk setiap putaran yang terlewat.",
+      "dan ada denda antrean 10 QUSDC untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan.",
   );
 });
 
@@ -35,7 +35,7 @@ test("antrean masih ada tempat: antre sampai akhir, utang, dan denda, tanpa anca
   assert.equal(
     teks,
     "Jaminanmu sudah habis. Kalau belum setor sampai Sabtu 14.00 WIT, kamu pindah ke antrean terakhir: tetap dapat " +
-      "giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 QUSDC untuk setiap putaran yang terlewat.",
+      "giliran paling akhir, tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 QUSDC untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan.",
   );
   assert.doesNotMatch(teks, /dikeluarkan/);
 });

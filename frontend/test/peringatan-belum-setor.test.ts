@@ -31,7 +31,9 @@ test("putaran 1, ada yang sudah membuka: tidak ikut undian, setoran diambil dari
   const p = peringatanBelumSetor(g(), [m(K, { revealedRound: 1 }), tidakSetor, m(X)], D, "buka")!;
   assert.equal(
     p.teks,
-    "Kamu tidak setor di putaran 1, jadi tidak ikut undian. Saat kocok, setoran 100 MockQUSDC akan diambil dari jaminanmu (sisa 0 MockQUSDC).",
+    "Kamu tidak setor di putaran 1, jadi tidak ikut undian. Saat kocok, setoran 100 MockQUSDC akan diambil dari jaminanmu (sisa 0 MockQUSDC). " +
+      "Sesudah itu jaminanmu habis. Kalau putaran berikutnya tidak setor, kamu masuk antrean, dan setiap putaran yang tidak kamu setor, " +
+      "termasuk putaran ini, didenda 10% setoran (10 MockQUSDC) saat arisan selesai.",
   );
   assert.deepEqual(p.sisa, { jaminan: 0n, ditahan: 0n });
 });
@@ -72,7 +74,7 @@ test("uji C1 putaran 2: jaminan habis, masuk antrean dengan utang dan denda", ()
   assert.equal(
     p.teks,
     "Kamu tidak setor di putaran 2 dan jaminanmu sudah habis. Saat kocok, setoran 100 MockQUSDC menjadi utangmu, dan kamu " +
-      "pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir, dengan denda antrean 10 MockQUSDC untuk setiap putaran yang terlewat.",
+      "pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir, dengan denda antrean 10 MockQUSDC untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan.",
   );
 });
 

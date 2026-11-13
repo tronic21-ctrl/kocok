@@ -42,7 +42,7 @@ test("tanpa batas blok: hanya kocok terakhir (perilaku lama, supaya grup lama ti
 test("sesudah layanan mati: potongan setiap kocok sejak batas blok dikirim, urut putaran, sisa jaminan hanya untuk yang terakhir", () => {
   const pesan = potonganNotices(g, [m("0xB")], [potong2, potong1], undefined, 50);
   assert.deepEqual(pesan.map((r) => r.round), [1, 2]);
-  assert.match(pesan[0]!.text, /kamu belum setor di putaran 1, jadi setoran 100 QUSDC diambil dari jaminanmu\.$/);
+  assert.match(pesan[0]!.text, /kamu belum setor di putaran 1, jadi setoran 100 QUSDC diambil dari jaminanmu\. Putaran ini dicatat\. .*saat arisan selesai\.$/);
   assert.match(pesan[1]!.text, /Sisa jaminanmu sekarang 0 QUSDC\.$/);
   assert.deepEqual(potonganNotices(g, [m("0xB")], [potong2, potong1], undefined, 150).map((r) => r.round), [2], "sebelum batas: lama");
 });

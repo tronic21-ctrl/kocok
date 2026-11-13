@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { buatGrup } from "../chain/aksi.ts";
 import { bacaBatas, bacaMinCoverage } from "../chain/baca.ts";
 import { periksaGrup, ringkasanGrup } from "../logika/aturan.ts";
+import { ATURAN_DENDA_ANTREAN } from "../logika/bukubesar.ts";
 import { angka, DESIMAL, durasi, persen, simbolToken } from "../logika/format.ts";
 import { bacaAngka, bacaDurasi, type HasilAngka } from "../logika/masukan.ts";
 import { simpanNamaGrup } from "../logika/nama.ts";
@@ -251,6 +252,8 @@ export function BuatGrup() {
               </ul>
             </section>
           )}
+          {/* aturan denda antrean disebut sebelum grup dibuat, bukan baru saat denda dipotong (temuan 12) */}
+          <p className="catatan">{ATURAN_DENDA_ANTREAN}</p>
           <p className="petunjuk">{dompet ? "Aturan tidak bisa diubah setelah grup dibuat." : "Sambungkan dompet untuk membuat grup."}</p>
           <button className="utama" disabled={penjalan.sibuk || !siap} onClick={kirim}>
             {penjalan.sibuk ? "Menunggu..." : "Buat grup"}

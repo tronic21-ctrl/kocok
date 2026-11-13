@@ -297,6 +297,7 @@ export async function bukaKasus(judul: string) {
               dariJaminan: BigInt(String(e.args.fromCollateral)),
               menangPutaranIni: m.won && m.wonRound === putaran,
               pernahMenang: m.won && m.wonRound < putaran,
+              sudahAntre: m.deferredRound !== 0 && m.deferredRound < putaran,
             },
             g.contribution,
             { jaminan: m.collateral, ditahan: m.withheld },

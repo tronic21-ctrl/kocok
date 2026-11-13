@@ -11,7 +11,7 @@ test("jaminan habis: keadaan sekarang di depan, baru syarat dan akibatnya", () =
   assert.equal(
     kalimatTidakSetor({ won: false, withheld: 0n, collateral: 0n }, C, "Kalau tidak menyetor", konteks),
     "Jaminanmu sudah habis. Kalau tidak menyetor, kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, " +
-      "tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 QUSDC untuk setiap putaran yang terlewat.",
+      "tetapi kekurangan setoran menjadi utang dan ada denda antrean 10 QUSDC untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan.",
   );
 });
 

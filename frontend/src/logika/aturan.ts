@@ -3,7 +3,7 @@
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
 import { akibatTarikHadiah, akibatTarikSisa, kalimatTidakSetor, type Potongan } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
-import { akibatTidakSetorAntre, kalimatRincian, type BukuBesar } from "./bukubesar.ts";
+import { akibatTidakSetorAntre, kalimatPutaranDicatat, kalimatRincian, type BukuBesar } from "./bukubesar.ts";
 import { bisaDitarik, kalimatTertunda } from "./uang.ts";
 import { calonSaatKocok } from "./ramalan.ts";
 
@@ -92,7 +92,11 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       akibat:
         anggota.deferredRound !== 0 && !anggota.won
           ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${akibatTidakSetorAntre(g.contribution, qusdc)}.`
-          : kalimatTidakSetor(anggota, g.contribution, `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}`, konteksAntrean(g)),
+          : kalimatTidakSetor(anggota, g.contribution, `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}`, konteksAntrean(g)) +
+            // belum antre dan akan ditutup jaminan: putaran ini ikut dihitung kalau nanti masuk antrean (temuan 12)
+            (!anggota.won && anggota.deferredRound === 0 && anggota.collateral >= g.contribution
+              ? ` ${kalimatPutaranDicatat(g.contribution, qusdc, anggota.collateral - g.contribution, "sebelum-kocok")}`
+              : ""),
       penjelasan: anggota.won
         ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. ${kalimatTidakSetor(anggota, g.contribution, "Kalau tidak setor", konteksAntrean(g))}`
         : anggota.deferredRound !== 0

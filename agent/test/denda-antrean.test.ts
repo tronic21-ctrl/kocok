@@ -19,7 +19,7 @@ test("pesan antre menyebut denda antrean: sejauh ini, alasannya, dan penerimanya
     credit: "0", updatedBlock: 1,
   };
   const antre = dueReminders(g, [m], 0).find((r) => r.kind === "antre")!;
-  assert.match(antre.text, /denda antrean 10% setoran untuk setiap putaran yang terlewat \(sejauh ini 2 kali, 20 QUSDC\)/);
+  assert.match(antre.text, /denda antrean 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan \(sejauh ini 2 kali, 20 QUSDC\)/);
   assert.match(antre.text, /dibagikan kepada anggota yang menanggung kekurangan setoranmu/);
 });
 
@@ -61,6 +61,6 @@ test("arisan selesai: pesan denda untuk pembayar dan penerima", () => {
   const members = listMembers(db, 1);
   const pesan = dendaNotices(g, members, bukuGrup(db, g, members));
   assert.deepEqual(pesan.map((p) => [p.address, p.kind]), [["0xbbbb", "denda"], ["0xcccc", "denda"]]);
-  assert.match(pesan[1]!.text, /Denda antrean 20 QUSDC dipotong dari uangmu: 10% setoran untuk setiap putaran yang terlewat \(2 kali\)\. Denda itu dibagikan kepada 0xbbbb, yang menanggung kekurangan setoranmu\./);
+  assert.match(pesan[1]!.text, /Denda antrean 20 QUSDC dipotong dari uangmu: 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan \(2 kali\)\. Denda itu dibagikan kepada 0xbbbb, yang menanggung kekurangan setoranmu\./);
   assert.match(pesan[0]!.text, /Kamu menerima bagian denda antrean 20 QUSDC dari 0xcccc, karena kamu menanggung kekurangan setorannya\./);
 });

@@ -2,7 +2,7 @@
 // yang perlu perhatian selalu diawali "!", dan semua status punya teks.
 import { faseGrup, jumlahCalon, wouldBeFined, type Fase } from "./aturan.ts";
 import { calonSaatKocok, ramalanKocok, type Ramalan } from "./ramalan.ts";
-import { akibatTidakSetorAntre, dendaAntrean } from "./bukubesar.ts";
+import { akibatTidakSetorAntre, dendaAntrean, kalimatPutaranDicatat } from "./bukubesar.ts";
 import { qusdc } from "./format.ts";
 import type { Anggota, Grup, Undian } from "./tipe.ts";
 
@@ -196,20 +196,22 @@ export function peringatanBelumSetor(g: Grup, anggota: Anggota[], alamat: string
         awal +
           (sumber.length ? `${ambil()}, ` : "") +
           `kamu masuk antrean, lalu tetap dapat giliran putaran ini karena tidak ada calon lain. Kurangnya setoran ${qusdc(kurang)} ` +
-          `membuat uang terkumpul putaran ini lebih kecil, dan ada denda antrean ${denda} untuk setiap putaran yang terlewat.`,
+          `membuat uang terkumpul putaran ini lebih kecil, dan ada denda antrean ${denda} untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan.`,
       );
     }
     return teks(
       awal +
         (sumber.length ? `${ambil()}, kurangnya ${qusdc(kurang)} menjadi utangmu` : `setoran ${qusdc(c)} menjadi utangmu`) +
-        `, dan kamu pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir, dengan denda antrean ${denda} untuk setiap putaran yang terlewat.`,
+        `, dan kamu pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir, dengan denda antrean ${denda} untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan.`,
     );
   }
 
   // calon yang setorannya tertutup jaminan: tidak ikut undian biasa, tetapi tetap ikut undian cadangan
   const calonLain = anggota.filter((x, j) => j !== i && calon(x) && ramalanKocok(g, anggota)[j] === "aman");
-  const akhir = ` Saat kocok, ${ambil()}.`;
-  if (calonLain.length === 0) return teks(`Kamu tidak setor di putaran ${n}.${akhir} Kamu tetap dapat giliran putaran ini karena kamu satu-satunya calon.`);
+  // putaran yang ditutup jaminan ikut dihitung kalau nanti masuk antrean (temuan 12 uji testnet grup 3)
+  const akhir = ` Saat kocok, ${ambil()}. ${kalimatPutaranDicatat(c, qusdc, sisa.jaminan, "sebelum-kocok")}`;
+  // calon tunggal menang putaran ini, jadi tidak akan masuk antrean: tanpa kalimat denda antrean
+  if (calonLain.length === 0) return teks(`Kamu tidak setor di putaran ${n}. Saat kocok, ${ambil()}. Kamu tetap dapat giliran putaran ini karena kamu satu-satunya calon.`);
   if (calonLain.some((x) => x.revealedRound === g.round)) return teks(`Kamu tidak setor di putaran ${n}, jadi tidak ikut undian.${akhir}`);
   if (fase === "buka") return teks(`Kamu tidak setor di putaran ${n}, jadi tidak ikut undian, kecuali sampai batas tidak ada yang membuka amplop.${akhir}`);
   return teks(`Kamu tidak setor di putaran ${n}, tetapi tidak ada yang membuka amplop, jadi kamu tetap ikut undian cadangan.${akhir}`);

@@ -13,7 +13,9 @@ export const ATURAN = `Aturan Kocok (kontrak, tidak bisa diubah ketua):
   uang ditahan = coverage x sisa putaran x setoran - jaminan, minimal 0. Coverage 100% berarti semua sisa setoran dijamin.
 - Kalau anggota tidak menyetor, setorannya diambil dari uang ditahan, lalu dari jaminan.
 - Anggota yang belum menang dan jaminannya habis pindah ke antrean terakhir: tetap dapat giliran paling akhir,
-  setoran yang terlewat menjadi utang dan dipotong dari hadiahnya, ditambah denda 10% setoran per putaran terlewat.
+  setoran yang terlewat menjadi utang dan dipotong dari hadiahnya. Saat arisan selesai ia membayar denda antrean 10% setoran
+  untuk setiap putaran yang tidak ia setor sejak awal, termasuk yang ditutup jaminan dan putaran gilirannya sendiri.
+  Denda diberikan ke anggota yang menanggung kekurangan setorannya. Anggota yang tidak pernah masuk antrean tidak didenda.
 - Antrean dibatasi setengah grup. Yang melewati batas dikeluarkan.
 - Di grup dengan coverage di bawah 100%, yang menyerahkan amplop tapi tidak membukanya didenda 1 setoran.
 - Utang dan piutang antaranggota dilunasi saat grup selesai, lalu setiap orang menarik sisa uangnya.

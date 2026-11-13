@@ -10,7 +10,8 @@ const fmt = (n: bigint) => `${n / 1_000_000n} MockQUSDC`;
 test("diambil dari jaminan: jumlah, sumber, dan sisa jaminan", () => {
   assert.equal(
     kalimatPotongan({ putaran: 2, dariDitahan: 0n, dariJaminan: C }, C, { jaminan: 0n, ditahan: 0n }, fmt),
-    "kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari jaminanmu. Sisa jaminanmu sekarang 0 MockQUSDC.",
+    "kamu belum setor di putaran 2, jadi setoran 100 MockQUSDC diambil dari jaminanmu." +
+      " Jaminanmu sudah habis. Kalau putaran berikutnya tidak setor, kamu masuk antrean, dan setiap putaran yang tidak kamu setor, termasuk putaran ini, didenda 10% setoran (10 MockQUSDC) saat arisan selesai.",
   );
 });
 

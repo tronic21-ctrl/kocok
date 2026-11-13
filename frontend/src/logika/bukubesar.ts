@@ -388,6 +388,38 @@ export function dendaAntrean(terlewat: number, setoran: bigint): bigint {
   return (BigInt(terlewat) * setoran * MISS_FINE_BPS) / BPS;
 }
 
+/** Aturan denda antrean untuk halaman buat grup (temuan 12 uji testnet grup 3), sama dengan Kocok._settleDues dan
+ *  _collectQueueFines: missCount naik setiap putaran tidak setor (termasuk yang ditutup jaminan dan putaran giliran
+ *  sendiri), dan denda hanya ditagih dari anggota yang pernah masuk antrean. */
+export const ATURAN_DENDA_ANTREAN =
+  "Kalau jaminan seorang anggota habis, ia pindah ke antrean dan dapat giliran paling akhir. Saat arisan selesai, ia " +
+  "membayar denda 10% setoran untuk setiap putaran yang tidak ia setor, termasuk yang ditutup jaminan dan putaran " +
+  "gilirannya sendiri. Denda diberikan ke anggota yang menanggung kekurangan setorannya.";
+
+/**
+ * Untuk anggota yang belum antre dan setorannya ditutup jaminan: putaran ini ikut dihitung kalau nanti ia masuk
+ * antrean. Dipakai sebelum dan sesudah kocok, di aplikasi dan bot. Kalau sesudah potongan ini sisa jaminannya 0,
+ * kalimatnya menyebut jaminan sudah habis (keputusan Riko); sebelum kocok jaminannya belum diambil, jadi "sesudah itu".
+ */
+export function kalimatPutaranDicatat(
+  setoran: bigint,
+  fmt: (jumlah: bigint) => string,
+  sisaJaminan?: bigint,
+  waktu: "sebelum-kocok" | "sesudah-kocok" = "sesudah-kocok",
+): string {
+  const denda = `10% setoran (${fmt(dendaAntrean(1, setoran))})`;
+  if (sisaJaminan === 0n) {
+    return (
+      `${waktu === "sesudah-kocok" ? "Jaminanmu sudah habis." : "Sesudah itu jaminanmu habis."} Kalau putaran berikutnya tidak setor, ` +
+      `kamu masuk antrean, dan setiap putaran yang tidak kamu setor, termasuk putaran ini, didenda ${denda} saat arisan selesai.`
+    );
+  }
+  return (
+    "Putaran ini dicatat. Kalau nanti jaminanmu habis dan kamu masuk antrean, setiap putaran yang tidak kamu setor, " +
+    `termasuk putaran ini, didenda ${denda} saat arisan selesai.`
+  );
+}
+
 /** Anggota antre yang tidak setor putaran ini: setoran itu menjadi utang dan denda antrean naik satu putaran.
  *  Dipakai tombol Setor di aplikasi dan pengingat setor Telegram, supaya isinya sama. */
 export function akibatTidakSetorAntre(setoran: bigint, fmt: (jumlah: bigint) => string): string {
@@ -397,7 +429,7 @@ export function akibatTidakSetorAntre(setoran: bigint, fmt: (jumlah: bigint) => 
 /** Selama antre (D1): berapa denda sejauh ini, kenapa, dan kepada siapa. Angka pastinya dihitung saat arisan selesai. */
 export function kalimatDendaAntre(terlewat: number, setoran: bigint, fmt: (jumlah: bigint) => string): string {
   return (
-    "Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang terlewat " +
+    "Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan " +
     `(sejauh ini ${terlewat} kali, ${fmt(dendaAntrean(terlewat, setoran))}). ` +
     "Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu."
   );
@@ -427,7 +459,7 @@ export function kalimatDenda(
     const terbatas = p.dendaDibayar < dendaAntrean(m.terlewat, setoran) ? ", dipotong sebatas sisa uangmu" : "";
     const kepada = penerima.filter((x) => x.alamat !== m.alamat).map((x) => nama(x.alamat));
     bagian.push(
-      `Denda antrean ${fmt(p.dendaDibayar)} dipotong dari uangmu: 10% setoran untuk setiap putaran yang terlewat ` +
+      `Denda antrean ${fmt(p.dendaDibayar)} dipotong dari uangmu: 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan ` +
         `(${m.terlewat} kali${terbatas}). ` +
         (hasil.caraBagiDenda === "piutang"
           ? `Denda itu dibagikan kepada ${daftarNama(kepada)}, yang menanggung kekurangan setoran${pembayar.length > 1 ? " anggota yang antre" : "mu"}.`

@@ -135,7 +135,7 @@ Batas antrean adalah `size / 2` anggota, dibulatkan ke bawah. Anggota yang antre
 
 Setoran yang ia lewatkan membuat pot pemenang putaran itu menyusut, jadi dicatat sebagai utangnya kepada pemenang tersebut. Saat grup selesai, utang dan piutang orang yang sama saling menghapus, lalu pemilik piutang dibayar dari dana yang berutang.
 
-**Denda antrean: 10% setoran per putaran yang dilewatkan (`MISS_FINE_BPS`).** Angka ini **asumsi yang akan divalidasi ke pengguna**, bukan hasil data lapangan. Denda hanya berlaku untuk anggota yang masuk antrean, ditagih paling akhir, tidak melebihi sisa dananya, dan dibagi sebanding piutang ke anggota yang menanggung. Kalau tidak ada yang menanggung, denda dibagi rata ke anggota yang tidak antre dan tidak dikeluarkan.
+**Denda antrean: 10% setoran per putaran yang tidak disetor (`MISS_FINE_BPS`).** Angka ini **asumsi yang akan divalidasi ke pengguna**, bukan hasil data lapangan. Denda hanya ditagih dari anggota yang pernah masuk antrean, tetapi yang dihitung adalah **semua** putaran yang tidak ia setor sejak awal (`missCount`), termasuk putaran yang ditutup jaminan sebelum ia masuk antrean dan putaran gilirannya sendiri, karena `_settleDues` berjalan sebelum `_pickWinner`. Contoh grup 3 di testnet: anggota yang tidak pernah setor di 3 putaran membayar 3 x 10% = 30% setoran. Denda ditagih paling akhir, tidak melebihi sisa dananya, dan dibagi sebanding piutang ke anggota yang menanggung. Kalau tidak ada yang menanggung, denda dibagi rata ke anggota yang tidak antre dan tidak dikeluarkan. Anggota yang tidak pernah masuk antrean tidak didenda, walau pernah ditutup jaminan.
 
 Contoh 5 orang, setoran 100, jaminan 100, coverage 100%, fee 0:
 

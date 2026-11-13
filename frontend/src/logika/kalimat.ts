@@ -1,6 +1,6 @@
 // Kalimat tentang uang yang harus mengikuti angka sebenarnya. Dipakai frontend dan bot Telegram (agent meng-import
 // file ini langsung), jadi tanpa import paket apa pun (hanya file logika lain yang juga tanpa import paket).
-import { dendaAntrean } from "./bukubesar.ts";
+import { dendaAntrean, kalimatPutaranDicatat } from "./bukubesar.ts";
 
 export interface UangAnggota {
   won: boolean;
@@ -39,12 +39,12 @@ export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint, konteks?:
       return jadi(
         "kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum " +
           `dapat giliran. Kurangnya setoran membuat uang terkumpul putaran ini lebih kecil, dan ada denda antrean ${denda} untuk ` +
-          "setiap putaran yang terlewat",
+          "setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan",
       );
     }
     return jadi(
       "kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran " +
-        `menjadi utang dan ada denda antrean ${denda} untuk setiap putaran yang terlewat`,
+        `menjadi utang dan ada denda antrean ${denda} untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan`,
     );
   };
   if (m.withheld >= setoran) return "setoran diambil dari uangmu yang ditahan";
@@ -110,6 +110,8 @@ export interface Potongan {
   /** Anggota ini sudah menang di putaran sebelumnya, jadi punya uang ditahan. Yang belum pernah menang hanya punya
    *  jaminan, jadi uang ditahan tidak disebut (temuan 9 uji testnet grup 3). */
   pernahMenang?: boolean;
+  /** Anggota ini sudah antre sebelum putaran itu. */
+  sudahAntre?: boolean;
 }
 
 /** Versi pendek untuk banner paling atas layar grup; rinciannya di bagian "Setoran yang diambil otomatis"
@@ -159,9 +161,15 @@ export function kalimatPotongan(
         : `kamu belum setor di putaran ${p.putaran}, jadi dari setoran ${fmt(setoran)} diambil ${rincian}. ` +
           akibatKurang(`kurangnya ${fmt(kurang)}`);
   }
-  if (sisa) {
-    const sebutDitahan = p.dariDitahan > 0n || sisa.ditahan > 0n;
-    teks += ` Sisa jaminanmu sekarang ${fmt(sisa.jaminan)}${sebutDitahan ? `, uang ditahan ${fmt(sisa.ditahan)}` : ""}.`;
+  // belum antre dan setorannya ditutup jaminan: putaran ini ikut dihitung kalau nanti masuk antrean (temuan 12)
+  // uang ditahan hanya dimiliki pemenang lama, jadi potongan dari uang ditahan juga berarti bukan calon antrean
+  const dicatat = kurang === 0n && p.dariJaminan > 0n && p.dariDitahan === 0n && !p.pernahMenang && !p.menangPutaranIni && !p.sudahAntre;
+  const sebutDitahan = !!sisa && (p.dariDitahan > 0n || sisa.ditahan > 0n);
+  if (dicatat && sisa?.jaminan === 0n && !sebutDitahan) {
+    // jaminan tepat habis (misalnya Uji 2 grup 3 putaran 1): kalimat jaminan habis menggantikan "Sisa jaminanmu 0"
+    return `${teks} ${kalimatPutaranDicatat(setoran, fmt, 0n)}`;
   }
+  if (sisa) teks += ` Sisa jaminanmu sekarang ${fmt(sisa.jaminan)}${sebutDitahan ? `, uang ditahan ${fmt(sisa.ditahan)}` : ""}.`;
+  if (dicatat) teks += ` ${kalimatPutaranDicatat(setoran, fmt)}`;
   return teks;
 }

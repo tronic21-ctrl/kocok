@@ -55,7 +55,7 @@ function Hitung({ grup, sekarang }: { grup: Grup; sekarang: bigint }) {
 /** Kalimat potongan dengan huruf besar di depan, untuk layar. Sisa jaminan hanya untuk potongan terbaru. */
 function teksPotongan(p: Potongan, setoran: bigint, m: Anggota, sebutSisa: boolean): string {
   const t = kalimatPotongan(
-    { ...p, menangPutaranIni: m.won && m.wonRound === p.putaran, pernahMenang: m.won && m.wonRound < p.putaran },
+    { ...p, menangPutaranIni: m.won && m.wonRound === p.putaran, pernahMenang: m.won && m.wonRound < p.putaran, sudahAntre: m.deferredRound !== 0 && m.deferredRound < p.putaran },
     setoran,
     sebutSisa ? { jaminan: m.collateral, ditahan: m.withheld } : undefined,
     qusdc,

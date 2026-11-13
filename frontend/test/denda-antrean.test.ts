@@ -14,7 +14,7 @@ const ev = (n: string, args: Record<string, unknown>): Peristiwa => ({ nama: n, 
 test("selama antre: perkiraan denda sejauh ini, alasannya, dan penerimanya", () => {
   assert.equal(
     kalimatDendaAntre(2, C, fmt),
-    "Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang terlewat " +
+    "Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan " +
       "(sejauh ini 2 kali, 20 MockQUSDC). Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu.",
   );
 });
@@ -35,7 +35,7 @@ const C1: Peristiwa[] = [
 test("arisan selesai: pembayar denda tahu berapa, kenapa, dan kepada siapa", () => {
   assert.equal(
     kalimatDenda(putarBukuBesar(C1, C), X, C, fmt, nama),
-    "Denda antrean 20 MockQUSDC dipotong dari uangmu: 10% setoran untuk setiap putaran yang terlewat (2 kali). " +
+    "Denda antrean 20 MockQUSDC dipotong dari uangmu: 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan (2 kali). " +
       "Denda itu dibagikan kepada Uji 2, yang menanggung kekurangan setoranmu.",
   );
 });

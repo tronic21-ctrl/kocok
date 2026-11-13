@@ -2,7 +2,7 @@
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
 import { kalimatPotongan, kalimatTidakSetor } from "../../../frontend/src/logika/kalimat.ts";
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
-import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
+import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatPutaranDicatat, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
 import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
 import { getAddress } from "viem";
 import { qusdc } from "../format.ts";
@@ -159,6 +159,11 @@ export function dueReminders(
                 antre: g.deferredCount,
                 fmt: qusdc,
               });
+        // belum antre dan setorannya akan ditutup jaminan: putaran ini ikut dihitung kalau nanti masuk antrean (temuan 12)
+        const dicatat =
+          !m.won && m.deferredRound === 0 && BigInt(m.collateral) >= BigInt(g.contribution)
+            ? ` ${kalimatPutaranDicatat(BigInt(g.contribution), qusdc, BigInt(m.collateral) - BigInt(g.contribution), "sebelum-kocok")}`
+            : "";
         out.push({
           ...base,
           round: g.round,
@@ -167,7 +172,7 @@ export function dueReminders(
           slot: setorSlot,
           text:
             `${tag}, putaran ${g.round}: setoran ${qusdc(g.contribution)} belum masuk. ` +
-            `Batas setor ${wit(g.contributeDeadline)}. ${akibat}`,
+            `Batas setor ${wit(g.contributeDeadline)}. ${akibat}${dicatat}`,
         });
       }
     }
@@ -327,6 +332,7 @@ export function potonganNotices(g: GroupRow, members: MemberRow[], events: Event
       dariJaminan: BigInt(String(e.args.fromCollateral)),
       menangPutaranIni: !!m && m.won && m.wonRound === putaran,
       pernahMenang: !!m && m.won && m.wonRound < putaran,
+      sudahAntre: !!m && m.deferredRound !== 0 && m.deferredRound < putaran,
     };
     const sisa = m && putaran === putaranKocok ? { jaminan: BigInt(m.collateral), ditahan: BigInt(m.withheld) } : undefined;
     out.push({

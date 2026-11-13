@@ -32,8 +32,8 @@ test("kocok terakhir mengambil dari jaminan: pesan potong dengan jumlah, sumber,
   assert.equal(n.round, 2);
   assert.equal(
     n.text,
-    "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 QUSDC diambil dari jaminanmu. " +
-      "Sisa jaminanmu sekarang 0 QUSDC.\nBuka grup: https://kocokarisan.vercel.app/#/grup/1",
+    "Kocok grup #1: kamu belum setor di putaran 2, jadi setoran 100 QUSDC diambil dari jaminanmu." +
+      " Jaminanmu sudah habis. Kalau putaran berikutnya tidak setor, kamu masuk antrean, dan setiap putaran yang tidak kamu setor, termasuk putaran ini, didenda 10% setoran (10 QUSDC) saat arisan selesai.\nBuka grup: https://kocokarisan.vercel.app/#/grup/1",
   );
 });
 
