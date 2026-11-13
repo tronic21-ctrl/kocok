@@ -11,6 +11,7 @@ import { kocokAbi } from "./abi.ts";
 import { startApi } from "./api.ts";
 import { handleMessage } from "./bot.ts";
 import { buatKunci } from "./kunci.ts";
+import { cobaUlang } from "./ulang.ts";
 import { chainTime, createChain } from "./chain.ts";
 import { args, sleep } from "./cli.ts";
 import { keeperFeeStatus, overdueDraws } from "./health.ts";
@@ -135,7 +136,8 @@ async function botLoop() {
         await handleMessage(update.message, {
           db,
           now: () => Math.floor(Date.now() / 1000),
-          reply: telegram.sendMessage,
+          // balasan dicoba ulang kalau jaringan putus sesaat (pesan pengguna sudah dianggap diproses)
+          reply: (chat, teks) => cobaUlang(() => telegram.sendMessage(chat, teks)),
           explain: explainer.explain,
           suggest: explainer.suggest,
           appUrl: net.appUrl,

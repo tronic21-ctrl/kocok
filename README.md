@@ -143,6 +143,21 @@ cd .. && AGENT=1 bash script/demo-anvil.sh   # satu siklus penuh, draw oleh keep
 
 Peringatan `ExperimentalWarning: SQLite` dari Node itu normal.
 
+### Pengiriman pesan Telegram
+
+- **Paling sedikit sekali (at-least-once).** Pengingat baru ditandai terkirim sesudah Telegram menjawab berhasil.
+  Kiriman yang gagal (jaringan putus, Telegram tidak terjangkau) dicoba lagi di siklus berikutnya, sekitar 4 detik
+  kemudian. Kalau Telegram sudah menerima pesan tapi jawabannya tidak sampai (timeout), pesan itu dikirim lagi, jadi
+  anggota bisa menerima pesan yang sama dua kali. Itu sengaja: lebih baik dobel daripada hilang.
+- **Urutan per chat dijaga.** Kalau satu pesan ke sebuah chat gagal, pesan berikutnya ke chat itu ditahan sampai siklus
+  berikutnya, supaya urutannya tetap potongan, ucapan selamat, antre, selesai, denda, lalu pengingat. Chat lain tetap jalan.
+- **Pengingat yang lewat waktu tidak dikirim.** Pengingat setor dan buka amplop hanya dikirim selama jendela waktunya.
+  Potongan, ucapan selamat, antre, selesai, dan denda tidak punya batas waktu.
+- **Risiko terbuka: balasan bot bisa hilang.** Balasan perintah (misalnya "Tertaut" sesudah `/bukti`) dicoba ulang dua
+  kali (jeda 2 dan 5 detik). Kalau Telegram tetap tidak terjangkau, balasan itu hilang, karena pesan pengguna sudah
+  dianggap diproses. Tautan dari `/bukti` tetap tersimpan, jadi pengingat berikutnya tetap sampai, dan pengguna bisa
+  mengecek dengan `/status`. Menyimpan balasan untuk dikirim ulang nanti butuh tabel antrean baru; belum sepadan untuk MVP.
+
 ### Langkah untuk Riko sebelum menjalankan di testnet
 
 1. **Wallet keeper.** Buat wallet baru khusus keeper, bukan qie-dev. Perintah ini meminta password, lalu mencetak alamatnya:
