@@ -1,4 +1,7 @@
 // Mengirim pengingat yang jatuh tempo, sekali per (grup, putaran, anggota, jenis, slot).
+// Pengiriman bersifat paling sedikit sekali (at-least-once): pesan baru ditandai terkirim sesudah Telegram menjawab
+// berhasil. Kiriman yang gagal dicoba lagi di siklus berikutnya. Kalau Telegram sudah menerima pesan tapi jawabannya
+// tidak sampai (timeout), pesan itu dikirim lagi: lebih baik dobel daripada hilang (temuan 11 uji testnet grup 3).
 import { getMeta, setMeta, type Db } from "../indexer/db.ts";
 import { listEvents, listGroups, listMembers } from "../indexer/queries.ts";
 import { errorText } from "../jaringan.ts";
@@ -29,6 +32,9 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
     setMeta(db, "pesanSejakBlok", sejak);
   }
   let sent = 0;
+  // chat yang kirimannya gagal di siklus ini: pesan berikutnya ke chat itu ditahan sampai siklus berikutnya, supaya
+  // urutannya tidak terbalik (misalnya pengingat setor sampai sebelum potongan). Chat lain tetap dikirim.
+  const tertahan = new Set<string>();
   for (const g of listGroups(db)) {
     const members = listMembers(db, g.id);
     // urutan kirim dari pesanGrup: potongan, ucapan selamat, antre, denda, lalu pengingat setor dan buka. Dikirim
@@ -39,11 +45,14 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
     for (const r of notices) {
       if (already.get(r.groupId, r.round, r.address, r.kind, r.slot)) continue;
       const target = channel.target(r.address);
-      if (!target) continue;
+      if (!target || tertahan.has(target)) continue;
       try {
         await channel.send(target, r.text);
       } catch (err) {
-        log.warn("pengingat gagal dikirim", { kanal: channel.name, groupId: r.groupId, kind: r.kind, error: errorText(err) });
+        tertahan.add(target);
+        log.warn("pengingat gagal dikirim, pesan berikutnya ke chat ini ditahan sampai siklus berikutnya", {
+          kanal: channel.name, groupId: r.groupId, kind: r.kind, error: errorText(err),
+        });
         continue;
       }
       mark.run(r.groupId, r.round, r.address, r.kind, r.slot, now);
