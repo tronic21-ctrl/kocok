@@ -105,6 +105,18 @@ export const CADANGAN_LEMAH = "Cara cadangan lebih lemah: hasilnya bisa diketahu
 
 export const TEKS_UNDIAN_CADANGAN = `Tidak ada yang membuka amplop. Undian memakai cara cadangan. ${PESERTA_CADANGAN} ${CADANGAN_LEMAH}`;
 
+/**
+ * Sepertiga terakhir waktu buka amplop, belum ada satu calon pun yang membuka, dan calonnya dua atau lebih (temuan 17):
+ * ajakan membuka dengan alasan singkat. `bisaBuka` = yang membaca menyerahkan amplop dan belum membukanya.
+ * Dipakai aplikasi dan pengingat Telegram.
+ */
+export function kalimatBelumAdaYangBuka(batas: string, bisaBuka: boolean): string {
+  const cadangan = `Kalau sampai batas tidak ada yang membuka, undian memakai cara cadangan. ${CADANGAN_LEMAH}`;
+  return bisaBuka
+    ? `Belum ada satu pun yang membuka amplop. Buka amplopmu sebelum ${batas} supaya undian benar-benar acak. ${cadangan}`
+    : `Belum ada satu pun yang membuka amplop. ${cadangan} Cukup satu orang membuka amplop supaya undian benar-benar acak.`;
+}
+
 /** Fase buka, belum ada yang membuka amplop: kalimat cara cadangan dan ajakan membuka. */
 export const TEKS_CADANGAN_BELUM_BUKA =
   `Kalau sampai batas tidak ada yang membuka amplop, undian memakai cara cadangan. ${PESERTA_CADANGAN} ${CADANGAN_LEMAH} ` +

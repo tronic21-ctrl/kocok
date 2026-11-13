@@ -9,7 +9,7 @@ import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { CADANGAN_LEMAH, kalimatPotongan, kalimatPotonganPendek, TEKS_CADANGAN_BELUM_BUKA, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
-import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
+import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumAdaYangBuka, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -319,6 +319,7 @@ export function DetailGrup({ id }: { id: bigint }) {
   const cadangan = undianCadangan(grup, anggota, fase);
   // tidak setor: beri tahu sebelum kocok berapa yang akan diambil dari jaminan atau uang ditahan (temuan 1 uji C1)
   const belumSetor = saya ? peringatanBelumSetor(grup, anggota, saya.address, fase) : undefined;
+  const belumBuka = peringatanBelumAdaYangBuka(grup, anggota, fase, sekarang, saya);
   // status dihitung untuk semua anggota sekaligus (urutan kontrak), karena kuota antrean terisi satu per satu (D5)
   const statusPer = new Map(statusDaftarSemua(grup, anggota, fase, sekarang).map((st, i) => [anggota[i]!.address.toLowerCase(), st]));
   const namaDari = (a: Address) =>
@@ -380,6 +381,10 @@ export function DetailGrup({ id }: { id: bigint }) {
           <Hitung grup={grup} sekarang={sekarang} />
           {cadangan && !keteranganUndian && (
             <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {TEKS_UNDIAN_CADANGAN}</p></div>
+          )}
+          {belumBuka && (
+            // sepertiga terakhir waktu buka, belum ada calon yang membuka: ajak membuka supaya undian benar-benar acak
+            <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {belumBuka}</p></div>
           )}
           {belumSetor && (
             <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {belumSetor.teks}</p></div>

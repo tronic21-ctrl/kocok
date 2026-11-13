@@ -3,7 +3,8 @@
 import { faseGrup, jumlahCalon, wouldBeFined, type Fase } from "./aturan.ts";
 import { calonSaatKocok, ramalanKocok, type Ramalan } from "./ramalan.ts";
 import { akibatTidakSetorAntre, dendaAntrean, kalimatPutaranDicatat } from "./bukubesar.ts";
-import { qusdc } from "./format.ts";
+import { qusdc, witPendek } from "./format.ts";
+import { kalimatBelumAdaYangBuka } from "./kalimat.ts";
 import type { Anggota, Grup, Undian } from "./tipe.ts";
 
 export type JenisStatus = "baik" | "perhatian" | "biasa";
@@ -263,6 +264,19 @@ export function statusAnggota(
   if (m.deferredRound !== 0) return perhatian("Antre, belum dapat giliran putaran ini");
   if (m.revealedRound === g.round) return baik("Ikut undian");
   return perhatian("Tidak ikut undian");
+}
+
+/**
+ * Peringatan di aplikasi saat sepertiga terakhir waktu buka amplop, belum ada satu calon pun yang membuka, dan calonnya
+ * dua atau lebih sesudah kocok menutup setoran (temuan 17 uji testnet grup 3). Awal sepertiga terakhir sama dengan
+ * pengingat kedua Telegram (slotFor di agent). undefined = tidak perlu peringatan.
+ */
+export function peringatanBelumAdaYangBuka(g: Grup, anggota: Anggota[], fase: Fase, sekarang: bigint, saya?: Anggota): string | undefined {
+  if (fase !== "buka") return undefined;
+  if (sekarang < g.revealDeadline - (g.revealDeadline - g.contributeDeadline) / 3n) return undefined;
+  if (jenisUndian(g, anggota, fase)?.jenis !== "undian") return undefined;
+  if (anggota.some((m) => calon(m) && m.revealedRound === g.round)) return undefined;
+  return kalimatBelumAdaYangBuka(witPendek(g.revealDeadline), !!saya && wouldBeFined(saya, g.round));
 }
 
 /** Status sepanjang ini (karakter, termasuk "! ") masih muat di kanan baris anggota pada layar 360 px bersama nama

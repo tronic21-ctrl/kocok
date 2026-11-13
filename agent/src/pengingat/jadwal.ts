@@ -1,6 +1,6 @@
 // Jadwal dan teks pengingat. Fungsi murni: tidak ada jaringan, tidak ada LLM. Teksnya template tetap,
 // jadi tidak ada teks dari luar yang bisa masuk ke pesan.
-import { kalimatPotongan, kalimatTidakSetor } from "../../../frontend/src/logika/kalimat.ts";
+import { kalimatBelumAdaYangBuka, kalimatPotongan, kalimatTidakSetor } from "../../../frontend/src/logika/kalimat.ts";
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
 import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatPutaranDicatat, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
 import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
@@ -188,6 +188,10 @@ export function dueReminders(
       // jadi cukup satu pesan informasi di awal fase buka, tanpa kalimat "sementara anggota lain membuka".
       // Yang akan masuk antrean atau dikeluarkan saat kocok tidak dihitung sebagai calon (sama dengan aplikasi).
       const calonTunggal = calonSaatKocok(grupRamalan(g), members.map(anggotaRamalan)) <= 1;
+      // sepertiga terakhir, dua calon atau lebih, dan belum ada calon yang membuka: pengingat kedua mengajak membuka
+      // supaya undian benar-benar acak (temuan 17). Kuncinya sama dengan pengingat kedua, jadi tidak dobel saat restart.
+      const belumAdaYangBuka =
+        bukaSlot === 1 && !calonTunggal && !members.some((m) => !m.won && !m.expelled && m.deferredRound === 0 && m.revealedRound === g.round);
       for (const m of members) {
         if (!wouldBeFined(m, g.round)) continue;
         if (calonTunggal && bukaSlot !== 0) continue;
@@ -200,7 +204,9 @@ export function dueReminders(
           text: calonTunggal
             ? `${tag}, putaran ${g.round}: kamu satu-satunya yang belum dapat giliran, jadi kamu tetap dapat giliran putaran ini ` +
               "walau amplop tidak dibuka, tanpa denda. Membuka amplop tidak wajib."
-            : `${tag}, putaran ${g.round}: amplopmu belum dibuka. Buka sebelum ${wit(g.revealDeadline)}. ${akibat}`,
+            : belumAdaYangBuka
+              ? `${tag}, putaran ${g.round}: ${kalimatBelumAdaYangBuka(wit(g.revealDeadline), true)}`
+              : `${tag}, putaran ${g.round}: amplopmu belum dibuka. Buka sebelum ${wit(g.revealDeadline)}. ${akibat}`,
         });
       }
     }
