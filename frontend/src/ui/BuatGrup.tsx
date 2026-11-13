@@ -8,7 +8,7 @@ import { bacaBatas, bacaMinCoverage } from "../chain/baca.ts";
 import { periksaGrup, ringkasanGrup } from "../logika/aturan.ts";
 import { ATURAN_DENDA_ANTREAN } from "../logika/bukubesar.ts";
 import { angka, DESIMAL, durasi, persen, simbolToken } from "../logika/format.ts";
-import { bacaAngka, bacaDurasi, type HasilAngka } from "../logika/masukan.ts";
+import { awalDurasi, bacaAngka, chipTersorot, ketikDurasi, pilihChip, type HasilAngka, type PilihanDurasi } from "../logika/masukan.ts";
 import { simpanNamaGrup } from "../logika/nama.ts";
 import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -35,29 +35,18 @@ function PilihFase({
   galat: string | undefined;
   setGalat: (g: string | undefined) => void;
 }) {
-  const [lain, setLain] = useState("");
-  const isiLain = (teks: string) => {
-    setLain(teks);
-    if (teks.trim() === "") return setGalat(undefined);
-    const h = bacaDurasi(teks); // "30 menit", "1 jam", "2 hari"; angka tanpa satuan ditanya satuannya
-    if (!h.ok) return setGalat(h.pesan);
-    setGalat(undefined);
-    ubah(h.detik);
+  // nilai yang dikirim selalu sama dengan yang terlihat: chip tersorot, atau isi kolom "Lainnya" yang benar
+  const [isian, setIsian] = useState<PilihanDurasi>(() => awalDurasi(nilai));
+  const terapkan = (baru: PilihanDurasi) => {
+    setIsian(baru);
+    setGalat(baru.galat);
+    ubah(baru.nilai);
   };
   return (
     <>
       <div className="pilihan">
         {pilihan.map((p) => (
-          <button
-            key={p.toString()}
-            type="button"
-            aria-pressed={nilai === p && lain === ""}
-            onClick={() => {
-              setLain("");
-              setGalat(undefined);
-              ubah(p);
-            }}
-          >
+          <button key={p.toString()} type="button" aria-pressed={chipTersorot(isian, p)} onClick={() => terapkan(pilihChip(p))}>
             {durasi(p)}
           </button>
         ))}
@@ -66,8 +55,8 @@ function PilihFase({
         type="text"
         inputMode="decimal"
         placeholder="Lainnya, misalnya 2 hari, 1 jam, atau 30 menit"
-        value={lain}
-        onChange={(e) => isiLain(e.target.value)}
+        value={isian.lain}
+        onChange={(e) => terapkan(ketikDurasi(isian, e.target.value))}
         aria-label="Lama waktu lainnya, dengan satuan menit, jam, atau hari"
         aria-invalid={galat ? true : undefined}
       />
@@ -256,7 +245,7 @@ export function BuatGrup() {
           <p className="catatan">{ATURAN_DENDA_ANTREAN}</p>
           <p className="petunjuk">{dompet ? "Aturan tidak bisa diubah setelah grup dibuat." : "Sambungkan dompet untuk membuat grup."}</p>
           <button className="utama" disabled={penjalan.sibuk || !siap} onClick={kirim}>
-            {penjalan.sibuk ? "Menunggu..." : "Buat grup"}
+            {penjalan.sibuk ? "Menunggu..." : dompet ? "Buat grup" : "Sambung dompet lalu buat grup"}
           </button>
           <p className="akibat">Membuat grup tidak memindahkan uang. Uang baru dititipkan saat anggota gabung.</p>
           <StatusTransaksi penjalan={penjalan} />

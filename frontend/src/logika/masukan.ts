@@ -63,3 +63,36 @@ export function bacaDurasi(teks: string): HasilDurasi {
   if (!cocok[2]) return { ok: false, pesan: pesanTanpaSatuan(cocok[1]!) };
   return { ok: true, detik: (h.nilai * DETIK_PER[cocok[2].toLowerCase()]!) / 100n };
 }
+
+/** Keadaan kolom lama waktu: chip terakhir yang dipilih, isi kolom "Lainnya", dan nilai yang akan dikirim. */
+export interface PilihanDurasi {
+  chip: bigint;
+  lain: string;
+  nilai: bigint;
+  galat?: string;
+}
+
+export function awalDurasi(chip: bigint): PilihanDurasi {
+  return { chip, lain: "", nilai: chip };
+}
+
+export function pilihChip(chip: bigint): PilihanDurasi {
+  return { chip, lain: "", nilai: chip };
+}
+
+/**
+ * Mengetik di kolom "Lainnya". Kolom dikosongkan: kembali ke chip terakhir (temuan 16 uji testnet grup 3: dulu nilai
+ * ketikan tetap terkirim padahal tidak ada chip yang tersorot). Isian salah: nilai tidak berubah dan galat tampil,
+ * jadi tombol Buat grup nonaktif sampai isiannya benar.
+ */
+export function ketikDurasi(s: PilihanDurasi, teks: string): PilihanDurasi {
+  if (teks.trim() === "") return { chip: s.chip, lain: teks, nilai: s.chip };
+  const h = bacaDurasi(teks);
+  if (!h.ok) return { ...s, lain: teks, galat: h.pesan };
+  return { chip: s.chip, lain: teks, nilai: h.detik };
+}
+
+/** Chip tersorot hanya kalau kolom "Lainnya" kosong, dan itu chip yang nilainya sedang dikirim. */
+export function chipTersorot(s: PilihanDurasi, chip: bigint): boolean {
+  return s.lain.trim() === "" && s.chip === chip && s.nilai === chip;
+}
