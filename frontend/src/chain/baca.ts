@@ -7,6 +7,7 @@ import type { Penyimpanan } from "../logika/amplop.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import type { Peristiwa } from "../logika/bukubesar.ts";
 import type { Potongan } from "../logika/kalimat.ts";
+import type { PeristiwaAmplop } from "../logika/tidakmembuka.ts";
 
 export function chainViem(j: Jaringan) {
   return defineChain({
@@ -259,4 +260,34 @@ export async function bacaPeristiwa(client: PublicClient, j: Jaringan, id: bigin
     }
   }
   return hasil.sort((a, b) => (a.blok === b.blok ? a.indeks - b.indeks : a.blok < b.blok ? -1 : 1)).map((x) => x.p);
+}
+
+/** Event Contributed dan Revealed satu putaran (difilter grup dan putaran), untuk menyebut siapa yang menyerahkan
+ *  amplop tapi tidak membukanya (SPEC.md, risiko anggota terakhir). Mulai dari blok pembuatan grup kalau diketahui. */
+export async function bacaAmplopPutaran(
+  client: PublicClient,
+  j: Jaringan,
+  id: bigint,
+  putaran: number,
+  simpan?: Penyimpanan,
+): Promise<PeristiwaAmplop[]> {
+  const blokBuat = simpan?.getItem(kunciBlokBuat(j, id));
+  const mulai = blokBuat ? BigInt(blokBuat) : j.startBlock;
+  const terbaru = await client.getBlockNumber({ cacheTime: 0 });
+  const hasil: PeristiwaAmplop[] = [];
+  for (let awal = mulai; awal <= terbaru; awal += j.logChunk) {
+    const akhir = awal + j.logChunk - 1n < terbaru ? awal + j.logChunk - 1n : terbaru;
+    for (const eventName of ["Contributed", "Revealed"] as const) {
+      const logs = await client.getContractEvents({
+        address: j.kocok,
+        abi: kocokAbi,
+        eventName,
+        args: { groupId: id, round: putaran },
+        fromBlock: awal,
+        toBlock: akhir,
+      });
+      for (const l of logs) hasil.push({ nama: eventName, args: { round: putaran, member: l.args.member } });
+    }
+  }
+  return hasil;
 }

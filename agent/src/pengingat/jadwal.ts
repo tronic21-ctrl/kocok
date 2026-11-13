@@ -4,6 +4,7 @@ import { kalimatBelumAdaYangBuka, kalimatPotongan, kalimatTidakSetor } from "../
 import { bisaDitarik, kalimatTertunda, type KeadaanUang } from "../../../frontend/src/logika/uang.ts";
 import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatPutaranDicatat, kalimatRincian } from "../../../frontend/src/logika/bukubesar.ts";
 import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
+import { kalimatTidakMembuka, tidakMembukaAmplop } from "../../../frontend/src/logika/tidakmembuka.ts";
 import { getAddress } from "viem";
 import { qusdc } from "../format.ts";
 import type { BukuGrup } from "../pelunasan.ts";
@@ -140,6 +141,16 @@ export function dueReminders(
   const out: Reminder[] = [];
   const base = { groupId: g.id };
   const tag = `Kocok grup #${g.id}`;
+  /** " Hasil kocok putaran N, tidak membuka amplop: 0x...": siapa yang menyerahkan amplop tapi tidak membukanya
+   *  (SPEC.md, risiko anggota terakhir). Kosong untuk cara cadangan, calon tunggal, dan putaran tanpa undian. Putaran
+   *  terakhir selalu calon tunggal (satu pemenang per putaran), jadi pesan saat grup selesai tidak perlu kalimat ini. */
+  const hasilKocok = (putaran: number): string => {
+    const drawn = events?.find((e) => e.name === "Drawn" && Number(e.args.round) === putaran);
+    if (!events || !drawn) return "";
+    const daftar = tidakMembukaAmplop(putaran, String(drawn.args.fallbackSeed) === "true", events.map((e) => ({ nama: e.name, args: e.args })), members);
+    const k = kalimatTidakMembuka(daftar.map(singkat));
+    return k ? ` Hasil kocok putaran ${putaran}, ${k.charAt(0).toLowerCase()}${k.slice(1)}` : "";
+  };
 
   if (g.status === ACTIVE) {
     // fase setor: dari awal putaran sampai contributeDeadline
@@ -172,7 +183,9 @@ export function dueReminders(
           slot: setorSlot,
           text:
             `${tag}, putaran ${g.round}: setoran ${qusdc(g.contribution)} belum masuk. ` +
-            `Batas setor ${wit(g.contributeDeadline)}. ${akibat}${dicatat}`,
+            `Batas setor ${wit(g.contributeDeadline)}. ${akibat}${dicatat}` +
+            // pengingat setor pertama sesudah kocok sampai ke hampir semua anggota: hasil kocok putaran sebelumnya
+            (setorSlot === 0 && g.round > 1 ? hasilKocok(g.round - 1) : ""),
         });
       }
     }
@@ -221,7 +234,9 @@ export function dueReminders(
           address: m.address,
           kind: "menang",
           slot: 0,
-          text: `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` + (g.status === COMPLETED ? sisaAkhir(m, buku?.rincian(m.address)) : sisaBerjalan(m)),
+          text:
+            `${tag}: selamat, kamu dapat giliran putaran ${m.wonRound}! ` +
+            (g.status === COMPLETED ? sisaAkhir(m, buku?.rincian(m.address)) : sisaBerjalan(m)),
         });
       } else if (m.won && events && sejakBlok !== undefined) {
         // hadiah sudah ditarik sebelum ucapan selamat terkirim (layanan mati): ucapan tetap dikirim, tanpa angka

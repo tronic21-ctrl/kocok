@@ -125,6 +125,19 @@ export async function bukaKasus(judul: string) {
     }));
   };
 
+  /** Event grup ini dalam bentuk baris indexer agent (urutan terbaru dulu, sama dengan listEvents), untuk pesan bot:
+   *  potongan (DueCovered) dan hasil kocok "tidak membuka amplop" (Drawn, Contributed, Revealed). */
+  const eventBot = async (): Promise<EventRow[]> => {
+    const logs = await anvil.pub.getContractEvents({ address: anvil.kocok, abi: kocokAbi, fromBlock: 0n });
+    return logs
+      .filter((l) => (l.args as { groupId?: bigint }).groupId === id)
+      .map((l) => ({
+        tx: l.transactionHash, logIndex: l.logIndex, block: Number(l.blockNumber), name: l.eventName, groupId: Number(id),
+        args: JSON.parse(JSON.stringify(l.args, (_k, v) => (typeof v === "bigint" ? v.toString() : v))) as Record<string, unknown>,
+      }))
+      .reverse();
+  };
+
   /** Buku besar dari event chain, hanya saat grup selesai. Simulasi gagal kalau tidak cocok dengan chain atau event. */
   const bukuSekarang = async (): Promise<BukuGrup | undefined> => {
     const { g, anggota } = await baca();
@@ -200,7 +213,7 @@ export async function bukaKasus(judul: string) {
       const buku = await bukuSekarang();
       const kunciDari = (r: { groupId: number; round: number; address: string; kind: string; slot: number }) =>
         `${r.groupId}:${r.round}:${r.address}:${r.kind}:${r.slot}`;
-      for (const r of pesanGrup(grup, baris, await eventPotongan(), Number(t), APP, buku, undefined, (x) => terkirim.has(kunciDari(x)))) {
+      for (const r of pesanGrup(grup, baris, await eventBot(), Number(t), APP, buku, undefined, (x) => terkirim.has(kunciDari(x)))) {
         const kunci = kunciDari(r);
         if (terkirim.has(kunci)) continue;
         terkirim.add(kunci);

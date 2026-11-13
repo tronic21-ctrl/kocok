@@ -2,13 +2,14 @@
 // saat menekan tombol. Satu tombol utama menurut keadaan grup dan orang ini.
 import { useEffect, useRef, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
-import { bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
+import { bacaAmplopPutaran, bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
 import { bukuCocok, bukuPerluDibacaUlang, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
 import { bannerPotonganRingkas, daftarAksi, faseGrup, kartuSelamatRingkas, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { CADANGAN_LEMAH, kalimatPotongan, kalimatPotonganPendek, TEKS_CADANGAN_BELUM_BUKA, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
+import { kalimatTidakMembuka, tidakMembukaAmplop, type PeristiwaAmplop } from "../logika/tidakmembuka.ts";
 import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumAdaYangBuka, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
@@ -137,6 +138,7 @@ function Pengumuman({
   rincian,
   satuCalon,
   ditarik,
+  tidakMembuka,
 }: {
   u: Undian;
   grup: Grup;
@@ -147,6 +149,8 @@ function Pengumuman({
   /** Undian cadangan dengan satu calon: tidak ada yang diacak (temuan 5 uji C1). */
   satuCalon: boolean;
   ditarik?: bigint;
+  /** "Tidak membuka amplop: ..." untuk putaran ini, kalimat netral (SPEC.md, risiko anggota terakhir). */
+  tidakMembuka?: string;
 }) {
   // pemenang = anggota yang sedang melihat layarnya sendiri; angka yang bisa ditarik dari bisaDitarik (D2)
   const r = rincianPengumuman(u, grup, pemenang, rincian, ditarik);
@@ -172,6 +176,7 @@ function Pengumuman({
       ) : (
         <h2>Pemenang putaran {u.putaran}: {nama}</h2>
       )}
+      {tidakMembuka && <p className="catatan">{tidakMembuka}</p>}
       {u.cadangan && satuCalon && <p className="catatan">{kalimatCalonTunggal(pemenang ? undefined : nama)}</p>}
       {u.cadangan && !satuCalon && (
         <p className="catatan">Putaran ini diundi dengan cara cadangan karena tidak ada yang membuka amplop. {CADANGAN_LEMAH}</p>
@@ -210,6 +215,8 @@ export function DetailGrup({ id }: { id: bigint }) {
   const [saldo, setSaldo] = useState<bigint | undefined>();
   const [potongan, setPotongan] = useState<Potongan[]>([]);
   const [buku, setBuku] = useState<BukuBesar | undefined>();
+  // event amplop putaran undian terakhir: siapa yang menyerahkan amplop tapi tidak membukanya
+  const [amplop, setAmplop] = useState<{ putaran: number; peristiwa: PeristiwaAmplop[] } | undefined>();
   const akunDompet = dompet?.akun;
   const putaran = grup?.round;
   // saldo token dibaca begitu dompet tersambung, supaya "saldo kurang" tampil sebelum dompet diminta apa pun
@@ -261,6 +268,18 @@ export function DetailGrup({ id }: { id: bigint }) {
   useEffect(() => {
     if (!bacaBuku.current && bukuPerluDibacaUlang(status ?? 0, buku, anggota)) setUlangBuku((n) => n + 1);
   }, [anggota]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const putaranUndian = undian.at(-1)?.putaran;
+  useEffect(() => {
+    if (putaranUndian === undefined) return setAmplop(undefined);
+    let hidup = true;
+    void bacaAmplopPutaran(pub, j, id, putaranUndian, simpan)
+      .then((p) => hidup && setAmplop({ putaran: putaranUndian, peristiwa: p }))
+      .catch(() => undefined);
+    return () => {
+      hidup = false;
+    };
+  }, [pub, j, id, simpan, putaranUndian]);
 
   if (tidakAda) {
     return (
@@ -339,6 +358,10 @@ export function DetailGrup({ id }: { id: bigint }) {
   const bukuSah = buku && bukuCocok(buku, anggota) ? buku : undefined;
   const rincianSaya = bukuSah && saya ? rincianPenarikan(bukuSah, saya.address) : undefined;
   const ditarikSaya = saya ? sudahDitarik(grup, saya, undian, bukuSah) : undefined;
+  const tidakMembukaTeks =
+    terakhir && amplop?.putaran === terakhir.putaran
+      ? kalimatTidakMembuka(tidakMembukaAmplop(terakhir.putaran, terakhir.cadangan, amplop.peristiwa, anggota).map((a) => namaDari(a as Address)))
+      : undefined;
   const potonganAkhir = potongan.at(-1);
   // uang ditahan hanya disebut untuk anggota yang sudah menang sebelum putaran itu (temuan 9 uji testnet grup 3)
   const potonganTerakhir =
@@ -375,6 +398,7 @@ export function DetailGrup({ id }: { id: bigint }) {
             rincian={rincianSaya}
             satuCalon={satuCalonDiUndian(terakhir, grup, anggota)}
             ditarik={ditarikSaya}
+            tidakMembuka={tidakMembukaTeks}
           />
         )}
         <section>
