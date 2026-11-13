@@ -19,6 +19,8 @@ interface Skenario {
   bolos: Nama[][];
   /** Siapa yang setor tapi tidak membuka amplop di setiap putaran (supaya tidak ikut undian itu). */
   tidakBuka?: Nama[][];
+  /** Putaran yang juga dicatat di sepertiga terakhir waktu buka amplop (pengingat kedua dan peringatan aplikasi). */
+  catatSepertigaAkhir?: boolean[];
 }
 
 const SKENARIO: Skenario[] = [
@@ -40,6 +42,15 @@ const SKENARIO: Skenario[] = [
     bolos: [[], ["Uji 3"], ["Uji 3"]],
     tidakBuka: [["Uji 3"], [], []],
   },
+  {
+    kode: "C4",
+    judul:
+      "Kasus C4 (cara cadangan): di putaran 1 semua setor tapi tidak ada yang membuka amplop (tiga calon), " +
+      "putaran 2 dan 3 biasa",
+    bolos: [[], [], []],
+    tidakBuka: [["Uji Ketua", "Uji 2", "Uji 3"], [], []],
+    catatSepertigaAkhir: [true, false, false],
+  },
 ];
 
 async function jalankan(s: Skenario): Promise<{ teks: string; ringkas: string[] }> {
@@ -52,6 +63,7 @@ async function jalankan(s: Skenario): Promise<{ teks: string; ringkas: string[] 
       if (putaran === 1) await k.rekamTelegram("awal setor");
       await k.setor(NAMA.filter((n) => !bolos.includes(n)));
       await k.keFaseBuka();
+      if (s.catatSepertigaAkhir?.[putaran - 1]) await k.keSepertigaAkhirBuka();
       const tidakBuka = s.tidakBuka?.[putaran - 1] ?? [];
       await k.buka(NAMA.filter((n) => !bolos.includes(n) && !tidakBuka.includes(n))); // hanya yang memang harus membuka
       await k.keFaseKocok();
@@ -82,7 +94,8 @@ tulisBagian(
   [
     "## Ringkasan kasus C (jalur antrean)",
     "Pemenang putaran 1 dan 2 acak di antara anggota yang membuka amplop, jadi nama Uji Ketua dan Uji 2 bisa bertukar " +
-      "kalau dijalankan ulang. Angka untuk Uji 3 tidak berubah.",
+      "kalau dijalankan ulang. Angka untuk Uji 3 tidak berubah. Di C4 putaran 1 diundi dengan cara cadangan; di anvil " +
+      "blockhash bernilai asli, sedangkan di QIE testnet 0 (docs/bukti-blockhash.md), jadi pemenangnya bisa berbeda.",
     md(ringkasan),
     "## Rincian kasus C",
     ...hasil,
