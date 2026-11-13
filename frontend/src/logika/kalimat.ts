@@ -95,9 +95,20 @@ export function akibatTarikSisa(m: { collateral: bigint; withheld: bigint; claim
   return `${daftar.charAt(0).toUpperCase()}${daftar.slice(1)} pindah ke dompetmu.`;
 }
 
-export const TEKS_UNDIAN_CADANGAN =
-  "Tidak ada yang membuka amplop. Undian memakai cara cadangan, dan semua yang belum dapat giliran tetap ikut. " +
-  "Cara cadangan ini kurang acak dibanding amplop.";
+/** Siapa yang ikut cara cadangan, sama dengan Kocok._collectCandidates(onlyRevealed = false). */
+export const PESERTA_CADANGAN =
+  "Yang ikut: semua yang belum dapat giliran dan tidak antre, termasuk yang tidak setor tapi setorannya tertutup jaminan.";
+
+/** Benar di jaringan mana pun: di QIE testnet blockhash bernilai 0 sehingga hasilnya bisa dihitung sejak awal
+ *  (docs/bukti-blockhash.md); di jaringan lain pemanggil kocok bisa memilih blok. */
+export const CADANGAN_LEMAH = "Cara cadangan lebih lemah: hasilnya bisa diketahui atau diatur sebelum kocok.";
+
+export const TEKS_UNDIAN_CADANGAN = `Tidak ada yang membuka amplop. Undian memakai cara cadangan. ${PESERTA_CADANGAN} ${CADANGAN_LEMAH}`;
+
+/** Fase buka, belum ada yang membuka amplop: kalimat cara cadangan dan ajakan membuka. */
+export const TEKS_CADANGAN_BELUM_BUKA =
+  `Kalau sampai batas tidak ada yang membuka amplop, undian memakai cara cadangan. ${PESERTA_CADANGAN} ${CADANGAN_LEMAH} ` +
+  "Cukup satu orang membuka amplop supaya undian benar-benar acak.";
 
 /** Setoran yang diambil otomatis saat kocok (event DueCovered). */
 export interface Potongan {

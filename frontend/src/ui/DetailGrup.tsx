@@ -7,7 +7,7 @@ import { bukuCocok, bukuPerluDibacaUlang, kalimatDenda, kalimatDendaAntre, putar
 import { bannerPotonganRingkas, daftarAksi, faseGrup, kartuSelamatRingkas, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
-import { kalimatPotongan, kalimatPotonganPendek, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
+import { CADANGAN_LEMAH, kalimatPotongan, kalimatPotonganPendek, TEKS_CADANGAN_BELUM_BUKA, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
 import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
@@ -174,7 +174,7 @@ function Pengumuman({
       )}
       {u.cadangan && satuCalon && <p className="catatan">{kalimatCalonTunggal(pemenang ? undefined : nama)}</p>}
       {u.cadangan && !satuCalon && (
-        <p className="catatan">Putaran ini diundi dengan cara cadangan karena tidak ada yang membuka amplop. Cara cadangan ini kurang acak dibanding amplop.</p>
+        <p className="catatan">Putaran ini diundi dengan cara cadangan karena tidak ada yang membuka amplop. {CADANGAN_LEMAH}</p>
       )}
     </section>
   );
@@ -430,9 +430,9 @@ export function DetailGrup({ id }: { id: bigint }) {
         <section>
           <h2>{bukaTampil ? bukaTampil.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
           {keteranganUndian && <p className="sub">{keteranganUndian}</p>}
-          {bukaTampil && bukaTampil.total < anggota.length && bukaTampil.sudah > 0 && <p className="sub">Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut undian putaran ini.</p>}
+          {bukaTampil && bukaTampil.total < anggota.length && bukaTampil.sudah > 0 && <p className="sub">Sudah ada yang membuka amplop, jadi undian memakai amplop yang dibuka. Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut.</p>}
           {bukaTampil && bukaTampil.sudah === 0 && (
-            <p className="sub">Kalau sampai batas tidak ada yang membuka amplop, undian memakai cara cadangan dan semua yang belum dapat giliran ikut.</p>
+            <p className="sub">{TEKS_CADANGAN_BELUM_BUKA}</p>
           )}
           <ul className="daftar">
             {urutkanAnggota(anggota, akun).map((m) => (
