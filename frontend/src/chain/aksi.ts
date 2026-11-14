@@ -82,7 +82,7 @@ async function kirim(ctx: Konteks, langkah: number, total: number, judul: string
   } catch (err) {
     const pesan = terjemahkanGalat(err);
     lapor({ keadaan: "gagal", pesan });
-    throw new GalatAksi(pesan);
+    throw new GalatAksi(pesan, { cause: err }); // galat asli ikut, supaya penyebabnya terlihat di log dan keluaran tes
   }
   lapor({ keadaan: "terkirim", hash, tautan: tautanTx(ctx.j, hash) });
   // Kalau transaksi dibatalkan atau diganti di dompet, viem mengembalikan receipt transaksi penggantinya.
@@ -96,10 +96,10 @@ async function kirim(ctx: Konteks, langkah: number, total: number, judul: string
         if (r.reason !== "repriced") diganti = r.reason;
       },
     });
-  } catch {
+  } catch (err) {
     const pesan = "Belum ada kepastian dari jaringan. Lihat transaksinya di explorer sebelum mencoba lagi.";
     lapor({ keadaan: "gagal", hash, tautan: tautanTx(ctx.j, hash), pesan });
-    throw new GalatAksi(pesan);
+    throw new GalatAksi(pesan, { cause: err });
   }
   const bukanTujuan = receipt.to?.toLowerCase() !== p.address.toLowerCase();
   if (diganti === "cancelled" || (bukanTujuan && diganti !== "replaced")) {
@@ -130,7 +130,7 @@ async function tandaTangan(ctx: Konteks, langkah: number, total: number, judul: 
   } catch (err) {
     const pesan = terjemahkanGalat(err);
     ctx.lapor?.({ langkah, total, judul, keadaan: "gagal", pesan });
-    throw new GalatAksi(pesan);
+    throw new GalatAksi(pesan, { cause: err });
   }
 }
 

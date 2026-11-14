@@ -59,10 +59,32 @@ function deploy(url: string, from: Address, target: string, args: string[] = [])
   return getAddress(match[1]!);
 }
 
+/** Pesan galat lengkap untuk keluaran tes: viem menaruh rincian di shortMessage, details, dan cause. */
+function pesanGalat(e: unknown): string {
+  if (!(e instanceof Error)) return String(e);
+  const v = e as Error & { shortMessage?: string; details?: string };
+  const bagian = [v.shortMessage ?? v.message, v.details ? `rincian: ${v.details}` : ""];
+  if (v.cause !== undefined && v.cause !== e) bagian.push(`sebab: ${pesanGalat(v.cause)}`);
+  return bagian.filter(Boolean).join(" | ").slice(0, 2_000);
+}
+
 export async function startAnvil(): Promise<Anvil> {
+  const mulai = Date.now();
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
-  const proc: ChildProcess = spawn("anvil", ["--port", String(port), "--silent"], { stdio: "ignore" });
+  // stderr anvil disimpan (ekornya saja) supaya penyebab seperti port terpakai ikut tercetak kalau anvil tidak siap
+  const proc: ChildProcess = spawn("anvil", ["--port", String(port), "--silent"], { stdio: ["ignore", "ignore", "pipe"] });
+  let stderr = "";
+  proc.stderr?.on("data", (d: Buffer) => {
+    stderr = (stderr + d.toString()).slice(-4_000);
+  });
+  let keadaanProses = "masih berjalan";
+  proc.on("exit", (kode, sinyal) => {
+    keadaanProses = `sudah berhenti (kode ${kode}, sinyal ${sinyal})`;
+  });
+  proc.on("error", (e) => {
+    keadaanProses = `gagal dijalankan: ${e.message}`;
+  });
   const chain = defineChain({
     id: 31_337,
     name: "anvil",
@@ -70,13 +92,30 @@ export async function startAnvil(): Promise<Anvil> {
     rpcUrls: { default: { http: [url] } },
   });
   const pub = createPublicClient({ chain, transport: http(url), pollingInterval: 100 }) as PublicClient;
+  // batas tunggu tetap 100 x 100 ms; yang berubah hanya pesan galatnya kalau anvil tidak siap
+  let siap = false;
+  let galatTerakhir: unknown;
   for (let i = 0; i < 100; i++) {
     try {
       await pub.getChainId();
+      siap = true;
       break;
-    } catch {
+    } catch (e) {
+      galatTerakhir = e;
       await new Promise((r) => setTimeout(r, 100));
     }
+  }
+  if (!siap) {
+    proc.kill();
+    throw new Error(
+      [
+        `anvil di ${url} tidak siap sesudah 100 percobaan (${Date.now() - mulai} ms sejak mulai)`,
+        `proses anvil: ${keadaanProses}`,
+        `galat koneksi terakhir: ${pesanGalat(galatTerakhir)}`,
+        `stderr anvil: ${stderr.trim() || "(kosong)"}`,
+      ].join("\n"),
+      { cause: galatTerakhir },
+    );
   }
   const accounts = ((await pub.request({ method: "eth_accounts" as never })) as string[]).map((a) => getAddress(a));
   const token = deploy(url, accounts[0]!, "test/mocks/MockQUSDC.sol:MockQUSDC");
@@ -95,7 +134,17 @@ export async function send(a: Anvil, from: Address, to: Address, abi: readonly u
     args: args as [bigint],
   });
   const receipt = await a.pub.waitForTransactionReceipt({ hash });
-  if (receipt.status !== "success") throw new Error(`${functionName} gagal`);
+  if (receipt.status !== "success") {
+    // alasan revert didapat dengan mengulang panggilan yang sama di blok sebelum transaksi itu
+    let alasan = "tidak diketahui";
+    try {
+      await a.pub.simulateContract({ account: from, address: to, abi: abi as typeof kocokAbi, functionName: functionName as "draw", args: args as [bigint], blockNumber: receipt.blockNumber - 1n });
+      alasan = "panggilan ulang tidak revert (kemungkinan keadaan berubah di blok yang sama)";
+    } catch (e) {
+      alasan = pesanGalat(e);
+    }
+    throw new Error(`${functionName} gagal: status ${receipt.status}, tx ${hash}, blok ${receipt.blockNumber}, dari ${from}. Alasan: ${alasan}`);
+  }
   return receipt;
 }
 
