@@ -13,17 +13,15 @@
 // browser, bukan di sini. Bagian Chrome dilewati kalau Chrome tidak ada di mesin ini.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFile, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import { build } from "vite";
 import { BUKTI_UJI, angkaIndonesia, jumlahSelisih } from "../src/landing/isi.ts";
 import { RUTE_APLIKASI, WARNA_TEMA, jenisHalaman } from "../src/rute.ts";
+import { CHROME, ukurDiIframe } from "./alat/chrome-iframe.ts";
 
-const CHROME = ["/mnt/c/Program Files/Google/Chrome/Application/chrome.exe", "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((p) => existsSync(p));
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
 
 interface Manifest {
@@ -139,28 +137,9 @@ async function ukurDiHalaman() {
   parent.postMessage(JSON.stringify(hasil), "*");
 }
 
-const INDUK = (mode: string) =>
-  `<!doctype html><html><body style="margin:0"><iframe src="uji.html?mode=${mode}" width="360" height="800" style="border:0;display:block"></iframe>` +
-  `<script>addEventListener("message", (e) => document.body.setAttribute("data-hasil", e.data));</script></body></html>`;
-
-/** Path Linux ke URL berkas yang bisa dibuka Chrome (Chrome Windows membaca berkas WSL lewat \\wsl.localhost). */
-function urlBerkas(path: string): string {
-  if (!CHROME!.startsWith("/mnt/")) return `file://${path}`;
-  return `file:${execFileSync("wslpath", ["-w", path], { encoding: "utf8" }).trim().replaceAll("\\", "/")}`;
-}
-
 async function jalankanChrome(dir: string, mode: "gerak" | "tanpa-gerak"): Promise<HasilUkur> {
-  writeFileSync(join(dir, `induk-${mode}.html`), INDUK(mode));
-  const flagGerak = mode === "gerak" ? "--force-prefers-no-reduced-motion" : "--force-prefers-reduced-motion";
-  const { stdout } = await promisify(execFile)(
-    CHROME!,
-    ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=600,900", "--force-device-scale-factor=1", "--allow-file-access-from-files",
-      flagGerak, "--virtual-time-budget=600000", "--dump-dom", urlBerkas(join(dir, `induk-${mode}.html`))],
-    { encoding: "utf8", timeout: 240_000, maxBuffer: 20_000_000 },
-  );
-  const mentah = /data-hasil="([^"]*)"/.exec(stdout)?.[1];
-  assert.ok(mentah, `hasil ukur tidak terbaca (${mode}): ${stdout.slice(0, 300)}`);
-  return JSON.parse(mentah.replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&#39;", "'").replaceAll("&amp;", "&")) as HasilUkur;
+  const flag = [mode === "gerak" ? "--force-prefers-no-reduced-motion" : "--force-prefers-reduced-motion"];
+  return JSON.parse(await ukurDiIframe({ dir, anak: `uji.html?mode=${mode}`, flag, virtualMs: 600_000 })) as HasilUkur;
 }
 
 /** Berlaku di kedua mode: tidak ada galat, lebar 360 tanpa overflow, tombol tidak pernah disembunyikan animasi, dan
