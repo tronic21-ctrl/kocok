@@ -1,4 +1,5 @@
-// Landing diuji dari hasil build sungguhan (vite build ke folder sementara):
+// Landing diuji dari hasil build sungguhan di dist-tampilan/, yang dibuat oleh npm run test:tampilan sebelum tes ini
+// berjalan (vite build --manifest). Tes ini tidak ikut npm test.
 // 1. Pembagian bundel: cangkang tanpa viem dan GSAP, landing membawa GSAP tanpa viem, aplikasi membawa viem tanpa GSAP.
 // 2. Chrome headless di dalam iframe selebar 360 px (jendela headless Chrome tidak bisa lebih sempit dari 500 px).
 //    Tanpa gerak (prefers-reduced-motion): tidak ada teks yang keluar layar atau terpotong, semua konten langsung
@@ -13,16 +14,15 @@
 // browser, bukan di sini. Bagian Chrome dilewati kalau Chrome tidak ada di mesin ini.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "vite";
-import { BUKTI_UJI, angkaIndonesia, jumlahSelisih } from "../src/landing/isi.ts";
-import { RUTE_APLIKASI, WARNA_TEMA, jenisHalaman } from "../src/rute.ts";
-import { CHROME, ukurDiIframe } from "./alat/chrome-iframe.ts";
+import { BUKTI_UJI, angkaIndonesia, jumlahSelisih } from "../../src/landing/isi.ts";
+import { RUTE_APLIKASI, WARNA_TEMA, jenisHalaman } from "../../src/rute.ts";
+import { CHROME, ukurDiIframe } from "./chrome-iframe.ts";
 
-const AKAR = fileURLToPath(new URL("..", import.meta.url));
+/** Hasil vite build --outDir dist-tampilan --manifest dari npm run test:tampilan. */
+const DIST = fileURLToPath(new URL("../../dist-tampilan/", import.meta.url));
 
 interface Manifest {
   [kunci: string]: { file: string; imports?: string[]; dynamicImports?: string[]; css?: string[] };
@@ -196,9 +196,9 @@ function periksaUmum(h: HasilUkur, lebar = 360) {
 }
 
 test("landing: bundel terpisah, 360 px tanpa overflow, konten terlihat tanpa animasi, Buka aplikasi ke aplikasi", { timeout: 900_000 }, async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "kocok-landing-"));
-  try {
-    await build({ root: AKAR, configFile: join(AKAR, "vite.config.ts"), logLevel: "silent", build: { outDir: dir, emptyOutDir: true, manifest: true } });
+  const dir = DIST;
+  assert.ok(existsSync(join(dir, ".vite/manifest.json")), "dist-tampilan belum ada: jalankan lewat npm run test:tampilan, yang membuat build-nya dulu");
+  {
     const manifest = JSON.parse(readFileSync(join(dir, ".vite/manifest.json"), "utf8")) as Manifest;
 
     await t.test("pembagian bundel", () => {
@@ -268,7 +268,5 @@ test("landing: bundel terpisah, 360 px tanpa overflow, konten terlihat tanpa ani
       // bukti cabang animasi aktif: kartu di bawah layar menunggu di-scroll
       assert.ok(h.tersembunyi.length > 10, `cabang animasi tidak aktif (${h.tersembunyi.length} elemen tersembunyi)`);
     });
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -19,6 +19,8 @@ CLAUDE.local.md
 # data lokal agent (sqlite, log)
 agent/data/
 
-# hasil build frontend
+# hasil build frontend, build untuk tes tampilan, dan keluaran tes lengkap
 frontend/dist/
+frontend/dist-tampilan/
+frontend/hasil-*.txt
 *:Zone.Identifier

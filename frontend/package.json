@@ -11,7 +11,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test \"test/**/*.test.ts\"",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=hasil-tes.txt \"test/**/*.test.ts\"",
+    "test:tampilan": "vite build --outDir dist-tampilan --emptyOutDir --manifest --logLevel warn && node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=hasil-tampilan.txt \"test/tampilan/*.tampilan.ts\"",
     "typecheck": "tsc --noEmit",
     "uji:simulasi": "node simulasi/grup-2.ts && node simulasi/kasus-c.ts && node simulasi/uji-c1.ts"
   },

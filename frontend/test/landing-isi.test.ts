@@ -1,6 +1,6 @@
 // Isi landing tanpa browser: angka bukti hanya dari satu konstanta, teks risiko dan denda sesuai aturan terbaru, tidak
 // ada kata "pot" atau em dash, tombol Buka aplikasi menuju rute aplikasi, dan aturan animasi (gsap.matchMedia,
-// SplitText di-revert, hanya transform dan opacity). Tampilan sungguhan diuji di landing-headless.test.ts.
+// SplitText di-revert, hanya transform dan opacity). Tampilan sungguhan diuji di test/tampilan/landing.tampilan.ts (npm run test:tampilan).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -128,7 +128,7 @@ test("animasi hanya lewat gsap.matchMedia, SplitText di-revert, dan hanya transf
   for (const nama of pecah) assert.match(a, new RegExp(`onComplete: \\(\\) => ${nama}\\.revert\\(\\)`), nama);
   // properti tata letak tidak pernah dianimasikan
   assert.doesNotMatch(a, /\b(width|height|top|left|right|bottom|margin\w*|padding\w*|fontSize|lineHeight)\s*:/);
-  // GSAP tidak ikut ke bundel aplikasi: diperiksa dari hasil build di landing-headless.test.ts
+  // GSAP tidak ikut ke bundel aplikasi: diperiksa dari hasil build di test/tampilan/landing.tampilan.ts
   // semua animasi lewat GSAP: CSS landing tidak punya keyframes atau animation, hanya transisi tombol dan FAQ
   assert.doesNotMatch(SUMBER.css, /@keyframes/);
   assert.doesNotMatch(SUMBER.css.replace(/animation: none !important/, ""), /\banimation(-[a-z]+)?\s*:/);
