@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { build } from "vite";
 import { BUKTI_UJI, angkaIndonesia, jumlahSelisih } from "../src/landing/isi.ts";
-import { RUTE_APLIKASI, jenisHalaman } from "../src/rute.ts";
+import { RUTE_APLIKASI, WARNA_TEMA, jenisHalaman } from "../src/rute.ts";
 
 const CHROME = ["/mnt/c/Program Files/Google/Chrome/Application/chrome.exe", "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((p) => existsSync(p));
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
@@ -52,6 +52,8 @@ interface HasilUkur {
   aplikasiTampil: boolean;
   hashSesudahKlik: string;
   landingHilang: boolean;
+  temaLanding: string;
+  temaAplikasi: string;
   tautanAplikasi: Record<string, string[]>;
 }
 
@@ -114,12 +116,15 @@ async function ukurDiHalaman() {
     hasil.labelBukti = kl.querySelector("[data-label-bukti]")?.textContent;
     hasil.tombolAplikasi = [...kl.querySelectorAll("[data-buka-aplikasi]")].map((a) => [a.textContent, a.getAttribute("href")]);
 
+    const warnaTema = () => document.querySelector('meta[name="theme-color"]')?.getAttribute("content");
+    hasil.temaLanding = warnaTema();
     // tombol Buka aplikasi di hero, ditekan saat animasi (kalau ada) masih berjalan
     kl.querySelector<HTMLElement>(".kl-hero [data-buka-aplikasi]")!.click();
     // bundel aplikasi dibaca lewat \\wsl.localhost dan bisa lambat saat tes lain berjalan bersamaan
     hasil.aplikasiTampil = await sampai(() => document.querySelector(".bilah"), 240000);
     hasil.hashSesudahKlik = location.hash;
     hasil.landingHilang = !document.querySelector(".kl");
+    hasil.temaAplikasi = warnaTema();
     const tautan: Record<string, string[]> = {};
     for (const rute of ["#/aplikasi", "#/buat", "#/tautkan", "#/token-uji"]) {
       location.hash = rute;
@@ -174,6 +179,8 @@ function periksaUmum(h: HasilUkur) {
   assert.equal(h.hashSesudahKlik, RUTE_APLIKASI);
   assert.equal(h.aplikasiTampil, true, "beranda aplikasi tidak tampil");
   assert.equal(h.landingHilang, true);
+  assert.equal(h.temaLanding, WARNA_TEMA.landing);
+  assert.equal(h.temaAplikasi, WARNA_TEMA.aplikasi);
   assert.deepEqual(Object.keys(h.tautanAplikasi), ["#/aplikasi", "#/buat", "#/tautkan", "#/token-uji"]);
   assert.ok(h.tautanAplikasi["#/buat"]!.includes(RUTE_APLIKASI), "tombol kembali di Buat grup tidak menuju beranda aplikasi");
   for (const [rute, daftar] of Object.entries(h.tautanAplikasi)) for (const href of daftar) assert.equal(jenisHalaman(href), "aplikasi", `${rute}: ${href}`);

@@ -10,6 +10,12 @@ export const RUTE_APLIKASI = "#/aplikasi";
 
 export type JenisHalaman = "landing" | "aplikasi";
 
+/** Warna bilah browser di HP (meta theme-color). Aplikasi memakai warna bawaan index.html, yaitu biru laut aplikasi. */
+export const WARNA_TEMA: Record<JenisHalaman, string> = {
+  landing: "#fff8e8",
+  aplikasi: "#0b3d5c",
+};
+
 export function jenisHalaman(hash: string): JenisHalaman {
   if (hash === "" || hash === "#" || hash === "#/") return "landing";
   return hash.startsWith("#/") ? "aplikasi" : "landing";

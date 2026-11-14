@@ -1,7 +1,7 @@
 // Cangkang kecil yang memilih landing atau aplikasi dari hash. Keduanya dimuat terpisah (lazy): landing membawa GSAP
 // dan font, aplikasi membawa viem dan gaya aplikasi. Cangkang sendiri hanya berisi React.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { jenisHalaman, type JenisHalaman } from "./rute.ts";
+import { WARNA_TEMA, jenisHalaman, type JenisHalaman } from "./rute.ts";
 
 const muatLanding = () => import("./landing/Landing.tsx");
 const muatAplikasi = () => import("./ui/Aplikasi.tsx");
@@ -36,6 +36,7 @@ export function Cangkang() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", WARNA_TEMA[jenis]);
   }, [jenis]);
 
   if (muatUlang) return null;

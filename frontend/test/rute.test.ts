@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { groupLink } from "../../agent/src/pengingat/jadwal.ts";
-import { RUTE_APLIKASI, bagianLanding, jenisHalaman } from "../src/rute.ts";
+import { RUTE_APLIKASI, WARNA_TEMA, bagianLanding, jenisHalaman } from "../src/rute.ts";
 
 test("rute lama ke aplikasi, halaman depan dan tautan bagian ke landing", () => {
   for (const h of [RUTE_APLIKASI, "#/grup/1", "#/grup/123456789012", "#/buat", "#/tautkan", "#/token-uji", "#/tidak-dikenal"]) {
@@ -70,6 +70,15 @@ test("tidak ada tautan di dalam aplikasi yang membawa pengguna ke landing", () =
     assert.ok(hash.startsWith("#"), `${nama}: tujuan ${isi} bukan hash dan bukan https`);
     assert.equal(jenisHalaman(hash), "aplikasi", `${nama}: ${isi} membawa ke landing`);
   }
+});
+
+test("warna bilah browser: landing krem, aplikasi tetap warna lama, diganti cangkang saat pindah halaman", () => {
+  assert.equal(WARNA_TEMA.landing, "#fff8e8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, new RegExp(`<meta name="theme-color" content="${WARNA_TEMA.aplikasi}" />`));
+  assert.match(readFileSync(new URL("../src/ui/styles.css", import.meta.url), "utf8"), new RegExp(`--laut: ${WARNA_TEMA.aplikasi};`));
+  const cangkang = readFileSync(new URL("../src/Cangkang.tsx", import.meta.url), "utf8");
+  assert.match(cangkang, /setAttribute\("content", WARNA_TEMA\[jenis\]\)/);
 });
 
 function semuaBerkas(dir: URL): URL[] {
