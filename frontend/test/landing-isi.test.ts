@@ -118,6 +118,9 @@ test("animasi hanya lewat gsap.matchMedia, SplitText di-revert, dan hanya transf
   // properti tata letak tidak pernah dianimasikan
   assert.doesNotMatch(a, /\b(width|height|top|left|right|bottom|margin\w*|padding\w*|fontSize|lineHeight)\s*:/);
   // GSAP tidak ikut ke bundel aplikasi: diperiksa dari hasil build di landing-headless.test.ts
+  // semua animasi lewat GSAP: CSS landing tidak punya keyframes atau animation, hanya transisi tombol dan FAQ
+  assert.doesNotMatch(SUMBER.css, /@keyframes/);
+  assert.doesNotMatch(SUMBER.css.replace(/animation: none !important/, ""), /\banimation(-[a-z]+)?\s*:/);
   // tanpa gerak: CSS mematikan semua animasi dan transisi landing
   assert.match(SUMBER.css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.kl \*, \.kl \*::before, \.kl \*::after \{ animation: none !important; transition: none !important; \}/);
 });

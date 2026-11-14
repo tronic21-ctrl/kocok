@@ -93,6 +93,12 @@ function pasangAnimasi(akar: HTMLElement, konteks: gsap.Context): () => void {
   dengar(wadahGelas, "pointerenter", () => kocokHero());
   dengar(wadahGelas, "click", () => kocokHero());
 
+  // stiker tiket melayang pelan naik turun, bergantian. Memakai yPercent supaya tidak bertabrakan dengan x dan y yang
+  // dipakai saat stiker mengikuti kursor di bawah.
+  pilih(".kl-gelas-wadah .kl-tiket").forEach((el, i) => {
+    gsap.to(el, { yPercent: -16, duration: 2, ease: "sine.inOut", repeat: -1, yoyo: true, delay: i * 0.65 });
+  });
+
   // stiker tiket mengikuti kursor, hanya di perangkat dengan mouse
   if (window.matchMedia("(pointer: fine)").matches) {
     const tiket = pilih(".kl-gelas-wadah .kl-tiket");
