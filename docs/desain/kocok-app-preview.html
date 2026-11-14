@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kocok - pratinjau tampilan aplikasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --kocok-ungu:#3c0d25; --kocok-ungu-tua:#2b0919;
+    --kocok-krem:#fff8e8; --kocok-krem-tua:#ffefd2; --kocok-garis:#e6d3bf;
+    --kocok-oranye:#ff6a4d; --kocok-kuning:#ffdf6e; --kocok-kuning-muda:#fff0b3;
+    --kocok-aman:#007956; --kocok-perhatian:#953d00; --kocok-bahaya:#bf000f;
+    --teks-2:color-mix(in srgb,var(--kocok-ungu) 75%,transparent);
+    --garis-tebal:2px solid var(--kocok-ungu);
+    --bayangan:0 5px 0 0 var(--kocok-ungu);
+    --bayangan-kecil:0 3px 0 0 var(--kocok-ungu);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"DM Sans",system-ui,sans-serif;color:var(--kocok-ungu);background:#ead9c4;line-height:1.5}
+  .judul-halaman{font-family:Anton,sans-serif;font-weight:400;text-align:center;font-size:clamp(1.6rem,4vw,2.4rem);padding:32px 16px 4px}
+  .ket-halaman{text-align:center;color:var(--teks-2);max-width:44rem;margin:0 auto;padding:0 16px}
+  .deret{display:flex;gap:28px;padding:28px 20px 48px;overflow-x:auto;justify-content:safe center;scroll-snap-type:x mandatory}
+  .bingkai{flex:0 0 auto;scroll-snap-align:center}
+  .bingkai > p{font-weight:700;margin-bottom:10px;text-align:center}
+  .hp{width:360px;height:740px;overflow-y:auto;background:var(--kocok-krem);border:3px solid var(--kocok-ungu-tua);border-radius:36px;box-shadow:0 8px 0 0 var(--kocok-ungu-tua)}
+  .hp::-webkit-scrollbar{width:0}
+
+  .angka{font-variant-numeric:tabular-nums}
+  h1,h2,.anton{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05}
+
+  /* kepala */
+  .kepala{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--kocok-krem);border-bottom:var(--garis-tebal)}
+  .kembali{width:40px;height:40px;border:var(--garis-tebal);border-radius:50%;display:grid;place-items:center;background:var(--kocok-krem);box-shadow:var(--bayangan-kecil);font-size:1.1rem;flex:none}
+  .kepala h1{font-size:1.35rem}
+  .kepala small{display:block;color:var(--teks-2);font-size:.85rem}
+  .isi{padding:18px 16px 28px;display:grid;gap:16px}
+
+  /* waktu */
+  .waktu h2{font-size:2.4rem}
+  .waktu p{color:var(--teks-2)}
+
+  /* tombol */
+  .tombol{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:var(--garis-tebal);border-radius:9999px;font-family:Anton,sans-serif;font-size:1.25rem;letter-spacing:.02em;box-shadow:var(--bayangan);cursor:pointer;color:var(--kocok-ungu);transition:transform .12s,box-shadow .12s}
+  .tombol:active{transform:translateY(4px);box-shadow:0 1px 0 0 var(--kocok-ungu)}
+  .tombol.utama{background:var(--kocok-oranye)}
+  .tombol.kedua{background:var(--kocok-krem)}
+  .tombol .angka{font-family:"DM Sans",system-ui,sans-serif;font-weight:700;margin-left:.35em}
+
+  /* pemberitahuan */
+  /* pemberitahuan: garis penuh di 4 sisi, tanpa bayangan, label tab di tepi atas */
+  .info{position:relative;margin-top:12px;border:var(--garis-tebal);border-radius:20px;padding:20px 16px 14px;background:var(--kocok-krem-tua);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;transition:opacity .2s,transform .2s}
+  .info .tab{position:absolute;top:-14px;left:14px;font-family:Anton,sans-serif;font-size:.85rem;letter-spacing:.04em;padding:2px 14px;background:var(--kocok-krem);border:var(--garis-tebal);border-radius:8px;
+    -webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+            mask:radial-gradient(circle 5px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+  .info .tanda{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--kocok-krem);flex:none}
+  .info.bahaya .tab{color:var(--kocok-bahaya)} .info.bahaya .tanda{background:var(--kocok-bahaya)}
+  .info.perhatian .tab{color:var(--kocok-perhatian)} .info.perhatian .tanda{background:var(--kocok-perhatian)}
+  .info.aman .tab{color:var(--kocok-aman)} .info.aman .tanda{background:var(--kocok-aman)}
+  .info b{display:block}
+  .info p{color:var(--teks-2);font-size:.95rem}
+  .samar{opacity:0;transform:translateY(-4px)}
+
+  /* tombol sudah selesai */
+  .tombol[disabled]{background:var(--kocok-krem-tua);box-shadow:none;transform:translateY(5px);cursor:default;color:var(--teks-2)}
+  .tombol[aria-busy="true"]{background:var(--kocok-kuning-muda);cursor:progress}
+
+  /* status berganti halus */
+  .status{transition:color .2s,opacity .15s,transform .15s}
+  .status::before{transition:background-color .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+  .status.pop::before{transform:scale(1.8)}
+  .baris-anggota-sorot{animation:sorot 1s ease-out}
+  @keyframes sorot{from{background:var(--kocok-kuning-muda)}to{background:transparent}}
+
+  /* kartu Selamat: terbuka seperti gulungan, sekali */
+  .selamat.gulung{animation:buka-gulungan .9s cubic-bezier(.2,.9,.25,1) both}
+  @keyframes buka-gulungan{from{clip-path:inset(0 0 calc(100% - 64px) 0 round 24px)}to{clip-path:inset(0 0 -10px 0 round 24px)}}
+  .ulang{font-size:.85rem;color:var(--teks-2);text-decoration:underline;background:none;border:0;cursor:pointer;justify-self:start;padding:4px 0;font-family:inherit}
+
+  @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+  /* kartu */
+  .kartu{border:var(--garis-tebal);border-radius:24px;background:var(--kocok-krem);box-shadow:var(--bayangan);overflow:hidden}
+  .kartu > h3{font-family:Anton,sans-serif;font-weight:400;font-size:1.25rem;padding:14px 16px 10px;border-bottom:1px solid var(--kocok-garis)}
+  .baris{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--kocok-garis)}
+  .baris:last-child{border-bottom:0}
+  .baris .angka{font-weight:700;white-space:nowrap}
+  .total{background:var(--kocok-kuning-muda)}
+  .total span:first-child{font-weight:700}
+  .total .angka{font-size:1.25rem}
+  .rincian{padding:0 16px 14px;color:var(--teks-2);font-size:.9rem}
+
+  .selamat{background:var(--kocok-kuning-muda)}
+  .selamat > h3{background:var(--kocok-kuning);font-size:1.5rem}
+
+  /* anggota */
+  .anggota{list-style:none}
+  .anggota li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid var(--kocok-garis);align-items:start}
+  .anggota li:last-child{border-bottom:0}
+  .avatar{width:40px;height:40px;border-radius:50%;border:var(--garis-tebal);display:grid;place-items:center;font-family:Anton,sans-serif;background:var(--kocok-krem-tua)}
+  .avatar.kamu{background:var(--kocok-ungu);color:var(--kocok-krem)}
+  .nama{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .nama b{font-weight:700}
+  .alamat{font-family:ui-monospace,monospace;font-size:.85rem;color:var(--teks-2);white-space:nowrap}
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;font-weight:500;margin-top:2px}
+  .status::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+  .status.aman{color:var(--kocok-aman)}
+  .status.perhatian{color:var(--kocok-perhatian)}
+  .status.bahaya{color:var(--kocok-bahaya)}
+  .status.biasa{color:var(--teks-2)}
+  .status.biasa::before{background:var(--kocok-garis)}
+  .status-panjang{display:block;margin-top:4px;font-size:.88rem;color:var(--kocok-bahaya)}
+
+  .catatan-kecil{font-size:.85rem;color:var(--teks-2);padding:0 4px}
+  .catatan-kecil b{color:var(--kocok-ungu)}
+  .terakhir{font-size:.9rem;color:var(--teks-2)} .terakhir a{color:var(--kocok-ungu);font-weight:700}
+
+  .penjelas{max-width:58rem;margin:0 auto 56px;padding:0 20px}
+  .penjelas h2{font-size:1.6rem;margin-bottom:12px}
+  .penjelas table{width:100%;border-collapse:collapse;background:var(--kocok-krem);border:var(--garis-tebal);border-radius:16px;overflow:hidden}
+  .penjelas th,.penjelas td{padding:10px 14px;border-bottom:1px solid var(--kocok-garis);text-align:left;vertical-align:top;font-size:.95rem}
+  .penjelas th{background:var(--kocok-kuning-muda);font-family:Anton,sans-serif;font-weight:400;font-size:1rem}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<h1 class="judul-halaman">Gambaran tampilan aplikasi Kocok</h1>
+<p class="ket-halaman">Tiga keadaan nyata dari uji grup 3, digambar ulang dengan token desain baru. Palet dan bentuk sama dengan landing, tapi tanpa hiasan, dan warna dipakai hanya untuk arti.</p>
+
+<div class="deret">
+
+  <!-- 1. Ketua, putaran 1, waktu setor -->
+  <section class="bingkai" aria-label="Ketua saat waktu setor putaran 1">
+    <p>1. Waktu setor (Ketua)</p>
+    <div class="hp">
+      <header class="kepala">
+        <span class="kembali" aria-hidden="true">←</span>
+        <div><h1>Arisan grup 3</h1><small>Putaran 1 dari 3</small></div>
+      </header>
+      <div class="isi">
+        <div class="waktu">
+          <h2 class="angka">Tinggal 41 menit</h2>
+          <p>untuk setor, sampai Rabu 11 Nov, pukul 22.43 WIT</p>
+        </div>
+        <button class="tombol utama" id="demo-setor">Setor <span class="angka">100 QUSDC</span></button>
+        <div class="info perhatian" id="demo-info" role="status">
+          <span class="tab">Perhatian</span>
+          <span class="tanda" aria-hidden="true">!</span>
+          <div><b>Kalau belum setor sampai 22.43 WIT</b><p>Setoranmu diambil dari jaminan.</p></div>
+        </div>
+        <button class="ulang" id="demo-ulang" hidden>Ulangi demo setor</button>
+
+        <div class="kartu">
+          <h3>Uangku di grup ini</h3>
+          <div class="baris"><span>Jaminan</span><span class="angka">100</span></div>
+          <div class="baris"><span>Uang ditahan</span><span class="angka">0</span></div>
+          <div class="baris total"><span>Bisa ditarik sekarang</span><span class="angka">0</span></div>
+        </div>
+
+        <div class="kartu">
+          <h3>Anggota (3 dari 3)</h3>
+          <ul class="anggota">
+            <li id="demo-baris"><span class="avatar kamu">K</span><div><div class="nama"><b>Kamu</b><span class="alamat">0x4143...cbA7</span></div><span class="status perhatian" id="demo-status">Belum setor</span></div></li>
+            <li><span class="avatar">2</span><div><div class="nama"><b>Uji 2</b><span class="alamat">0x01C8...7752</span></div><span class="status perhatian">Belum setor</span></div></li>
+            <li><span class="avatar">3</span><div><div class="nama"><b>Uji 3</b><span class="alamat">0x5A0b...ba32</span></div><span class="status aman">Sudah setor</span></div></li>
+          </ul>
+        </div>
+        <p class="catatan-kecil"><b>Penting:</b> tanda tangani "Amplop Kocok" hanya di kocokarisan.vercel.app.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Uji 2, waktu buka amplop putaran 1: baris anggota panjang -->
+  <section class="bingkai" aria-label="Uji 2 saat waktu buka amplop">
+    <p>2. Buka amplop (Uji 2 tidak setor)</p>
+    <div class="hp">
+      <header class="kepala">
+        <span class="kembali" aria-hidden="true">←</span>
+        <div><h1>Arisan grup 3</h1><small>Putaran 1 dari 3</small></div>
+      </header>
+      <div class="isi">
+        <div class="info bahaya">
+          <span class="tab">Penting</span>
+          <span class="tanda" aria-hidden="true">!</span>
+          <div><b>Kamu tidak setor di putaran 1</b><p>Saat kocok, setoran 100 diambil dari jaminanmu. Kamu tidak ikut undian amplop putaran ini.</p></div>
+        </div>
+        <div class="waktu">
+          <h2 class="angka">Tinggal 27 menit</h2>
+          <p>untuk buka amplop, sampai pukul 23.13 WIT</p>
+        </div>
+        <p class="terakhir">Tidak ada yang perlu kamu lakukan sekarang.</p>
+
+        <div class="kartu">
+          <h3>1 dari 2 sudah buka</h3>
+          <ul class="anggota">
+            <li><span class="avatar">1</span><div><div class="nama"><b>Ketua</b><span class="alamat">0x4143...cbA7</span></div><span class="status aman">Sudah buka</span></div></li>
+            <li><span class="avatar kamu">K</span><div><div class="nama"><b>Kamu</b><span class="alamat">0x01C8...7752</span></div><span class="status bahaya">Tidak setor</span><span class="status-panjang">Setoran diambil dari jaminan saat kocok</span></div></li>
+            <li><span class="avatar">3</span><div><div class="nama"><b>Uji 3</b><span class="alamat">0x5A0b...ba32</span></div><span class="status perhatian">Belum buka</span></div></li>
+          </ul>
+        </div>
+        <p class="catatan-kecil">Baris ini yang kemarin patah per huruf. Status pendek di baris pertama, penjelasan panjang turun ke baris kedua, alamat tidak pernah dipotong.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Uji 3, pemenang putaran 1 -->
+  <section class="bingkai" aria-label="Uji 3 sebagai pemenang putaran 1">
+    <p>3. Menang (Uji 3)</p>
+    <div class="hp">
+      <header class="kepala">
+        <span class="kembali" aria-hidden="true">←</span>
+        <div><h1>Arisan grup 3</h1><small>Putaran 2 dari 3</small></div>
+      </header>
+      <div class="isi">
+        <div class="kartu selamat" id="demo-selamat">
+          <h3>Selamat, giliranmu di putaran 1!</h3>
+          <div class="baris"><span>Uang terkumpul</span><span class="angka">300</span></div>
+          <div class="baris"><span>Upah kocok</span><span class="angka">− 3</span></div>
+          <div class="baris"><span>Ditahan untuk setoran berikutnya</span><span class="angka">− 100</span></div>
+          <div class="baris total"><span>Bisa ditarik sekarang</span><span class="angka">197</span></div>
+          <p class="rincian" style="padding-top:10px">Uang ditahan kembali ke dompetmu saat arisan selesai, kalau kamu tetap setor.</p>
+        </div>
+        <button class="ulang" id="demo-gulung">Lihat lagi gulungan terbuka</button>
+        <button class="tombol utama">Tarik <span class="angka">197 QUSDC</span></button>
+
+        <div class="waktu">
+          <h2 class="angka">Tinggal 57 menit</h2>
+          <p>untuk setor putaran 2, sampai pukul 00.13 WIT</p>
+        </div>
+        <button class="tombol kedua">Setor <span class="angka">100 QUSDC</span></button>
+        <div class="info perhatian">
+          <span class="tab">Perhatian</span>
+          <span class="tanda" aria-hidden="true">!</span>
+          <div><b>Pemenang tetap setor sampai selesai</b><p>Kalau tidak setor, setoran diambil dari uangmu yang ditahan.</p></div>
+        </div>
+
+        <div class="kartu">
+          <h3>Giliran yang sudah keluar</h3>
+          <div class="baris"><span>Putaran 1</span><span>Kamu</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="penjelas">
+  <h2 class="anton">Aturan yang dipakai di gambar ini</h2>
+  <table>
+    <tr><th>Aturan</th><th>Alasan</th></tr>
+    <tr><td>Anton hanya untuk judul dan tombol. Semua angka uang memakai DM Sans dengan angka rata.</td><td>Huruf rapat seperti Anton sulit dibaca untuk 1.015 atau 177.</td></tr>
+    <tr><td>Hijau, cokelat, dan merah hanya berarti status, dan hanya di latar krem.</td><td>Di latar pastel kontrasnya gagal, dan warna hiasan bisa salah dibaca sebagai status.</td></tr>
+    <tr><td>Setiap status punya titik warna dan kata, tidak hanya warna.</td><td>Tetap terbaca oleh orang yang sulit membedakan warna.</td></tr>
+    <tr><td>Satu tombol utama oranye per layar. Tombol lain krem.</td><td>Mata langsung tahu apa yang harus ditekan.</td></tr>
+    <tr><td>Kartu "Selamat" memakai kuning, tanpa stiker atau konfeti.</td><td>Terasa merayakan tanpa mengganggu angka.</td></tr>
+    <tr><td>Satuan tertulis QUSDC. Di testnet tetap MockQUSDC.</td><td>Mengikuti token yang dipakai di jaringan itu.</td></tr>
+    <tr><td>Pemberitahuan: garis penuh di 4 sisi, tanpa bayangan, label tab di tepi atas. Tidak ada garis tebal di sisi kiri.</td><td>Garis kiri adalah pola khas desain AI. Tanpa bayangan supaya tidak terlihat seperti tombol.</td></tr>
+    <tr><td>Animasi aplikasi cukup CSS, tanpa GSAP: tombol turun saat ditekan, status berganti halus, kartu Selamat terbuka sekali.</td><td>Aplikasi harus ringan di HP murah. Angka uang tidak pernah bergerak.</td></tr>
+  </table>
+  <p style="margin-top:12px;color:var(--teks-2)">Coba tekan <b>Setor 100 QUSDC</b> di layar 1 untuk melihat pergantian status.</p>
+</div>
+
+<script>
+(() => {
+  const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const tunggu = (ms) => new Promise((r) => setTimeout(r, kurangiGerak ? 0 : ms))
+
+  /* layar 1: setor, lalu status berganti */
+  const tombol = document.getElementById('demo-setor')
+  const status = document.getElementById('demo-status')
+  const baris = document.getElementById('demo-baris')
+  const info = document.getElementById('demo-info')
+  const ulang = document.getElementById('demo-ulang')
+  const isiAwal = { tombol: tombol.innerHTML, info: info.innerHTML, kelasInfo: info.className }
+
+  const gantiSamar = async (el, ubah) => {
+    el.classList.add('samar'); await tunggu(160)
+    ubah(); el.classList.remove('samar')
+  }
+
+  tombol.addEventListener('click', async () => {
+    if (tombol.disabled) return
+    tombol.setAttribute('aria-busy', 'true')
+    tombol.textContent = 'Setujui di dompet...'
+    await tunggu(1200)
+    tombol.removeAttribute('aria-busy')
+    tombol.disabled = true
+    tombol.textContent = 'Sudah setor'
+    await gantiSamar(status, () => { status.className = 'status aman pop'; status.textContent = 'Sudah setor' })
+    baris.classList.add('baris-anggota-sorot')
+    setTimeout(() => status.classList.remove('pop'), 250)
+    await gantiSamar(info, () => {
+      info.className = 'info aman'
+      info.innerHTML = '<span class="tab">Beres</span><span class="tanda" aria-hidden="true">✓</span><div><b>Setoran putaran 1 masuk</b><p>Tidak ada yang perlu kamu lakukan sampai waktu buka amplop.</p></div>'
+    })
+    ulang.hidden = false
+  })
+
+  ulang.addEventListener('click', () => {
+    tombol.disabled = false; tombol.innerHTML = isiAwal.tombol
+    status.className = 'status perhatian'; status.textContent = 'Belum setor'
+    baris.classList.remove('baris-anggota-sorot')
+    info.className = isiAwal.kelasInfo; info.innerHTML = isiAwal.info
+    ulang.hidden = true
+  })
+
+  /* layar 3: kartu Selamat terbuka seperti gulungan, sekali saat terlihat */
+  const selamat = document.getElementById('demo-selamat')
+  const gulung = () => { selamat.classList.remove('gulung'); void selamat.offsetWidth; selamat.classList.add('gulung') }
+  new IntersectionObserver((entri, pengamat) => {
+    if (entri[0].isIntersecting) { gulung(); pengamat.disconnect() }
+  }, { threshold: 0.5 }).observe(selamat)
+  document.getElementById('demo-gulung').addEventListener('click', gulung)
+})()
+</script>
+
+</body>
+</html>

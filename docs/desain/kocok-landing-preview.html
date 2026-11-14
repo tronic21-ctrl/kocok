@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kocok - arisan yang uangnya tidak bisa dibawa kabur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --kocok-ungu:#3c0d25; --kocok-ungu-tua:#2b0919;
+    --kocok-krem:#fff8e8; --kocok-krem-tua:#ffefd2; --kocok-garis:#e6d3bf;
+    --kocok-oranye:#ff6a4d; --kocok-kuning:#ffdf6e; --kocok-kuning-muda:#fff0b3;
+    --kocok-mint:#bdefc5; --kocok-lavender:#cec8ff; --kocok-pink:#f8b4cb; --kocok-peach:#ffcba4; --kocok-langit:#bee1ff;
+    --kocok-aman:#007956; --kocok-perhatian:#953d00; --kocok-bahaya:#bf000f;
+    --teks-2:color-mix(in srgb,var(--kocok-ungu) 75%,transparent);
+    --garis-tebal:2px solid var(--kocok-ungu);
+    --bayangan:0 5px 0 0 var(--kocok-ungu);
+    --bayangan-kecil:0 3px 0 0 var(--kocok-ungu);
+    --radius-kartu:2rem;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"DM Sans",system-ui,sans-serif;font-size:16px;line-height:1.5;color:var(--kocok-ungu);background:var(--kocok-krem);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3,.judul{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.02;letter-spacing:.005em}
+  .angka{font-variant-numeric:tabular-nums}
+  a{color:inherit}
+  .wadah{max-width:1120px;margin:0 auto;padding:0 20px}
+  :focus-visible{outline:3px solid var(--kocok-ungu);outline-offset:3px;border-radius:12px}
+  .split-line{padding-bottom:.08em}
+
+  /* tombol */
+  .tombol{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.75rem 1.5rem;border:var(--garis-tebal);border-radius:9999px;font-family:Anton,sans-serif;font-size:1.15rem;letter-spacing:.02em;text-decoration:none;box-shadow:var(--bayangan);transition:transform .15s,box-shadow .15s,background-color .2s;cursor:pointer;background:none;color:var(--kocok-ungu)}
+  .tombol:hover{transform:translateY(-2px);box-shadow:0 7px 0 0 var(--kocok-ungu)}
+  .tombol:active{transform:translateY(4px);box-shadow:0 1px 0 0 var(--kocok-ungu)}
+  .tombol-utama{background:var(--kocok-oranye)}
+  .tombol-kedua{background:var(--kocok-krem)}
+  .tombol-kecil{min-height:44px;padding:.4rem 1.1rem;font-size:1rem}
+
+  /* navigasi */
+  .nav{position:sticky;top:12px;z-index:10;margin:12px auto 0;max-width:1080px;width:calc(100% - 24px);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:8px 8px 8px 22px;background:var(--kocok-krem);border:var(--garis-tebal);border-radius:9999px;box-shadow:var(--bayangan)}
+  .logo{font-family:Anton,sans-serif;font-size:1.6rem;text-decoration:none;display:flex;align-items:center;gap:.35rem}
+  .logo i{width:12px;height:12px;border-radius:50%;background:var(--kocok-oranye);border:2px solid var(--kocok-ungu);display:inline-block;transform:translateY(-8px)}
+  .nav ul{display:none;list-style:none;gap:.25rem}
+  .nav ul a{display:block;padding:.5rem .9rem;border-radius:9999px;text-decoration:none;font-weight:500;transition:background-color .2s}
+  .nav ul a:hover{background:var(--kocok-kuning-muda)}
+  @media(min-width:860px){.nav ul{display:flex}}
+
+  /* hero */
+  .hero{padding:56px 0 72px;text-align:center;position:relative}
+  .hero h1{font-size:clamp(2.6rem,7.2vw,5.6rem);max-width:15ch;margin:0 auto}
+  .hero h1 .sorot{color:var(--kocok-oranye);-webkit-text-stroke:2px var(--kocok-ungu);paint-order:stroke fill}
+  .hero p.lead{max-width:36rem;margin:1.25rem auto 0;font-size:clamp(1.05rem,2vw,1.25rem);color:var(--teks-2)}
+  .aksi{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:2rem}
+  .gelas-wadah{position:relative;width:min(300px,72vw);margin:2.5rem auto 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .gelas-wadah svg{width:100%;height:auto;display:block;overflow:visible}
+  .petunjuk{display:block;margin-top:.75rem;font-size:.9rem;color:var(--teks-2)}
+  html:not(.gsap-on) .gelas-wadah:hover .gelas{animation:kocok-css .6s ease-in-out 2}
+  @keyframes kocok-css{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+  .gelas{transform-origin:50% 90%;transform-box:fill-box}
+
+  /* stiker tiket undian */
+  .tiket{position:absolute;font-family:Anton,sans-serif;font-size:clamp(.85rem,2vw,1.05rem);padding:.45rem 1rem;border:var(--garis-tebal);border-radius:10px;box-shadow:var(--bayangan-kecil);white-space:nowrap;
+    -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+            mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+    animation:goyang 4s ease-in-out infinite;z-index:1}
+  .tiket.t1{background:var(--kocok-mint);top:4%;left:-18%;rotate:-10deg}
+  .tiket.t2{background:var(--kocok-pink);top:34%;right:-24%;rotate:8deg;animation-delay:-1.3s}
+  .tiket.t3{background:var(--kocok-lavender);bottom:14%;left:-22%;rotate:6deg;animation-delay:-2.6s}
+  @keyframes goyang{0%,100%{translate:0 0}50%{translate:0 -6px}}
+
+  /* tepi kertas undian (zigzag) */
+  .sobek{height:18px;background:linear-gradient(135deg,var(--warna-atas) 25%,transparent 25%) -9px 0/18px 18px,linear-gradient(225deg,var(--warna-atas) 25%,transparent 25%) -9px 0/18px 18px;background-color:var(--warna-bawah)}
+
+  /* masalah */
+  .gelap{background:var(--kocok-ungu-tua);color:var(--kocok-krem);padding:72px 0 80px}
+  .gelap h2{font-size:clamp(2.2rem,5.4vw,4rem);max-width:16ch}
+  .gelap .lead{color:color-mix(in srgb,var(--kocok-krem) 80%,transparent);max-width:38rem;margin-top:1rem;font-size:1.1rem}
+  .grid3{display:grid;gap:18px;margin-top:2.5rem}
+  @media(min-width:760px){.grid3{grid-template-columns:repeat(3,1fr)}}
+  .kartu-gelap{border:2px solid var(--kocok-krem);border-radius:var(--radius-kartu);padding:26px;box-shadow:0 5px 0 0 var(--kocok-krem)}
+  .kartu-gelap h3{font-size:1.6rem;margin-bottom:.5rem;color:var(--kocok-kuning)}
+  .kartu-gelap p{color:color-mix(in srgb,var(--kocok-krem) 85%,transparent)}
+
+  /* umum section */
+  section.blok{padding:80px 0}
+  .label{display:inline-block;font-family:Anton,sans-serif;font-size:1rem;padding:.3rem .9rem;border:var(--garis-tebal);border-radius:9999px;background:var(--kocok-kuning);box-shadow:var(--bayangan-kecil);rotate:-3deg;margin-bottom:1rem}
+  .blok h2{font-size:clamp(2.2rem,5.4vw,4rem);max-width:18ch}
+  .blok .lead{color:var(--teks-2);max-width:38rem;margin-top:1rem;font-size:1.1rem}
+
+  /* cara kerja */
+  .langkah{display:grid;gap:18px;margin-top:2.5rem;list-style:none;counter-reset:l}
+  @media(min-width:760px){.langkah{grid-template-columns:repeat(2,1fr)}}
+  .langkah li{border:var(--garis-tebal);border-radius:var(--radius-kartu);box-shadow:var(--bayangan);padding:24px 24px 26px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+  .langkah li:nth-child(1){background:var(--kocok-mint)}
+  .langkah li:nth-child(2){background:var(--kocok-peach)}
+  .langkah li:nth-child(3){background:var(--kocok-lavender)}
+  .langkah li:nth-child(4){background:var(--kocok-langit)}
+  .ikon{width:64px;height:64px;border:var(--garis-tebal);border-radius:18px;background:var(--kocok-krem);box-shadow:var(--bayangan-kecil);display:grid;place-items:center;rotate:-4deg}
+  .langkah h3{font-size:clamp(1.5rem,3.2vw,2rem)}
+  .langkah h3::before{counter-increment:l;content:counter(l) ". ";color:color-mix(in srgb,var(--kocok-ungu) 55%,transparent)}
+  .langkah p{margin-top:.4rem;color:var(--teks-2)}
+
+  /* momen kocok */
+  .momen{background:var(--kocok-kuning);padding:80px 0;overflow:hidden}
+  .momen-isi{display:grid;gap:40px;align-items:center}
+  @media(min-width:860px){.momen-isi{grid-template-columns:1fr 1fr}}
+  .momen h2{font-size:clamp(2.2rem,5.4vw,4rem);max-width:14ch}
+  .momen .lead{color:var(--teks-2);max-width:32rem;margin-top:1rem;font-size:1.1rem}
+  .momen .tombol{margin-top:1.75rem}
+  .panggung{position:relative;width:min(340px,80vw);margin:0 auto;padding-top:120px}
+  .panggung svg{width:100%;height:auto;display:block;overflow:visible}
+  .gelas-besar{transform-origin:50% 90%;transform-box:fill-box}
+  .spanduk{position:absolute;top:0;left:50%;translate:-50% 0;min-width:240px;text-align:center;background:var(--kocok-krem);border:var(--garis-tebal);border-radius:14px;box-shadow:var(--bayangan);padding:14px 22px 12px;transform-origin:50% 100%;z-index:2}
+  .spanduk b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(2rem,6vw,2.8rem);line-height:1;color:var(--kocok-oranye);-webkit-text-stroke:1.5px var(--kocok-ungu);paint-order:stroke fill}
+  .spanduk small{display:block;margin-top:6px;color:var(--teks-2)}
+  .spanduk::before,.spanduk::after{content:"";position:absolute;top:-2px;bottom:-2px;width:16px;background:var(--kocok-kuning);border:var(--garis-tebal);border-radius:8px}
+  .spanduk::before{left:-12px}.spanduk::after{right:-12px}
+
+  /* bukti */
+  .bukti{background:var(--kocok-krem-tua)}
+  .tabel-wadah{margin-top:2.5rem;border:var(--garis-tebal);border-radius:var(--radius-kartu);box-shadow:var(--bayangan);background:var(--kocok-krem);overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--kocok-garis);vertical-align:top}
+  th{font-family:Anton,sans-serif;font-weight:400;font-size:1.05rem;letter-spacing:.02em;background:var(--kocok-kuning-muda)}
+  tr:last-child td{border-bottom:0}
+  td.selisih{font-weight:700;font-size:1.35rem;text-align:right;white-space:nowrap}
+  th.kanan{text-align:right}
+  .rugi{color:var(--kocok-bahaya)} .netral{color:var(--teks-2)} .untung{color:var(--kocok-aman)}
+  .huruf{display:inline-grid;place-items:center;width:40px;height:40px;border:var(--garis-tebal);border-radius:50%;font-family:Anton,sans-serif;font-size:1.2rem;background:var(--kocok-kuning-muda)}
+  td.siapa{width:1%;white-space:nowrap}
+  @media(max-width:520px){th,td{padding:14px 12px}}
+  td small{display:block;color:var(--teks-2);font-size:.9rem}
+  .catatan{margin-top:1rem;color:var(--teks-2);font-size:.95rem}
+  .ringkas{display:grid;gap:14px;margin-top:18px}
+  @media(min-width:760px){.ringkas{grid-template-columns:repeat(3,1fr)}}
+  .ringkas div{border:var(--garis-tebal);border-radius:1.25rem;padding:16px 18px;background:var(--kocok-krem)}
+  .ringkas b{display:block;font-size:1.8rem;font-variant-numeric:tabular-nums}
+
+  /* risiko */
+  .risiko{display:grid;gap:18px;margin-top:2.5rem}
+  @media(min-width:760px){.risiko{grid-template-columns:repeat(3,1fr)}}
+  .risiko article{border:var(--garis-tebal);border-radius:var(--radius-kartu);padding:24px;background:var(--kocok-krem-tua)}
+  .risiko h3{font-size:1.45rem;margin-bottom:.5rem}
+  .risiko p{color:var(--teks-2)}
+
+  /* faq */
+  .faq{display:grid;gap:14px;margin-top:2.5rem;max-width:760px}
+  .faq-item{border:var(--garis-tebal);border-radius:1.5rem;background:var(--kocok-krem);box-shadow:var(--bayangan);transition:background-color .25s}
+  .faq-item.buka{background:var(--kocok-krem-tua)}
+  .faq-tanya{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:20px 66px 20px 22px;font-family:Anton,sans-serif;font-size:clamp(1.15rem,2.4vw,1.4rem);line-height:1.15;position:relative;min-height:44px}
+  .faq-tanya:focus-visible{outline:3px solid var(--kocok-ungu);outline-offset:3px;border-radius:1.4rem}
+  .faq-tanya::after{content:"+";position:absolute;right:16px;top:50%;translate:0 -50%;width:36px;height:36px;border:var(--garis-tebal);border-radius:50%;display:grid;place-items:center;font-family:"DM Sans",system-ui,sans-serif;font-size:1.4rem;line-height:1;background:var(--kocok-krem);transition:rotate .3s,background-color .25s}
+  .faq-item.buka .faq-tanya::after{rotate:45deg;background:var(--kocok-kuning)}
+  .faq-jawab{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+  .faq-item.buka .faq-jawab{grid-template-rows:1fr}
+  .faq-jawab > div{overflow:hidden}
+  .faq-jawab p{padding:0 22px 22px;color:var(--teks-2)}
+
+  /* ajakan akhir + footer */
+  .ajakan{text-align:center;background:var(--kocok-kuning);padding:72px 0}
+  .ajakan h2{font-size:clamp(2.4rem,6vw,4.6rem);max-width:14ch;margin:0 auto}
+  .ajakan p{margin:1rem auto 0;max-width:32rem;color:var(--teks-2)}
+  footer{background:var(--kocok-ungu-tua);color:var(--kocok-krem);padding:48px 0 32px}
+  .kaki{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+  footer .logo i{border-color:var(--kocok-krem)}
+  footer ul{list-style:none;display:grid;gap:.5rem}
+  footer a{text-decoration:none;opacity:.85} footer a:hover{opacity:1;text-decoration:underline}
+  footer small{display:block;margin-top:32px;opacity:.7}
+
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media(max-width:520px){.tiket.t1{left:-6%}.tiket.t2{right:-8%}.tiket.t3{left:-4%}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Utama">
+  <a href="#" class="logo">Kocok<i aria-hidden="true"></i></a>
+  <ul>
+    <li><a href="#cara">Cara kerja</a></li>
+    <li><a href="#bukti">Bukti</a></li>
+    <li><a href="#risiko">Risiko</a></li>
+    <li><a href="#tanya">Tanya jawab</a></li>
+  </ul>
+  <a href="#" class="tombol tombol-utama tombol-kecil">Buka aplikasi</a>
+</nav>
+
+<header class="hero">
+  <div class="wadah">
+    <h1 class="judul-hero">Arisan yang uangnya <span class="sorot">tidak bisa</span> dibawa kabur</h1>
+    <p class="lead">Setoran dan jaminan dititipkan ke kontrak, bukan ke ketua. Undian dikocok bareng. Pengingat datang lewat Telegram.</p>
+    <div class="aksi">
+      <a href="#" class="tombol tombol-utama">Buka aplikasi</a>
+      <a href="#cara" class="tombol tombol-kedua">Lihat cara kerja</a>
+    </div>
+
+    <div class="gelas-wadah" tabindex="0" role="button" aria-label="Kocok gelasnya">
+      <span class="tiket t1" aria-hidden="true">Kocok bareng</span>
+      <span class="tiket t2" aria-hidden="true">Jaminan di kontrak</span>
+      <span class="tiket t3" aria-hidden="true">Bukan di ketua</span>
+      <svg viewBox="0 0 240 260" aria-hidden="true">
+        <g class="gelas">
+          <g stroke="#3c0d25" stroke-width="4" stroke-linejoin="round">
+            <g class="gulungan"><rect x="62" y="22" width="34" height="96" rx="12" fill="#bdefc5" transform="rotate(-16 79 70)"/></g>
+            <g class="gulungan"><rect x="104" y="6" width="34" height="104" rx="12" fill="#ffdf6e" transform="rotate(4 121 58)"/></g>
+            <g class="gulungan"><rect x="146" y="26" width="34" height="92" rx="12" fill="#f8b4cb" transform="rotate(18 163 72)"/></g>
+            <g class="gulungan"><rect x="88" y="40" width="30" height="80" rx="11" fill="#cec8ff" transform="rotate(-6 103 80)"/></g>
+          </g>
+          <path d="M40 96 L200 96 L184 238 Q182 250 170 250 L70 250 Q58 250 56 238 Z" fill="#bee1ff" fill-opacity=".75" stroke="#3c0d25" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M40 96 L200 96" stroke="#3c0d25" stroke-width="5" stroke-linecap="round"/>
+          <path d="M66 118 L78 226" stroke="#fff8e8" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+        </g>
+      </svg>
+      <span class="petunjuk">Sentuh gelasnya</span>
+    </div>
+  </div>
+</header>
+
+<div class="sobek" style="--warna-atas:var(--kocok-krem);--warna-bawah:var(--kocok-ungu-tua)" aria-hidden="true"></div>
+
+<section class="gelap" aria-labelledby="masalah-judul">
+  <div class="wadah">
+    <h2 id="masalah-judul" class="judul-gulir">Arisan bodong selalu mulai dari rasa percaya</h2>
+    <p class="lead">Arisan jalan karena saling kenal. Masalahnya, seluruh uang biasanya dipegang satu orang, dan catatannya ada di buku atau grup chat.</p>
+    <div class="grid3">
+      <div class="kartu-gelap muncul"><h3>Bendahara menghilang</h3><p>Uang terkumpul di satu tangan. Kalau orang itu pergi, semua ikut hilang.</p></div>
+      <div class="kartu-gelap muncul"><h3>Yang menang duluan berhenti setor</h3><p>Sudah dapat giliran, lalu tidak bayar lagi. Anggota yang belum menang yang menanggung.</p></div>
+      <div class="kartu-gelap muncul"><h3>Undian yang diragukan</h3><p>Tidak ada yang bisa membuktikan undiannya adil, jadi yang kalah mudah curiga.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="sobek" style="--warna-atas:var(--kocok-ungu-tua);--warna-bawah:var(--kocok-krem)" aria-hidden="true"></div>
+
+<section class="blok" id="cara" aria-labelledby="cara-judul">
+  <div class="wadah">
+    <span class="label">Cara kerja</span>
+    <h2 id="cara-judul" class="judul-gulir">Sama seperti arisan biasa, tanpa bendahara</h2>
+    <ol class="langkah">
+      <li class="muncul">
+        <span class="ikon" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#3c0d25" stroke-width="3" stroke-linejoin="round"><path d="M18 4 L30 9 V18 C30 25 24 30 18 32 C12 30 6 25 6 18 V9 Z"/><path d="M12 18 l4 4 l8 -8" stroke-linecap="round"/></svg></span>
+        <div><h3>Gabung dan titip jaminan</h3><p>Setiap anggota menitipkan jaminan ke kontrak saat gabung. Jaminan menutup setoran kalau suatu putaran kamu lupa.</p></div>
+      </li>
+      <li class="muncul">
+        <span class="ikon" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#3c0d25" stroke-width="3" stroke-linejoin="round"><rect x="5" y="10" width="26" height="18" rx="3"/><path d="M5 12 L18 21 L31 12"/></svg></span>
+        <div><h3>Setor dan masukkan amplop</h3><p>Setiap putaran kamu setor, sekaligus menyegel amplop berisi angka rahasia untuk undian.</p></div>
+      </li>
+      <li class="muncul">
+        <span class="ikon" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#3c0d25" stroke-width="3" stroke-linejoin="round"><path d="M8 12 L28 12 L25 32 L11 32 Z"/><rect x="12" y="3" width="5" height="12" rx="2" transform="rotate(-12 14 9)"/><rect x="19" y="3" width="5" height="12" rx="2" transform="rotate(10 21 9)"/></svg></span>
+        <div><h3>Buka amplop, kocok bareng</h3><p>Angka dari semua amplop yang dibuka digabung jadi hasil undian. Tidak ada satu orang pun yang bisa mengatur pemenangnya sendirian.</p></div>
+      </li>
+      <li class="muncul">
+        <span class="ikon" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#3c0d25" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 5 V23"/><path d="M11 16 L18 23 L25 16"/><path d="M6 27 V31 H30 V27"/></svg></span>
+        <div><h3>Tarik giliranmu</h3><p>Pemenang menarik uangnya sendiri. Sebagian ditahan untuk menjamin setoran berikutnya, lalu kembali saat arisan selesai.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<div class="sobek" style="--warna-atas:var(--kocok-krem);--warna-bawah:var(--kocok-kuning)" aria-hidden="true"></div>
+
+<section class="momen" aria-labelledby="momen-judul">
+  <div class="wadah momen-isi">
+    <div>
+      <span class="label" style="background:var(--kocok-krem)">Momen kocok</span>
+      <h2 id="momen-judul" class="judul-gulir">Dikocok bareng, bukan dikocok ketua</h2>
+      <p class="lead">Setiap amplop yang dibuka ikut mengocok. Hasilnya tercatat di kontrak, jadi siapa saja bisa memeriksa bahwa pemenangnya tidak diatur.</p>
+      <button type="button" class="tombol tombol-kedua" id="kocok-lagi">Kocok lagi</button>
+    </div>
+    <div class="panggung" aria-hidden="true">
+      <div class="spanduk"><b>Giliranmu!</b><small>Putaran 1, grup 3</small></div>
+      <svg viewBox="0 0 240 260">
+        <g class="gelas-besar">
+          <g stroke="#3c0d25" stroke-width="4" stroke-linejoin="round">
+            <g class="gul-besar"><rect x="62" y="22" width="34" height="96" rx="12" fill="#bdefc5" transform="rotate(-16 79 70)"/></g>
+            <g class="gul-besar"><rect x="146" y="26" width="34" height="92" rx="12" fill="#f8b4cb" transform="rotate(18 163 72)"/></g>
+            <g class="gul-besar"><rect x="88" y="40" width="30" height="80" rx="11" fill="#cec8ff" transform="rotate(-6 103 80)"/></g>
+          </g>
+          <g class="gul-pemenang" stroke="#3c0d25" stroke-width="4" stroke-linejoin="round"><rect x="112" y="10" width="34" height="104" rx="12" fill="#ff6a4d" transform="rotate(4 129 62)"/></g>
+          <path d="M40 96 L200 96 L184 238 Q182 250 170 250 L70 250 Q58 250 56 238 Z" fill="#bee1ff" fill-opacity=".85" stroke="#3c0d25" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M40 96 L200 96" stroke="#3c0d25" stroke-width="5" stroke-linecap="round"/>
+          <path d="M66 118 L78 226" stroke="#fff8e8" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="sobek" style="--warna-atas:var(--kocok-kuning);--warna-bawah:var(--kocok-krem-tua)" aria-hidden="true"></div>
+
+<section class="blok bukti" id="bukti" aria-labelledby="bukti-judul">
+  <div class="wadah">
+    <span class="label" style="background:var(--kocok-mint)">Sudah diuji</span>
+    <h2 id="bukti-judul" class="judul-gulir">Satu anggota menghilang. Yang jujur tetap utuh.</h2>
+    <p class="lead">Uji di QIE testnet, 11-12 November 2026. Tiga anggota, setoran 100 per putaran. Satu anggota berhenti setor sejak putaran pertama dan tidak pernah kembali.</p>
+
+    <div class="tabel-wadah muncul">
+      <table>
+        <thead><tr><th scope="col">Anggota</th><th scope="col">Yang terjadi</th><th scope="col" class="kanan">Selisih akhir</th></tr></thead>
+        <tbody>
+          <tr><td class="siapa"><span class="huruf" aria-label="Anggota A">A</span></td><td>Tidak pernah setor<small>Jaminan terpakai, pindah ke antrean terakhir, utang dan denda dipotong dari gilirannya</small></td><td class="selisih angka rugi hitung" data-nilai="-32">−32</td></tr>
+          <tr><td class="siapa"><span class="huruf" aria-label="Anggota B">B</span></td><td>Setor terus<small>Hanya membayar upah kocok di putarannya sendiri</small></td><td class="selisih angka netral hitung" data-nilai="-3">−3</td></tr>
+          <tr><td class="siapa"><span class="huruf" aria-label="Anggota C">C</span></td><td>Setor terus dan menanggung kekurangan A<small>Mendapat kembali piutangnya dan seluruh denda</small></td><td class="selisih angka untung hitung" data-nilai="28">+28</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ringkas">
+      <div class="muncul"><b class="angka hitung" data-nilai="3000" data-tanpa-tanda>3.000</b>total uang sebelum dan sesudah, tidak ada yang hilang</div>
+      <div class="muncul"><b class="angka">0</b>sisa di kontrak setelah semua menarik</div>
+      <div class="muncul"><b class="angka">3 dari 3</b>putaran tetap jalan walau server pengingat sempat mati</div>
+    </div>
+    <p class="catatan">Memakai token uji MockQUSDC, bukan uang sungguhan. Angka diambil dari saldo dompet di akhir uji.</p>
+  </div>
+</section>
+
+<div class="sobek" style="--warna-atas:var(--kocok-krem-tua);--warna-bawah:var(--kocok-krem)" aria-hidden="true"></div>
+
+<section class="blok" id="risiko" aria-labelledby="risiko-judul">
+  <div class="wadah">
+    <span class="label" style="background:var(--kocok-pink)">Terus terang</span>
+    <h2 id="risiko-judul" class="judul-gulir">Yang belum bisa kami jamin</h2>
+    <p class="lead">Kocok melindungi dari bendahara yang kabur dan anggota yang berhenti setor. Ada beberapa hal yang masih di luar jangkauan.</p>
+    <div class="risiko">
+      <article class="muncul"><h3>Undian cadangan</h3><p>Kalau tidak ada yang membuka amplop, undian memakai cara cadangan yang hasilnya bisa diketahui atau diatur sebelum kocok. Cukup satu orang membuka amplop supaya undiannya benar-benar acak.</p></article>
+      <article class="muncul"><h3>Pembuka amplop terakhir</h3><p>Anggota yang membuka amplop paling akhir bisa memilih siapa orang lain yang menang, tapi tidak bisa memenangkan dirinya atau mengambil uang. Siapa yang menahan amplop terlihat oleh semua anggota.</p></article>
+      <article class="muncul"><h3>Token dan dompet</h3><p>Setoran memakai QUSDC, dan pengelola token itu punya kewenangan atas tokennya sendiri. Kontrak juga tidak bisa tahu kalau dua anggota sebenarnya orang yang sama, jadi undang orang yang kamu kenal.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="blok" id="tanya" aria-labelledby="tanya-judul" style="padding-top:0">
+  <div class="wadah">
+    <span class="label" style="background:var(--kocok-lavender)">Tanya jawab</span>
+    <h2 id="tanya-judul" class="judul-gulir">Yang sering ditanyakan</h2>
+    <div class="faq">
+      <div class="faq-item muncul"><button class="faq-tanya" aria-expanded="false">Kalau ada anggota yang tidak bisa setor?</button><div class="faq-jawab"><div><p>Setorannya diambil dari jaminannya, jadi putaran tetap jalan. Kalau jaminannya sudah habis, ia pindah ke antrean dan dapat giliran paling akhir, dan kekurangannya jadi utang. Saat arisan selesai, ia membayar denda 10% setoran untuk setiap putaran yang tidak ia setor, termasuk yang ditutup jaminan dan putaran gilirannya sendiri. Denda diberikan ke anggota yang menanggung kekurangan setorannya.</p></div></div></div>
+      <div class="faq-item muncul"><button class="faq-tanya" aria-expanded="false">Siapa yang memegang uangnya?</button><div class="faq-jawab"><div><p>Kontrak di blockchain QIE, bukan ketua atau orang mana pun. Setiap anggota menarik uangnya sendiri dari dompetnya.</p></div></div></div>
+      <div class="faq-item muncul"><button class="faq-tanya" aria-expanded="false">Bisakah pemenang kabur setelah dapat giliran?</button><div class="faq-jawab"><div><p>Sebagian uang pemenang ditahan untuk menutup setoran yang belum ia bayar. Dengan jaminan 100%, tidak ada yang bisa membawa uang orang lain. Sisanya kembali ke dia saat arisan selesai.</p></div></div></div>
+      <div class="faq-item muncul"><button class="faq-tanya" aria-expanded="false">Berapa biayanya?</button><div class="faq-jawab"><div><p>Upah kocok paling besar 2% dari uang terkumpul setiap putaran, ditentukan ketua saat membuat grup. Upah ini dibayarkan ke yang menekan Kocok, biasanya bot Kocok.</p></div></div></div>
+      <div class="faq-item muncul"><button class="faq-tanya" aria-expanded="false">Apakah harus paham crypto?</button><div class="faq-jawab"><div><p>Kamu perlu dompet digital dan saldo QUSDC. Setelah itu langkahnya sama seperti arisan biasa: gabung, setor, buka amplop, tarik.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="sobek" style="--warna-atas:var(--kocok-krem);--warna-bawah:var(--kocok-kuning)" aria-hidden="true"></div>
+
+<section class="ajakan" aria-labelledby="ajakan-judul">
+  <div class="wadah">
+    <h2 id="ajakan-judul" class="judul-gulir">Mulai arisan yang tidak bergantung pada satu orang</h2>
+    <p>Buat grup, kirim tautan ke anggota lewat WhatsApp, dan arisan mulai begitu grup penuh.</p>
+    <div class="aksi"><a href="#" class="tombol tombol-utama">Buka aplikasi</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wadah">
+    <div class="kaki">
+      <div>
+        <a href="#" class="logo" style="font-size:2.2rem">Kocok<i aria-hidden="true"></i></a>
+        <p style="opacity:.8;max-width:22rem;margin-top:.5rem">Arisan on-chain di jaringan QIE. Dibuat untuk QIE Hackathon 3.0.</p>
+      </div>
+      <ul>
+        <li><a href="#cara">Cara kerja</a></li>
+        <li><a href="#bukti">Bukti uji</a></li>
+        <li><a href="#risiko">Risiko</a></li>
+        <li><a href="#">Kode sumber</a></li>
+      </ul>
+    </div>
+    <small>Pratinjau desain. Isi dan angka masih bisa berubah.</small>
+  </div>
+</footer>
+
+<!-- FAQ: tidak bergantung pada GSAP -->
+<script>
+  document.querySelectorAll('.faq-tanya').forEach((tombol) => {
+    tombol.addEventListener('click', () => {
+      const item = tombol.closest('.faq-item')
+      const buka = item.classList.toggle('buka')
+      tombol.setAttribute('aria-expanded', String(buka))
+    })
+  })
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+<script>
+(() => {
+  if (!window.gsap) return // tanpa GSAP: halaman tetap lengkap, hanya tanpa animasi
+  gsap.registerPlugin(ScrollTrigger, SplitText)
+  document.documentElement.classList.add('gsap-on')
+
+  const DURASI = 0.7
+  const EASE = 'power3.out'
+  const EASE_TEKS = 'power4.out'
+  const MULAI = 'top 82%'
+
+  const angkaIndonesia = (n, bertanda) => {
+    const abs = Math.abs(n).toLocaleString('id-ID')
+    if (!bertanda) return abs
+    if (n > 0) return '+' + abs
+    if (n < 0) return '−' + abs
+    return abs
+  }
+
+  const goyangGelas = (gelas, kuat = 9) => gsap.to(gelas, {
+    keyframes: { rotation: [0, -kuat, kuat, -kuat, kuat * 0.7, -kuat * 0.4, 0] },
+    duration: 0.8, ease: 'none', transformOrigin: '50% 90%', overwrite: 'auto',
+  })
+
+  const mm = gsap.matchMedia()
+
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    document.fonts.ready.then(() => {
+      /* ---------- hero ---------- */
+      const judulHero = new SplitText('.judul-hero', { type: 'lines, words', mask: 'lines', linesClass: 'split-line' })
+      const masuk = gsap.timeline({ defaults: { ease: EASE } })
+      masuk
+        .from('.nav', { y: -90, duration: 0.6 })
+        .from(judulHero.words, { yPercent: 110, duration: 0.9, ease: EASE_TEKS, stagger: 0.06, onComplete: () => judulHero.revert() }, '-=0.3')
+        .from('.hero .lead', { y: 20, autoAlpha: 0, duration: DURASI }, '-=0.5')
+        .from('.hero .aksi .tombol', { y: 20, autoAlpha: 0, duration: 0.5, stagger: 0.08 }, '-=0.45')
+        .from('.gelas-wadah .gulungan', { y: -160, autoAlpha: 0, duration: 0.9, ease: 'bounce.out', stagger: 0.09 }, '-=0.2')
+        .from('.gelas-wadah .tiket', { scale: 0, rotation: (i) => [-40, 35, -30][i], duration: 0.6, ease: 'back.out(2)', stagger: 0.1 }, '-=0.5')
+        .from('.petunjuk', { autoAlpha: 0, duration: 0.4 })
+
+      /* gelas hero: sentuh untuk mengocok */
+      const wadahGelas = document.querySelector('.gelas-wadah')
+      const gelasHero = wadahGelas.querySelector('.gelas')
+      const kocokHero = () => {
+        goyangGelas(gelasHero)
+        gsap.to('.gelas-wadah .gulungan', { y: -14, duration: 0.1, stagger: { each: 0.04, repeat: 3, yoyo: true }, overwrite: 'auto' })
+      }
+      wadahGelas.addEventListener('pointerenter', kocokHero)
+      wadahGelas.addEventListener('click', kocokHero)
+      wadahGelas.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kocokHero() } })
+
+      /* stiker mengikuti kursor (hanya perangkat dengan mouse) */
+      if (window.matchMedia('(pointer: fine)').matches) {
+        const tiket = gsap.utils.toArray('.gelas-wadah .tiket')
+        const kedalaman = [18, -14, 10]
+        const gerakX = tiket.map((el) => gsap.quickTo(el, 'x', { duration: 0.7, ease: 'power3' }))
+        const gerakY = tiket.map((el) => gsap.quickTo(el, 'y', { duration: 0.7, ease: 'power3' }))
+        document.querySelector('.hero').addEventListener('pointermove', (e) => {
+          const nx = e.clientX / window.innerWidth - 0.5
+          const ny = e.clientY / window.innerHeight - 0.5
+          tiket.forEach((_, i) => { gerakX[i](nx * kedalaman[i]); gerakY[i](ny * kedalaman[i]) })
+        })
+      }
+
+      /* ---------- judul tiap bagian ---------- */
+      gsap.utils.toArray('.judul-gulir').forEach((judul) => {
+        const pecah = new SplitText(judul, { type: 'lines', mask: 'lines', linesClass: 'split-line' })
+        gsap.from(pecah.lines, {
+          yPercent: 105, duration: 0.9, ease: EASE_TEKS, stagger: 0.1,
+          scrollTrigger: { trigger: judul, start: 'top 85%', end: 'bottom 60%', toggleActions: 'play none none none' },
+          onComplete: () => pecah.revert(),
+        })
+      })
+
+      /* label pil */
+      gsap.utils.toArray('.label').forEach((label) => {
+        gsap.from(label, {
+          scale: 0.4, rotation: -18, autoAlpha: 0, duration: 0.55, ease: 'back.out(2.2)',
+          scrollTrigger: { trigger: label, start: 'top 88%', end: 'bottom 60%', toggleActions: 'play none none none' },
+        })
+      })
+
+      /* kartu dan baris: muncul bergantian */
+      gsap.set('.muncul', { autoAlpha: 0, y: 40, rotation: -1.5 })
+      ScrollTrigger.batch('.muncul', {
+        start: MULAI,
+        onEnter: (kumpulan) => gsap.to(kumpulan, { autoAlpha: 1, y: 0, rotation: 0, duration: DURASI, ease: EASE, stagger: 0.1, overwrite: true }),
+      })
+
+      /* angka bukti menghitung sekali */
+      gsap.utils.toArray('.hitung').forEach((el) => {
+        const akhir = Number(el.dataset.nilai)
+        const bertanda = !('tanpaTanda' in el.dataset)
+        const nilai = { n: 0 }
+        el.textContent = angkaIndonesia(0, bertanda)
+        gsap.to(nilai, {
+          n: akhir, duration: 1.2, ease: 'power2.out',
+          onUpdate: () => { el.textContent = angkaIndonesia(Math.round(nilai.n), bertanda) },
+          onComplete: () => { el.textContent = angkaIndonesia(akhir, bertanda) },
+          scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 60%', toggleActions: 'play none none none' },
+        })
+      })
+
+      /* ---------- momen kocok: gelas dikocok, satu gulungan keluar, spanduk terbuka ---------- */
+      const panggung = document.querySelector('.panggung')
+      const gelasBesar = panggung.querySelector('.gelas-besar')
+      const pemenang = panggung.querySelector('.gul-pemenang')
+      const spanduk = panggung.querySelector('.spanduk')
+      const teksSpanduk = spanduk.querySelectorAll('b, small')
+
+      const keAwal = () => {
+        gsap.set(spanduk, { scaleY: 0, autoAlpha: 0, rotation: 0 })
+        gsap.set(teksSpanduk, { autoAlpha: 0, y: 12 })
+        gsap.set(pemenang, { x: 0, y: 0, rotation: 0, autoAlpha: 1, scale: 1, transformOrigin: '50% 50%' })
+      }
+      keAwal() // keadaan sebelum dikocok; tanpa animasi, spanduk langsung terlihat
+
+      const momen = gsap.timeline({ paused: true, onStart: keAwal })
+      momen
+        .to(gelasBesar, { keyframes: { rotation: [0, -11, 11, -11, 11, -9, 9, -5, 0] }, duration: 1.1, ease: 'none', transformOrigin: '50% 90%' })
+        .to('.gul-besar', { y: -16, duration: 0.09, stagger: { each: 0.05, repeat: 5, yoyo: true } }, '<')
+        .to(pemenang, { y: -40, duration: 0.12, repeat: 3, yoyo: true }, '<')
+        .to(pemenang, { y: -175, rotation: -14, duration: 0.55, ease: 'back.out(1.6)' })
+        .to(pemenang, { scale: 0.5, autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, '-=0.05')
+        .to(spanduk, { scaleY: 1, autoAlpha: 1, duration: 0.55, ease: 'back.out(1.8)' }, '-=0.1')
+        .to(teksSpanduk, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.08, ease: EASE }, '-=0.25')
+        .to(spanduk, { rotation: -3, duration: 0.18, yoyo: true, repeat: 1, ease: 'power1.inOut' })
+
+      ScrollTrigger.create({
+        trigger: '.momen', start: 'top 55%', end: 'bottom 40%',
+        onEnter: () => momen.restart(),
+      })
+      document.getElementById('kocok-lagi').addEventListener('click', () => momen.restart())
+
+      ScrollTrigger.refresh()
+    })
+  })
+})()
+</script>
+</body>
+</html>
