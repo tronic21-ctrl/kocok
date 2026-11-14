@@ -120,7 +120,7 @@ export const RISIKO = {
     },
     {
       judul: "Dompet ganda dan token QUSDC",
-      teks: "Kontrak tidak bisa tahu kalau dua dompet milik orang yang sama. Orang yang memegang dua dompet di satu grup bisa mengarahkan undian ke salah satu dompetnya, jadi ajak orang yang kamu kenal. Admin token QUSDC juga bisa memberi pihak lain kuasa membakar token di alamat mana pun, termasuk di kontrak Kocok, jadi di mainnet kami mulai dengan jumlah kecil.",
+      teks: "Kontrak tidak bisa tahu kalau dua dompet milik orang yang sama. Orang yang memegang dua dompet di satu grup bisa mengarahkan undian ke salah satu dompetnya, jadi ajak orang yang kamu kenal. Setoran memakai token QUSDC. Pengelola token itu memegang kewenangan atas tokennya sendiri, di luar kendali Kocok, jadi di mainnet kami mulai dengan jumlah kecil.",
     },
   ],
 } as const;
