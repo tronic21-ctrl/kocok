@@ -270,11 +270,6 @@ export default function Landing() {
               <li>
                 <a href="#risiko">Risiko</a>
               </li>
-              <li>
-                <a href={KAKI.kodeSumber} target="_blank" rel="noreferrer">
-                  Kode sumber
-                </a>
-              </li>
             </ul>
           </div>
           <small>{KAKI.catatan}</small>

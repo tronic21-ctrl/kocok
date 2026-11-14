@@ -136,6 +136,12 @@ test("animasi hanya lewat gsap.matchMedia, SplitText di-revert, dan hanya transf
   assert.match(SUMBER.css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.kl \*, \.kl \*::before, \.kl \*::after \{ animation: none !important; transition: none !important; \}/);
 });
 
+test("footer belum menautkan kode sumber selama repo masih private, dan ada TODO untuk mengembalikannya", () => {
+  assert.doesNotMatch(SUMBER.landing, /github\.com|Kode sumber|kodeSumber/);
+  for (const t of semuaTeks(isi)) assert.doesNotMatch(t, /github\.com/, t);
+  assert.match(SUMBER.isi, /TODO\(repo publik\): repo GitHub Kocok masih private/);
+});
+
 test("font di-host sendiri, tidak memakai Google Fonts", () => {
   assert.match(SUMBER.landing, /import "@fontsource\/anton\/latin-400\.css";/);
   assert.match(SUMBER.landing, /import "@fontsource\/dm-sans\/latin-400\.css";/);

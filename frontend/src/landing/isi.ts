@@ -155,9 +155,11 @@ export const AJAKAN = {
   teks: "Buat grup, kirim tautan ke anggota lewat WhatsApp, dan arisan mulai begitu grup penuh.",
 } as const;
 
+// TODO(repo publik): repo GitHub Kocok masih private, jadi footer belum menautkan kode sumber. Saat repo dibuka,
+// kembalikan butir "Kode sumber" di footer Landing.tsx (tautan ke repo, target="_blank" rel="noreferrer") dan tambahkan
+// alamatnya di KAKI, lalu hapus penjaga "tidak ada tautan ke repo" di test/landing-isi.test.ts.
 export const KAKI = {
   teks: "Arisan on-chain di jaringan QIE. Dibuat untuk QIE Hackathon 3.0.",
-  kodeSumber: "https://github.com/tronic21-ctrl/kocok",
   catatan: "Sekarang berjalan di QIE testnet dengan token uji. Mainnet menyusul.",
 } as const;
 
