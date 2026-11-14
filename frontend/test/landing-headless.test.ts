@@ -20,7 +20,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { build } from "vite";
-import { BUKTI_UJI, angkaIndonesia } from "../src/landing/isi.ts";
+import { BUKTI_UJI, angkaIndonesia, jumlahSelisih } from "../src/landing/isi.ts";
 import { RUTE_APLIKASI, jenisHalaman } from "../src/rute.ts";
 
 const CHROME = ["/mnt/c/Program Files/Google/Chrome/Application/chrome.exe", "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((p) => existsSync(p));
@@ -46,6 +46,7 @@ interface HasilUkur {
   sisaSplit: number;
   teks: string;
   angka: Record<string, string>;
+  saldo: Record<string, string>;
   labelBukti: string;
   tombolAplikasi: string[][];
   aplikasiTampil: boolean;
@@ -109,6 +110,7 @@ async function ukurDiHalaman() {
     hasil.sisaSplit = kl.querySelectorAll(".kl-split-line").length;
     hasil.teks = (kl as HTMLElement).innerText;
     hasil.angka = Object.fromEntries([...kl.querySelectorAll<HTMLElement>("[data-angka-bukti]")].map((e) => [e.dataset.angkaBukti, e.textContent]));
+    hasil.saldo = Object.fromEntries([...kl.querySelectorAll<HTMLElement>("[data-saldo]")].map((e) => [e.dataset.saldo, e.textContent]));
     hasil.labelBukti = kl.querySelector("[data-label-bukti]")?.textContent;
     hasil.tombolAplikasi = [...kl.querySelectorAll("[data-buka-aplikasi]")].map((a) => [a.textContent, a.getAttribute("href")]);
 
@@ -227,9 +229,11 @@ test("landing: bundel terpisah, 360 px tanpa overflow, konten terlihat tanpa ani
       assert.doesNotMatch(h.teks, /\bpot\b/i);
       assert.doesNotMatch(h.teks, /[—–]/);
       for (const a of BUKTI_UJI.anggota) assert.equal(h.angka[a.huruf], angkaIndonesia(a.selisih, true), a.huruf);
-      assert.equal(h.angka["ringkas-0"], angkaIndonesia(BUKTI_UJI.totalSesudah));
+      assert.equal(h.angka["ringkas-0"], angkaIndonesia(jumlahSelisih()));
+      assert.equal(h.angka["ringkas-0"], "0");
       assert.equal(h.angka["ringkas-1"], angkaIndonesia(BUKTI_UJI.sisaKontrak));
-      assert.equal(h.angka["ringkas-2"], angkaIndonesia(BUKTI_UJI.upahKocok));
+      assert.equal(h.angka["ringkas-2"], angkaIndonesia(BUKTI_UJI.keeper.selisih, true));
+      for (const a of BUKTI_UJI.anggota) assert.equal(h.saldo[a.huruf], `Saldo dompet ${angkaIndonesia(a.saldoAwal)} jadi ${angkaIndonesia(a.saldoAkhir)}`);
       assert.equal(h.labelBukti, BUKTI_UJI.label);
     });
 

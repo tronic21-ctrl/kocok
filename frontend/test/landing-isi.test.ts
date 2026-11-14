@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import * as isi from "../src/landing/isi.ts";
 import { ATURAN_DENDA_ANTREAN } from "../src/logika/bukubesar.ts";
 
-const { BUKTI_UJI, RISIKO, TANYA, angkaIndonesia } = isi;
+const { BUKTI, BUKTI_UJI, RISIKO, TANYA, angkaIndonesia, jumlahSelisih } = isi;
 const baca = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 const SUMBER = { isi: baca("../src/landing/isi.ts"), landing: baca("../src/landing/Landing.tsx"), animasi: baca("../src/landing/animasi.ts"), css: baca("../src/landing/landing.css") };
 
@@ -19,18 +19,25 @@ function semuaTeks(x: unknown): string[] {
   return [];
 }
 
-test("angka bukti grup 3 dari satu konstanta, dan totalnya cocok", () => {
+test("angka bukti grup 3 dari satu konstanta: saldo testnet, selisih, dan jumlah selisih 0", () => {
   assert.equal(BUKTI_UJI.label, "QIE testnet, 11-12 November 2026, token uji MockQUSDC");
   assert.deepEqual(BUKTI_UJI.anggota.map((a) => [a.huruf, a.selisih]), [["A", -32], ["B", -3], ["C", 28]]);
   assert.deepEqual(BUKTI_UJI.anggota.map((a) => a.warna), ["rugi", "netral", "untung"]);
-  assert.equal(BUKTI_UJI.totalSebelum, 3_000);
+  // saldo testnet yang dicek dengan cast balanceOf (12 November 2026)
+  assert.deepEqual(BUKTI_UJI.anggota.map((a) => [a.dompet, a.saldoAwal, a.saldoAkhir]), [["Uji 2", 974, 942], ["Uji 3", 997, 994], ["Uji Ketua", 1_015, 1_043]]);
+  assert.deepEqual(BUKTI_UJI.keeper, { saldoAwal: 14, saldoAkhir: 21, selisih: 7 });
+  // selisih ditulis dua kali (saldo dan selisih), jadi salah ketik di salah satunya ketahuan
+  for (const a of BUKTI_UJI.anggota) assert.equal(a.saldoAkhir - a.saldoAwal, a.selisih, a.huruf);
+  assert.equal(BUKTI_UJI.keeper.saldoAkhir - BUKTI_UJI.keeper.saldoAwal, BUKTI_UJI.keeper.selisih);
+  // tidak ada uang yang hilang atau muncul: semua selisih (anggota dan keeper) berjumlah 0, kontrak tersisa 0
+  assert.equal(jumlahSelisih(), 0);
   assert.equal(BUKTI_UJI.sisaKontrak, 0);
-  // total sebelum = saldo awal semua anggota; total sesudah = saldo akhir anggota + upah kocok yang keluar ke keeper
-  assert.equal(BUKTI_UJI.totalSebelum, BUKTI_UJI.jumlahAnggota * BUKTI_UJI.saldoAwal);
-  const akhirAnggota = BUKTI_UJI.anggota.reduce((s, a) => s + BUKTI_UJI.saldoAwal + a.selisih, 0);
-  assert.equal(akhirAnggota + BUKTI_UJI.upahKocok, BUKTI_UJI.totalSesudah);
-  assert.equal(BUKTI_UJI.totalSesudah, BUKTI_UJI.totalSebelum);
   assert.equal(BUKTI_UJI.anggota.length, BUKTI_UJI.jumlahAnggota);
+  assert.equal(BUKTI.ringkas[0]!.angka, "0");
+  assert.match(BUKTI.ringkas[0]!.teks, /^jumlah semua selisih: -32, -3, \+28, dan upah kocok \+7 untuk keeper\. Tidak ada uang yang hilang atau muncul\.$/);
+  assert.doesNotMatch(JSON.stringify(BUKTI), /3\.000/);
+  assert.match(SUMBER.isi, /cast balanceOf pada\s+\* 12 November 2026/);
+  assert.match(SUMBER.isi, /Simulasi anvil kasus C2/);
 });
 
 test("komponen tidak menulis angka bukti sendiri", () => {
@@ -41,6 +48,7 @@ test("komponen tidak menulis angka bukti sendiri", () => {
   const panggilan = [...SUMBER.landing.matchAll(/angkaIndonesia\(([^)]*)\)/g)].map((m) => m[1]!);
   assert.ok(panggilan.length >= 1);
   for (const p of panggilan) assert.match(p, /^(a\.selisih|BUKTI_UJI\.)/, p);
+  assert.match(SUMBER.landing, /BUKTI\.saldo\(a\.saldoAwal, a\.saldoAkhir\)/);
   assert.match(SUMBER.landing, /BUKTI_UJI\.anggota\.map/);
   assert.match(SUMBER.landing, /\{BUKTI_UJI\.label\}/);
   assert.equal(angkaIndonesia(-32, true), "-32");

@@ -9,27 +9,31 @@ export { RUTE_APLIKASI };
 /**
  * Hasil uji grup 3 di QIE testnet, 11-12 November 2026, memakai token uji MockQUSDC (bukan uang sungguhan).
  *
- * Sumber: selisih saldo dompet sesudah semua anggota menarik, dicatat Riko di akhir uji. Angka yang sama keluar dari
- * simulasi anvil kasus C2 di docs/prediksi-grup-2.md (bagian "Saldo akhir setelah semua menarik"): Uji 3 = A,
- * Uji 2 = B, Uji Ketua = C, dan keeper menerima upah kocok 7. Total sebelum dan sesudah sama-sama 3.000 hanya kalau
- * upah kocok ikut dihitung, jadi angka itu ikut ditampilkan. Warna: A rugi karena utang dan denda, B netral karena
- * selisihnya hanya upah kocok, C untung karena menerima piutang dan denda.
+ * Sumber: saldo MockQUSDC setiap dompet di QIE testnet sebelum dan sesudah uji, dicek Riko dengan cast balanceOf pada
+ * 12 November 2026: Uji Ketua 1.015 ke 1.043 (C), Uji 2 974 ke 942 (A, tidak pernah setor), Uji 3 997 ke 994 (B), dan
+ * keeper 14 ke 21. Kontrak Kocok tersisa 0 sesudah semua menarik.
+ * Simulasi anvil kasus C2 di docs/prediksi-grup-2.md (bagian "Saldo akhir setelah semua menarik") memberi selisih yang
+ * sama (-32, -3, +28, keeper +7), dengan Uji 3 sebagai anggota yang tidak pernah setor.
+ * Warna: A rugi karena utang dan denda, B netral karena selisihnya hanya upah kocok, C untung karena menerima piutang
+ * dan denda.
  */
 export const BUKTI_UJI = {
   label: "QIE testnet, 11-12 November 2026, token uji MockQUSDC",
   jumlahAnggota: 3,
-  saldoAwal: 1_000,
   setoran: 100,
   anggota: [
-    { huruf: "A", selisih: -32, warna: "rugi", kejadian: "Tidak pernah setor", rincian: "Jaminan terpakai, pindah ke antrean terakhir, utang dan denda dipotong dari gilirannya" },
-    { huruf: "B", selisih: -3, warna: "netral", kejadian: "Setor terus", rincian: "Hanya membayar upah kocok di putarannya sendiri" },
-    { huruf: "C", selisih: 28, warna: "untung", kejadian: "Setor terus dan menanggung kekurangan A", rincian: "Mendapat kembali piutangnya dan seluruh denda" },
+    { huruf: "A", dompet: "Uji 2", saldoAwal: 974, saldoAkhir: 942, selisih: -32, warna: "rugi", kejadian: "Tidak pernah setor", rincian: "Jaminan terpakai, pindah ke antrean terakhir, utang dan denda dipotong dari gilirannya" },
+    { huruf: "B", dompet: "Uji 3", saldoAwal: 997, saldoAkhir: 994, selisih: -3, warna: "netral", kejadian: "Setor terus", rincian: "Hanya membayar upah kocok di putarannya sendiri" },
+    { huruf: "C", dompet: "Uji Ketua", saldoAwal: 1_015, saldoAkhir: 1_043, selisih: 28, warna: "untung", kejadian: "Setor terus dan menanggung kekurangan A", rincian: "Mendapat kembali piutangnya dan seluruh denda" },
   ],
-  upahKocok: 7,
-  totalSebelum: 3_000,
-  totalSesudah: 3_000,
+  keeper: { saldoAwal: 14, saldoAkhir: 21, selisih: 7 },
   sisaKontrak: 0,
 } as const;
+
+/** Jumlah selisih semua dompet yang terlibat (anggota dan keeper). 0 berarti tidak ada uang yang hilang atau muncul. */
+export function jumlahSelisih(): number {
+  return BUKTI_UJI.anggota.reduce((s, a) => s + a.selisih, 0) + BUKTI_UJI.keeper.selisih;
+}
 
 /** 3000 -> "3.000", -32 -> "-32", 28 -> "+28" (bertanda). Tanda minus memakai tanda hubung biasa. */
 export function angkaIndonesia(n: number, bertanda = false): string {
@@ -87,14 +91,18 @@ export const MOMEN = {
 export const BUKTI = {
   label: "Sudah diuji",
   judul: "Satu anggota menghilang. Yang jujur tetap utuh.",
-  lead: `${BUKTI_UJI.jumlahAnggota === 3 ? "Tiga" : BUKTI_UJI.jumlahAnggota} anggota, masing-masing mulai dengan ${angkaIndonesia(BUKTI_UJI.saldoAwal)} token uji, setoran ${angkaIndonesia(BUKTI_UJI.setoran)} per putaran. Satu anggota tidak pernah setor dan tidak pernah kembali.`,
+  lead: `${BUKTI_UJI.jumlahAnggota === 3 ? "Tiga" : BUKTI_UJI.jumlahAnggota} anggota, setoran ${angkaIndonesia(BUKTI_UJI.setoran)} per putaran. Satu anggota tidak pernah setor dan tidak pernah kembali.`,
   kolom: ["Anggota", "Yang terjadi", "Selisih akhir"],
   ringkas: [
-    { angka: angkaIndonesia(BUKTI_UJI.totalSesudah), teks: `total uang sebelum dan sesudah, termasuk ${angkaIndonesia(BUKTI_UJI.upahKocok)} upah kocok. Tidak ada yang hilang.` },
+    {
+      angka: angkaIndonesia(jumlahSelisih(), true),
+      teks: `jumlah semua selisih: ${BUKTI_UJI.anggota.map((a) => angkaIndonesia(a.selisih, true)).join(", ")}, dan upah kocok ${angkaIndonesia(BUKTI_UJI.keeper.selisih, true)} untuk keeper. Tidak ada uang yang hilang atau muncul.`,
+    },
     { angka: angkaIndonesia(BUKTI_UJI.sisaKontrak), teks: "sisa di kontrak setelah semua menarik" },
-    { angka: angkaIndonesia(BUKTI_UJI.upahKocok), teks: "upah kocok untuk yang menekan Kocok, dipotong dari hadiah tiap putaran" },
+    { angka: angkaIndonesia(BUKTI_UJI.keeper.selisih, true), teks: "upah kocok untuk keeper yang menekan Kocok, dipotong dari hadiah tiap putaran" },
   ],
-  catatan: "Bukan uang sungguhan. Angka diambil dari saldo dompet di akhir uji, sesudah semua anggota menarik.",
+  catatan: "Bukan uang sungguhan. Angka diambil dari saldo token setiap dompet di testnet sebelum dan sesudah uji, sesudah semua anggota menarik.",
+  saldo: (awal: number, akhir: number) => `Saldo dompet ${angkaIndonesia(awal)} jadi ${angkaIndonesia(akhir)}`,
 } as const;
 
 export const RISIKO = {

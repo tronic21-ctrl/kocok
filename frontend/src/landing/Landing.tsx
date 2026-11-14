@@ -170,6 +170,9 @@ export default function Landing() {
                     <td>
                       {a.kejadian}
                       <small>{a.rincian}</small>
+                      <small className="kl-angka" data-saldo={a.huruf}>
+                        {BUKTI.saldo(a.saldoAwal, a.saldoAkhir)}
+                      </small>
                     </td>
                     <td
                       className={`kl-selisih kl-angka kl-${a.warna}`}
@@ -187,7 +190,7 @@ export default function Landing() {
           <div className="kl-ringkas">
             {BUKTI.ringkas.map((r, i) => (
               <div key={r.teks} className="kl-muncul">
-                <b className="kl-angka" data-hitung={i === 0 ? BUKTI_UJI.totalSesudah : undefined} data-angka-bukti={`ringkas-${i}`}>
+                <b className="kl-angka" data-angka-bukti={`ringkas-${i}`}>
                   {r.angka}
                 </b>
                 {r.teks}
