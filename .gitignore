@@ -21,3 +21,4 @@ agent/data/
 
 # hasil build frontend
 frontend/dist/
+*:Zone.Identifier
