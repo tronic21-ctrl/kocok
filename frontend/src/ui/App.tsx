@@ -1,4 +1,5 @@
-// Routing hash sederhana, supaya file statis jalan di host mana pun: #/, #/grup/<id>, #/buat, #/tautkan, #/token-uji.
+// Routing hash sederhana, supaya file statis jalan di host mana pun: #/aplikasi (beranda), #/grup/<id>, #/buat,
+// #/tautkan, #/token-uji. Hash "#/..." lain juga ke beranda. "#/" dan hash tanpa garis miring milik landing (src/rute.ts).
 import { useEffect, useState } from "react";
 import { Beranda } from "./Beranda.tsx";
 import { BuatGrup } from "./BuatGrup.tsx";

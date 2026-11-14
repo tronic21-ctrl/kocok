@@ -1,15 +1,11 @@
+// Titik masuk. Sengaja tidak mengimpor viem, konfigurasi jaringan, atau gaya: semuanya ada di bundel landing atau
+// bundel aplikasi yang dimuat oleh Cangkang.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { JARINGAN } from "./config.ts";
-import { aturSimbolToken } from "./logika/format.ts";
-import { App } from "./ui/App.tsx";
-import "./ui/styles.css";
-
-// di testnet dan anvil token selalu disebut MockQUSDC, termasuk di pesan langkah dan pesan galat
-aturSimbolToken(JARINGAN.simbolToken);
+import { Cangkang } from "./Cangkang.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Cangkang />
   </StrictMode>,
 );

@@ -8,13 +8,14 @@ import { namaPanggilan, simpanNama } from "../logika/nama.ts";
 import { bukanSitusResmi, pesanPenting } from "../logika/situs.ts";
 import { SITUS_RESMI } from "../config.ts";
 import { statusDiBawah, type StatusAnggota } from "../logika/tampilan.ts";
+import { RUTE_APLIKASI } from "../rute.ts";
 import { useApp, type Penjalan } from "./konteks.tsx";
 
 export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: string; kembali?: boolean; merek?: boolean }) {
   return (
     <header className="bilah">
       {kembali && (
-        <a className="kembali" href="#/" aria-label="Kembali ke beranda">
+        <a className="kembali" href={RUTE_APLIKASI} aria-label="Kembali ke beranda">
           &#8592;
         </a>
       )}
