@@ -16,6 +16,10 @@
     "uji:simulasi": "node simulasi/grup-2.ts && node simulasi/kasus-c.ts && node simulasi/uji-c1.ts"
   },
   "dependencies": {
+    "@fontsource/anton": "5.3.0",
+    "@fontsource/dm-sans": "5.3.0",
+    "@gsap/react": "2.1.2",
+    "gsap": "3.15.0",
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "viem": "2.57.7"
