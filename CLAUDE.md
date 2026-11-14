@@ -21,6 +21,7 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 8. **Kontrak dibekukan.** Tidak ada fitur baru di `src/Kocok.sol`, hanya perbaikan bug. Lapisan 2 dan seterusnya bekerja di luar kontrak.
 9. **Jangan pernah memakai `npx` atau `npm` sebelum `source scripts/dev-env.sh`** (dari root repo) di shell yang sama. Tanpa itu, `npx` versi Windows yang jalan dan bisa mengunduh paket asing dari internet. Untuk menjalankan alat, pakai `npm run <script>` dari `package.json` (misalnya `npm run typecheck`, `npm test`, `npm run build`), atau `npm exec --no -- <alat>` yang gagal kalau alatnya tidak terpasang. Jangan pakai `npx <alat>`.
 10. **Simulasi uang wajib dijalankan sebelum melapor** kalau perubahan menyentuh angka atau teks uang (label "Bisa ditarik", hadiah, jaminan, utang, denda, status yang menyebut nominal, atau logika di `frontend/src/logika/` dan `agent/src/` yang menghitungnya). Perintahnya satu: `source scripts/dev-env.sh && cd frontend && npm run uji:simulasi`. Perintah itu menjalankan 13 kasus di anvil dan menarik uang betul-betul untuk memastikan angka di teks aplikasi dan Telegram sama dengan token yang benar-benar masuk; kalau ada yang beda, perintahnya gagal. Jalankan sekali di akhir pekerjaan, bukan setiap commit. Perintah ini menulis ulang tabel di `docs/prediksi-grup-2.md`, jadi sertakan hasilnya di commit.
+11. **Tes sebelum commit dan sebelum push.** Sebelum commit, jalankan tes yang terdampak perubahan (misalnya `node --test test/<file>.test.ts` di `frontend/`, `forge test --mt <nama>`, atau `npm run test:tampilan` kalau menyentuh tampilan). Sebelum push, jalankan `npm test` lalu `npm run test:tampilan` di `frontend/` sesudah `source scripts/dev-env.sh`, dan keduanya harus lulus. Commit hanya kalau kode keluar perintah tes 0, bukan sekadar karena ada keluaran. Keluaran lengkap, termasuk pesan galat, tersimpan di `frontend/hasil-tes.txt` dan `frontend/hasil-tampilan.txt`, termasuk penyebab asli galat (`[cause]`).
 
 ## Perintah
 
@@ -31,6 +32,10 @@ FOUNDRY_INVARIANT_RUNS=32 forge test       # semua tes, versi ringan
 forge test                                 # versi penuh, jalankan sebelum commit besar
 forge coverage --report summary
 forge script script/Deploy.s.sol --rpc-url qie_testnet --account qie-dev --broadcast
+
+# frontend (dari root repo, sesudah source scripts/dev-env.sh)
+cd frontend && npm test                    # tes unit dan tes anvil
+cd frontend && npm run test:tampilan       # vite build lalu tes Chrome headless, berurutan
 ```
 
 ## Lingkungan
