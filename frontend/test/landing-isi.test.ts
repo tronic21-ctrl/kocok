@@ -72,6 +72,11 @@ test("tidak ada kata pot dan tidak ada em dash di teks landing", () => {
   }
 });
 
+test("frasa yang digaris bawahi di judul hero tidak punya huruf berekor ke bawah, jadi garisnya tidak menyentuh huruf", () => {
+  assert.equal(isi.HERO.judulSorot, "tidak bisa");
+  assert.doesNotMatch(isi.HERO.judulSorot, /[gjpqy,;]/);
+});
+
 test("tiga kartu risiko: dua kalimat wajib apa adanya, kartu ketiga menyebut dompet ganda dan QUSDC", () => {
   assert.equal(RISIKO.kartu.length, 3);
   assert.equal(

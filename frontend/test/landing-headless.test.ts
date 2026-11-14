@@ -41,6 +41,7 @@ interface HasilUkur {
   tersembunyi: string[];
   tombolTersembunyi: string[];
   targetKecil: string[];
+  sorot: { jarak: number; tebal: number; ukuranHuruf: number; potongan: number; warnaGaris: string; warnaTeks: string; latar: string; fontSiap: boolean };
   sisaSplit: number;
   teks: string;
   angka: Record<string, string>;
@@ -106,6 +107,23 @@ async function ukurDiHalaman() {
       .map((el) => [el, el.getBoundingClientRect()] as const)
       .filter(([, r]) => r.width < 44 || r.height < 44)
       .map(([el, r]) => `${Math.round(r.width)}x${Math.round(r.height)} ${nama(el)}`);
+    // garis bawah "tidak bisa": tepi atas garis harus di bawah tinta huruf terbawah, dengan jarak
+    const sorot = kl.querySelector<HTMLElement>(".kl-sorot")!;
+    const penanda = document.createElement("i");
+    penanda.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+    sorot.appendChild(penanda);
+    const garisDasar = penanda.getBoundingClientRect().bottom;
+    penanda.remove();
+    const gs = getComputedStyle(sorot);
+    const kanvas = document.createElement("canvas").getContext("2d")!;
+    kanvas.font = `${gs.fontWeight} ${gs.fontSize} ${gs.fontFamily}`;
+    const tintaBawah = garisDasar + kanvas.measureText(sorot.textContent ?? "").actualBoundingBoxDescent;
+    const tebal = parseFloat(gs.borderBottomWidth);
+    const kotak = sorot.getBoundingClientRect();
+    hasil.sorot = {
+      jarak: kotak.bottom - tebal - tintaBawah, tebal, ukuranHuruf: parseFloat(gs.fontSize), potongan: sorot.getClientRects().length,
+      warnaGaris: gs.borderBottomColor, warnaTeks: gs.color, latar: gs.backgroundImage, fontSiap: document.fonts.check(`${gs.fontSize} Anton`),
+    };
     hasil.tombolTersembunyi = [...kl.querySelectorAll(".kl-nav a, .kl-aksi a")].filter((a) => !terlihat(a)).map(nama);
     hasil.sisaSplit = kl.querySelectorAll(".kl-split-line").length;
     hasil.teks = (kl as HTMLElement).innerText;
@@ -137,19 +155,31 @@ async function ukurDiHalaman() {
   parent.postMessage(JSON.stringify(hasil), "*");
 }
 
-async function jalankanChrome(dir: string, mode: "gerak" | "tanpa-gerak"): Promise<HasilUkur> {
+async function jalankanChrome(dir: string, mode: "gerak" | "tanpa-gerak", lebar = 360): Promise<HasilUkur> {
   const flag = [mode === "gerak" ? "--force-prefers-no-reduced-motion" : "--force-prefers-reduced-motion"];
-  return JSON.parse(await ukurDiIframe({ dir, anak: `uji.html?mode=${mode}`, flag, virtualMs: 600_000 })) as HasilUkur;
+  return JSON.parse(await ukurDiIframe({ dir, anak: `uji.html?mode=${mode}`, lebar, flag, virtualMs: 600_000 })) as HasilUkur;
+}
+
+/** Garis bawah oranye di "tidak bisa": satu potong, di bawah tinta huruf dengan jarak, teks ungu tanpa latar sorotan. */
+function periksaSorot(h: HasilUkur) {
+  const s = h.sorot;
+  assert.equal(s.fontSiap, true, "font Anton belum siap saat diukur");
+  assert.equal(s.potongan, 1, "garis bawah terpotong ke dua baris");
+  assert.equal(s.warnaGaris, "rgb(255, 106, 77)");
+  assert.equal(s.warnaTeks, "rgb(60, 13, 37)", "teks sorotan harus ungu");
+  assert.equal(s.latar, "none", "masih ada latar sorotan yang menimpa huruf");
+  assert.ok(s.tebal >= 3, `garis terlalu tipis (${s.tebal} px)`);
+  assert.ok(s.jarak >= Math.max(2, s.ukuranHuruf * 0.03), `garis terlalu dekat atau menyentuh huruf: jarak ${s.jarak.toFixed(1)} px pada huruf ${s.ukuranHuruf} px`);
 }
 
 /** Berlaku di kedua mode: tidak ada galat, lebar 360 tanpa overflow, tombol tidak pernah disembunyikan animasi, dan
  *  Buka aplikasi membuka aplikasi yang semua tautannya tetap di aplikasi. */
-function periksaUmum(h: HasilUkur) {
+function periksaUmum(h: HasilUkur, lebar = 360) {
   assert.equal(h.galat, undefined, `${h.galat}\n${h.galatHalaman.join("\n")}`);
   assert.deepEqual(h.galatHalaman, []);
-  assert.equal(h.lebar, 360);
+  assert.equal(h.lebar, lebar);
   assert.equal(h.landing, true, "landing tidak tampil");
-  assert.ok(h.lebarGulir <= 360, `lebar gulir ${h.lebarGulir} px`);
+  assert.ok(h.lebarGulir <= lebar, `lebar gulir ${h.lebarGulir} px`);
   assert.ok(h.diperiksa > 60, `hanya ${h.diperiksa} elemen teks diperiksa`);
   assert.deepEqual(h.keluar, []);
   assert.deepEqual(h.tombolTersembunyi, []);
@@ -221,6 +251,14 @@ test("landing: bundel terpisah, 360 px tanpa overflow, konten terlihat tanpa ani
       assert.equal(h.angka["ringkas-2"], angkaIndonesia(BUKTI_UJI.keeper.selisih, true));
       for (const a of BUKTI_UJI.anggota) assert.equal(h.saldo[a.huruf], `Saldo dompet ${angkaIndonesia(a.saldoAwal)} jadi ${angkaIndonesia(a.saldoAkhir)}`);
       assert.equal(h.labelBukti, BUKTI_UJI.label);
+      periksaSorot(h);
+    });
+
+    await t.test("Chrome 1366 px, gerak dikurangi: tanpa overflow dan garis bawah judul tidak menyentuh huruf", async () => {
+      const h = await jalankanChrome(dir, "tanpa-gerak", 1366);
+      periksaUmum(h, 1366);
+      assert.deepEqual(h.tersembunyi, []);
+      periksaSorot(h);
     });
 
     await t.test("Chrome 360 px, gerak normal: animasi aktif tanpa galat, tanpa overflow, tombol tetap terlihat", async () => {

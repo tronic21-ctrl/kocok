@@ -85,8 +85,10 @@ html:has(.kl) { background: #fff8e8; scroll-behavior: smooth; }
 /* hero */
 .kl .kl-hero { padding: 48px 0 64px; text-align: center; position: relative; }
 .kl .kl-hero h1 { font-size: clamp(2.4rem, 7.2vw, 5.6rem); max-width: 15ch; margin: 0 auto; }
-/* sorotan seperti stabilo: teks tetap ungu (5,8 di oranye), bukan huruf oranye di krem yang hanya 2,7 */
-.kl .kl-sorot { color: var(--kocok-ungu); background: linear-gradient(transparent 52%, var(--kocok-oranye) 52%, var(--kocok-oranye) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 0.06em; }
+/* "tidak bisa": garis bawah oranye tebal di bawah garis dasar, tidak menyentuh huruf. Stabilo setengah tinggi huruf
+   dulu terbaca seperti coretan di HP. Frasa tidak dipotong ke baris berikutnya, jadi garisnya selalu satu potong.
+   Teks tetap ungu di krem (15,5). Huruf di frasa ini tidak punya ekor ke bawah (g, j, p, q, y). */
+.kl .kl-sorot { display: inline-block; white-space: nowrap; color: var(--kocok-ungu); border-bottom: 0.1em solid var(--kocok-oranye); padding-bottom: 0.04em; }
 .kl .kl-hero .kl-lead { max-width: 36rem; margin: 1.25rem auto 0; font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--kocok-teks-2); }
 .kl .kl-aksi { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 2rem; }
 .kl .kl-gelas-wadah { position: relative; width: min(300px, 64vw); margin: 2.5rem auto 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
