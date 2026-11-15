@@ -31,7 +31,7 @@ contract QusdcTiruan {
 
 contract DeployMainnetTest is Test {
     DeployMainnet s;
-    address deployer = makeAddr("qie-dev");
+    address deployer = makeAddr("kocok-deployer-mainnet");
 
     function setUp() public {
         s = new DeployMainnet();
@@ -61,8 +61,15 @@ contract DeployMainnetTest is Test {
     function test_deployMainnet_tolakTanpaAccount() public {
         address bawaan = s.PENGIRIM_BAWAAN();
         vm.deal(bawaan, 1 ether);
-        vm.expectRevert(bytes("Deployer belum dipilih: tambahkan --account qie-dev"));
+        vm.expectRevert(bytes("Deployer belum dipilih: tambahkan --account kocok-deployer-mainnet"));
         s.cekSebelumBroadcast(1990, bawaan);
+    }
+
+    function test_deployMainnet_tolakQieDev() public {
+        address qieDev = s.QIE_DEV();
+        vm.deal(qieDev, 1 ether);
+        vm.expectRevert(bytes("Jangan pakai qie-dev di mainnet: pakai dompet deploy khusus (docs/mainnet.md A1)"));
+        s.cekSebelumBroadcast(1990, qieDev);
     }
 
     function test_deployMainnet_tolakAlamatTanpaKode() public {
@@ -88,10 +95,10 @@ contract DeployMainnetTest is Test {
     }
 
     function test_deployMainnet_tolakSaldoDeployerKurang() public {
-        vm.deal(deployer, 0.05 ether - 1);
-        vm.expectRevert(bytes("Saldo QIE deployer kurang dari 0,05 QIE"));
+        vm.deal(deployer, 0.01 ether - 1);
+        vm.expectRevert(bytes("Saldo QIE deployer kurang dari 0,01 QIE"));
         s.cekSebelumBroadcast(1990, deployer);
-        vm.deal(deployer, 0.05 ether);
+        vm.deal(deployer, 0.01 ether);
         s.cekSebelumBroadcast(1990, deployer);
     }
 

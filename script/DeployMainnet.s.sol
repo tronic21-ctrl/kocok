@@ -13,10 +13,8 @@ interface IPeran {
 /// @notice Deploy Kocok ke QIE mainnet dengan QUSDC asli. Semua cek berjalan SEBELUM transaksi apa pun disiarkan,
 ///         jadi kalau satu cek gagal, tidak ada QIE yang terpakai. Langkah lengkap ada di docs/mainnet.md.
 ///
-///         Uji kering (tanpa --broadcast, tidak mengirim apa pun):
-///           forge script script/DeployMainnet.s.sol --rpc-url qie_mainnet --account qie-dev
-///         Sungguhan (Riko yang menjalankan, password keystore diketik):
-///           forge script script/DeployMainnet.s.sol --rpc-url qie_mainnet --account qie-dev --broadcast
+///         Dompet deploy khusus mainnet yang hanya berisi QIE untuk gas (saran tim QIE), bukan qie-dev. Perintah
+///         lengkap, termasuk pengaturan gas supaya cukup dengan 0,01 QIE, ada di docs/mainnet.md tahap A.
 contract DeployMainnet is Script {
     uint256 public constant CHAIN_ID = 1990;
     /// @dev QUSDC asli, dicek di docs/cek-qusdc-mainnet.md
@@ -29,12 +27,16 @@ contract DeployMainnet is Script {
     uint256 public constant MIN_PERIOD = 86_400; // 24 jam
     uint256 public constant MIN_REVEAL_WINDOW = 43_200; // 12 jam
 
-    /// @dev Deploy Kocok memakai 5.281.684 gas (diukur di salinan lokal mainnet, 15 November 2026). Forge memesan
-    ///      sekitar 6,9 juta gas; pada 2 gwei itu sekitar 0,014 QIE, jadi 0,05 QIE memberi ruang sekitar 3,5 kali.
-    uint256 public constant MIN_SALDO_DEPLOYER = 0.05 ether;
+    /// @dev Deploy Kocok memakai 5.281.684 gas (diukur di salinan lokal mainnet, 15 November 2026). Dengan
+    ///      --gas-estimate-multiplier 110 dan --with-gas-price 1,25 gwei, saldo yang harus ada saat kirim sekitar
+    ///      0,0073 QIE dan yang terpakai sekitar 0,006 QIE (base fee 1 gwei + tip 0,125 gwei). Pengaturan bawaan forge
+    ///      (x1,3 dan 2 gwei) butuh sekitar 0,0137 QIE, jadi docs/mainnet.md memakai pengaturan eksplisit.
+    uint256 public constant MIN_SALDO_DEPLOYER = 0.01 ether;
 
     /// @dev Pengirim bawaan Foundry kalau --account lupa diisi
     address public constant PENGIRIM_BAWAAN = 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38;
+    /// @dev qie-dev (deployer testnet). Mainnet memakai dompet deploy khusus yang hanya berisi QIE untuk gas.
+    address public constant QIE_DEV = 0x3E484f4F1A82a17f1fa3EaBcE5559E1955a8926F;
 
     function run() external returns (Kocok kocok) {
         (, address deployer,) = vm.readCallers();
@@ -57,14 +59,15 @@ contract DeployMainnet is Script {
     /// @notice Semua syarat sebelum deploy. Public supaya bisa dites di test/DeployMainnet.t.sol.
     function cekSebelumBroadcast(uint256 chainId, address deployer) public view {
         require(chainId == CHAIN_ID, "Bukan QIE mainnet: chain ID harus 1990");
-        require(deployer != PENGIRIM_BAWAAN, "Deployer belum dipilih: tambahkan --account qie-dev");
+        require(deployer != PENGIRIM_BAWAAN, "Deployer belum dipilih: tambahkan --account kocok-deployer-mainnet");
+        require(deployer != QIE_DEV, "Jangan pakai qie-dev di mainnet: pakai dompet deploy khusus (docs/mainnet.md A1)");
         require(QUSDC.code.length > 0, "QUSDC tidak punya kode di alamat ini");
         require(IERC20Metadata(QUSDC).decimals() == 6, "QUSDC harus 6 desimal");
         require(keccak256(bytes(IERC20Metadata(QUSDC).symbol())) == keccak256("QUSDC"), "Simbol token bukan QUSDC");
         // peran berubah = risiko berubah: berhenti dan cek ulang docs/cek-qusdc-mainnet.md
         require(IPeran(QUSDC).hasRole(VAULT_ROLE, QUSD_VAULT), "VAULT_ROLE tidak lagi di QUSDVault, cek ulang peran QUSDC");
         require(!IPeran(QUSDC).hasRole(VAULT_ROLE, QUSDC_ADMIN), "Admin QUSDC memberi dirinya VAULT_ROLE, jangan deploy");
-        require(deployer.balance >= MIN_SALDO_DEPLOYER, "Saldo QIE deployer kurang dari 0,05 QIE");
+        require(deployer.balance >= MIN_SALDO_DEPLOYER, "Saldo QIE deployer kurang dari 0,01 QIE");
     }
 
     function cekSesudahDeploy(Kocok kocok) public view {
