@@ -1,0 +1,21 @@
+# Layanan Kocok (indexer, API 127.0.0.1, pengingat, bot Telegram, alarm admin) sebagai systemd user service.
+# %i = jaringan (mainnet atau testnet). Langkah lengkap di docs/jalankan-server.md.
+[Unit]
+Description=Kocok layanan (%i)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/kocok/%i.conf
+ExecStart=/bin/bash ${KOCOK_REPO}/scripts/jalankan-service.sh layanan %i
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+Environment=NODE_OPTIONS=--max-old-space-size=256
+
+[Install]
+WantedBy=default.target

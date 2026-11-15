@@ -1,0 +1,23 @@
+# Keeper Kocok sebagai systemd user service. %i = jaringan (mainnet atau testnet).
+# Pasang dengan scripts/pasang-service.sh, langkah lengkap di docs/jalankan-server.md.
+[Unit]
+Description=Kocok keeper (%i)
+After=network-online.target
+Wants=network-online.target
+# jangan pernah menyerah: RPC atau jaringan bisa mati berjam-jam
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# berisi KOCOK_REPO, KOCOK_KEEPER_AKUN, dan pengaturan lain (bukan rahasia); password ada di file terpisah izin 600
+EnvironmentFile=%h/.config/kocok/%i.conf
+ExecStart=/bin/bash ${KOCOK_REPO}/scripts/jalankan-service.sh keeper %i
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+Environment=NODE_OPTIONS=--max-old-space-size=192
+
+[Install]
+WantedBy=default.target
