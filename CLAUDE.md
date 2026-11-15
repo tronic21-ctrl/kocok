@@ -42,7 +42,7 @@ cd frontend && npm run test:tampilan       # vite build lalu tes Chrome headless
 
 - WSL Ubuntu di laptop Celeron dengan RAM 4 GB (WSL hanya dapat sekitar 1,7 GB). Hindari perintah berat yang tidak perlu dan jangan menjalankan banyak proses sekaligus.
 - Tes invariant penuh (256 runs) lambat di laptop ini. Pakai `--mt` atau `FOUNDRY_INVARIANT_RUNS=32` saat iterasi.
-- QIE testnet: `https://rpc1testnet.qie.digital`, chain ID 1983. QIE mainnet: `https://evm-rpc.qie.digital`, chain ID 1990.
+- QIE testnet: `https://rpc1testnet.qie.digital`, chain ID 1983. QIE mainnet: `https://rpc1mainnet.qie.digital` (juga rpc2, rpc4, rpc5; rpc3 tidak dipakai), chain ID 1990, explorer `https://mainnet.qie.digital`. Sumber: https://docs.qie.digital/getting-started-with-qie-blockchain/4.-access-mainnet-or-testnet
 - Tidak ada QUSDC di testnet. Di testnet pakai `test/mocks/MockQUSDC.sol` (6 desimal). Bagian QUSDC diuji di mainnet dengan jumlah kecil.
 
 ## Subagent
