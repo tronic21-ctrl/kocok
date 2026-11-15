@@ -39,5 +39,5 @@ test("anvil butuh alamat Kocok dan RPC harus http", () => {
 });
 
 test("jaringan lain ditolak", () => {
-  assert.throws(() => loadConfig({ network: "mainnet" }), /tidak dikenal/);
+  assert.throws(() => loadConfig({ network: "jaringan-fiktif" }), /tidak dikenal/);
 });

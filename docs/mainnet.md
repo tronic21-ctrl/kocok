@@ -122,9 +122,7 @@ Dua tempat, nilainya harus sama (dijaga `frontend/test/config-mainnet.test.ts`):
   (kosongkan `appUrl` kalau situs mainnet belum ada; pengingat tetap terkirim tanpa tautan).
 - `frontend/src/config.ts`, `MAINNET_DEPLOY`: `kocok` dan `startBlock` yang sama.
 
-Lalu jalankan tes. **Satu tes lama akan gagal**: `jaringan lain ditolak` di `agent/test/config.test.ts`, karena tes itu
-memakai `mainnet` sebagai contoh jaringan yang tidak dikenal. Ini sudah dicoba dengan alamat contoh. Aturan 2 melarang
-Claude mengubahnya; usulan: ganti contohnya menjadi jaringan yang memang tidak ada, misalnya `goerli`. Keputusan Riko.
+Lalu jalankan tes. Semua tes config harus tetap lulus setelah alamat diisi (sudah dicoba dengan alamat contoh).
 
 ```bash
 (cd agent && npm test && npm run typecheck)
@@ -197,6 +195,6 @@ upah kocok; jumlah selisih semua anggota ditambah fee keeper harus 0. Saldo QUSD
 | 1. Beli dan bagikan dana | uang sungguhan |
 | 3. Deploy Kocok | 0,05 QIE di `qie-dev` |
 | 4. Uji blockhash | QIE di `qie-dev` |
-| 5. Isi alamat, tes, keputusan tes `jaringan lain ditolak` | alamat dari langkah 3 |
+| 5. Isi alamat dan tes | alamat dari langkah 3 |
 | 6. Keeper dan bot mainnet | alamat dari langkah 3, QIE di keeper |
 | 7 sampai 9. Grup uji | QIE dan QUSDC di 3 dompet anggota |
