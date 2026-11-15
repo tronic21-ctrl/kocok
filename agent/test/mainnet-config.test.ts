@@ -18,10 +18,13 @@ test("mainnet: chain 1990, rpc1, rpc2, rpc4, rpc5 mainnet, explorer mainnet.qie.
   assert.ok(MAINNET_BASE.logChunk <= 10_000n);
 });
 
-test("selama alamat Kocok mainnet kosong, agent menolak jalan di mainnet", () => {
-  assert.equal(MAINNET_DEPLOY.kocok, undefined, "alamat diisi Riko sesudah deploy, bukan sekarang");
-  assert.throws(() => loadConfig({ network: "mainnet" }), /belum diisi/);
-  assert.throws(() => mainnetConfig({ kocok: "0x5fbdb2315678afecb367f032d93f642f64180aa3", startBlock: undefined, appUrl: undefined }), /belum diisi/);
+test("selama alamat Kocok mainnet kosong, agent menolak jalan di mainnet; sesudah diisi, mainnet terbaca", () => {
+  const kosong = { kocok: undefined, startBlock: undefined, appUrl: undefined };
+  assert.throws(() => mainnetConfig(kosong), /belum diisi/);
+  assert.throws(() => mainnetConfig({ ...kosong, kocok: "0x5fbdb2315678afecb367f032d93f642f64180aa3" }), /belum diisi/, "blok deploy juga wajib");
+  // keadaan repo sekarang: kosong sampai Riko deploy (docs/mainnet.md langkah 4); sesudah diisi, cabang kedua yang berlaku
+  if (MAINNET_DEPLOY.kocok === undefined) assert.throws(() => loadConfig({ network: "mainnet" }), /belum diisi/);
+  else assert.equal(loadConfig({ network: "mainnet" }).chainId, 1990);
 });
 
 test("sesudah diisi: config mainnet lengkap, alamat tidak bisa diganti lewat argumen, rpc3 mainnet ditolak", () => {

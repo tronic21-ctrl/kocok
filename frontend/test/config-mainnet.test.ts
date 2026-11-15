@@ -9,11 +9,13 @@ import { MAINNET_BASE, MAINNET_DEPLOY as AGENT_DEPLOY, mainnetConfig } from "../
 
 const CONTOH = { kocok: "0x5fbdb2315678afecb367f032d93f642f64180aa3", startBlock: 12_000_000n };
 
-test("selama alamat Kocok mainnet kosong, VITE_JARINGAN=mainnet menolak jalan; isian frontend sama dengan agent", () => {
-  assert.equal(MAINNET_DEPLOY.kocok, undefined);
+test("selama alamat Kocok mainnet kosong, mainnet menolak jalan; isian frontend sama dengan agent", () => {
+  assert.throws(() => mainnetDari({ kocok: undefined, startBlock: undefined }), /belum diisi/);
+  assert.throws(() => mainnetDari({ kocok: CONTOH.kocok, startBlock: undefined }), /belum diisi/);
   assert.equal(MAINNET_DEPLOY.kocok, AGENT_DEPLOY.kocok);
   assert.equal(MAINNET_DEPLOY.startBlock, AGENT_DEPLOY.startBlock);
-  assert.throws(() => pilihJaringan({ VITE_JARINGAN: "mainnet" }), /belum diisi/);
+  if (MAINNET_DEPLOY.kocok === undefined) assert.throws(() => pilihJaringan({ VITE_JARINGAN: "mainnet" }), /belum diisi/);
+  else assert.equal(pilihJaringan({ VITE_JARINGAN: "mainnet" }).chainId, 1990);
   assert.equal(pilihJaringan({}).nama, "testnet", "bawaan tetap testnet");
 });
 
@@ -35,7 +37,7 @@ test("mainnet frontend sama dengan agent: chain, RPC tanpa rpc3, QUSDC, explorer
   assert.ok(j.logChunk <= 10_000n);
 });
 
-test("build mainnet gagal dengan pesan jelas selama alamat Kocok mainnet kosong", () => {
+test("build mainnet gagal dengan pesan jelas selama alamat Kocok mainnet kosong", { skip: MAINNET_DEPLOY.kocok !== undefined && "alamat sudah diisi" }, () => {
   const cwd = fileURLToPath(new URL("..", import.meta.url));
   let out = "";
   try {
