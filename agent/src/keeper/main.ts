@@ -2,16 +2,20 @@
 //
 // Testnet (Riko yang menjalankan, password diketik di terminal):
 //   node src/keeper/main.ts --network testnet --account kocok-keeper
+// Sebagai service (tanpa terminal, password dari file izin 600, lihat docs/jalankan-server.md):
+//   node src/keeper/main.ts --network mainnet --account kocok-keeper --password-file ~/.config/kocok/keeper_password
 // Anvil (akun bawaan anvil, tanpa kunci):
 //   node src/keeper/main.ts --network anvil --kocok 0x... --unlocked-from 0x...
 import { getAddress, parseGwei } from "viem";
-import { args, promptHidden, sleep } from "../cli.ts";
+import { args, promptHidden } from "../cli.ts";
 import { createChain } from "../chain.ts";
 import { loadConfig } from "../config.ts";
 import { aturJaringan, errorText } from "../jaringan.ts";
+import { heartbeatPath, writeHeartbeat, type Heartbeat } from "../detak.ts";
 import { createLogger, redact } from "../log.ts";
+import { readStrictSecret } from "../rahasia.ts";
 import { RateLimit } from "./decide.ts";
-import { newKeeperState, tick } from "./keeper.ts";
+import { newKeeperState, runKeeper } from "./keeper.ts";
 import { cleanupStaleSecretDirs, createSigner, explainKeystoreError, installSecretCleanup, type SignerMode } from "./signer.ts";
 
 aturJaringan();
@@ -27,7 +31,9 @@ async function main() {
     rpc: { type: "string" },
     account: { type: "string" },
     "unlocked-from": { type: "string" },
-    "max-gas-gwei": { type: "string", default: "1" },
+    "password-file": { type: "string" },
+    heartbeat: { type: "string" },
+    "max-gas-gwei": { type: "string" },
     "max-tx-per-hour": { type: "string", default: "30" },
     "min-balance-qie": { type: "string", default: "0.01" },
     legacy: { type: "boolean", default: false },
@@ -46,9 +52,19 @@ async function main() {
   } else {
     if (!opt.account) throw new StartError("pakai --account <nama keystore>, misalnya --account kocok-keeper");
     if (opt.account === "qie-dev") throw new StartError("keeper memakai wallet khusus, bukan qie-dev");
-    const password = await promptHidden(`Password keystore ${opt.account}: `).catch((err: Error) => {
-      throw new StartError(err.message);
-    });
+    let password: string;
+    if (opt["password-file"]) {
+      // untuk service: file di ~/.config/kocok dengan izin 600; path boleh di argv, isinya tidak
+      try {
+        password = readStrictSecret(opt["password-file"]);
+      } catch (err) {
+        throw new StartError((err as Error).message);
+      }
+    } else {
+      password = await promptHidden(`Password keystore ${opt.account}: `).catch((err: Error) => {
+        throw new StartError(err.message);
+      });
+    }
     mode = { kind: "keystore", account: opt.account, password };
   }
 
@@ -70,10 +86,11 @@ async function main() {
     signer,
     keeper,
     log,
-    maxGasPriceWei: parseGwei(opt["max-gas-gwei"]!),
+    maxGasPriceWei: parseGwei(opt["max-gas-gwei"] ?? net.maxGasGwei),
     minBalanceWei: BigInt(Math.round(Number(opt["min-balance-qie"]) * 1e6)) * 10n ** 12n,
     rateLimit: new RateLimit(Number(opt["max-tx-per-hour"]), 60 * 60_000),
-    receiptTimeoutMs: 120_000,
+    // receipt yang lebih lambat dari ini diperiksa di putaran berikutnya, supaya pemantau blok tidak tertahan
+    receiptTimeoutMs: 30_000,
   };
   const state = newKeeperState();
 
@@ -81,15 +98,27 @@ async function main() {
   process.on("SIGINT", () => (stopping = true));
   process.on("SIGTERM", () => (stopping = true));
 
-  while (!stopping) {
-    try {
-      await tick(options, state);
-    } catch (err) {
-      log.warn("putaran keeper gagal, dicoba lagi", { error: errorText(err), rpc: chain.health() });
+  // detak jantung untuk alarm "keeper mati" di layanan
+  const hbPath = opt.heartbeat ?? heartbeatPath(net.name);
+  const hb: Heartbeat = { pid: process.pid, network: net.name, keeper, at: Date.now(), lastOkAt: undefined, failStreak: 0, lastError: undefined };
+  const beat = (ok: boolean, error?: string) => {
+    hb.at = Date.now();
+    if (ok) {
+      hb.lastOkAt = hb.at;
+      hb.failStreak = 0;
+    } else {
+      hb.failStreak++;
+      hb.lastError = error;
     }
-    if (opt.once) break;
-    await sleep(net.pollMs);
-  }
+    try {
+      writeHeartbeat(hbPath, hb);
+    } catch (err) {
+      log.warn("detak jantung gagal ditulis", { path: hbPath, error: errorText(err) });
+    }
+  };
+  log.info("detak jantung", { path: hbPath });
+
+  await runKeeper(options, state, { stop: () => stopping, once: opt.once!, onTick: beat });
   log.info("keeper berhenti");
 }
 
