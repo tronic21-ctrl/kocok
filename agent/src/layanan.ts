@@ -2,11 +2,15 @@
 // Proses ini tidak punya kunci keeper dan tidak meng-import modul penandatangan (dijaga test/import-graph.test.ts).
 //
 // Testnet:  node src/layanan.ts --network testnet
+// Mainnet:  node src/layanan.ts --network mainnet --keeper 0x...   (alarm admin: ~/.config/kocok/admin_chat_id)
 // Anvil:    node src/layanan.ts --network anvil --kocok 0x... --kanal konsol
+import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { erc20Abi, getAddress, parseUnits } from "viem";
+import { erc20Abi, getAddress, parseEther, parseUnits } from "viem";
+import { evaluateAlarms, parseAdminChatId, processAlarms } from "./alarm.ts";
+import { heartbeatPath, readHeartbeat } from "./detak.ts";
 import { kocokAbi } from "./abi.ts";
 import { startApi } from "./api.ts";
 import { handleMessage } from "./bot.ts";
@@ -39,6 +43,8 @@ const opt = args({
   kanal: { type: "string" },
   keeper: { type: "string" }, // alamat publik wallet keeper, untuk memantau fee QUSDC yang menumpuk
   "batas-fee-qusdc": { type: "string", default: "50" },
+  "min-qie-keeper": { type: "string", default: "0.05" }, // ambang alarm saldo QIE keeper
+  "keeper-heartbeat": { type: "string" }, // bawaan ~/.local/state/kocok/keeper-<jaringan>.json
   once: { type: "boolean", default: false },
 });
 
@@ -63,8 +69,11 @@ const status = {
   lastError: undefined as string | undefined,
   drawTerlambat: [] as ReturnType<typeof overdueDraws>,
   feeKeeper: undefined as ReturnType<typeof keeperFeeStatus> | undefined,
+  saldoQieKeeper: undefined as string | undefined,
+  alarmAdmin: "mati" as "aktif" | "mati",
 };
 let lastFeeCheck = 0;
+let keeperBalanceWei: bigint | undefined;
 
 async function checkKeeper(chainTimestamp: number) {
   const overdue = overdueDraws(listGroups(db), chainTimestamp, DRAW_GRACE_SECONDS);
@@ -73,8 +82,11 @@ async function checkKeeper(chainTimestamp: number) {
   }
   status.drawTerlambat = overdue;
 
-  if (!keeperAddress || !net.token || Date.now() - lastFeeCheck < 60_000) return;
+  if (!keeperAddress || Date.now() - lastFeeCheck < 60_000) return;
   lastFeeCheck = Date.now();
+  keeperBalanceWei = await chain.client.getBalance({ address: keeperAddress });
+  status.saldoQieKeeper = keeperBalanceWei.toString();
+  if (!net.token) return;
   const balance = await chain.client.readContract({ address: net.token, abi: erc20Abi, functionName: "balanceOf", args: [keeperAddress] });
   const fee = keeperFeeStatus(keeperAddress, balance, feeLimit);
   if (fee.lewatBatas && !status.feeKeeper?.lewatBatas) {
@@ -102,6 +114,28 @@ if (kanal === "telegram") {
   telegram = createTelegram(token);
 }
 const channel = telegram ? telegramChannel(db, telegram.sendMessage) : consoleChannel(createLogger("pengingat"));
+
+// alarm admin: hanya ke chat ID di ~/.config/kocok/admin_chat_id, tidak pernah ke anggota
+const alarmLog = createLogger("alarm");
+let sendAlarm: ((text: string) => Promise<void>) | undefined;
+if (telegram) {
+  let adminRaw: string | undefined;
+  try {
+    adminRaw = readFileSync(join(SECRET_DIR, "admin_chat_id"), "utf8");
+  } catch {
+    adminRaw = undefined;
+  }
+  const adminChat = parseAdminChatId(adminRaw);
+  if (adminChat) sendAlarm = (text) => telegram.sendMessage(adminChat, text);
+  else log.warn("alarm admin mati: ~/.config/kocok/admin_chat_id belum ada (lihat docs/jalankan-server.md)");
+} else {
+  sendAlarm = async (text) => alarmLog.warn(text);
+}
+status.alarmAdmin = sendAlarm ? "aktif" : "mati";
+const hbPath = opt["keeper-heartbeat"] ?? heartbeatPath(net.name);
+const minQieKeeper = parseEther(opt["min-qie-keeper"]!);
+const startedAtMs = Date.now();
+let rpcFailingSinceMs: number | undefined;
 
 const api = await startApi({
   db,
@@ -153,17 +187,37 @@ async function botLoop() {
 
 async function mainLoop() {
   while (!stopping) {
+    let chainOk = false;
     try {
       await syncOnce(chain.client, net, db, log);
       const now = await chainTime(chain.client);
       status.latestBlock = now.number.toString();
       status.lastSyncAt = new Date().toISOString();
       status.lastError = undefined;
+      rpcFailingSinceMs = undefined;
       await checkKeeper(Number(now.timestamp));
+      chainOk = true;
       await kunci(() => sendDueReminders(db, channel, Number(now.timestamp), log, net.appUrl));
     } catch (err) {
       status.lastError = errorText(err);
+      if (!chainOk) rpcFailingSinceMs ??= Date.now();
       log.warn("sinkron gagal, dicoba lagi", { error: status.lastError });
+    }
+    // alarm berjalan di luar try di atas, supaya RPC yang mati pun tetap bisa dilaporkan
+    if (sendAlarm) {
+      const evaluation = evaluateAlarms({
+        network: net.name,
+        nowMs: Date.now(),
+        startedAtMs,
+        keeper: keeperAddress ? { address: keeperAddress, heartbeat: readHeartbeat(hbPath) } : undefined,
+        overdue: chainOk ? status.drawTerlambat : undefined,
+        keeperBalanceWei,
+        minBalanceWei: minQieKeeper,
+        rpcFailingSinceMs,
+      });
+      await kunci(() => processAlarms(db, evaluation, net.name, sendAlarm, Date.now(), alarmLog)).catch((err) =>
+        log.warn("alarm gagal diproses", { error: errorText(err) }),
+      );
     }
     if (opt.once) break;
     await sleep(net.pollMs);

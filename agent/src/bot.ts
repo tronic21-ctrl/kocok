@@ -75,6 +75,10 @@ export async function handleMessage(msg: TelegramMessage, deps: BotDeps): Promis
     case "/bantuan":
       return reply(HELP);
 
+    // untuk pengelola: chat ID ini, diisi ke ~/.config/kocok/admin_chat_id supaya alarm keeper sampai ke sini
+    case "/idchat":
+      return reply(`ID chat ini: ${chatId}`);
+
     case "/tautkan":
       return tautkan(arg);
 
