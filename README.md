@@ -115,13 +115,10 @@ Bot Telegram testnet: @kocok_arisan_bot
 
 Explorer: https://testnet.qie.digital/address/0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A
 
-Di mainnet nanti, deploy dengan alamat QUSDC asli yang sudah diverifikasi. Default mainnet adalah fase setor minimal 24 jam dan fase buka minimal 12 jam, dan skrip menolak nilai yang lebih kecil:
-
-```bash
-QUSDC_ADDRESS=0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5 forge script script/Deploy.s.sol --rpc-url qie_mainnet --account qie-dev --broadcast
-```
-
-Sebelum deploy mainnet, periksa ulang siapa yang memegang peran admin dan `VAULT_ROLE` di QUSDC (lihat bagian Token di SPEC), dan mulai dengan jumlah kecil.
+Mainnet memakai skrip terpisah, `script/DeployMainnet.s.sol`: QUSDC asli, fase setor minimal 24 jam dan fase buka
+minimal 12 jam, dan cek chain ID, QUSDC, peran QUSDC, serta saldo deployer sebelum ada transaksi yang dikirim. Urutan
+lengkapnya (dana, deploy, uji blockhash, config, keeper, grup uji, cek saldo) ada di [docs/mainnet.md](docs/mainnet.md),
+dan hasil cek token QUSDC di [docs/cek-qusdc-mainnet.md](docs/cek-qusdc-mainnet.md).
 
 ## 4. Agent dan indexer (Lapisan 2)
 
@@ -182,6 +179,10 @@ Peringatan `ExperimentalWarning: SQLite` dari Node itu normal.
 
 ### Menjalankan di testnet
 
+Untuk menjalankan keeper dan layanan sebagai service yang restart sendiri dan menyala setelah reboot (laptop WSL atau
+server Linux), ikuti [docs/jalankan-server.md](docs/jalankan-server.md). Cara manual di bawah tetap berlaku untuk uji
+cepat.
+
 ```bash
 # terminal 1: layanan baca (indexer, API, pengingat, bot). --keeper berisi alamat publik wallet keeper
 source scripts/dev-env.sh && cd agent && node src/layanan.ts --network testnet --keeper 0x1dF1322324d355F8AeFE588ffB659EcD57b57134
@@ -196,6 +197,10 @@ curl -s http://127.0.0.1:8787/health
 `/health` menampilkan `drawTerlambat`, yaitu grup yang belum di-draw 2 menit setelah `revealDeadline` (tanda keeper mati atau macet). Ia juga menampilkan `feeKeeper`, yaitu saldo QUSDC di wallet keeper dan apakah sudah melewati batas (bawaan 50 QUSDC, ubah dengan `--batas-fee-qusdc`).
 
 Kalau RPC testnet menolak transaksi EIP-1559, jalankan keeper dengan tambahan `--legacy`.
+
+Menjelang batas buka amplop (60 detik terakhir), keeper membaca blok terbaru setiap detik dan mengirim draw begitu
+muncul blok pertama yang melewati batas, jadi draw masuk di blok itu atau blok sesudahnya. Di luar jendela itu keeper
+membaca chain setiap 4 detik seperti biasa.
 
 ### Memindahkan fee QUSDC dari wallet keeper
 
