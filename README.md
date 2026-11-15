@@ -99,7 +99,7 @@ Info jaringan:
 | Jaringan | RPC | Chain ID |
 |---|---|---|
 | QIE testnet | https://rpc1testnet.qie.digital | 1983 |
-| QIE mainnet | https://evm-rpc.qie.digital | 1990 |
+| QIE mainnet | https://rpc1mainnet.qie.digital (juga rpc2, rpc4, rpc5) | 1990 |
 
 Alamat resmi testnet, dideploy di blok 9542807 dengan fase setor minimal 1 jam (3600 detik) dan fase buka minimal 30 menit (1800 detik):
 
