@@ -35,10 +35,16 @@ export interface SignerOptions {
   castBin?: string;
 }
 
+/** Nilai yang sudah diambil keeper. Kalau semuanya ada, cast hanya mengirim eth_sendRawTransaction. */
+export interface DrawExtras {
+  nonce?: number | undefined;
+  gasLimit?: bigint | undefined;
+}
+
 export interface Signer {
   /** Alamat keeper. Untuk keystore, ini juga memeriksa password saat keeper mulai. */
   address: () => Promise<Address>;
-  sendDraw: (groupId: bigint, rpcUrl: string, gasPriceWei: bigint) => Promise<`0x${string}`>;
+  sendDraw: (groupId: bigint, rpcUrl: string, gasPriceWei: bigint, extras?: DrawExtras) => Promise<`0x${string}`>;
 }
 
 const ACCOUNT_NAME = /^[A-Za-z0-9_-]{1,64}$/;
@@ -130,9 +136,12 @@ export function createSigner(opts: SignerOptions): Signer {
       if (!addr) throw new Error("Alamat keeper tidak terbaca dari keystore");
       return addr as Address;
     },
-    async sendDraw(groupId, rpcUrl, gasPriceWei) {
+    async sendDraw(groupId, rpcUrl, gasPriceWei, extras = {}) {
       if (groupId <= 0n) throw new Error("groupId tidak valid");
       if (gasPriceWei <= 0n) throw new Error("gas price tidak valid");
+      const { nonce, gasLimit } = extras;
+      if (nonce !== undefined && (!Number.isSafeInteger(nonce) || nonce < 0)) throw new Error("nonce tidak valid");
+      if (gasLimit !== undefined && (gasLimit <= 0n || gasLimit > 30_000_000n)) throw new Error("gas limit tidak valid");
       const args = [
         "send",
         opts.kocok,
@@ -147,6 +156,10 @@ export function createSigner(opts: SignerOptions): Signer {
         "--async",
       ];
       if (opts.legacy) args.push("--legacy");
+      if (nonce !== undefined) args.push("--nonce", String(nonce));
+      if (gasLimit !== undefined) args.push("--gas-limit", gasLimit.toString());
+      // tanpa ini cast EIP-1559 menanyakan eth_feeHistory dulu; priority = batas yang sama, jadi biaya tetap <= gas price
+      if (!opts.legacy && nonce !== undefined && gasLimit !== undefined) args.push("--priority-gas-price", gasPriceWei.toString());
       if (opts.mode.kind === "keystore") {
         args.push(...keystoreArgs(opts.mode));
       } else {
