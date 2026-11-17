@@ -8,7 +8,7 @@ import { daftarAksi, faseGrup, wouldBeFined, type Aksi } from "../logika/aturan.
 import { singkatAlamat } from "../logika/format.ts";
 import { namaGrup } from "../logika/nama.ts";
 import type { Grup } from "../logika/tipe.ts";
-import { Bilah, BlokAksi, PeringatanAmplop, PilihDompet, Status, StatusTransaksi } from "./komponen.tsx";
+import { Bilah, BlokAksi, PeringatanAmplop, PilihDompet, propsTekan, Status, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
 interface RingkasGrup {
@@ -87,8 +87,10 @@ export function Beranda() {
 
   return (
     <>
-      <Bilah merek judul="Arisan yang uangnya tidak bisa dibawa kabur" sub={j.label} />
+      <Bilah merek judul="Kocok" sub={j.label} />
       <main className="isi">
+        {/* amplop yang harus dibuka tetap paling atas; tagline mengalah */}
+        {!mendesak?.aksi && <p className="sisa tagline">Arisan yang uangnya tidak bisa dibawa kabur</p>}
         {mendesak?.aksi && (
           <section>
             <p className="sisa">Amplopmu belum dibuka</p>
@@ -134,13 +136,13 @@ export function Beranda() {
             {progres === undefined && grupku.length === 0 && <p className="sub">Belum ada grup. Minta tautan undangan dari ketua arisan.</p>}
             <ul className="daftar">
               {grupku.map(({ grup, aksi }) => (
-                <li key={grup.id.toString()} className="bisa-ditekan" onClick={() => (location.hash = `#/grup/${grup.id}`)}>
+                <li key={grup.id.toString()} {...propsTekan(() => (location.hash = `#/grup/${grup.id}`))}>
                   <span className="inisial">{grup.id.toString()}</span>
                   <span className="nama">
                     <b>{namaGrup(simpan, j.chainId, grup.id) ?? `Grup ${grup.id}`}</b>
                     <small>{TEKS_FASE[faseGrup(grup, sekarang)]}</small>
                   </span>
-                  {aksi ? <Status status={SINGKAT[aksi.jenis]} kelas="kanan" /> : <span className="kanan">Lihat</span>}
+                  {aksi ? <Status status={SINGKAT[aksi.jenis]} kelas="kanan" /> : <span className="kanan">Lihat &#8250;</span>}
                 </li>
               ))}
             </ul>
@@ -149,10 +151,10 @@ export function Beranda() {
 
         <section className="kartu">
           <ul className="daftar">
-            <li className="bisa-ditekan" onClick={() => (location.hash = "#/buat")}><span className="nama"><b>Buat grup baru</b><small>Untuk ketua arisan</small></span><span className="kanan">&#8250;</span></li>
-            <li className="bisa-ditekan" onClick={() => (location.hash = "#/tautkan")}><span className="nama"><b>Pengingat lewat Telegram</b><small>Tautkan dompetmu ke @kocok_arisan_bot</small></span><span className="kanan">&#8250;</span></li>
+            <li {...propsTekan(() => (location.hash = "#/buat"))}><span className="nama"><b>Buat grup baru</b><small>Untuk ketua arisan</small></span><span className="kanan">&#8250;</span></li>
+            <li {...propsTekan(() => (location.hash = "#/tautkan"))}><span className="nama"><b>Pengingat lewat Telegram</b><small>Tautkan dompetmu ke @kocok_arisan_bot</small></span><span className="kanan">&#8250;</span></li>
             {j.tokenUji && (
-              <li className="bisa-ditekan" onClick={() => (location.hash = "#/token-uji")}><span className="nama"><b>Token uji</b><small>Hanya untuk uji coba, tidak bernilai</small></span><span className="kanan">&#8250;</span></li>
+              <li {...propsTekan(() => (location.hash = "#/token-uji"))}><span className="nama"><b>Token uji</b><small>Hanya untuk uji coba, tidak bernilai</small></span><span className="kanan">&#8250;</span></li>
             )}
           </ul>
         </section>

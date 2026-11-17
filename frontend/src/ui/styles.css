@@ -10,6 +10,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--kocok-krem); }
+/* ruang scrollbar selalu disediakan, supaya kolom isi tidak bergeser antara halaman pendek dan panjang */
+html { scrollbar-gutter: stable; }
 body {
   font-family: var(--kocok-huruf-teks);
   font-variant-numeric: tabular-nums; /* semua angka uang di kalimat ikut rata, tidak hanya di kolom */
@@ -23,10 +25,13 @@ body {
 :focus-visible { outline: 3px solid var(--kocok-ungu); outline-offset: 3px; }
 p { text-wrap: pretty; }
 
-/* bilah atas: krem dengan garis bawah, judul layar memakai Anton */
+/* bilah atas: krem dengan garis bawah, judul layar memakai Anton. Latarnya buram menutupi seluruh tinggi bilah sampai
+   garis bawah: z-index di atas semua isi, dan lapisan sendiri (translateZ) supaya browser HP tidak menggambar isi yang
+   di-scroll di atas bagian bawah bilah. Bilah sengaja pendek (judul dan satu baris kecil), tagline beranda ikut isi. */
 .bilah {
   background: var(--kocok-krem); color: var(--kocok-ungu); border-bottom: var(--kocok-garis-tebal);
-  padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 2;
+  padding: 10px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10;
+  transform: translateZ(0);
 }
 .bilah a.kembali {
   flex: none; width: 44px; height: 44px; display: grid; place-items: center;
@@ -40,6 +45,8 @@ p { text-wrap: pretty; }
 .bilah p { margin: 2px 0 0; font-size: 15px; color: var(--kocok-teks-2); }
 .merek { font-family: var(--kocok-huruf-judul); font-size: 15px; letter-spacing: 0.03em; display: inline-flex; align-items: center; gap: 5px; }
 .merek::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--kocok-oranye); border: 2px solid var(--kocok-ungu); transform: translateY(-5px); }
+/* judul beranda: tagline di bawah bilah, ikut ter-scroll */
+.sisa.tagline { font-size: 30px; margin-bottom: 24px; }
 
 .isi { padding: 24px 16px 40px; }
 .isi > section + section { margin-top: 28px; }
@@ -50,21 +57,23 @@ p { text-wrap: pretty; }
 
 /* tombol: turun saat ditekan, bayangan mengecil. Teks selalu ungu, tidak pernah krem atau putih di atas oranye. */
 button { font: inherit; color: inherit; }
+/* Satu huruf di tombol: DM Sans tebal 18 px, sama dengan angka uang di layar, jadi "Setor" dan "100 MockQUSDC" tidak
+   lagi beda huruf. Label terpanjang ("Gabung, titip 1.000 MockQUSDC") muat satu baris di 360 px. */
 button.utama, button.kedua {
-  width: 100%; min-height: 60px; padding: 10px 20px;
+  width: 100%; min-height: 60px; padding: 10px 16px;
   border: var(--kocok-garis-tebal); border-radius: var(--kocok-radius-tombol); box-shadow: var(--kocok-bayangan);
-  font-family: var(--kocok-huruf-judul); font-weight: 400; font-size: 22px; line-height: 1.15; letter-spacing: 0.02em;
+  font-family: var(--kocok-huruf-teks); font-weight: 700; font-size: 18px; line-height: 1.25; letter-spacing: 0;
   color: var(--kocok-ungu); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s, box-shadow 0.12s, background-color 0.18s;
 }
 button.utama { background: var(--kocok-oranye); }
-button.kedua { background: var(--kocok-krem); min-height: 52px; font-size: 19px; }
+button.kedua { background: var(--kocok-krem); min-height: 52px; }
 button.utama:active:not(:disabled), button.kedua:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 0 var(--kocok-ungu); }
 button.utama:disabled, button.kedua:disabled {
   background: var(--kocok-krem-tua); color: var(--kocok-teks-2); box-shadow: none; transform: translateY(4px); cursor: default;
 }
-/* angka uang di dalam tombol: DM Sans, bukan Anton */
-.angka { font-family: var(--kocok-huruf-teks); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+/* angka uang di dalam tombol: angka rata dan tidak pernah terpisah dari simbolnya */
+.angka { font-family: var(--kocok-huruf-teks); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
 button.tautan {
   background: none; border: 0; color: var(--kocok-ungu); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
   cursor: pointer; padding: 8px 0; min-height: 44px;
@@ -85,8 +94,14 @@ h2 { margin: 0 0 4px; font-family: var(--kocok-huruf-judul); font-weight: 400; f
 ul.daftar { list-style: none; margin: 0; padding: 0; }
 ul.daftar li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--kocok-garis); }
 ul.daftar li:last-child { border-bottom: 0; }
-ul.daftar li.bisa-ditekan { cursor: pointer; min-height: 56px; transition: background-color 0.18s; }
-ul.daftar li.bisa-ditekan:hover { background: var(--kocok-kuning-muda); }
+ul.daftar li.bisa-ditekan { cursor: pointer; min-height: 56px; transition: background-color 0.18s; -webkit-tap-highlight-color: transparent; }
+/* hover hanya di perangkat dengan mouse: di HP warna hover tertinggal sesudah disentuh. Sentuhan memakai :active,
+   keyboard memakai :focus-visible. */
+@media (hover: hover) {
+  ul.daftar li.bisa-ditekan:hover { background: var(--kocok-kuning-muda); }
+}
+ul.daftar li.bisa-ditekan:active { background: var(--kocok-kuning-muda); }
+ul.daftar li.bisa-ditekan:focus-visible { outline-offset: -3px; }
 .inisial {
   width: 44px; height: 44px; border-radius: 50%; border: var(--kocok-garis-tebal); background: var(--kocok-krem-tua); color: var(--kocok-ungu);
   display: grid; place-items: center; font-family: var(--kocok-huruf-judul); font-size: 16px; flex-shrink: 0;
@@ -103,6 +118,8 @@ ul.daftar li.bisa-ditekan:hover { background: var(--kocok-kuning-muda); }
 .nama b.alamat-pendek { overflow-wrap: normal; }
 .nama small.status-bawah { font-size: 16px; margin-top: 4px; }
 .nama small.status-bawah.status-biasa { color: var(--kocok-ungu); }
+/* status anggota selalu satu kolom di bawah nama dan alamat, pendek atau panjang */
+.nama small.status-bawah.status { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 7px; }
 /* alamat lengkap 42 huruf (kontrak resmi): boleh pindah baris, karena tidak muat di layar 360 px */
 .alamat-penuh { font-family: ui-monospace, monospace; font-size: 14px; overflow-wrap: anywhere; }
 /* tombol beri nama dan ubah nama di bawah nama anggota: tetap 44 px walau tulisannya kecil */
@@ -119,7 +136,6 @@ ul.daftar li.bisa-ditekan:hover { background: var(--kocok-kuning-muda); }
    yang mengalah dan boleh pindah baris (uji 360 px layar Selamat) */
 .nama:has(> b.alamat-pendek) { min-width: min-content; }
 .kanan.status { white-space: normal; min-width: 0; text-align: right; }
-.nama small.status-bawah.status { display: flex; align-items: flex-start; gap: 7px; }
 .nama small.status-bawah.status .titik { margin-top: 3px; }
 .titik {
   flex: none; display: inline-grid; place-items: center; width: 12px; height: 12px; border-radius: 50%;
@@ -128,6 +144,8 @@ ul.daftar li.bisa-ditekan:hover { background: var(--kocok-kuning-muda); }
   transition: background-color 0.18s ease, border-color 0.18s ease, width 0.18s ease, height 0.18s ease;
 }
 .status-baik .titik { background: var(--kocok-aman); border-color: var(--kocok-aman); }
+/* status netral (misalnya "Sudah dapat giliran"): lingkaran kosong bergaris tinta, bukan isi pucat yang hampir hilang */
+.status-biasa .titik { background: transparent; border-color: var(--kocok-ungu); }
 .status-perhatian .titik, .status-bahaya .titik { width: 18px; height: 18px; }
 .status-perhatian .titik { background: var(--kocok-perhatian); border-color: var(--kocok-perhatian); }
 .status-bahaya .titik { background: var(--kocok-bahaya); border-color: var(--kocok-bahaya); }
@@ -220,8 +238,19 @@ textarea { min-height: 150px; font-family: ui-monospace, monospace; font-size: 1
   padding: 8px 16px; min-height: 44px; cursor: pointer; font-weight: 500; transition: background-color 0.18s, color 0.18s;
 }
 .pilihan button[aria-pressed="true"] { background: var(--kocok-ungu); color: var(--kocok-krem); }
+/* buka-tutup: panah di depan teks yang berputar saat terbuka, supaya terlihat bisa ditekan. summary bisa difokus dan
+   dibuka dengan Enter atau spasi tanpa kode tambahan. */
 details { margin: 8px 0 18px; }
-details summary { cursor: pointer; font-weight: 700; color: var(--kocok-ungu); min-height: 44px; display: flex; align-items: center; }
+details summary {
+  cursor: pointer; font-weight: 700; color: var(--kocok-ungu); min-height: 44px; display: flex; align-items: center; gap: 10px;
+  list-style: none; text-decoration: underline; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "\203A"; flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: var(--kocok-garis-tebal); border-radius: 50%;
+  font-size: 22px; line-height: 1; text-decoration: none; transition: transform 0.18s ease;
+}
+details[open] > summary::before { transform: rotate(90deg); }
 
 .baris-cari { display: flex; gap: 8px; align-items: center; }
 .baris-cari input { flex: 1; min-width: 0; }

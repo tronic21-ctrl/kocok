@@ -12,7 +12,7 @@ import { RUTE_APLIKASI } from "../rute.ts";
 import { useApp, type Penjalan } from "./konteks.tsx";
 import { kataStatus, pisahAngka, tingkatStatus } from "./status.ts";
 
-/** Teks dengan angka uang dibungkus .angka (DM Sans, angka rata), untuk label tombol yang memakai Anton. */
+/** Teks dengan angka uang dibungkus .angka (angka rata, jumlah dan simbolnya tidak pernah terpisah ke dua baris). */
 export function TeksAngka({ teks }: { teks: string }) {
   return (
     <>
@@ -73,6 +73,8 @@ export function useGulungSekali<T extends HTMLElement>(kunci: string | undefined
   return { ref, gulung };
 }
 
+/** Bilah atas yang lengket: tombol kembali, judul layar, dan satu baris kecil. `merek` = judulnya nama Kocok dengan
+ *  titik logo. Isi lain (misalnya tagline beranda) ditaruh di halaman, supaya bilah tetap pendek di HP. */
 export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: string; kembali?: boolean; merek?: boolean }) {
   return (
     <header className="bilah">
@@ -82,12 +84,27 @@ export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: str
         </a>
       )}
       <div>
-        {merek && <div className="merek">Kocok</div>}
-        <h1>{judul}</h1>
+        <h1 className={merek ? "merek" : undefined}>{judul}</h1>
         {sub && <p>{sub}</p>}
       </div>
     </header>
   );
+}
+
+/** Baris daftar yang bisa ditekan (li.bisa-ditekan): bisa disentuh, diklik, atau dibuka lewat keyboard (Tab lalu Enter
+ *  atau spasi). */
+export function propsTekan(onTekan: () => void) {
+  return {
+    className: "bisa-ditekan",
+    role: "button",
+    tabIndex: 0,
+    onClick: onTekan,
+    onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      onTekan();
+    },
+  } as const;
 }
 
 /** Satu tombol utama dengan petunjuk singkat di atas dan akibat tegas tepat di bawahnya. Baris status selalu
@@ -297,7 +314,7 @@ export function PilihDompet() {
       <p><b>Pilih dompet</b></p>
       <ul className="daftar">
         {pilihanDompet.map((d) => (
-          <li key={d.id} className="bisa-ditekan" onClick={() => pilihDompet(d)}>
+          <li key={d.id} {...propsTekan(() => pilihDompet(d))}>
             {d.ikon ? <img src={d.ikon} alt="" width={36} height={36} /> : <span className="inisial">D</span>}
             <span className="nama"><b>{d.nama}</b></span>
           </li>

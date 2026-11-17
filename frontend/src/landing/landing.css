@@ -40,7 +40,7 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
   transition: transform 0.15s, box-shadow 0.15s;
   -webkit-tap-highlight-color: transparent;
 }
-.kl .kl-tombol:hover { transform: translateY(-2px); box-shadow: 0 7px 0 0 var(--kocok-ungu); }
+@media (hover: hover) { .kl .kl-tombol:hover { transform: translateY(-2px); box-shadow: 0 7px 0 0 var(--kocok-ungu); } }
 .kl .kl-tombol:active { transform: translateY(4px); box-shadow: 0 1px 0 0 var(--kocok-ungu); }
 .kl .kl-tombol-utama { background: var(--kocok-oranye); }
 .kl .kl-tombol-kedua { background: var(--kocok-krem); }
@@ -58,7 +58,7 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 .kl .kl-logo i { width: 12px; height: 12px; border-radius: 50%; background: var(--kocok-oranye); border: 2px solid var(--kocok-ungu); display: inline-block; transform: translateY(-8px); }
 .kl .kl-nav ul { display: none; list-style: none; gap: 0.25rem; }
 .kl .kl-nav ul a { display: flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border-radius: 9999px; text-decoration: none; font-weight: 500; transition: background-color 0.2s; }
-.kl .kl-nav ul a:hover { background: var(--kocok-kuning-muda); }
+@media (hover: hover) { .kl .kl-nav ul a:hover { background: var(--kocok-kuning-muda); } }
 @media (min-width: 860px) { .kl .kl-nav ul { display: flex; } }
 
 /* hero */
@@ -235,7 +235,7 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 .kl .kl-kaki p { max-width: 22rem; margin-top: 0.5rem; color: color-mix(in srgb, var(--kocok-krem) 85%, transparent); }
 .kl .kl-kaki ul { list-style: none; display: grid; gap: 0.25rem; }
 .kl .kl-kaki ul a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-decoration: none; }
-.kl .kl-kaki ul a:hover { text-decoration: underline; }
+@media (hover: hover) { .kl .kl-kaki ul a:hover { text-decoration: underline; } }
 .kl .kl-kaki :focus-visible { outline-color: var(--kocok-krem); }
 .kl .kl-kaki small { display: block; margin-top: 32px; color: color-mix(in srgb, var(--kocok-krem) 75%, transparent); }
 

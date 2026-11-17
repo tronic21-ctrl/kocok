@@ -18,7 +18,7 @@ export function kataStatus(teks: string): string {
   return teks.replace(/^!\s+/, "");
 }
 
-/** Potongan teks dengan angka uang dipisah, supaya angka di tombol memakai DM Sans walau tombolnya memakai Anton.
+/** Potongan teks dengan angka uang dipisah, supaya angka di tombol rata dan tidak terpisah dari simbolnya.
  *  "Setor 100 MockQUSDC" -> [{teks: "Setor "}, {teks: "100 MockQUSDC", angka: true}]. */
 export function pisahAngka(teks: string): { teks: string; angka: boolean }[] {
   const hasil: { teks: string; angka: boolean }[] = [];
