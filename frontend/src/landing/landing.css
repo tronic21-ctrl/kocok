@@ -1,34 +1,13 @@
-/* Landing Kocok. Token dan aturan dari docs/desain/desain-kocok.md. Semua aturan di bawah .kl supaya tidak bocor ke
-   aplikasi kalau orang pindah dari landing ke aplikasi tanpa memuat ulang halaman. */
+/* Landing Kocok. Aturan dari docs/desain/desain-kocok.md; tokennya di src/token.css, sama dengan aplikasi. Semua
+   aturan di bawah .kl supaya tidak bocor ke aplikasi kalau orang pindah dari landing ke aplikasi tanpa memuat ulang
+   halaman. */
+@import "../token.css";
 
 html, body { margin: 0; }
-html:has(.kl) { background: #fff8e8; scroll-behavior: smooth; }
+html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html:has(.kl) { scroll-behavior: auto; } }
 
 .kl {
-  --kocok-ungu: #3c0d25;
-  --kocok-ungu-tua: #2b0919;
-  --kocok-krem: #fff8e8;
-  --kocok-krem-tua: #ffefd2;
-  --kocok-garis: #e6d3bf;
-  --kocok-oranye: #ff6a4d;
-  --kocok-kuning: #ffdf6e;
-  --kocok-kuning-muda: #fff0b3;
-  --kocok-mint: #bdefc5;
-  --kocok-lavender: #cec8ff;
-  --kocok-pink: #f8b4cb;
-  --kocok-peach: #ffcba4;
-  --kocok-langit: #bee1ff;
-  --kocok-aman: #007956;
-  --kocok-perhatian: #953d00;
-  --kocok-bahaya: #bf000f;
-  --kocok-teks-2: color-mix(in srgb, var(--kocok-ungu) 75%, transparent);
-  --kocok-garis-tebal: 2px solid var(--kocok-ungu);
-  --kocok-bayangan: 0 5px 0 0 var(--kocok-ungu);
-  --kocok-bayangan-kecil: 0 3px 0 0 var(--kocok-ungu);
-  --kocok-radius-kartu: 2rem;
-  --kocok-radius-tombol: 9999px;
-
   min-height: 100vh;
   overflow-x: clip; /* pengaman; tes 360 px tetap mengukur setiap teks supaya tidak ada yang terpotong */
   font-family: "DM Sans", system-ui, sans-serif;

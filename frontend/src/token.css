@@ -1,0 +1,30 @@
+/* Token desain Kocok, satu tempat untuk landing dan aplikasi (docs/desain/desain-kocok.md). Diimpor lewat @import
+   oleh landing.css dan ui/styles.css, jadi setiap bundel membawa salinannya sendiri saat build tanpa chunk CSS
+   bersama. Hanya variabel di :root, tanpa aturan tampilan, jadi aman walau ikut termuat di halaman lain.
+   Pastel hanya untuk hiasan landing; aplikasi memakai warna status. */
+:root {
+  --kocok-ungu: #3c0d25;
+  --kocok-ungu-tua: #2b0919;
+  --kocok-krem: #fff8e8;
+  --kocok-krem-tua: #ffefd2;
+  --kocok-garis: #e6d3bf;
+  --kocok-oranye: #ff6a4d;
+  --kocok-kuning: #ffdf6e;
+  --kocok-kuning-muda: #fff0b3;
+  --kocok-mint: #bdefc5;
+  --kocok-lavender: #cec8ff;
+  --kocok-pink: #f8b4cb;
+  --kocok-peach: #ffcba4;
+  --kocok-langit: #bee1ff;
+  --kocok-aman: #007956;
+  --kocok-perhatian: #953d00;
+  --kocok-bahaya: #bf000f;
+  --kocok-teks-2: color-mix(in srgb, var(--kocok-ungu) 75%, transparent);
+  --kocok-garis-tebal: 2px solid var(--kocok-ungu);
+  --kocok-bayangan: 0 5px 0 0 var(--kocok-ungu);
+  --kocok-bayangan-kecil: 0 3px 0 0 var(--kocok-ungu);
+  --kocok-radius-kartu: 2rem;
+  --kocok-radius-tombol: 9999px;
+  --kocok-huruf-judul: Anton, Impact, sans-serif;
+  --kocok-huruf-teks: "DM Sans", system-ui, sans-serif;
+}
