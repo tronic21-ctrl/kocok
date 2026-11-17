@@ -88,13 +88,14 @@ test("tiga kartu risiko: dua kalimat wajib apa adanya, kartu ketiga menyebut dom
     "Anggota yang membuka amplop paling akhir bisa memilih siapa orang lain yang menang, tapi tidak bisa memenangkan dirinya atau mengambil uang. Siapa yang menahan amplop terlihat oleh semua anggota.",
   );
   assert.match(RISIKO.kartu[2].teks, /^Kontrak tidak bisa tahu kalau dua dompet milik orang yang sama\. /);
-  // bagian QUSDC dilunakkan: kewenangan admin QUSDC mainnet belum diverifikasi dari kontraknya
+  // bagian QUSDC spesifik lagi, karena kuasa admin QUSDC sudah diperiksa di chain (docs/cek-qusdc-mainnet.md)
   assert.ok(
     RISIKO.kartu[2].teks.endsWith(
-      "Setoran memakai token QUSDC. Pengelola token itu memegang kewenangan atas tokennya sendiri, di luar kendali Kocok, jadi di mainnet kami mulai dengan jumlah kecil.",
+      "Setoran memakai token QUSDC. Kami sudah memeriksa kontrak QUSDC langsung di chain: pengelolanya satu dompet biasa, dan dompet itu bisa memberi izin membakar token dari alamat mana pun, termasuk saldo di kontrak Kocok. Karena itu di mainnet kami mulai dengan jumlah kecil.",
     ),
   );
-  assert.doesNotMatch(RISIKO.kartu[2].teks, /bakar|membakar|admin/i);
+  assert.match(RISIKO.kartu[2].teks, /di chain/);
+  assert.match(RISIKO.kartu[2].teks, /di mainnet kami mulai dengan jumlah kecil\.$/);
 });
 
 test("FAQ denda memakai kalimat aturan yang sama dengan aplikasi", () => {
