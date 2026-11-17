@@ -12,7 +12,7 @@ import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
 import { kalimatTidakMembuka, tidakMembukaAmplop, type PeristiwaAmplop } from "../logika/tidakmembuka.ts";
 import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumAdaYangBuka, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
-import { Bilah, BarisAnggota, BlokAksi, Pemberitahuan, PeringatanAmplop, PilihDompet, StatusTransaksi, useGulungSekali } from "./komponen.tsx";
+import { Bilah, BarisAnggota, BlokAksi, Pemberitahuan, PeringatanAmplop, PilihDompet, StatusTransaksi, TeksAngka, useGulungSekali } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 import { useGrup, useWaktuChain } from "./data.ts";
 
@@ -314,6 +314,8 @@ export function DetailGrup({ id }: { id: bigint }) {
   const butuh = utama?.jenis === "gabung" ? grup.minCollateral : utama?.jenis === "setor" ? grup.contribution : 0n;
   const saldoKurang = butuh > 0n && saldo !== undefined && saldo < butuh;
 
+  // tombol memakai label pendek kalau ada, supaya jumlah uang muat satu baris di 360 px
+  const sebagaiTombol = (a: Aksi): Aksi => ({ ...a, label: a.tombol ?? a.label });
   const jalankan = (a: Aksi, izinkanTidakStabil = false) =>
     void penjalan
       .jalankan(async (ctx) => {
@@ -427,7 +429,7 @@ export function DetailGrup({ id }: { id: bigint }) {
             </Pemberitahuan>
           )}
           {utama ? (
-            <BlokAksi aksi={utama} penjalan={penjalan} onTekan={() => jalankan(utama)} status={baris} nonaktif={saldoKurang} />
+            <BlokAksi aksi={sebagaiTombol(utama)} penjalan={penjalan} onTekan={() => jalankan(utama)} status={baris} nonaktif={saldoKurang} />
           ) : sudahGabung ? (
             <div>
               <p className="petunjuk"><b>Kamu sudah gabung. Tunggu {grup.size - grup.members.length} orang lagi.</b></p>
@@ -447,16 +449,27 @@ export function DetailGrup({ id }: { id: bigint }) {
           <PilihDompet />
           {/* status tetap tampil walau tombolnya hilang setelah aksi berhasil */}
           {!utama && !sudahGabung && baris}
-          {lain.map((a) => (
-            <div key={a.jenis}>
-              <p>
-                <button className="tautan" disabled={penjalan.sibuk} onClick={() => jalankan(a)}>{a.label}</button>
-                <br />
-                <span className="kecil">{a.akibat}</span>
-              </p>
-              <StatusTransaksi penjalan={penjalan} kunci={a.jenis} lama="sembunyi" />
-            </div>
-          ))}
+          {lain.map((a) =>
+            a.jenis === "tarik-hadiah" ? (
+              // hadiah adalah uang anggota sendiri: tombol kedua yang jelas, bukan tautan teks
+              <div key={a.jenis} className="aksi-kedua">
+                <button className="kedua" disabled={penjalan.sibuk} onClick={() => jalankan(a)}>
+                  <TeksAngka teks={sebagaiTombol(a).label} />
+                </button>
+                <p className="kecil">{a.akibat}</p>
+                <StatusTransaksi penjalan={penjalan} kunci={a.jenis} lama="sembunyi" />
+              </div>
+            ) : (
+              <div key={a.jenis}>
+                <p>
+                  <button className="tautan" disabled={penjalan.sibuk} onClick={() => jalankan(a)}>{a.label}</button>
+                  <br />
+                  <span className="kecil">{a.akibat}</span>
+                </p>
+                <StatusTransaksi penjalan={penjalan} kunci={a.jenis} lama="sembunyi" />
+              </div>
+            ),
+          )}
         </section>
 
         {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} denda={dendaSaya} ditarik={ditarikSaya} />}

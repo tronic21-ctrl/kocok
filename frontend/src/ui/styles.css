@@ -81,6 +81,9 @@ button.tautan {
 a { color: var(--kocok-ungu); font-weight: 700; text-underline-offset: 3px; }
 /* tautan yang berdiri sendiri di satu baris: target sentuh 44 px */
 .tautan-sendiri { display: inline-flex; align-items: center; min-height: 44px; }
+/* tombol kedua di bawah tombol utama, misalnya Tarik hadiah saat tombol utama Setor */
+.aksi-kedua { margin-top: 24px; }
+.aksi-kedua > .kecil { margin: 8px 0 0; }
 
 .petunjuk { margin: 0 0 12px; font-size: 17px; color: var(--kocok-teks-2); }
 .petunjuk b { color: var(--kocok-ungu); }

@@ -270,7 +270,8 @@ export async function bukaKasus(judul: string) {
         if (masuk !== b.jumlah) throw new Error(`${k.bagian[0]}: ${nama} bisaDitarik ${b.jumlah} tapi token masuk ${masuk}`);
         const harus = qusdc(masuk).replace(" MockQUSDC", "");
         for (const teks of teksPerAnggota.get(nama) ?? []) {
-          for (const pola of [/Bisa ditarik sekarang:? ([\d.,]+) MockQUSDC/g, /Bisa ditarik: ([\d.,]+) MockQUSDC/g, /Tarik hadiah ([\d.,]+) MockQUSDC/g, /Tarik semua sisa uang ([\d.,]+) MockQUSDC/g]) {
+          // "Tarik 207 MockQUSDC" = label tombol pendek (Aksi.tombol); "Tarik hadiah" dan "Tarik semua sisa uang" tidak cocok pola itu
+          for (const pola of [/Bisa ditarik sekarang:? ([\d.,]+) MockQUSDC/g, /Bisa ditarik: ([\d.,]+) MockQUSDC/g, /Tarik hadiah ([\d.,]+) MockQUSDC/g, /Tarik semua sisa uang ([\d.,]+) MockQUSDC/g, /^Tarik ([\d.,]+) MockQUSDC/g]) {
             for (const cocok of teks.matchAll(pola)) {
               diperiksa++;
               if (cocok[1] !== harus) throw new Error(`${k.bagian[0]}: ${nama} teks menyebut ${cocok[1]}, token masuk ${harus}: "${teks}"`);
@@ -355,7 +356,7 @@ export async function bukaKasus(judul: string) {
         anggota.map((m, i) => [
           NAMA[i]!,
           [
-            ...daftarAksi(g, m, t).map((a) => a.label),
+            ...daftarAksi(g, m, t).flatMap((a) => [a.label, ...(a.tombol ? [a.tombol] : [])]),
             teksBisaDitarik(g, m, rincian(m.address), ditarik[i]),
             ...(NAMA[i] === pemenang ? [rincianPengumuman(u, g, m, rincian(m.address), ditarik[i]).bisaDitarikSekarang ?? ""] : []),
             memberSummary(keGroupRow(g), keMemberRow(g, m, i), buku?.rincian(m.address)),

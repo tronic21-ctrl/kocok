@@ -31,7 +31,10 @@ export type JenisAksi = "gabung" | "keluar" | "setor" | "buka" | "kocok" | "tari
 
 export interface Aksi {
   jenis: JenisAksi;
+  /** Nama lengkap aksi, juga dipakai sebagai label tombol kalau `tombol` kosong. */
   label: string;
+  /** Label tombol yang lebih pendek supaya muat satu baris di layar 360 px. Jumlah uangnya sama dengan `label`. */
+  tombol?: string;
   penjelasan: string;
   /** Satu kalimat singkat di atas tombol: apa yang harus dilakukan. */
   petunjuk: string;
@@ -119,6 +122,7 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "gabung",
       label: `Gabung dengan jaminan ${qusdc(g.minCollateral)}`,
+      tombol: `Gabung, titip ${qusdc(g.minCollateral)}`,
       petunjuk: `Ada 2 langkah di dompet: izinkan ${simbolToken()}, lalu gabung.`,
       akibat: "Jaminan dititipkan ke kontrak, bukan ke ketua. Bisa diambil lagi selama grup belum penuh.",
       penjelasan: "Jaminan dititipkan ke kontrak, bukan ke ketua. Selama grup belum penuh, kamu bisa keluar dan mengambilnya lagi.",
@@ -151,6 +155,7 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
     aksi.push({
       jenis: "tarik-sisa",
       label: `Tarik semua sisa uang ${qusdc(tarik.jumlah)}`,
+      tombol: `Tarik ${qusdc(tarik.jumlah)}`,
       petunjuk: "Arisan sudah selesai. Tekan, lalu setujui di dompet.",
       // hanya komponen yang tidak 0 yang disebut
       akibat: akibatTarikSisa(anggota),
