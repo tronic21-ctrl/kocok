@@ -7,6 +7,10 @@
 // kotak pemberitahuan. Di setiap layar: tidak ada yang keluar layar atau terpotong, alamat pendek tidak patah, target
 // sentuh minimal 44 x 44 px, angka uang DM Sans dengan angka rata, tidak ada teks selain ungu di atas oranye, warna
 // status hanya di latar krem atau krem tua, tidak ada garis kiri aksen, dan pemberitahuan tanpa bayangan.
+//
+// Pemeriksaan uji pratinjau desain (HP 360 px): titik tepat di atas garis bawah bilah atas milik bilah, bukan isi yang
+// di-scroll (A); status anggota, juga yang pendek, selalu di bawah nama (C); Ajak anggota hanya di grup yang masih
+// menerima anggota (D); tinggi bilah atas dicetak ke log (F); label tombol yang memuat jumlah uang satu baris (M).
 // Dijalankan lewat npm run test:tampilan (sesudah build). Dilewati kalau Chrome tidak ada.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -43,7 +47,7 @@ const anggota = (o: Partial<Anggota> = {}): Anggota => ({
   collateral: C, withheld: 0n, claimable: 0n, debt: 0n, credit: 0n, commitment: `0x${"00".repeat(32)}`, ...o,
 });
 
-interface Grup { round: number; unwonActive: number; contributeDeadline: bigint; revealDeadline: bigint; deferredCount?: number }
+interface Grup { round: number; unwonActive: number; contributeDeadline: bigint; revealDeadline: bigint; deferredCount?: number; status?: number; jaminan?: bigint }
 type Peristiwa = { nama: "GroupCreated" | "Drawn" | "DueCovered" | "Contributed"; args: Record<string, unknown>; blok: bigint };
 
 interface Skenario {
@@ -123,7 +127,42 @@ const SKENARIO: Skenario[] = [
       { nama: "Contributed", args: { groupId: ID, round: 1, member: D }, blok: BLOK - 40n }],
     siap: { teks: ["Belum ada satu pun yang membuka amplop", "Kamu tidak setor di putaran 1"], selektor: ".info", jumlah: 2 },
   },
+  {
+    // arisan selesai: kamu (A) masih punya jaminan 100 untuk ditarik; D antre sejak putaran 2 lalu dapat giliran
+    // putaran 3 lewat antrean, jadi kamu melihat kartu Pemenang dengan alamat D tanpa nama
+    nama: "selesai",
+    hash: `#/grup/${ID}`,
+    akun: A,
+    grup: { round: 3, unwonActive: 0, contributeDeadline: T - 5000n, revealDeadline: T - 4000n, status: 3 },
+    anggota: [
+      [A, anggota({ won: true, wonRound: 1, lastPaidRound: 3 })],
+      [B, anggota({ won: true, wonRound: 2, lastPaidRound: 3, collateral: 0n })],
+      [D, anggota({ won: true, wonRound: 3, lastPaidRound: 3, deferredRound: 2, collateral: 0n })],
+    ],
+    peristiwa: [dibuat, diundi(1, A, BLOK - 300n), diundi(2, B, BLOK - 200n), diundi(3, D, BLOK - 100n)],
+    siap: { teks: ["Arisan selesai", "Giliran yang sudah keluar", "Uangku di grup ini", "Pemenang putaran 3"], selektor: "button.utama", jumlah: 1 },
+  },
+  {
+    // grup belum penuh (2 dari 3), kamu (D) belum gabung, jaminan 1.000: label tombol gabung terpanjang
+    nama: "menunggu",
+    hash: `#/grup/${ID}`,
+    akun: D,
+    grup: { round: 0, unwonActive: 0, contributeDeadline: 0n, revealDeadline: 0n, status: 1, jaminan: 1000n * 1_000_000n },
+    anggota: [
+      [A, anggota({ collateral: 1000n * 1_000_000n })],
+      [B, anggota({ collateral: 1000n * 1_000_000n })],
+    ],
+    peristiwa: [dibuat],
+    siap: { teks: ["Menunggu anggota", "Ajak anggota", "Gabung, titip"], selektor: "button.utama", jumlah: 1 },
+  },
 ];
+
+/** Beranda tanpa dompet, untuk tinggi bilah atas dan bilah yang buram. */
+const BERANDA: Skenario = {
+  nama: "beranda",
+  hash: "#/aplikasi",
+  siap: { teks: ["Arisan yang uangnya tidak bisa dibawa kabur", "Buka grup"], selektor: ".bilah", jumlah: 1 },
+};
 
 /** Jawaban eth_call (kunci: alamat kontrak + calldata) dan log, di-encode dari ABI. */
 function tiruanRpc(s: Skenario) {
@@ -145,7 +184,7 @@ function tiruanRpc(s: Skenario) {
   if (s.grup && s.anggota) {
     const g = s.grup;
     const alamat = s.anggota.map(([a]) => a);
-    kocok("getGroup", [ID], [B, 3, g.round, g.unwonActive, 100, 2, C, C, g.contributeDeadline, g.revealDeadline, 0n]);
+    kocok("getGroup", [ID], [B, 3, g.round, g.unwonActive, 100, g.status ?? 2, C, g.jaminan ?? C, g.contributeDeadline, g.revealDeadline, 0n]);
     kocok("getCoverageBps", [ID], 10_000);
     kocok("getDeferredCount", [ID], g.deferredCount ?? 0);
     kocok("getUncoveredDebt", [ID], 0n);
@@ -362,6 +401,42 @@ async function ukurLayar(cfg: { nama: string; siap: { teks: string[]; selektor: 
     hasil.transisiTombol = tombol ? getComputedStyle(tombol).transitionDuration : undefined;
     const selamat = akar.querySelector(".selamat");
     hasil.selamat = selamat ? { kelas: [...selamat.classList], animasi: getComputedStyle(selamat).animationName, latar: getComputedStyle(selamat).backgroundColor } : undefined;
+    // C: status anggota selalu di bawah nama, pendek atau panjang
+    hasil.statusAnggota = [...akar.querySelectorAll("ul.daftar li")]
+      .filter((li) => li.querySelector(".status") && li.querySelector(".nama > b"))
+      .map((li) => {
+        const st = li.querySelector(".status")!;
+        const kata = [...st.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? "").join("").trim();
+        const bawahNama = !!st.closest(".nama") && st.getBoundingClientRect().top >= li.querySelector(".nama > b")!.getBoundingClientRect().bottom - 0.5;
+        return { kata, bawahNama };
+      });
+    // M: label tombol yang memuat jumlah uang tidak patah baris (baris = kelompok kotak teks dengan tepi atas berbeda)
+    hasil.tombolUang = [...akar.querySelectorAll("button.utama, button.kedua")]
+      .filter((b) => b.getClientRects().length && UANG.test(b.textContent ?? ""))
+      .map((b) => {
+        const r = document.createRange();
+        r.selectNodeContents(b);
+        const atas = [...r.getClientRects()].filter((k) => k.width > 0).map((k) => k.top).sort((x, y) => x - y);
+        const baris = atas.filter((t, i) => i === 0 || t - atas[i - 1]! > 8).length;
+        return { teks: (b.textContent ?? "").trim(), baris };
+      });
+    // F dan A: tinggi bilah atas; lalu halaman di-scroll supaya isi ada di bawah bilah, dan titik tepat di atas garis
+    // bawah bilah harus milik bilah. Halaman dipanjangkan dulu supaya layar pendek juga bisa di-scroll.
+    const bilahEl = document.querySelector(".bilah")!;
+    hasil.tinggiBilah = Math.round(bilahEl.getBoundingClientRect().height * 10) / 10;
+    document.body.style.minHeight = `${document.documentElement.scrollHeight + 2000}px`;
+    scrollTo(0, 600);
+    await tunggu(300);
+    const rb = bilahEl.getBoundingClientRect();
+    const garis = parseFloat(getComputedStyle(bilahEl).borderBottomWidth);
+    hasil.titikBilah = [20, 180, 340].flatMap((x) =>
+      [1, 3, 6].map((dy) => {
+        const y = rb.bottom - garis - dy;
+        const atasnya = document.elementFromPoint(x, y);
+        const isiDiBelakang = document.elementsFromPoint(x, y).some((z) => z !== akar && akar.contains(z) && !bilahEl.contains(z));
+        return { x, dy, milikBilah: !!atasnya && bilahEl.contains(atasnya), isiDiBelakang };
+      }),
+    );
     hasil.tidakDikenal = (window as unknown as { __tidakDikenal: string[] }).__tidakDikenal;
   } catch (e) {
     hasil.galat = String((e as Error)?.stack ?? e);
@@ -397,6 +472,10 @@ interface HasilLayar {
   transisiTombol?: string;
   selamat?: { kelas: string[]; animasi: string; latar: string };
   tidakDikenal: string[];
+  statusAnggota: { kata: string; bawahNama: boolean }[];
+  tombolUang: { teks: string; baris: number }[];
+  tinggiBilah: number;
+  titikBilah: { x: number; dy: number; milikBilah: boolean; isiDiBelakang: boolean }[];
 }
 
 async function jalankan(s: Skenario, mode: "gerak" | "tanpa-gerak"): Promise<HasilLayar> {
@@ -449,6 +528,19 @@ function periksaUmum(h: HasilLayar) {
     assert.ok(st.kata.length > 0, "status tanpa kata");
     assert.doesNotMatch(st.kata, /^!/, `tanda ! masih di depan kata: ${st.kata}`);
   }
+  periksaPratinjau(h);
+}
+
+/** Pemeriksaan uji pratinjau desain, juga untuk beranda. */
+function periksaPratinjau(h: HasilLayar) {
+  // A
+  assert.equal(h.titikBilah.length, 9);
+  for (const t of h.titikBilah) assert.equal(t.milikBilah, true, `${h.nama}: titik x=${t.x}, ${t.dy} px di atas garis bawah bilah bukan milik bilah`);
+  assert.ok(h.titikBilah.every((t) => t.isiDiBelakang), `${h.nama}: tidak ada isi halaman di belakang bilah, pemeriksaan A tidak bermakna`);
+  // C
+  for (const s of h.statusAnggota) assert.equal(s.bawahNama, true, `${h.nama}: status "${s.kata}" tidak di bawah nama`);
+  // M
+  for (const b of h.tombolUang) assert.equal(b.baris, 1, `${h.nama}: label tombol patah ${b.baris} baris: ${b.teks}`);
 }
 
 test("layar aplikasi di Chrome 360 px dengan token desain baru", { timeout: 1_800_000 }, async (t) => {
@@ -457,11 +549,29 @@ test("layar aplikasi di Chrome 360 px dengan token desain baru", { timeout: 1_80
     t.skip("Chrome tidak ditemukan");
     return;
   }
-  const [terpanjang, selamat, buat, pemberitahuan] = SKENARIO as [Skenario, Skenario, Skenario, Skenario];
+  const [terpanjang, selamat, buat, pemberitahuan, selesai, menunggu] = SKENARIO as [Skenario, Skenario, Skenario, Skenario, Skenario, Skenario];
 
-  await t.test("grup dengan status anggota terpanjang", async () => {
+  await t.test("beranda: bilah atas pendek dan buram", async (t2) => {
+    const h = await jalankan(BERANDA, "tanpa-gerak");
+    assert.equal(h.galat, undefined, `${h.galat}\n${h.galatHalaman.join("\n")}`);
+    assert.equal(h.siap, true, `beranda tidak pernah siap. Teks:\n${h.teks}`);
+    assert.deepEqual(h.tidakDikenal, []);
+    assert.ok(h.lebarGulir <= 360);
+    assert.deepEqual(h.keluar, []);
+    assert.deepEqual(h.targetKecil, []);
+    periksaPratinjau(h);
+    // F: yang lengket hanya Kocok dan nama jaringan; tagline ikut isi halaman
+    t2.diagnostic(`tinggi bilah atas beranda di 360 px: ${h.tinggiBilah} px`);
+    console.log(`tinggi bilah atas beranda di 360 px: ${h.tinggiBilah} px`);
+    assert.ok(h.tinggiBilah < 90, `bilah beranda ${h.tinggiBilah} px`);
+  });
+
+  await t.test("grup dengan status anggota terpanjang", async (t2) => {
     const h = await jalankan(terpanjang, "tanpa-gerak");
     periksaUmum(h);
+    t2.diagnostic(`tinggi bilah atas layar grup di 360 px: ${h.tinggiBilah} px`);
+    console.log(`tinggi bilah atas layar grup di 360 px: ${h.tinggiBilah} px`);
+    assert.ok(!h.teks.includes("Ajak anggota"), "grup penuh dan berjalan tidak boleh menampilkan Ajak anggota");
     assert.ok(h.teks.includes(TERPANJANG));
     assert.ok(h.status.some((s) => s.kata === TERPANJANG), "status terpanjang tampil dengan titik");
     assert.ok(h.alamat.some((a) => a.toLowerCase().includes("0x4143...cba7")), `alamat tanpa nama tidak diuji: ${h.alamat.join(", ")}`);
@@ -476,6 +586,10 @@ test("layar aplikasi di Chrome 360 px dengan token desain baru", { timeout: 1_80
     assert.equal(h.selamat?.latar, "rgb(255, 240, 179)", "kartu Selamat kuning muda");
     assert.equal(h.selamat?.animasi, "none");
     assert.equal(h.transisiTombol, "0s", "transisi tombol harus mati saat gerak dikurangi");
+    // C: status pendek juga di bawah nama
+    assert.ok(h.statusAnggota.some((s) => s.kata.length <= 14), `tidak ada status pendek: ${h.statusAnggota.map((s) => s.kata).join(", ")}`);
+    // M: tombol Setor dengan jumlah uang diukur
+    assert.ok(h.tombolUang.some((b) => b.teks === "Setor 100 MockQUSDC"), `tombol Setor tidak terukur: ${JSON.stringify(h.tombolUang)}`);
     assert.match(h.teks, /Bisa ditarik sekarang: 197 MockQUSDC|197 MockQUSDC/);
     // halaman dimuat dari file://, bukan situs resmi: kotak keamanan di dekat tombol Setor harus tetap Penting
     assert.ok(h.info.some((i) => i.tab === "Penting" && i.teks.includes("Ini bukan situs resmi Kocok")), `kotak keamanan bukan Penting: ${JSON.stringify(h.info.map((i) => [i.tab, i.teks.slice(0, 40)]))}`);
@@ -496,6 +610,24 @@ test("layar aplikasi di Chrome 360 px dengan token desain baru", { timeout: 1_80
     periksaUmum(h);
     assert.equal(h.kotakSalah, true, "kotak Perhatian untuk angka yang salah tidak muncul");
     assert.ok(h.teks.includes("Ada angka yang belum benar."));
+  });
+
+  await t.test("grup selesai: Ajak anggota hilang, Bisa ditarik sekali, judul pemenang terpisah dari alamat", async () => {
+    const h = await jalankan(selesai, "tanpa-gerak");
+    periksaUmum(h);
+    assert.ok(!h.teks.includes("Ajak anggota"), "grup selesai tidak boleh menampilkan Ajak anggota");
+    assert.equal(h.teks.match(/Bisa ditarik sekarang/g)?.length, 1, "Bisa ditarik sekarang harus tampil sekali");
+    assert.ok(!h.teks.includes("Arisan sudah selesai. Tekan"), "petunjuk tombol mengulang judul Arisan selesai");
+    assert.match(h.teks, /Pemenang putaran 3\n+0x5a0b\.\.\.ba32/i, "alamat pemenang harus di baris sendiri di bawah judul");
+    assert.match(h.teks, /lewat antrean/);
+    assert.deepEqual(h.tombolUang.map((b) => b.teks), ["Tarik 100 MockQUSDC"]);
+  });
+
+  await t.test("grup menunggu anggota: Ajak anggota tampil, tombol gabung terpanjang satu baris", async () => {
+    const h = await jalankan(menunggu, "tanpa-gerak");
+    periksaUmum(h);
+    assert.ok(h.teks.includes("Ajak anggota"));
+    assert.deepEqual(h.tombolUang.map((b) => b.teks), ["Gabung, titip 1.000 MockQUSDC"]);
   });
 
   await t.test("layar dengan kotak pemberitahuan", async () => {
