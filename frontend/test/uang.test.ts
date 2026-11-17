@@ -59,7 +59,7 @@ test("kalimat keluar tidak terbaca seolah jaminan sudah dikembalikan", () => {
   assert.equal(keluar.akibat, "Kalau keluar, jaminanmu kembali utuh ke dompetmu.");
 });
 
-test("tidak ada yang membuka amplop: undian cadangan, semua yang belum dapat giliran ikut", () => {
+test("tidak ada yang membuka amplop: undian cadangan, calon yang belum dapat giliran tertulis ikut undian cadangan, pemenang lama tertulis sudah dapat giliran", () => {
   const g = grup();
   const daftar = [anggota(A, { won: true, wonRound: 1 }), anggota(B), anggota(D, { commitRound: 1, lastPaidRound: 1 })];
   const sesudahBatas = "siap-dikocok" as const;

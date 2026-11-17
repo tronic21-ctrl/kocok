@@ -85,7 +85,7 @@ test("jaminan tidak cukup: sebagian diambil, kurangnya menjadi utang", () => {
   assert.match(p.teks, /Saat kocok, dari setoran 100 MockQUSDC akan diambil 40 MockQUSDC dari jaminanmu \(sisa 0 MockQUSDC\), kurangnya 60 MockQUSDC menjadi utangmu, dan kamu pindah ke antrean terakhir\./);
 });
 
-test("antrean penuh: dikeluarkan dan sisa jaminan masuk pot", () => {
+test("antrean penuh: dikeluarkan dan sisa jaminan masuk ke uang terkumpul putaran ini", () => {
   const grup = g({ round: 2, unwonActive: 2, deferredCount: 1 });
   const daftar = [m(K, { deferredRound: 1, lastPaidRound: 2 }), m(D, { collateral: 40_000_000n, commitRound: 0 }), m(X, { lastPaidRound: 2, commitRound: 2 })];
   const p = peringatanBelumSetor(grup, daftar, D, "buka")!;
