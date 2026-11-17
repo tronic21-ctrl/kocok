@@ -166,6 +166,11 @@ ul.daftar li.bisa-ditekan:focus-visible { outline-offset: -3px; }
 .kartu > .sub { margin-top: 10px; }
 .kartu > :last-child:not(ul, h2, .akibat) { margin-bottom: 16px; }
 .kartu > .info { margin: 28px 16px 16px; }
+/* langkah berikutnya di kartu Selamat: ukuran teks badan; nama pemenang di baris sendiri di bawah judul */
+.kartu > p.langkah { margin-top: 12px; }
+.kartu > p.pemenang-nama { margin-top: 10px; }
+/* "putaran 2" di judul kartu tidak pernah patah di antara kata dan angkanya; teksnya tetap spasi biasa */
+.tanpa-patah { white-space: nowrap; }
 /* "Bisa ditarik sekarang": baris total kuning muda di dalam kartu */
 .kartu > .akibat { margin: 0; padding: 12px 16px; background: var(--kocok-kuning-muda); border-top: 1px solid var(--kocok-garis); }
 .kartu > .akibat:last-child { border-radius: 0 0 22px 22px; }

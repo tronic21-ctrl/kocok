@@ -287,6 +287,14 @@ export function statusDiBawah(teks: string): boolean {
   return teks.length > STATUS_PENDEK_MAKS;
 }
 
+/** true kalau pemenang undian ini dapat giliran lewat antrean. Anggota yang antre tidak ikut undian biasa maupun
+ *  cara cadangan, jadi ia hanya bisa menang lewat antrean (Kocok._nextInQueue), dan kontrak tidak pernah menghapus
+ *  deferredRound. */
+export function menangLewatAntrean(u: Undian, anggota: Anggota[]): boolean {
+  const m = anggota.find((x) => x.address.toLowerCase() === u.pemenang.toLowerCase());
+  return !!m && m.won && m.wonRound === u.putaran && m.deferredRound !== 0;
+}
+
 /** Judul daftar saat fase buka: "3 dari 4 sudah buka". Penyebutnya hanya yang ikut undian putaran ini,
  *  jadi anggota yang sudah dapat giliran atau antre tidak ditunggu. */
 export function ringkasanBuka(g: Grup, anggota: Anggota[]) {

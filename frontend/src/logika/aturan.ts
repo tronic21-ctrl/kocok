@@ -156,7 +156,8 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       jenis: "tarik-sisa",
       label: `Tarik semua sisa uang ${qusdc(tarik.jumlah)}`,
       tombol: `Tarik ${qusdc(tarik.jumlah)}`,
-      petunjuk: "Arisan sudah selesai. Tekan, lalu setujui di dompet.",
+      // "Arisan selesai" sudah jadi judul layar, jadi tidak diulang di atas tombol
+      petunjuk: "Tekan, lalu setujui di dompet.",
       // hanya komponen yang tidak 0 yang disebut
       akibat: akibatTarikSisa(anggota),
       penjelasan: `Arisan sudah selesai. ${akibatTarikSisa(anggota)}`,
@@ -284,6 +285,31 @@ export function teksBisaDitarik(g: Grup, m: Anggota, rincian?: [string, bigint][
   // uang yang sudah ditarik disebut, supaya hadiah di kartu Selamat dan "0" di sini tidak tampak bertentangan
   const sudah = ditarik && ditarik > 0n ? `. ${qusdc(ditarik)} sudah kamu tarik.` : "";
   return `Bisa ditarik sekarang: ${qusdc(b.jumlah)}${keterangan ? ` (${keterangan})` : ""}${sudah}`;
+}
+
+const hurufBesar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Panel Uangku: rincian pelunasan sebagai baris tabel (seperti tabel kartu Selamat), lalu satu baris jumlah singkat,
+ *  lalu catatan (hadiah tertunda, jumlah yang sudah ditarik). Angkanya sama dengan teksBisaDitarik, hanya disusun
+ *  supaya baris tebal di HP tetap satu baris. `rincian` kosong = tampilkan baris jaminan dan uang ditahan biasa. */
+export function uangkuBisaDitarik(
+  g: Grup,
+  m: Anggota,
+  rincian?: [string, bigint][],
+  ditarik?: bigint,
+): { rincian?: [string, string][]; jumlah: string; catatan: string[] } {
+  const b = bisaDitarik(g.status, m);
+  const catatan: string[] = [];
+  if (b.tertunda) catatan.push(`${hurufBesar(kalimatTertunda(b.tertunda, qusdc))}.`);
+  if (ditarik && ditarik > 0n) catatan.push(`${qusdc(ditarik)} sudah kamu tarik.`);
+  const baris =
+    rincian && b.jumlah > 0n && !b.tertunda
+      ? rincian.map(([nama, v], i): [string, string] => [
+          hurufBesar(nama),
+          i === 0 && v > 0n ? qusdc(v) : `${v < 0n ? "-" : "+"} ${qusdc(v < 0n ? -v : v)}`,
+        ])
+      : undefined;
+  return { rincian: baris, jumlah: `Bisa ditarik sekarang: ${qusdc(b.jumlah)}`, catatan };
 }
 
 /**

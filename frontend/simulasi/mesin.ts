@@ -9,7 +9,7 @@ import { ambilTokenUji, bukaAmplop, buatGrup, gabung, kocok, setor, tarikHadiah,
 import { bacaAnggota, bacaGrup, bacaUndian, buatClient, chainViem } from "../src/chain/baca.ts";
 import { anvilDari, type Jaringan } from "../src/config.ts";
 import type { Penyimpanan } from "../src/logika/amplop.ts";
-import { daftarAksi, faseGrup, langkahSesudahMenang, rincianPengumuman, sudahDitarik, teksBisaDitarik, wouldBeFined } from "../src/logika/aturan.ts";
+import { daftarAksi, faseGrup, langkahSesudahMenang, rincianPengumuman, sudahDitarik, teksBisaDitarik, uangkuBisaDitarik, wouldBeFined } from "../src/logika/aturan.ts";
 import { bisaDitarik } from "../src/logika/uang.ts";
 import { bukuCocok, kalimatDenda, putarBukuBesar, rincianPenarikan } from "../src/logika/bukubesar.ts";
 import { bacaPeristiwa } from "../src/chain/baca.ts";
@@ -23,6 +23,12 @@ import type { EventRow, GroupRow, MemberRow } from "../../agent/src/indexer/quer
 import { pesanGrup } from "../../agent/src/pengingat/jadwal.ts";
 import { memberSummary } from "../../agent/src/ringkasan.ts";
 import { PERIOD, REVEAL, startAnvil, warp, type Anvil } from "../../agent/test/helpers/anvil.ts";
+
+/** Panel Uangku seperti tampil di aplikasi: baris rincian, baris jumlah, lalu catatan, dipisah " | ". */
+function teksUangku(g: Grup, m: Anggota, rincian?: [string, bigint][], ditarik?: bigint): string {
+  const u = uangkuBisaDitarik(g, m, rincian, ditarik);
+  return [...(u.rincian ?? []).map(([label, nilai]) => `${label} ${nilai}`), u.jumlah, ...u.catatan].join(" | ");
+}
 
 export const C = 100_000_000n; // setoran 100
 export const G = 100_000_000n; // jaminan 100, yang paling kecil diizinkan kontrak (minCollateral >= setoran)
@@ -358,6 +364,7 @@ export async function bukaKasus(judul: string) {
           [
             ...daftarAksi(g, m, t).flatMap((a) => [a.label, ...(a.tombol ? [a.tombol] : [])]),
             teksBisaDitarik(g, m, rincian(m.address), ditarik[i]),
+            teksUangku(g, m, rincian(m.address), ditarik[i]),
             ...(NAMA[i] === pemenang ? [rincianPengumuman(u, g, m, rincian(m.address), ditarik[i]).bisaDitarikSekarang ?? ""] : []),
             memberSummary(keGroupRow(g), keMemberRow(g, m, i), buku?.rincian(m.address)),
             ...telegramMentah.filter((x) => x.nama === NAMA[i]).map((x) => x.teks),
@@ -373,7 +380,7 @@ export async function bukaKasus(judul: string) {
         `Panel Uangku di aplikasi:\n\n${anggota
           .map((m, i) => {
             const denda = buku ? kalimatDenda(buku.buku, m.address, g.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
-            return `- ${NAMA[i]}: "${teksBisaDitarik(g, m, rincian(m.address), ditarik[i])}"${denda ? ` lalu "${denda}"` : ""}`;
+            return `- ${NAMA[i]}: "${teksUangku(g, m, rincian(m.address), ditarik[i])}"${denda ? ` lalu "${denda}"` : ""}`;
           })
           .join("\n")}`,
         `Peringatan di aplikasi untuk yang tidak setor, sejak awal fase buka sampai kocok (sisa sudah dicocokkan dengan chain sesudah kocok):\n\n${belumSetorApp.length ? belumSetorApp.join("\n") : "- tidak ada"}`,
@@ -422,7 +429,7 @@ export async function bukaKasus(judul: string) {
       const ditarik = periksaSudahDitarik(sesudah.g, sesudah.anggota, await bacaUndian(anvil.pub, j, id), bukuAkhir);
       bagian.push(
         `Panel Uangku sesudah semua menarik (jumlah sudah ditarik dicocokkan dengan token yang masuk):\n\n${sesudah.anggota
-          .map((m, i) => `- ${NAMA[i]}: "${teksBisaDitarik(sesudah.g, m, bukuAkhir?.rincian(m.address) ?? undefined, ditarik[i])}"`)
+          .map((m, i) => `- ${NAMA[i]}: "${teksUangku(sesudah.g, m, bukuAkhir?.rincian(m.address) ?? undefined, ditarik[i])}"`)
           .join("\n")}`,
       );
       const akhir = [["Wallet", "Saldo awal", "Saldo akhir", "Selisih"]];

@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { bacaAmplopPutaran, bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
 import { bukuCocok, bukuPerluDibacaUlang, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
-import { bannerPotonganRingkas, daftarAksi, faseGrup, kartuSelamatRingkas, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, teksBisaDitarik, type Aksi } from "../logika/aturan.ts";
+import { bannerPotonganRingkas, daftarAksi, faseGrup, kartuSelamatRingkas, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, uangkuBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
 import { CADANGAN_LEMAH, kalimatPotongan, kalimatPotonganPendek, TEKS_CADANGAN_BELUM_BUKA, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
 import { kalimatTidakMembuka, tidakMembukaAmplop, type PeristiwaAmplop } from "../logika/tidakmembuka.ts";
-import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumAdaYangBuka, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
-import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
+import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, menangLewatAntrean, peringatanBelumAdaYangBuka, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
+import { STATUS, type Anggota, type Grup, type Undian } from "../logika/tipe.ts";
 import { Bilah, BarisAnggota, BlokAksi, Pemberitahuan, PeringatanAmplop, PilihDompet, StatusTransaksi, TeksAngka, useGulungSekali } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 import { useGrup, useWaktuChain } from "./data.ts";
@@ -83,12 +83,16 @@ function Uangku({
   /** Kalimat denda antrean saat arisan selesai, untuk pembayar atau penerima (D1). */
   denda?: string;
 }) {
-  const baris: [string, bigint][] = [
-    ["Jaminan", m.collateral],
-    ["Uang ditahan", m.withheld],
+  // angka yang bisa ditarik dari bisaDitarik, sama dengan tombol tarik (D2). Saat arisan selesai, rincian pelunasan
+  // menggantikan baris jaminan dan uang ditahan, supaya baris jumlah di bawahnya tetap singkat.
+  const uang = uangkuBisaDitarik(g, m, rincian, ditarik);
+  const biasa: [string, string][] = [
+    ["Jaminan", qusdc(m.collateral)],
+    ["Uang ditahan", qusdc(m.withheld)],
   ];
-  if (m.debt > 0n) baris.push(["Utang ke anggota lain", m.debt]);
-  if (m.credit > 0n) baris.push(["Piutang dari anggota lain", m.credit]);
+  if (m.debt > 0n) biasa.push(["Utang ke anggota lain", qusdc(m.debt)]);
+  if (m.credit > 0n) biasa.push(["Piutang dari anggota lain", qusdc(m.credit)]);
+  const baris = uang.rincian ?? biasa;
   return (
     <section className="kartu kartu-utama">
       <h2>Uangku di grup ini</h2>
@@ -96,12 +100,12 @@ function Uangku({
         {baris.map(([label, nilai]) => (
           <li key={label}>
             <span className="nama">{label}</span>
-            <span className="kanan nilai">{qusdc(nilai)}</span>
+            <span className="kanan nilai">{nilai}</span>
           </li>
         ))}
       </ul>
-      {/* angka yang bisa ditarik dari bisaDitarik, sama dengan tombol tarik (D2) */}
-      <p className="akibat">{teksBisaDitarik(g, m, rincian, ditarik)}</p>
+      <p className="akibat">{uang.jumlah}</p>
+      {uang.catatan.map((c) => <p key={c} className="catatan">{c}</p>)}
       {potongan.length > 0 && (
         <>
           <h2 style={{ marginTop: 16 }}>Setoran yang diambil otomatis</h2>
@@ -129,8 +133,9 @@ function Uangku({
 }
 
 /** Pengumuman undian terakhir. Pemenang melihat ucapan selamat dan rincian uangnya, anggota lain melihat siapa pemenangnya. */
-/** Urutan di layar pemenang (catatan 6 prediksi grup 2): ucapan selamat dan rincian, lalu langkah berikutnya dengan
- *  kalimat tenang, lalu tombol setor. Tanda "!" baru muncul di sepertiga terakhir fase setor. */
+/** Urutan di kartu Selamat: tabel, lalu "Bisa ditarik sekarang" (hanya selama arisan berjalan; sesudah selesai cukup di
+ *  Uangku), lalu langkah berikutnya dengan kalimat tenang, lalu catatan kecil. Tanda "!" baru muncul di sepertiga
+ *  terakhir fase setor (catatan 6 prediksi grup 2). */
 function Pengumuman({
   u,
   grup,
@@ -163,7 +168,7 @@ function Pengumuman({
     <section ref={ref} className={`pengumuman kartu${pemenang ? ` kartu-utama selamat${gulung ? " gulung" : ""}` : ""}`} aria-live="polite">
       {pemenang ? (
         <>
-          <h2>Selamat, kamu dapat giliran putaran {u.putaran}!</h2>
+          <h2>Selamat, kamu dapat giliran <span className="tanpa-patah">putaran {u.putaran}!</span></h2>
           <ul className="daftar">
             {r.baris.map(([label, nilai], i) => (
               <li key={label}>
@@ -172,14 +177,18 @@ function Pengumuman({
               </li>
             ))}
           </ul>
-          {r.bisaDitarikSekarang && <p className="akibat">{r.bisaDitarikSekarang}</p>}
+          {r.bisaDitarikSekarang && grup.status === STATUS.Active && <p className="akibat">{r.bisaDitarikSekarang}</p>}
+          {langkah && <p className="langkah">{langkah}</p>}
           {u.ditahan > 0n && (
             <p className="catatan">Uang ditahan dipakai kalau kamu tidak setor di putaran berikutnya. Sisanya kembali ke dompetmu saat arisan selesai.</p>
           )}
-          {langkah && <p className="petunjuk" style={{ marginTop: 12 }}>{langkah}</p>}
         </>
       ) : (
-        <h2>Pemenang putaran {u.putaran}: {nama}</h2>
+        // judul tidak pernah patah di antara "putaran" dan angkanya; nama atau alamat di baris sendiri
+        <>
+          <h2>Pemenang <span className="tanpa-patah">putaran {u.putaran}</span></h2>
+          <p className="pemenang-nama"><b className={/^0x/i.test(nama) ? "alamat-pendek" : undefined}>{nama}</b></p>
+        </>
       )}
       {tidakMembuka && <p className="catatan">{tidakMembuka}</p>}
       {u.cadangan && satuCalon && <p className="catatan">{kalimatCalonTunggal(pemenang ? undefined : nama)}</p>}
@@ -496,6 +505,7 @@ export function DetailGrup({ id }: { id: bigint }) {
                 <li key={u.putaran}>
                   <span className="nama">Putaran {u.putaran}: {namaDari(u.pemenang)}</span>
                   {u.cadangan && <span className="kanan kecil">cara cadangan</span>}
+                  {menangLewatAntrean(u, anggota) && <span className="kanan kecil">lewat antrean</span>}
                 </li>
               ))}
             </ul>
@@ -523,6 +533,8 @@ export function DetailGrup({ id }: { id: bigint }) {
           </p>
         </section>
 
+        {/* hanya selama grup masih menerima anggota: belum penuh dan belum berjalan */}
+        {fase === "menunggu-anggota" && grup.members.length < grup.size && (
         <section>
           <h2>Ajak anggota</h2>
           <p className="sub">Kirim tautan ini lewat WhatsApp. Anggota bisa melihat grup tanpa menyambung dompet.</p>
@@ -533,6 +545,7 @@ export function DetailGrup({ id }: { id: bigint }) {
             </a>
           </p>
         </section>
+        )}
       </main>
     </>
   );
