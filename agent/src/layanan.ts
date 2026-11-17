@@ -9,7 +9,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { erc20Abi, getAddress, parseEther, parseUnits } from "viem";
-import { evaluateAlarms, parseAdminChatId, processAlarms } from "./alarm.ts";
+import { alarmTertahan, evaluateAlarms, parseAdminChatId, processAlarms } from "./alarm.ts";
 import { heartbeatPath, readHeartbeat } from "./detak.ts";
 import { kocokAbi } from "./abi.ts";
 import { startApi } from "./api.ts";
@@ -27,7 +27,8 @@ import { syncOnce } from "./indexer/indexer.ts";
 import { listGroups } from "./indexer/queries.ts";
 import { createLogger } from "./log.ts";
 import { createExplainer } from "./penjelas/penjelas.ts";
-import { consoleChannel, sendDueReminders, telegramChannel } from "./pengingat/kirim.ts";
+import { consoleChannel, kirimPengingat, telegramChannel } from "./pengingat/kirim.ts";
+import { catatKirimanGagal } from "./kirimgagal.ts";
 import { createTelegram, readSecretFile } from "./telegram.ts";
 
 aturJaringan();
@@ -71,6 +72,14 @@ const status = {
   feeKeeper: undefined as ReturnType<typeof keeperFeeStatus> | undefined,
   saldoQieKeeper: undefined as string | undefined,
   alarmAdmin: "mati" as "aktif" | "mati",
+  /** Pesan yang belum sampai karena kiriman Telegram gagal; dicoba lagi di siklus berikutnya. */
+  pesanTertahan: { pengingat: 0, alarm: 0, total: 0 },
+  /** Balasan bot yang hilang karena tetap gagal sesudah dicoba ulang (sejak layanan mulai). */
+  balasanBotGagal: 0,
+};
+const aturTertahan = (bagian: Partial<{ pengingat: number; alarm: number }>) => {
+  const t = { ...status.pesanTertahan, ...bagian };
+  status.pesanTertahan = { ...t, total: t.pengingat + t.alarm };
 };
 let lastFeeCheck = 0;
 let keeperBalanceWei: bigint | undefined;
@@ -171,7 +180,12 @@ async function botLoop() {
           db,
           now: () => Math.floor(Date.now() / 1000),
           // balasan dicoba ulang kalau jaringan putus sesaat (pesan pengguna sudah dianggap diproses)
-          reply: (chat, teks) => cobaUlang(() => telegram.sendMessage(chat, teks)),
+          reply: (chat, teks) =>
+            cobaUlang(() => telegram.sendMessage(chat, teks)).catch((err) => {
+              status.balasanBotGagal++;
+              catatKirimanGagal(log, { jenis: "balasan bot", kanal: "telegram" }, err);
+              throw err;
+            }),
           explain: explainer.explain,
           suggest: explainer.suggest,
           appUrl: net.appUrl,
@@ -197,7 +211,8 @@ async function mainLoop() {
       rpcFailingSinceMs = undefined;
       await checkKeeper(Number(now.timestamp));
       chainOk = true;
-      await kunci(() => sendDueReminders(db, channel, Number(now.timestamp), log, net.appUrl));
+      const hasil = await kunci(() => kirimPengingat(db, channel, Number(now.timestamp), log, net.appUrl));
+      aturTertahan({ pengingat: hasil.tertahan });
     } catch (err) {
       status.lastError = errorText(err);
       if (!chainOk) rpcFailingSinceMs ??= Date.now();
@@ -218,6 +233,7 @@ async function mainLoop() {
       await kunci(() => processAlarms(db, evaluation, net.name, sendAlarm, Date.now(), alarmLog)).catch((err) =>
         log.warn("alarm gagal diproses", { error: errorText(err) }),
       );
+      aturTertahan({ alarm: alarmTertahan(db, evaluation) });
     }
     if (opt.once) break;
     await sleep(net.pollMs);

@@ -10,6 +10,7 @@ import { formatEther } from "viem";
 import type { Heartbeat } from "./detak.ts";
 import { getMeta, setMeta, type Db } from "./indexer/db.ts";
 import { wit } from "./format.ts";
+import { catatKirimanGagal, type KirimanGagal } from "./kirimgagal.ts";
 import type { Logger } from "./log.ts";
 
 /** Keeper dianggap mati kalau tidak menulis detak jantung selama ini (keeper menulis setiap sekitar 4 detik). */
@@ -123,7 +124,7 @@ export async function processAlarms(
     try {
       await send(`ALARM Kocok ${network} - ${a.text}`);
     } catch (err) {
-      log.warn("alarm admin gagal dikirim, dicoba lagi nanti", { key: a.key, error: (err as Error).message });
+      catatKirimanGagal(log, kirimanAlarm("alarm", a.key), err, { key: a.key, catatan: "dicoba lagi nanti" });
       continue;
     }
     stored[a.key] = { since: nowMs, text: a.text };
@@ -138,7 +139,7 @@ export async function processAlarms(
     try {
       await send(`Pulih Kocok ${network} - ${describeRecovery(key)} (alarm sejak ${wit(Math.floor(stored[key]!.since / 1000))})`);
     } catch (err) {
-      log.warn("pesan pulih gagal dikirim, dicoba lagi nanti", { key, error: (err as Error).message });
+      catatKirimanGagal(log, kirimanAlarm("pulih", key), err, { key, catatan: "dicoba lagi nanti" });
       continue;
     }
     delete stored[key];
@@ -147,6 +148,23 @@ export async function processAlarms(
     log.info("alarm admin pulih", { key });
   }
   return sent;
+}
+
+/** Jenis, grup, dan putaran alarm untuk catatan kiriman gagal. Grup dan putaran hanya ada di alarm draw terlambat. */
+function kirimanAlarm(jenis: "alarm" | "pulih", key: string): KirimanGagal {
+  const m = /^draw-terlambat:(\d+):(\d+)$/.exec(key);
+  return m ? { jenis, grup: Number(m[1]), putaran: Number(m[2]), kanal: "admin" } : { jenis, kanal: "admin" };
+}
+
+/** Jumlah pesan alarm dan pulih yang seharusnya sudah terkirim tapi belum, untuk /health. */
+export function alarmTertahan(db: Db, evaluation: AlarmEvaluation): number {
+  const stored = load(db);
+  const active = new Set(evaluation.active.map((a) => a.key));
+  const baru = evaluation.active.filter((a) => !stored[a.key]).length;
+  const pulih = Object.keys(stored).filter(
+    (key) => !active.has(key) && !evaluation.unknown.some((u) => key === u || key.startsWith(`${u}:`)),
+  ).length;
+  return baru + pulih;
 }
 
 function describeRecovery(key: string): string {

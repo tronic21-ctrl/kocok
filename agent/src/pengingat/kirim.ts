@@ -4,7 +4,7 @@
 // tidak sampai (timeout), pesan itu dikirim lagi: lebih baik dobel daripada hilang (temuan 11 uji testnet grup 3).
 import { getMeta, setMeta, type Db } from "../indexer/db.ts";
 import { listEvents, listGroups, listMembers } from "../indexer/queries.ts";
-import { errorText } from "../jaringan.ts";
+import { catatKirimanGagal } from "../kirimgagal.ts";
 import type { Logger } from "../log.ts";
 import { bukuGrup } from "../pelunasan.ts";
 import { pesanGrup, type Reminder } from "./jadwal.ts";
@@ -16,7 +16,21 @@ export interface Channel {
   send: (target: string, text: string) => Promise<void>;
 }
 
+export interface HasilKirim {
+  terkirim: number;
+  /** Kiriman yang dicoba tapi gagal di siklus ini. */
+  gagal: number;
+  /** Pesan jatuh tempo yang belum sampai: yang gagal ditambah yang ditahan di belakangnya. Dicoba lagi siklus berikutnya. */
+  tertahan: number;
+}
+
+/** Mengirim pengingat yang jatuh tempo. Mengembalikan jumlah yang terkirim. */
 export async function sendDueReminders(db: Db, channel: Channel, now: number, log: Logger, appUrl?: string): Promise<number> {
+  return (await kirimPengingat(db, channel, now, log, appUrl)).terkirim;
+}
+
+/** Sama dengan sendDueReminders, ditambah jumlah pesan yang gagal dan tertahan untuk /health. */
+export async function kirimPengingat(db: Db, channel: Channel, now: number, log: Logger, appUrl?: string): Promise<HasilKirim> {
   const already = db.prepare(
     "SELECT 1 FROM reminders_sent WHERE group_id = ? AND round = ? AND lower(address) = lower(?) AND kind = ? AND slot = ?",
   );
@@ -32,6 +46,8 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
     setMeta(db, "pesanSejakBlok", sejak);
   }
   let sent = 0;
+  let gagal = 0;
+  let ditahan = 0;
   // chat yang kirimannya gagal di siklus ini: pesan berikutnya ke chat itu ditahan sampai siklus berikutnya, supaya
   // urutannya tidak terbalik (misalnya pengingat setor sampai sebelum potongan). Chat lain tetap dikirim.
   const tertahan = new Set<string>();
@@ -45,14 +61,19 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
     for (const r of notices) {
       if (already.get(r.groupId, r.round, r.address, r.kind, r.slot)) continue;
       const target = channel.target(r.address);
-      if (!target || tertahan.has(target)) continue;
+      if (!target) continue;
+      const kiriman = { jenis: r.kind, grup: r.groupId, putaran: r.round, kanal: channel.name };
+      if (tertahan.has(target)) {
+        ditahan++;
+        log.warn("kiriman ditahan sampai siklus berikutnya, karena pesan sebelumnya ke chat ini gagal", { ...kiriman, address: r.address });
+        continue;
+      }
       try {
         await channel.send(target, r.text);
       } catch (err) {
         tertahan.add(target);
-        log.warn("pengingat gagal dikirim, pesan berikutnya ke chat ini ditahan sampai siklus berikutnya", {
-          kanal: channel.name, groupId: r.groupId, kind: r.kind, error: errorText(err),
-        });
+        gagal++;
+        catatKirimanGagal(log, kiriman, err, { address: r.address, slot: r.slot });
         continue;
       }
       mark.run(r.groupId, r.round, r.address, r.kind, r.slot, now);
@@ -61,7 +82,7 @@ export async function sendDueReminders(db: Db, channel: Channel, now: number, lo
       log.info("pengingat terkirim", { kanal: channel.name, groupId: r.groupId, round: r.round, address: r.address, kind: r.kind, slot: r.slot });
     }
   }
-  return sent;
+  return { terkirim: sent, gagal, tertahan: gagal + ditahan };
 }
 
 /** Kanal konsol untuk anvil dan tes: setiap alamat dianggap tertaut, pesan ditulis ke log. */
