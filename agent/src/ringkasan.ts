@@ -62,7 +62,8 @@ export function teksStatus(items: ItemStatus[]): string {
   const kosong = (i: ItemStatus) =>
     i.group.status === 3 && BigInt(i.member.collateral) + BigInt(i.member.withheld) + BigInt(i.member.claimable) === 0n;
   const lengkap = items.filter((i) => !kosong(i)).map((i) => i.text);
-  const ids = items.filter(kosong).map((i) => `#${i.group.id}`);
+  // satu chat bisa menautkan beberapa alamat di grup yang sama: setiap grup disebut sekali, urut nomor
+  const ids = [...new Set(items.filter(kosong).map((i) => i.group.id))].sort((a, b) => a - b).map((id) => `#${id}`);
   const daftar = ids.length <= 2 ? ids.join(" dan ") : `${ids.slice(0, -1).join(", ")}, dan ${ids.at(-1)}`;
   return [...lengkap, ...(ids.length ? [`Grup selesai tanpa sisa uang: ${daftar}.`] : [])].join("\n\n");
 }
