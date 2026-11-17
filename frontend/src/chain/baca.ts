@@ -81,8 +81,10 @@ async function bacaLamaFase(client: PublicClient, j: Jaringan, id: bigint, simpa
   return { period: undefined, revealWindow: undefined };
 }
 
-export async function bacaGrup(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan): Promise<Grup> {
-  const base = { address: j.kocok, abi: kocokAbi } as const;
+/** Keadaan grup. `blok` diisi supaya semua bacaan memakai blok yang sama (lihat bacaKeadaanGrup); tanpa blok, setiap
+ *  panggilan membaca blok terbaru di node yang menjawab. */
+export async function bacaGrup(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan, blok?: bigint): Promise<Grup> {
+  const base = { address: j.kocok, abi: kocokAbi, blockNumber: blok } as const;
   const g = await client.readContract({ ...base, functionName: "getGroup", args: [id] });
   // grup yang tidak ada (status None) tidak perlu memindai event dari blok deploy
   const ada = g[5] !== 0;
@@ -115,9 +117,27 @@ export async function bacaGrup(client: PublicClient, j: Jaringan, id: bigint, si
   };
 }
 
-export async function bacaAnggota(client: PublicClient, j: Jaringan, id: bigint, alamat: Address): Promise<Anggota> {
-  const m = await client.readContract({ address: j.kocok, abi: kocokAbi, functionName: "getMember", args: [id, alamat] });
+export async function bacaAnggota(client: PublicClient, j: Jaringan, id: bigint, alamat: Address, blok?: bigint): Promise<Anggota> {
+  const m = await client.readContract({ address: j.kocok, abi: kocokAbi, functionName: "getMember", args: [id, alamat], blockNumber: blok });
   return { address: alamat, ...m };
+}
+
+export interface KeadaanGrup {
+  /** Blok tempat grup dan semua anggotanya dibaca. */
+  blok: bigint;
+  grup: Grup;
+  anggota: Anggota[];
+}
+
+/** Grup dan semua anggotanya dibaca dari satu blok yang sama. Bacaan "latest" yang terpisah bisa dijawab blok berbeda
+ *  (node RPC yang tertinggal, atau kocok terjadi di antara dua bacaan), sehingga putaran sudah baru tapi status
+ *  pemenang masih lama. Pemenang lalu membaca peringatan setor versi bukan-pemenang (uji testnet grup 4 putaran 1).
+ *  Indexer bot tidak kena karena membaca semua dari blok yang sama. */
+export async function bacaKeadaanGrup(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan): Promise<KeadaanGrup> {
+  const blok = await client.getBlockNumber({ cacheTime: 0 });
+  const grup = await bacaGrup(client, j, id, simpan, blok);
+  const anggota = grup.status === 0 ? [] : await Promise.all(grup.members.map((a) => bacaAnggota(client, j, id, a, blok)));
+  return { blok, grup, anggota };
 }
 
 export async function bacaToken(client: PublicClient, j: Jaringan, pemilik: Address) {
@@ -165,7 +185,7 @@ export async function pindaiGrupku(
 
 /** Riwayat undian grup dari event Drawn (difilter nomor grup), urut putaran. Hasil dan blok terakhir disimpan,
  *  jadi pembacaan berikutnya hanya membaca blok baru. Mulai dari blok pembuatan grup kalau sudah diketahui. */
-export async function bacaUndian(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan): Promise<Undian[]> {
+export async function bacaUndian(client: PublicClient, j: Jaringan, id: bigint, simpan?: Penyimpanan, sampaiBlok?: bigint): Promise<Undian[]> {
   const kunci = `kocok:undian:${j.chainId}:${j.kocok.toLowerCase()}:${id}`;
   type Tersimpan = { blok: string; daftar: { putaran: number; pemenang: Address; bisaDitarik: string; ditahan: string; upah: string; cadangan: boolean }[] };
   let data: Tersimpan | undefined;
@@ -177,8 +197,9 @@ export async function bacaUndian(client: PublicClient, j: Jaringan, id: bigint, 
   const blokBuat = simpan?.getItem(kunciBlokBuat(j, id));
   const mulai = data ? BigInt(data.blok) + 1n : blokBuat ? BigInt(blokBuat) : j.startBlock;
   const daftar = new Map((data?.daftar ?? []).map((u) => [u.putaran, u]));
-  // tanpa cache viem: nomor blok yang tersimpan beberapa detik bisa melewatkan undian yang baru terjadi
-  const terbaru = await client.getBlockNumber({ cacheTime: 0 });
+  // tanpa cache viem: nomor blok yang tersimpan beberapa detik bisa melewatkan undian yang baru terjadi.
+  // sampaiBlok = blok tempat keadaan grup dibaca, supaya riwayat undian tidak lebih baru dari keadaan grup.
+  const terbaru = sampaiBlok ?? (await client.getBlockNumber({ cacheTime: 0 }));
   for (let awal = mulai; awal <= terbaru; awal += j.logChunk) {
     const akhir = awal + j.logChunk - 1n < terbaru ? awal + j.logChunk - 1n : terbaru;
     const logs = await client.getContractEvents({

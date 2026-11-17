@@ -1,6 +1,6 @@
 // Hook pembacaan data grup dari chain, diperbarui berkala. Tidak butuh dompet.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { bacaAnggota, bacaGrup, bacaUndian, waktuBlok } from "../chain/baca.ts";
+import { bacaKeadaanGrup, bacaUndian, waktuBlok } from "../chain/baca.ts";
 import { terjemahkanGalat } from "../logika/galat.ts";
 import { buatUrutan } from "../logika/urutan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
@@ -27,19 +27,22 @@ export function useGrup(id: bigint | undefined): DataGrup {
   const [undian, setUndian] = useState<Undian[]>([]);
   const undianDibaca = useRef<string | undefined>(undefined);
   const urutan = useRef(buatUrutan());
+  const blokTerakhir = useRef(0n);
 
   const muat = useCallback(async () => {
     if (id === undefined) return;
     const nomor = urutan.current.mulai();
     try {
-      const g = await bacaGrup(pub, j, id, simpan);
+      // grup dan anggota dari blok yang sama: putaran baru tidak boleh tampil bersama status pemenang yang lama
+      const { blok, grup: g, anggota: daftar } = await bacaKeadaanGrup(pub, j, id, simpan);
       if (g.status === 0) {
         setTidakAda(true);
         return;
       }
-      const daftar = await Promise.all(g.members.map((a) => bacaAnggota(pub, j, id, a)));
-      // polling yang dimulai sebelum transaksi tidak boleh menimpa data yang dimuat sesudah transaksi
-      if (!urutan.current.terbaru(nomor)) return;
+      // polling yang dimulai sebelum transaksi tidak boleh menimpa data yang dimuat sesudah transaksi, dan jawaban
+      // dari node RPC yang tertinggal tidak boleh mengembalikan layar ke blok yang lebih lama
+      if (!urutan.current.terbaru(nomor) || blok < blokTerakhir.current) return;
+      blokTerakhir.current = blok;
       setGrup(g);
       setAnggota(daftar);
       setGalat(undefined);
@@ -47,7 +50,7 @@ export function useGrup(id: bigint | undefined): DataGrup {
       if (undianDibaca.current !== kunci && (g.round > 1 || g.status === 3)) {
         // riwayat undian tidak boleh menghalangi tampilan grup, jadi kegagalannya diabaikan dan dicoba lagi nanti
         try {
-          const hasil = await bacaUndian(pub, j, id, simpan);
+          const hasil = await bacaUndian(pub, j, id, simpan, blok);
           setUndian(hasil);
           // baru dianggap lengkap kalau undian putaran sebelumnya (atau terakhir, kalau selesai) sudah terbaca
           const perlu = g.status === 3 ? g.round : g.round - 1;
