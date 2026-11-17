@@ -375,7 +375,7 @@ export async function bukaKasus(judul: string) {
       bagian.push(
         `#### Akhir putaran ${putaran}`,
         `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Uang terkumpul ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = hadiah putaran ini ${qusdcLengkap(u.bisaDitarik)}.`,
-        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), lalu "${rincianPengumuman(u, g, pemenangM, rincian(pemenangM.address), ditarik[NAMA.indexOf(pemenang)]).bisaDitarikSekarang}"${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain "Pemenang putaran ${putaran}: ${pemenang}".`,
+        `Pengumuman di aplikasi: untuk ${pemenang} "Selamat, kamu dapat giliran putaran ${putaran}!" dengan rincian di atas (baris terakhir "Hadiah putaran ini"), ${g.status === 3 ? " (Bisa ditarik sekarang tidak tampil di kartu ini karena arisan sudah selesai, cukup di panel Uangku)" : `, lalu "${rincianPengumuman(u, g, pemenangM, rincian(pemenangM.address), ditarik[NAMA.indexOf(pemenang)]).bisaDitarikSekarang}"`}${langkah ? `, lalu "${langkah}"` : ""}. Untuk anggota lain judul "Pemenang putaran ${putaran}" dengan "${pemenang}" di baris bawahnya.`,
         md(baris),
         `Panel Uangku di aplikasi:\n\n${anggota
           .map((m, i) => {
