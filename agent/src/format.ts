@@ -33,3 +33,16 @@ export function qusdc(jumlah: string | bigint): string {
 export function persen(bps: number): string {
   return `${angka(BigInt(Math.round(bps)), 2, 2)}%`;
 }
+
+/** Jam WIT (Maluku), karena pengguna sasaran ada di Kei dan Kota Tual. */
+export function wit(unixSeconds: number): string {
+  return (
+    new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jayapura",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(unixSeconds * 1000)) + " WIT"
+  );
+}

@@ -6,7 +6,7 @@ import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatPutaranD
 import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
 import { kalimatTidakMembuka, tidakMembukaAmplop } from "../../../frontend/src/logika/tidakmembuka.ts";
 import { getAddress } from "viem";
-import { qusdc } from "../format.ts";
+import { qusdc, wit } from "../format.ts";
 import type { BukuGrup } from "../pelunasan.ts";
 import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
 
@@ -28,18 +28,8 @@ const COMPLETED = 3;
 const FULL_COVERAGE = 10_000;
 
 
-/** Jam WIT (Maluku), karena pengguna sasaran ada di Kei dan Kota Tual. */
-export function wit(unixSeconds: number): string {
-  return (
-    new Intl.DateTimeFormat("id-ID", {
-      timeZone: "Asia/Jayapura",
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(unixSeconds * 1000)) + " WIT"
-  );
-}
+// wit dipindah ke format.ts supaya alarm admin bisa memakainya tanpa ikut memuat logika pengingat
+export { wit };
 
 function slotFor(now: number, start: number, end: number): number | undefined {
   if (now < start || now > end) return undefined;

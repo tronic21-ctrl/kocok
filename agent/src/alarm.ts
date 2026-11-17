@@ -9,6 +9,7 @@
 import { formatEther } from "viem";
 import type { Heartbeat } from "./detak.ts";
 import { getMeta, setMeta, type Db } from "./indexer/db.ts";
+import { wit } from "./format.ts";
 import type { Logger } from "./log.ts";
 
 /** Keeper dianggap mati kalau tidak menulis detak jantung selama ini (keeper menulis setiap sekitar 4 detik). */
@@ -135,7 +136,7 @@ export async function processAlarms(
     if (activeKeys.has(key)) continue;
     if (evaluation.unknown.some((u) => key === u || key.startsWith(`${u}:`))) continue;
     try {
-      await send(`Pulih Kocok ${network} - ${describeRecovery(key)} (alarm sejak ${new Date(stored[key]!.since).toISOString()})`);
+      await send(`Pulih Kocok ${network} - ${describeRecovery(key)} (alarm sejak ${wit(Math.floor(stored[key]!.since / 1000))})`);
     } catch (err) {
       log.warn("pesan pulih gagal dikirim, dicoba lagi nanti", { key, error: (err as Error).message });
       continue;
