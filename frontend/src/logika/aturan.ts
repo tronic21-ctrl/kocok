@@ -214,12 +214,26 @@ export function periksaGrup(i: InputGrup, b: BatasKontrak) {
         "Kalau ia kabur, anggota lain ikut menanggung kekurangannya sampai grup selesai.",
     );
   }
-  const durasiTotal = BigInt(Math.max(i.size, 0)) * (i.period + i.revealWindow);
-  peringatan.push(
-    `Grup ini berjalan sekitar ${durasi(durasiTotal)} (${i.size} putaran), belum termasuk jeda sebelum kocok.` +
-      (durasiTotal > 90n * SEHARI ? " Itu lebih dari 3 bulan. Pastikan semua anggota sanggup setor selama itu." : ""),
-  );
+  const durasiTotal = lamaGrup(i);
+  // tetap ada di daftar peringatan (dipakai tes lama); layar Buat grup menampilkannya di daftar "Periksa sekali lagi"
+  peringatan.push(kalimatLamaGrup(i));
   return { galat, peringatan, durasiTotal };
+}
+
+function lamaGrup(i: InputGrup): bigint {
+  return BigInt(Math.max(i.size, 0)) * (i.period + i.revealWindow);
+}
+
+/** Perkiraan lama arisan untuk daftar "Periksa sekali lagi". Dihitung sejak grup penuh (putaran 1 baru mulai saat
+ *  anggota terakhir gabung). Setiap putaran baru selesai saat ada yang menekan Kocok sesudah waktu buka amplop habis,
+ *  dan putaran berikutnya mulai saat itu, jadi lama sebenarnya sedikit lebih panjang. */
+export function kalimatLamaGrup(i: InputGrup): string {
+  const total = lamaGrup(i);
+  return (
+    `Lama arisan sekitar ${durasi(total)} (${i.size} putaran), dihitung sejak grup penuh. ` +
+    "Bisa sedikit lebih lama, karena putaran berikutnya baru mulai saat ada yang menekan Kocok (biasanya bot Kocok) sesudah waktu buka amplop habis." +
+    (total > 90n * SEHARI ? " Itu lebih dari 3 bulan. Pastikan semua anggota sanggup setor selama itu." : "")
+  );
 }
 
 export type LangkahSetor = { tandaTangan: number; approve: boolean; total: number };

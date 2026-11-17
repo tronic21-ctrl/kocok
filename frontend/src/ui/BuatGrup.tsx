@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { buatGrup } from "../chain/aksi.ts";
 import { bacaBatas, bacaMinCoverage } from "../chain/baca.ts";
-import { periksaGrup, ringkasanGrup } from "../logika/aturan.ts";
+import { kalimatLamaGrup, periksaGrup, ringkasanGrup } from "../logika/aturan.ts";
 import { ATURAN_DENDA_ANTREAN } from "../logika/bukubesar.ts";
 import { angka, DESIMAL, durasi, persen, simbolToken } from "../logika/format.ts";
 import { awalDurasi, bacaAngka, chipTersorot, ketikDurasi, pilihChip, type HasilAngka, type PilihanDurasi } from "../logika/masukan.ts";
@@ -51,15 +51,16 @@ function PilihFase({
           </button>
         ))}
       </div>
+      {/* tanpa inputMode angka: satuan (hari, jam, menit) harus bisa diketik */}
       <input
         type="text"
-        inputMode="decimal"
-        placeholder="Lainnya, misalnya 2 hari, 1 jam, atau 30 menit"
+        placeholder="Lainnya, misal 2 hari"
         value={isian.lain}
         onChange={(e) => terapkan(ketikDurasi(isian, e.target.value))}
         aria-label="Lama waktu lainnya, dengan satuan menit, jam, atau hari"
         aria-invalid={galat ? true : undefined}
       />
+      <small>Lainnya: tulis angka dan satuan, misalnya 2 hari, 1 jam, atau 30 menit.</small>
       <GalatIsian pesan={galat} />
     </>
   );
@@ -120,6 +121,8 @@ export function BuatGrup() {
 
   const hasil = !adaSalahKetik && batas && minCov !== undefined ? periksaGrup(input, { ...batas, minCoverageBps: minCov }) : undefined;
   const siap = hasil !== undefined && hasil.galat.length === 0;
+  const lamaArisan = kalimatLamaGrup(input);
+  const kotakPeringatan = hasil ? hasil.peringatan.filter((p) => p !== lamaArisan) : [];
 
   const kirim = () =>
     void penjalan.jalankan(async (ctx) => {
@@ -228,8 +231,9 @@ export function BuatGrup() {
         {hasil && hasil.galat.length > 0 && (
           <Pemberitahuan tingkat="bahaya">{hasil.galat.map((g) => <p key={g}>{g}</p>)}</Pemberitahuan>
         )}
-        {hasil && hasil.peringatan.length > 0 && (
-          <Pemberitahuan tingkat="perhatian">{hasil.peringatan.map((p) => <p key={p}>{p}</p>)}</Pemberitahuan>
+        {/* lama arisan bukan peringatan: tampil sebagai baris biasa di "Periksa sekali lagi" */}
+        {kotakPeringatan.length > 0 && (
+          <Pemberitahuan tingkat="perhatian">{kotakPeringatan.map((p) => <p key={p}>{p}</p>)}</Pemberitahuan>
         )}
 
         <div style={{ marginTop: 24 }}>
@@ -237,7 +241,7 @@ export function BuatGrup() {
             <section className="ringkasan" aria-label="Ringkasan grup">
               <h2>Periksa sekali lagi</h2>
               <ul className="daftar">
-                {ringkasanGrup(input).map((k) => <li key={k}><span className="nama">{k}</span></li>)}
+                {[...ringkasanGrup(input), lamaArisan].map((k) => <li key={k}><span className="nama">{k}</span></li>)}
               </ul>
             </section>
           )}
