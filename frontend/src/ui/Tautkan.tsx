@@ -29,7 +29,12 @@ export function Tautkan() {
             <section>
               <h2>Caranya</h2>
               <ul className="daftar">
-                <li><span className="nama">1. Tekan Buka bot, lalu tekan Start di Telegram. Alamat dompetmu terisi sendiri.</span></li>
+                {/* langkah 1 menyebut tombol yang memang tampil: Sambung dompet dulu kalau dompet belum tersambung */}
+                <li>
+                  <span className="nama">
+                    1. {dompet ? "Tekan Buka bot" : "Tekan Sambung dompet, lalu Buka bot"}, lalu tekan Start di Telegram. Alamat dompetmu terisi sendiri.
+                  </span>
+                </li>
                 <li><span className="nama">2. Salin seluruh pesan balasan bot, lalu tempel di bawah.</span></li>
                 <li><span className="nama">3. Tekan tombol, lalu setujui di dompet. Tanda tangan ini tidak memindahkan uang.</span></li>
               </ul>
