@@ -225,11 +225,12 @@ export function BuatGrup() {
           </label>
         </details>
 
+        {/* angka form yang salah bukan soal keamanan dan tidak membuat rugi (tombol Buat grup hanya mati): Perhatian */}
         {adaSalahKetik && (
-          <Pemberitahuan tingkat="bahaya"><p>Ada angka yang belum benar. Lihat tanda ! di atas.</p></Pemberitahuan>
+          <Pemberitahuan tingkat="perhatian"><p>Ada angka yang belum benar. Lihat tanda ! di atas.</p></Pemberitahuan>
         )}
         {hasil && hasil.galat.length > 0 && (
-          <Pemberitahuan tingkat="bahaya">{hasil.galat.map((g) => <p key={g}>{g}</p>)}</Pemberitahuan>
+          <Pemberitahuan tingkat="perhatian">{hasil.galat.map((g) => <p key={g}>{g}</p>)}</Pemberitahuan>
         )}
         {/* lama arisan bukan peringatan: tampil sebagai baris biasa di "Periksa sekali lagi" */}
         {kotakPeringatan.length > 0 && (

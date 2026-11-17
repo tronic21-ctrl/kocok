@@ -8,24 +8,22 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { statusDiBawah } from "../../src/logika/tampilan.ts";
 import { PENDEK, TERPANJANG } from "../data/status-anggota.ts";
 import { CHROME, ukurDiIframe } from "./chrome-iframe.ts";
 
 const TOMBOL_UBAH = `<button class="tautan" style="min-height:0;padding:0;font-size:14px">ubah nama</button>`;
 
 /** Markup sama dengan BarisAnggota di komponen.tsx. Tanpa nama panggilan, alamat pendek menjadi judul (b) dan baris
- *  kecil di bawahnya hanya berisi tombol ubah nama. */
+ *  kecil di bawahnya hanya berisi tombol ubah nama. Status selalu di bawah nama, pendek atau panjang (poin C). */
 function baris(nama: string | undefined, alamat: string, status: string, kamu = false): string {
-  const bawah = statusDiBawah(status);
   const kelas = status.startsWith("! ") ? "status-perhatian" : "status-biasa";
   const judul = nama ? `<b>${nama}</b>` : `<b class="alamat-pendek">${alamat}</b>`;
   const kecil = nama ? `<span class="alamat-pendek">${alamat}</span> ${TOMBOL_UBAH}` : TOMBOL_UBAH;
   return (
     `<li${kamu ? ' class="kamu"' : ""}><span class="inisial">UK</span><span class="nama">${judul}` +
     `<small class="alamat">${kecil}</small>` +
-    (bawah ? `<small class="status-bawah ${kelas}">${status}</small>` : "") +
-    `</span>${bawah ? "" : `<span class="kanan ${kelas}">${status}</span>`}</li>`
+    `<small class="status-bawah ${kelas}">${status}</small>` +
+    `</span></li>`
   );
 }
 

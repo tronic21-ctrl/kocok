@@ -119,8 +119,12 @@ export const RISIKO = {
       teks: "Anggota yang membuka amplop paling akhir bisa memilih siapa orang lain yang menang, tapi tidak bisa memenangkan dirinya atau mengambil uang. Siapa yang menahan amplop terlihat oleh semua anggota.",
     },
     {
-      judul: "Dompet ganda dan token QUSDC",
-      teks: "Kontrak tidak bisa tahu kalau dua dompet milik orang yang sama. Orang yang memegang dua dompet di satu grup bisa mengarahkan undian ke salah satu dompetnya, jadi ajak orang yang kamu kenal. Setoran memakai token QUSDC. Kami sudah memeriksa kontrak QUSDC langsung di chain: pengelolanya satu dompet biasa, dan dompet itu bisa memberi izin membakar token dari alamat mana pun, termasuk saldo di kontrak Kocok. Karena itu di mainnet kami mulai dengan jumlah kecil.",
+      judul: "Dompet ganda",
+      teks: "Kontrak tidak bisa tahu kalau dua dompet milik orang yang sama. Orang yang memegang dua dompet di satu grup bisa mengarahkan undian ke salah satu dompetnya, jadi ajak orang yang kamu kenal.",
+    },
+    {
+      judul: "Token QUSDC",
+      teks: "Setoran memakai token QUSDC. Kami sudah memeriksa kontrak QUSDC langsung di chain: pengelolanya satu dompet biasa, dan dompet itu bisa memberi izin membakar token dari alamat mana pun, termasuk saldo di kontrak Kocok. Karena itu di mainnet kami mulai dengan jumlah kecil.",
     },
   ],
 } as const;

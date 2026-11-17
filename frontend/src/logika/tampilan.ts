@@ -279,14 +279,6 @@ export function peringatanBelumAdaYangBuka(g: Grup, anggota: Anggota[], fase: Fa
   return kalimatBelumAdaYangBuka(witPendek(g.revealDeadline), !!saya && wouldBeFined(saya, g.round));
 }
 
-/** Status sepanjang ini (karakter, termasuk "! ") masih muat di kanan baris anggota pada layar 360 px bersama nama
- *  dan alamat pendek. Yang lebih panjang turun ke baris kedua di bawah nama (temuan 1 uji testnet grup 3). */
-export const STATUS_PENDEK_MAKS = 14;
-
-export function statusDiBawah(teks: string): boolean {
-  return teks.length > STATUS_PENDEK_MAKS;
-}
-
 /** true kalau pemenang undian ini dapat giliran lewat antrean. Anggota yang antre tidak ikut undian biasa maupun
  *  cara cadangan, jadi ia hanya bisa menang lewat antrean (Kocok._nextInQueue), dan kontrak tidak pernah menghapus
  *  deferredRound. */

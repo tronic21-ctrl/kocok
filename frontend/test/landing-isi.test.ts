@@ -77,8 +77,8 @@ test("frasa yang digaris bawahi di judul hero tidak punya huruf berekor ke bawah
   assert.doesNotMatch(isi.HERO.judulSorot, /[gjpqy,;]/);
 });
 
-test("tiga kartu risiko: dua kalimat wajib apa adanya, kartu ketiga menyebut dompet ganda dan QUSDC", () => {
-  assert.equal(RISIKO.kartu.length, 3);
+test("empat kartu risiko: dua kalimat wajib apa adanya, lalu dompet ganda dan token QUSDC di kartu masing-masing", () => {
+  assert.equal(RISIKO.kartu.length, 4);
   assert.equal(
     RISIKO.kartu[0].teks,
     "Kalau tidak ada yang membuka amplop, undian memakai cara cadangan yang hasilnya bisa diketahui atau diatur sebelum kocok. Cukup satu orang membuka amplop supaya undiannya benar-benar acak.",
@@ -87,15 +87,20 @@ test("tiga kartu risiko: dua kalimat wajib apa adanya, kartu ketiga menyebut dom
     RISIKO.kartu[1].teks,
     "Anggota yang membuka amplop paling akhir bisa memilih siapa orang lain yang menang, tapi tidak bisa memenangkan dirinya atau mengambil uang. Siapa yang menahan amplop terlihat oleh semua anggota.",
   );
-  assert.match(RISIKO.kartu[2].teks, /^Kontrak tidak bisa tahu kalau dua dompet milik orang yang sama\. /);
-  // bagian QUSDC spesifik lagi, karena kuasa admin QUSDC sudah diperiksa di chain (docs/cek-qusdc-mainnet.md)
-  assert.ok(
-    RISIKO.kartu[2].teks.endsWith(
-      "Setoran memakai token QUSDC. Kami sudah memeriksa kontrak QUSDC langsung di chain: pengelolanya satu dompet biasa, dan dompet itu bisa memberi izin membakar token dari alamat mana pun, termasuk saldo di kontrak Kocok. Karena itu di mainnet kami mulai dengan jumlah kecil.",
-    ),
+  // poin S uji pratinjau desain: kartu dompet ganda dan QUSDC dipisah, kalimatnya tidak diubah
+  assert.equal(RISIKO.kartu[2].judul, "Dompet ganda");
+  assert.equal(
+    RISIKO.kartu[2].teks,
+    "Kontrak tidak bisa tahu kalau dua dompet milik orang yang sama. Orang yang memegang dua dompet di satu grup bisa mengarahkan undian ke salah satu dompetnya, jadi ajak orang yang kamu kenal.",
   );
-  assert.match(RISIKO.kartu[2].teks, /di chain/);
-  assert.match(RISIKO.kartu[2].teks, /di mainnet kami mulai dengan jumlah kecil\.$/);
+  assert.equal(RISIKO.kartu[3].judul, "Token QUSDC");
+  // bagian QUSDC spesifik lagi, karena kuasa admin QUSDC sudah diperiksa di chain (docs/cek-qusdc-mainnet.md)
+  assert.equal(
+    RISIKO.kartu[3].teks,
+    "Setoran memakai token QUSDC. Kami sudah memeriksa kontrak QUSDC langsung di chain: pengelolanya satu dompet biasa, dan dompet itu bisa memberi izin membakar token dari alamat mana pun, termasuk saldo di kontrak Kocok. Karena itu di mainnet kami mulai dengan jumlah kecil.",
+  );
+  assert.match(RISIKO.kartu[3].teks, /di chain/);
+  assert.match(RISIKO.kartu[3].teks, /di mainnet kami mulai dengan jumlah kecil\.$/);
 });
 
 test("FAQ denda memakai kalimat aturan yang sama dengan aplikasi", () => {

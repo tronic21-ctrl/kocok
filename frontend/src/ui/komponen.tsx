@@ -7,7 +7,7 @@ import { singkatAlamat, tanpaTitikAkhir } from "../logika/format.ts";
 import { namaPanggilan, simpanNama } from "../logika/nama.ts";
 import { bukanSitusResmi, pesanPenting } from "../logika/situs.ts";
 import { SITUS_RESMI } from "../config.ts";
-import { statusDiBawah, type StatusAnggota } from "../logika/tampilan.ts";
+import type { StatusAnggota } from "../logika/tampilan.ts";
 import { RUTE_APLIKASI } from "../rute.ts";
 import { useApp, type Penjalan } from "./konteks.tsx";
 import { kataStatus, pisahAngka, tingkatStatus } from "./status.ts";
@@ -329,15 +329,14 @@ function inisial(nama: string): string {
   return nama.split(/\s+/).map((k) => k[0]).join("").slice(0, 2).toUpperCase();
 }
 
-/** Satu baris anggota: nama panggilan (hanya di HP ini) atau alamat singkat, alamat selalu tampil kecil. */
+/** Satu baris anggota: nama panggilan (hanya di HP ini) atau alamat singkat, alamat selalu tampil kecil. Status selalu
+ *  satu kolom di bawah nama dan alamat, pendek atau panjang, supaya semua baris tersusun sama. */
 export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address; kamu: boolean; status?: StatusAnggota; kanan?: ReactNode }) {
   const { simpan, j } = useApp();
   const [ubah, setUbah] = useState(false);
   const [teks, setTeks] = useState("");
   const [kembar, setKembar] = useState<Address[]>([]);
   const nama = kamu ? "Kamu" : namaPanggilan(simpan, j.chainId, alamat);
-  // status panjang turun ke bawah nama, supaya kolom nama tidak terjepit dan alamat tidak patah (temuan 1 grup 3)
-  const bawah = !!status && statusDiBawah(status.teks);
 
   const simpanNamaIni = () => {
     setKembar(simpanNama(simpan, j.chainId, alamat, teks));
@@ -369,9 +368,8 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
           )}
         </small>
         {kembar.length > 0 && <small className="status-perhatian">! Nama ini juga dipakai untuk {kembar.map(singkatAlamat).join(", ")}</small>}
-        {status && bawah && <Status status={status} kelas="status-bawah" />}
+        {status && <Status status={status} kelas="status-bawah" />}
       </span>
-      {status && !bawah && <Status status={status} kelas="kanan" />}
       {kanan && <span className="kanan">{kanan}</span>}
     </li>
   );

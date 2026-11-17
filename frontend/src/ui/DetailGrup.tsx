@@ -120,7 +120,8 @@ function Uangku({
       )}
       {/* yang sudah menang tidak lagi antre, walau masuk antrean dan menang di kocok yang sama (D4) */}
       {m.deferredRound !== 0 && !m.won && (
-        <Pemberitahuan tingkat="bahaya">
+        // keadaan yang sudah terjadi dan tidak bisa diubah lagi: Perhatian (poin N)
+        <Pemberitahuan tingkat="perhatian">
           <p>
             <b>Kamu sedang antre sejak putaran {m.deferredRound}.</b> Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.
             {g.status !== 3 && <> {kalimatDendaAntre(m.missCount, setoran, qusdc)}</>}
@@ -392,17 +393,6 @@ export function DetailGrup({ id }: { id: bigint }) {
     <>
       <Bilah judul={judulGrup} sub={sub} kembali />
       <main className="isi">
-        {saya && terakhir && potonganTerakhir?.putaran === terakhir.putaran && (
-          // pemberitahuan dari kocok terakhir, versi pendek (rincian di Uangku); satu baris riwayat kalau sudah tidak
-          // ada yang perlu dilakukan (temuan 2 dan 3 uji testnet grup 3)
-          bannerPotonganRingkas(potonganTerakhir, grup, saya, fase) ? (
-            <p className="riwayat">{bannerPotonganRingkas(potonganTerakhir, grup, saya, fase)}</p>
-          ) : (
-            <Pemberitahuan tingkat="bahaya">
-              <p>{kalimatPotonganPendek(potonganTerakhir)}</p>
-            </Pemberitahuan>
-          )
-        )}
         {terakhir && ringkasSelamat && <p className="riwayat">{ringkasSelamat}</p>}
         {terakhir && !ringkasSelamat && (
           <Pengumuman
@@ -417,6 +407,18 @@ export function DetailGrup({ id }: { id: bigint }) {
             tidakMembuka={tidakMembukaTeks}
           />
         )}
+        {saya && terakhir && potonganTerakhir?.putaran === terakhir.putaran && (
+          // pemberitahuan dari kocok terakhir, versi pendek (rincian di Uangku), di bawah kartu Selamat atau Pemenang.
+          // Setoran sudah diambil dan tidak bisa diubah lagi, jadi Perhatian, bukan Penting (poin N uji pratinjau
+          // desain). Satu baris riwayat kalau sudah tidak ada yang perlu dilakukan (temuan 2 dan 3 uji testnet grup 3)
+          bannerPotonganRingkas(potonganTerakhir, grup, saya, fase) ? (
+            <p className="riwayat">{bannerPotonganRingkas(potonganTerakhir, grup, saya, fase)}</p>
+          ) : (
+            <Pemberitahuan tingkat="perhatian">
+              <p>{kalimatPotonganPendek(potonganTerakhir)}</p>
+            </Pemberitahuan>
+          )
+        )}
         <section>
           <Hitung grup={grup} sekarang={sekarang} />
           {cadangan && !keteranganUndian && (
@@ -427,10 +429,13 @@ export function DetailGrup({ id }: { id: bigint }) {
             <Pemberitahuan tingkat="perhatian"><p>{belumBuka}</p></Pemberitahuan>
           )}
           {belumSetor && (
-            <Pemberitahuan tingkat="bahaya"><p>{belumSetor.teks}</p></Pemberitahuan>
+            // waktu setor sudah lewat, tinggal menunggu kocok: Perhatian (poin N)
+            <Pemberitahuan tingkat="perhatian"><p>{belumSetor.teks}</p></Pemberitahuan>
           )}
           {saldoKurang && (
-            <Pemberitahuan tingkat="perhatian">
+            // saldo kurang untuk setor harus diisi sekarang supaya jaminan tidak terpakai: Penting. Untuk gabung belum
+            // ada uang yang dipertaruhkan: Perhatian.
+            <Pemberitahuan tingkat={utama?.jenis === "setor" ? "bahaya" : "perhatian"}>
               <p>
                 {pesanSaldoKurang(j.tokenUji, butuh, saldo!)}
                 {j.tokenUji && <> <a href="#/token-uji">Ambil token uji</a></>}

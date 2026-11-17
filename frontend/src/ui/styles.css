@@ -116,7 +116,7 @@ ul.daftar li.bisa-ditekan:focus-visible { outline-offset: -3px; }
 .nama small { display: block; font-size: 14px; color: var(--kocok-teks-2); }
 .nama small.alamat { font-family: ui-monospace, monospace; }
 .kanan { text-align: right; white-space: nowrap; font-size: 16px; }
-/* alamat pendek (0x01C8...7752) tidak pernah patah; status panjang di baris kedua di bawah nama */
+/* alamat pendek (0x01C8...7752) tidak pernah patah; status anggota selalu di baris sendiri di bawah nama */
 .alamat-pendek { white-space: nowrap; }
 .nama b.alamat-pendek { overflow-wrap: normal; }
 .nama small.status-bawah { font-size: 16px; margin-top: 4px; }

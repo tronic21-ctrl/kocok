@@ -255,7 +255,7 @@ async function ukurLayar(cfg: { nama: string; siap: { teks: string[]; selektor: 
       const input = label.querySelector("input")!;
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "abc");
       input.dispatchEvent(new Event("input", { bubbles: true }));
-      hasil.kotakSalah = await sampai(() => document.querySelector(".info.bahaya"), 10000);
+      hasil.kotakSalah = await sampai(() => document.querySelector(".info.perhatian"), 10000);
     }
     await document.fonts.ready;
     await tunggu(1500);
@@ -333,6 +333,7 @@ async function ukurLayar(cfg: { nama: string; siap: { teks: string[]; selektor: 
         latar: gs.backgroundColor,
         warnaTeks: gs.color,
         tab: tab?.textContent,
+        teks: (el.querySelector(".isi-info")?.textContent ?? "").trim(),
         tabDiAtas: tab ? tab.getBoundingClientRect().top < el.getBoundingClientRect().top : false,
         tabAnton: tab ? getComputedStyle(tab).fontFamily.startsWith("Anton") : false,
         tanda: tanda?.textContent,
@@ -389,7 +390,7 @@ interface HasilLayar {
   garisKiri: string[];
   alamat: string[];
   targetKecil: string[];
-  info: { garis: string; bayangan: string; latar: string; warnaTeks: string; tab: string; tabDiAtas: boolean; tabAnton: boolean; tanda: string }[];
+  info: { garis: string; bayangan: string; latar: string; warnaTeks: string; tab: string; teks: string; tabDiAtas: boolean; tabAnton: boolean; tanda: string }[];
   jarakInfo: number[];
   status: { kata: string; titik: boolean; warna: string }[];
   tombolUtama: number;
@@ -464,7 +465,8 @@ test("layar aplikasi di Chrome 360 px dengan token desain baru", { timeout: 1_80
     assert.ok(h.teks.includes(TERPANJANG));
     assert.ok(h.status.some((s) => s.kata === TERPANJANG), "status terpanjang tampil dengan titik");
     assert.ok(h.alamat.some((a) => a.toLowerCase().includes("0x4143...cba7")), `alamat tanpa nama tidak diuji: ${h.alamat.join(", ")}`);
-    assert.ok(h.info.some((i) => i.tab === "Penting"), "kotak Penting untuk anggota yang tidak setor");
+    // waktu setor sudah lewat: tidak ada yang bisa dilakukan lagi, jadi Perhatian, bukan Penting (poin N)
+    assert.ok(h.info.some((i) => i.tab === "Perhatian"), "kotak Perhatian untuk anggota yang tidak setor");
   });
 
   await t.test("kartu Selamat, gerak dikurangi: langsung tampil tanpa animasi", async () => {
@@ -475,6 +477,9 @@ test("layar aplikasi di Chrome 360 px dengan token desain baru", { timeout: 1_80
     assert.equal(h.selamat?.animasi, "none");
     assert.equal(h.transisiTombol, "0s", "transisi tombol harus mati saat gerak dikurangi");
     assert.match(h.teks, /Bisa ditarik sekarang: 197 MockQUSDC|197 MockQUSDC/);
+    // halaman dimuat dari file://, bukan situs resmi: kotak keamanan di dekat tombol Setor harus tetap Penting
+    assert.ok(h.info.some((i) => i.tab === "Penting" && i.teks.includes("Ini bukan situs resmi Kocok")), `kotak keamanan bukan Penting: ${JSON.stringify(h.info.map((i) => [i.tab, i.teks.slice(0, 40)]))}`);
+    assert.ok(h.info.filter((i) => i.tab === "Penting").every((i) => i.teks.includes("Ini bukan situs resmi Kocok")), "kotak Penting lain di layar Selamat");
   });
 
   await t.test("kartu Selamat, gerak normal: terbuka seperti gulungan", async () => {
@@ -489,14 +494,14 @@ test("layar aplikasi di Chrome 360 px dengan token desain baru", { timeout: 1_80
   await t.test("buat grup dengan angka yang salah", async () => {
     const h = await jalankan(buat, "tanpa-gerak");
     periksaUmum(h);
-    assert.equal(h.kotakSalah, true, "kotak Penting untuk angka yang salah tidak muncul");
+    assert.equal(h.kotakSalah, true, "kotak Perhatian untuk angka yang salah tidak muncul");
     assert.ok(h.teks.includes("Ada angka yang belum benar."));
   });
 
   await t.test("layar dengan kotak pemberitahuan", async () => {
     const h = await jalankan(pemberitahuan, "tanpa-gerak");
     periksaUmum(h);
-    assert.deepEqual(h.info.map((i) => i.tab).sort(), ["Penting", "Perhatian"]);
+    assert.deepEqual(h.info.map((i) => i.tab).sort(), ["Perhatian", "Perhatian"]);
     assert.ok(h.info.every((i) => i.tanda === "!"));
     assert.ok(h.jarakInfo.length >= 2, "jarak kotak ke tetangganya tidak terukur");
   });

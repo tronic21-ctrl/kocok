@@ -195,7 +195,8 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 
 /* risiko: info, jadi tanpa bayangan */
 .kl .kl-risiko { display: grid; gap: 18px; margin-top: 2.5rem; }
-@media (min-width: 760px) { .kl .kl-risiko { grid-template-columns: repeat(3, 1fr); } }
+/* empat kartu: dua kolom, supaya tidak ada satu kartu sendirian di baris kedua */
+@media (min-width: 760px) { .kl .kl-risiko { grid-template-columns: repeat(2, 1fr); } }
 .kl .kl-risiko article { border: var(--kocok-garis-tebal); border-radius: var(--kocok-radius-kartu); padding: 24px; background: var(--kocok-krem-tua); }
 .kl .kl-risiko h3 { font-size: 1.45rem; margin-bottom: 0.5rem; }
 .kl .kl-risiko p { color: var(--kocok-teks-2); }
