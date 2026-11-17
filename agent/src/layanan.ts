@@ -74,7 +74,7 @@ const status = {
   alarmAdmin: "mati" as "aktif" | "mati",
   /** Pesan yang belum sampai karena kiriman Telegram gagal; dicoba lagi di siklus berikutnya. */
   pesanTertahan: { pengingat: 0, alarm: 0, total: 0 },
-  /** Balasan bot yang hilang karena tetap gagal sesudah dicoba ulang (sejak layanan mulai). */
+  /** Percobaan balasan bot yang gagal sejak layanan mulai (setiap balasan dicoba sampai 3 kali). */
   balasanBotGagal: 0,
 };
 const aturTertahan = (bagian: Partial<{ pengingat: number; alarm: number }>) => {
@@ -122,6 +122,7 @@ if (kanal === "telegram") {
   if (!token) throw new Error("Token bot tidak ditemukan. Ikuti langkah BotFather di README, atau pakai --kanal konsol");
   telegram = createTelegram(token);
 }
+const telegramLayanan = telegram; // untuk bot: dibungkus pencatat kiriman gagal di botLoop
 const channel = telegram ? telegramChannel(db, telegram.sendMessage) : consoleChannel(createLogger("pengingat"));
 
 // alarm admin: hanya ke chat ID di ~/.config/kocok/admin_chat_id, tidak pernah ke anggota
@@ -169,7 +170,17 @@ process.on("SIGINT", () => (stopping = true));
 process.on("SIGTERM", () => (stopping = true));
 
 async function botLoop() {
-  if (!telegram) return;
+  if (!telegramLayanan) return;
+  // setiap percobaan balasan bot yang gagal dicatat; cobaUlang di bawah tetap mencoba lagi sebelum menyerah
+  const telegram = {
+    getUpdates: telegramLayanan.getUpdates,
+    sendMessage: (chat: string, teks: string) =>
+      telegramLayanan.sendMessage(chat, teks).catch((err: unknown) => {
+        status.balasanBotGagal++;
+        catatKirimanGagal(log, { jenis: "balasan bot", kanal: "telegram" }, err);
+        throw err;
+      }),
+  };
   let offset = 0;
   while (!stopping) {
     try {
@@ -180,12 +191,7 @@ async function botLoop() {
           db,
           now: () => Math.floor(Date.now() / 1000),
           // balasan dicoba ulang kalau jaringan putus sesaat (pesan pengguna sudah dianggap diproses)
-          reply: (chat, teks) =>
-            cobaUlang(() => telegram.sendMessage(chat, teks)).catch((err) => {
-              status.balasanBotGagal++;
-              catatKirimanGagal(log, { jenis: "balasan bot", kanal: "telegram" }, err);
-              throw err;
-            }),
+          reply: (chat, teks) => cobaUlang(() => telegram.sendMessage(chat, teks)),
           explain: explainer.explain,
           suggest: explainer.suggest,
           appUrl: net.appUrl,
