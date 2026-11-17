@@ -1,5 +1,5 @@
 // Komponen bersama dengan gaya yang sama di semua layar.
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Address } from "viem";
 import type { StatusLangkah } from "../chain/aksi.ts";
 import type { Aksi } from "../logika/aturan.ts";
@@ -10,6 +10,68 @@ import { SITUS_RESMI } from "../config.ts";
 import { statusDiBawah, type StatusAnggota } from "../logika/tampilan.ts";
 import { RUTE_APLIKASI } from "../rute.ts";
 import { useApp, type Penjalan } from "./konteks.tsx";
+import { kataStatus, pisahAngka, tingkatStatus } from "./status.ts";
+
+/** Teks dengan angka uang dibungkus .angka (DM Sans, angka rata), untuk label tombol yang memakai Anton. */
+export function TeksAngka({ teks }: { teks: string }) {
+  return (
+    <>
+      {pisahAngka(teks).map((p, i) => (p.angka ? <span key={i} className="angka">{p.teks}</span> : p.teks))}
+    </>
+  );
+}
+
+const LABEL_INFO = { perhatian: "Perhatian", bahaya: "Penting", aman: "Beres" } as const;
+
+/** Kotak pemberitahuan: garis di keempat sisi, latar krem tua, tanpa bayangan, label tab di tepi atas, dan tanda bulat
+ *  berwarna. Isinya tetap ungu. */
+export function Pemberitahuan({ tingkat, children, peran = "status" }: { tingkat: keyof typeof LABEL_INFO; children: ReactNode; peran?: "status" | "alert" }) {
+  return (
+    <div className={`info ${tingkat}`} role={peran}>
+      <span className="tab">{LABEL_INFO[tingkat]}</span>
+      <span className="tanda" aria-hidden="true">{tingkat === "aman" ? "\u2713" : "!"}</span>
+      <div className="isi-info">{children}</div>
+    </div>
+  );
+}
+
+/** Satu status: titik berwarna lalu kata. Yang perlu perhatian bertanda ! di dalam titiknya, bukan di depan kata. */
+export function Status({ status, kelas }: { status: StatusAnggota; kelas: string }) {
+  const tingkat = tingkatStatus(status);
+  const tanda = tingkat === "perhatian" || tingkat === "bahaya";
+  const Tag = kelas.includes("status-bawah") ? "small" : "span";
+  return (
+    <Tag className={`${kelas} status status-${tingkat}`}>
+      <span className="titik" aria-hidden="true">{tanda ? "!" : ""}</span>
+      {tanda && <span className="sr-only">Perlu perhatian: </span>}
+      {kataStatus(status.teks)}
+    </Tag>
+  );
+}
+
+/** Kartu yang terbuka seperti gulungan sekali saja, saat pertama kali terlihat. Dicatat di perangkat ini per kunci,
+ *  jadi pemuatan ulang data atau kembali ke layar ini tidak memutarnya lagi. */
+export function useGulungSekali<T extends HTMLElement>(kunci: string | undefined) {
+  const { simpan } = useApp();
+  const ref = useRef<T>(null);
+  const [gulung, setGulung] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!kunci || !el || simpan.getItem(kunci) || typeof IntersectionObserver === "undefined") return;
+    const pengamat = new IntersectionObserver(
+      (entri) => {
+        if (!entri.some((e) => e.isIntersecting)) return;
+        simpan.setItem(kunci, "1");
+        setGulung(true);
+        pengamat.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    pengamat.observe(el);
+    return () => pengamat.disconnect();
+  }, [kunci, simpan]);
+  return { ref, gulung };
+}
 
 export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: string; kembali?: boolean; merek?: boolean }) {
   return (
@@ -49,7 +111,7 @@ export function BlokAksi({
     <div>
       <p className="petunjuk">{aksi.petunjuk}</p>
       <button className={aksi.utama ? "utama" : "kedua"} disabled={penjalan.sibuk || nonaktif} onClick={onTekan}>
-        {penjalan.sibuk ? "Menunggu..." : aksi.label}
+        {penjalan.sibuk ? "Menunggu..." : <TeksAngka teks={aksi.label} />}
       </button>
       <p className="akibat">{aksi.akibat}</p>
       {status}
@@ -146,22 +208,24 @@ export function StatusTransaksi({
 
   if (galat) {
     return (
-      <div className="status-baris gagal" role="status" aria-live="polite">
-        <p>
-          <b>! {langkah}{galat}</b>
-          {bukti}
-        </p>
-        {tidakStabil && onLanjutTidakStabil ? (
+      <div aria-live="polite">
+        <Pemberitahuan tingkat="bahaya">
           <p>
-            Kalau lanjut, jangan hapus data browser di HP ini sampai amplop putaran ini dibuka.{" "}
-            <button className="tautan" onClick={onLanjutTidakStabil}>Lanjut, buka amplop hanya dari HP ini</button>{" "}
-            <button className="tautan" onClick={reset}>Batal</button>
+            <b>{langkah}{galat}</b>
+            {bukti}
           </p>
-        ) : (
-          <p>
-            <button className="tautan" disabled={sibuk} onClick={() => void ulangi()}>Coba lagi</button>
-          </p>
-        )}
+          {tidakStabil && onLanjutTidakStabil ? (
+            <p>
+              Kalau lanjut, jangan hapus data browser di HP ini sampai amplop putaran ini dibuka.{" "}
+              <button className="tautan" onClick={onLanjutTidakStabil}>Lanjut, buka amplop hanya dari HP ini</button>{" "}
+              <button className="tautan" onClick={reset}>Batal</button>
+            </p>
+          ) : (
+            <p>
+              <button className="tautan" disabled={sibuk} onClick={() => void ulangi()}>Coba lagi</button>
+            </p>
+          )}
+        </Pemberitahuan>
       </div>
     );
   }
@@ -190,9 +254,9 @@ export function PeringatanAmplop() {
   return (
     <>
       {palsu && (
-        <div className="pesan gagal">
-          <p><b>! Ini bukan situs resmi Kocok.</b> Situs resmi: {SITUS_RESMI}. Jangan menandatangani apa pun di sini.</p>
-        </div>
+        <Pemberitahuan tingkat="bahaya" peran="alert">
+          <p><b>Ini bukan situs resmi Kocok.</b> Situs resmi: {SITUS_RESMI}. Jangan menandatangani apa pun di sini.</p>
+        </Pemberitahuan>
       )}
       <p className="catatan"><b>Penting:</b> {pesanPenting(SITUS_RESMI)}</p>
     </>
@@ -210,8 +274,8 @@ function BukaDariDompet() {
     );
   };
   return (
-    <div className="pesan peringatan" role="status">
-      <p><b>! Browser ini belum punya dompet.</b> Buka halaman yang sama dari aplikasi dompet di HP-mu:</p>
+    <Pemberitahuan tingkat="perhatian">
+      <p><b>Browser ini belum punya dompet.</b> Buka halaman yang sama dari aplikasi dompet di HP-mu:</p>
       <ul className="daftar">
         <li><span className="nama">1. Tekan "Salin link" di bawah.</span></li>
         <li><span className="nama">2. Buka aplikasi dompetmu, misalnya MetaMask atau OKX Wallet.</span></li>
@@ -220,14 +284,14 @@ function BukaDariDompet() {
       <button className="kedua" onClick={salin}>{disalin ? "Link sudah disalin" : "Salin link"}</button>
       <p className="kecil" style={{ overflowWrap: "anywhere", marginTop: 8 }}>{tautan}</p>
       <p className="kecil">Di laptop, pasang ekstensi dompet seperti Rabby, lalu muat ulang halaman ini.</p>
-    </div>
+    </Pemberitahuan>
   );
 }
 
 export function PilihDompet() {
   const { pilihanDompet, pilihDompet, pesanDompet, tanpaDompet } = useApp();
   if (tanpaDompet) return <BukaDariDompet />;
-  if (!pilihanDompet) return pesanDompet ? <div className="pesan peringatan"><p>! {pesanDompet}</p></div> : null;
+  if (!pilihanDompet) return pesanDompet ? <Pemberitahuan tingkat="perhatian"><p>{pesanDompet}</p></Pemberitahuan> : null;
   return (
     <div className="pesan">
       <p><b>Pilih dompet</b></p>
@@ -281,16 +345,16 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
           {!kamu && !ubah && (
             <>
               {nama ? " " : ""}
-              <button className="tautan" style={{ minHeight: 0, padding: 0, fontSize: 14 }} onClick={() => { setTeks(nama ?? ""); setUbah(true); }}>
+              <button className="tautan" onClick={() => { setTeks(nama ?? ""); setUbah(true); }}>
                 {nama ? "ubah nama" : "beri nama"}
               </button>
             </>
           )}
         </small>
         {kembar.length > 0 && <small className="status-perhatian">! Nama ini juga dipakai untuk {kembar.map(singkatAlamat).join(", ")}</small>}
-        {status && bawah && <small className={`status-bawah status-${status.jenis}`}>{status.teks}</small>}
+        {status && bawah && <Status status={status} kelas="status-bawah" />}
       </span>
-      {status && !bawah && <span className={`kanan status-${status.jenis}`}>{status.teks}</span>}
+      {status && !bawah && <Status status={status} kelas="kanan" />}
       {kanan && <span className="kanan">{kanan}</span>}
     </li>
   );

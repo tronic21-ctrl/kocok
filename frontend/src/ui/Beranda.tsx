@@ -8,7 +8,7 @@ import { daftarAksi, faseGrup, wouldBeFined, type Aksi } from "../logika/aturan.
 import { singkatAlamat } from "../logika/format.ts";
 import { namaGrup } from "../logika/nama.ts";
 import type { Grup } from "../logika/tipe.ts";
-import { Bilah, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
+import { Bilah, BlokAksi, PeringatanAmplop, PilihDompet, Status, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
 interface RingkasGrup {
@@ -122,12 +122,12 @@ export function Beranda() {
           <p className="sub">Buka tautan undangan dari ketua, atau tulis nomor grupnya di sini.</p>
           <div className="baris-cari">
             <input type="text" inputMode="numeric" placeholder="Nomor grup" value={nomor} onChange={(e) => setNomor(e.target.value)} aria-label="Nomor grup" />
-            <button className={dompet && !mendesak ? "utama" : "kedua"} style={{ minHeight: 56, fontSize: 18 }} onClick={bukaGrup}>Buka</button>
+            <button className={dompet && !mendesak ? "utama" : "kedua"} style={{ minHeight: 52 }} onClick={bukaGrup}>Buka</button>
           </div>
         </section>
 
         {dompet && (
-          <section>
+          <section className="kartu">
             <h2>Grupku</h2>
             <p className="sub">Dompet {singkatAlamat(dompet.akun)}</p>
             {progres !== undefined && <p className="progres">Mencari grupmu... {progres}%</p>}
@@ -140,14 +140,14 @@ export function Beranda() {
                     <b>{namaGrup(simpan, j.chainId, grup.id) ?? `Grup ${grup.id}`}</b>
                     <small>{TEKS_FASE[faseGrup(grup, sekarang)]}</small>
                   </span>
-                  <span className={`kanan status-${aksi ? SINGKAT[aksi.jenis].jenis : "biasa"}`}>{aksi ? SINGKAT[aksi.jenis].teks : "Lihat"}</span>
+                  {aksi ? <Status status={SINGKAT[aksi.jenis]} kelas="kanan" /> : <span className="kanan">Lihat</span>}
                 </li>
               ))}
             </ul>
           </section>
         )}
 
-        <section>
+        <section className="kartu">
           <ul className="daftar">
             <li className="bisa-ditekan" onClick={() => (location.hash = "#/buat")}><span className="nama"><b>Buat grup baru</b><small>Untuk ketua arisan</small></span><span className="kanan">&#8250;</span></li>
             <li className="bisa-ditekan" onClick={() => (location.hash = "#/tautkan")}><span className="nama"><b>Pengingat lewat Telegram</b><small>Tautkan dompetmu ke @kocok_arisan_bot</small></span><span className="kanan">&#8250;</span></li>

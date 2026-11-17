@@ -10,7 +10,7 @@ import { ATURAN_DENDA_ANTREAN } from "../logika/bukubesar.ts";
 import { angka, DESIMAL, durasi, persen, simbolToken } from "../logika/format.ts";
 import { awalDurasi, bacaAngka, chipTersorot, ketikDurasi, pilihChip, type HasilAngka, type PilihanDurasi } from "../logika/masukan.ts";
 import { simpanNamaGrup } from "../logika/nama.ts";
-import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
+import { Bilah, Pemberitahuan, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
 const HARI = 86_400n;
@@ -223,13 +223,13 @@ export function BuatGrup() {
         </details>
 
         {adaSalahKetik && (
-          <div className="pesan gagal"><p>! Ada angka yang belum benar. Lihat tanda ! di atas.</p></div>
+          <Pemberitahuan tingkat="bahaya"><p>Ada angka yang belum benar. Lihat tanda ! di atas.</p></Pemberitahuan>
         )}
         {hasil && hasil.galat.length > 0 && (
-          <div className="pesan gagal">{hasil.galat.map((g) => <p key={g}>! {g}</p>)}</div>
+          <Pemberitahuan tingkat="bahaya">{hasil.galat.map((g) => <p key={g}>{g}</p>)}</Pemberitahuan>
         )}
-        {hasil && (
-          <div className="pesan peringatan">{hasil.peringatan.map((p) => <p key={p}><span className="status-perhatian">!</span> {p}</p>)}</div>
+        {hasil && hasil.peringatan.length > 0 && (
+          <Pemberitahuan tingkat="perhatian">{hasil.peringatan.map((p) => <p key={p}>{p}</p>)}</Pemberitahuan>
         )}
 
         <div style={{ marginTop: 24 }}>

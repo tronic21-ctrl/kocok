@@ -4,7 +4,7 @@ import { parseUnits } from "viem";
 import { ambilTokenUji } from "../chain/aksi.ts";
 import { bacaToken } from "../chain/baca.ts";
 import { qie, qusdc, simbolToken } from "../logika/format.ts";
-import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
+import { Bilah, Pemberitahuan, PilihDompet, Status, StatusTransaksi, TeksAngka } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 
 const JUMLAH = parseUnits("1000", 6);
@@ -26,7 +26,7 @@ export function TokenUji() {
     return (
       <>
         <Bilah judul="Token uji" kembali />
-        <main className="isi"><p>! Token uji hanya ada di testnet.</p></main>
+        <main className="isi"><Pemberitahuan tingkat="perhatian"><p>Token uji hanya ada di testnet.</p></Pemberitahuan></main>
       </>
     );
   }
@@ -40,20 +40,20 @@ export function TokenUji() {
           <p className="batas">MockQUSDC hanya untuk mencoba Kocok di testnet. Tidak bisa dijual atau ditukar dengan uang.</p>
           <p className="petunjuk">Tekan sekali, lalu setujui di dompet.</p>
           <button className="utama" disabled={penjalan.sibuk} onClick={() => void penjalan.jalankan((ctx) => ambilTokenUji(ctx, JUMLAH)).then(() => setMuatUlang((n) => n + 1))}>
-            {penjalan.sibuk ? "Menunggu..." : `Ambil ${qusdc(JUMLAH)}`}
+            {penjalan.sibuk ? "Menunggu..." : <TeksAngka teks={`Ambil ${qusdc(JUMLAH)}`} />}
           </button>
           <p className="akibat">Biaya transaksi dibayar dengan QIE testnet dari faucet.</p>
           <StatusTransaksi penjalan={penjalan} />
           <PilihDompet />
         </section>
         {dompet && saldo && (
-          <section>
+          <section className="kartu kartu-utama">
             <h2>Saldo dompetmu</h2>
             <ul className="daftar">
               <li><span className="nama">{simbolToken()} (token uji)</span><span className="kanan nilai">{qusdc(saldo.qusdc)}</span></li>
               <li>
                 <span className="nama">QIE untuk biaya</span>
-                <span className={`kanan ${saldo.qie === 0n ? "status-perhatian" : "nilai"}`}>{saldo.qie === 0n ? "! 0 QIE" : qie(saldo.qie)}</span>
+                {saldo.qie === 0n ? <Status status={{ teks: "! 0 QIE", jenis: "perhatian" }} kelas="kanan" /> : <span className="kanan nilai">{qie(saldo.qie)}</span>}
               </li>
             </ul>
           </section>

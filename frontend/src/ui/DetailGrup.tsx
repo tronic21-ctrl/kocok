@@ -12,7 +12,7 @@ import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
 import { kalimatTidakMembuka, tidakMembukaAmplop, type PeristiwaAmplop } from "../logika/tidakmembuka.ts";
 import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, peringatanBelumAdaYangBuka, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../logika/tipe.ts";
-import { Bilah, BarisAnggota, BlokAksi, PeringatanAmplop, PilihDompet, StatusTransaksi } from "./komponen.tsx";
+import { Bilah, BarisAnggota, BlokAksi, Pemberitahuan, PeringatanAmplop, PilihDompet, StatusTransaksi, useGulungSekali } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
 import { useGrup, useWaktuChain } from "./data.ts";
 
@@ -90,7 +90,7 @@ function Uangku({
   if (m.debt > 0n) baris.push(["Utang ke anggota lain", m.debt]);
   if (m.credit > 0n) baris.push(["Piutang dari anggota lain", m.credit]);
   return (
-    <section>
+    <section className="kartu kartu-utama">
       <h2>Uangku di grup ini</h2>
       <ul className="daftar">
         {baris.map(([label, nilai]) => (
@@ -116,10 +116,12 @@ function Uangku({
       )}
       {/* yang sudah menang tidak lagi antre, walau masuk antrean dan menang di kocok yang sama (D4) */}
       {m.deferredRound !== 0 && !m.won && (
-        <p className="catatan">
-          <b>! Kamu sedang antre sejak putaran {m.deferredRound}.</b> Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.
-          {g.status !== 3 && <> {kalimatDendaAntre(m.missCount, setoran, qusdc)}</>}
-        </p>
+        <Pemberitahuan tingkat="bahaya">
+          <p>
+            <b>Kamu sedang antre sejak putaran {m.deferredRound}.</b> Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.
+            {g.status !== 3 && <> {kalimatDendaAntre(m.missCount, setoran, qusdc)}</>}
+          </p>
+        </Pemberitahuan>
       )}
       {denda && <p className="catatan">{denda}</p>}
     </section>
@@ -154,8 +156,11 @@ function Pengumuman({
 }) {
   // pemenang = anggota yang sedang melihat layarnya sendiri; angka yang bisa ditarik dari bisaDitarik (D2)
   const r = rincianPengumuman(u, grup, pemenang, rincian, ditarik);
+  const { j } = useApp();
+  // kartu Selamat terbuka seperti gulungan sekali saja per putaran di HP ini
+  const { ref, gulung } = useGulungSekali<HTMLElement>(pemenang ? `kocok:selamat:${j.chainId}:${j.kocok.toLowerCase()}:${grup.id}:${u.putaran}` : undefined);
   return (
-    <section className="pengumuman" aria-live="polite">
+    <section ref={ref} className={`pengumuman kartu${pemenang ? ` kartu-utama selamat${gulung ? " gulung" : ""}` : ""}`} aria-live="polite">
       {pemenang ? (
         <>
           <h2>Selamat, kamu dapat giliran putaran {u.putaran}!</h2>
@@ -285,7 +290,7 @@ export function DetailGrup({ id }: { id: bigint }) {
     return (
       <>
         <Bilah judul={`Grup ${id}`} kembali />
-        <main className="isi"><p>! Grup nomor {id.toString()} tidak ada. Periksa lagi nomornya.</p></main>
+        <main className="isi"><Pemberitahuan tingkat="perhatian"><p>Grup nomor {id.toString()} tidak ada. Periksa lagi nomornya.</p></Pemberitahuan></main>
       </>
     );
   }
@@ -293,7 +298,7 @@ export function DetailGrup({ id }: { id: bigint }) {
     return (
       <>
         <Bilah judul={`Grup ${id}`} kembali />
-        <main className="isi"><p>{galat ? `! ${galat}` : "Memuat data grup dari jaringan..."}</p></main>
+        <main className="isi">{galat ? <Pemberitahuan tingkat="perhatian"><p>{galat}</p></Pemberitahuan> : <p>Memuat data grup dari jaringan...</p>}</main>
       </>
     );
   }
@@ -382,9 +387,9 @@ export function DetailGrup({ id }: { id: bigint }) {
           bannerPotonganRingkas(potonganTerakhir, grup, saya, fase) ? (
             <p className="riwayat">{bannerPotonganRingkas(potonganTerakhir, grup, saya, fase)}</p>
           ) : (
-            <section className="pesan peringatan" role="status">
-              <p><span className="status-perhatian">!</span> {kalimatPotonganPendek(potonganTerakhir)}</p>
-            </section>
+            <Pemberitahuan tingkat="bahaya">
+              <p>{kalimatPotonganPendek(potonganTerakhir)}</p>
+            </Pemberitahuan>
           )
         )}
         {terakhir && ringkasSelamat && <p className="riwayat">{ringkasSelamat}</p>}
@@ -404,22 +409,22 @@ export function DetailGrup({ id }: { id: bigint }) {
         <section>
           <Hitung grup={grup} sekarang={sekarang} />
           {cadangan && !keteranganUndian && (
-            <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {TEKS_UNDIAN_CADANGAN}</p></div>
+            <Pemberitahuan tingkat="perhatian"><p>{TEKS_UNDIAN_CADANGAN}</p></Pemberitahuan>
           )}
           {belumBuka && (
             // sepertiga terakhir waktu buka, belum ada calon yang membuka: ajak membuka supaya undian benar-benar acak
-            <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {belumBuka}</p></div>
+            <Pemberitahuan tingkat="perhatian"><p>{belumBuka}</p></Pemberitahuan>
           )}
           {belumSetor && (
-            <div className="pesan peringatan"><p><span className="status-perhatian">!</span> {belumSetor.teks}</p></div>
+            <Pemberitahuan tingkat="bahaya"><p>{belumSetor.teks}</p></Pemberitahuan>
           )}
           {saldoKurang && (
-            <div className="pesan peringatan">
+            <Pemberitahuan tingkat="perhatian">
               <p>
-                <span className="status-perhatian">!</span> {pesanSaldoKurang(j.tokenUji, butuh, saldo!)}
+                {pesanSaldoKurang(j.tokenUji, butuh, saldo!)}
                 {j.tokenUji && <> <a href="#/token-uji">Ambil token uji</a></>}
               </p>
-            </div>
+            </Pemberitahuan>
           )}
           {utama ? (
             <BlokAksi aksi={utama} penjalan={penjalan} onTekan={() => jalankan(utama)} status={baris} nonaktif={saldoKurang} />
@@ -456,7 +461,7 @@ export function DetailGrup({ id }: { id: bigint }) {
 
         {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} denda={dendaSaya} ditarik={ditarikSaya} />}
 
-        <section>
+        <section className="kartu">
           <h2>{bukaTampil ? bukaTampil.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
           {keteranganUndian && <p className="sub">{keteranganUndian}</p>}
           {bukaTampil && bukaTampil.total < anggota.length && bukaTampil.sudah > 0 && <p className="sub">Sudah ada yang membuka amplop, jadi undian memakai amplop yang dibuka. Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut.</p>}
@@ -471,7 +476,7 @@ export function DetailGrup({ id }: { id: bigint }) {
         </section>
 
         {undian.length > 0 && (
-          <section>
+          <section className="kartu">
             <h2>Giliran yang sudah keluar</h2>
             <ul className="daftar">
               {undian.map((u) => (
@@ -484,7 +489,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           </section>
         )}
 
-        <section>
+        <section className="kartu">
           <h2>Aturan grup ini</h2>
           <ul className="daftar">
             <li>
@@ -501,7 +506,7 @@ export function DetailGrup({ id }: { id: bigint }) {
             </li>
           </ul>
           <p className="catatan">
-            Kontrak resmi: <span style={{ fontFamily: "ui-monospace, monospace" }}>{j.kocok}</span>
+            Kontrak resmi: <span className="alamat-penuh">{j.kocok}</span>
           </p>
         </section>
 
@@ -510,7 +515,7 @@ export function DetailGrup({ id }: { id: bigint }) {
           <p className="sub">Kirim tautan ini lewat WhatsApp. Anggota bisa melihat grup tanpa menyambung dompet.</p>
           <button className="kedua" onClick={salin}>{disalin ? "Tautan disalin" : "Salin tautan undangan"}</button>
           <p>
-            <a href={`https://wa.me/?text=${encodeURIComponent(teksAjak)}`} target="_blank" rel="noreferrer">
+            <a className="tautan-sendiri" href={`https://wa.me/?text=${encodeURIComponent(teksAjak)}`} target="_blank" rel="noreferrer">
               Kirim lewat WhatsApp
             </a>
           </p>
