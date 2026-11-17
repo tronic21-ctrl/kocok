@@ -64,7 +64,7 @@ Teks status **hanya di latar krem atau krem tua**. Di pastel kontrasnya jatuh di
 | Peran | Font | Aturan |
 |---|---|---|
 | Judul | **Anton** (400, satu-satunya ketebalan) | `line-height: 1.02`, hanya untuk judul |
-| Teks | **DM Sans** | 16 px dasar, `line-height: 1.5` |
+| Teks | **DM Sans** | landing 16 px dasar, aplikasi 18 px dasar (angka uang dibaca di HP murah), `line-height: 1.5` |
 | **Angka uang** | **DM Sans** | `font-variant-numeric: tabular-nums`. **Jangan pernah pakai Anton untuk angka.** |
 
 Ukuran judul utama landing: `clamp(2rem, 5.4vw, 4.4rem)`. Judul kartu: `clamp(1.6rem, 3.4vw, 2.6rem)`.
