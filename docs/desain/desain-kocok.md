@@ -66,6 +66,7 @@ Teks status **hanya di latar krem atau krem tua**. Di pastel kontrasnya jatuh di
 | Judul | **Anton** (400, satu-satunya ketebalan) | `line-height: 1.02`, hanya untuk judul |
 | Teks | **DM Sans** | landing 16 px dasar, aplikasi 18 px dasar (angka uang dibaca di HP murah), `line-height: 1.5` |
 | **Angka uang** | **DM Sans** | `font-variant-numeric: tabular-nums`. **Jangan pernah pakai Anton untuk angka.** |
+| Tombol aplikasi | **DM Sans 700, 17 px** | Satu huruf untuk seluruh label, termasuk jumlah uang. Label yang memuat uang dibuat pendek ("Tarik 207 MockQUSDC", "Gabung, titip 100 MockQUSDC") supaya muat satu baris di 360 px, juga di laptop yang menyisakan 15 px untuk scrollbar. Landing tetap memakai gayanya sendiri. |
 
 Ukuran judul utama landing: `clamp(2rem, 5.4vw, 4.4rem)`. Judul kartu: `clamp(1.6rem, 3.4vw, 2.6rem)`.
 
@@ -91,6 +92,13 @@ Tombol yang ditekan turun 3-5 px dan bayangannya mengecil, sehingga terasa seper
 - Yang dipakai: kotak dengan garis 2 px ungu di **keempat sisi**, latar krem tua, tanpa bayangan.
 - Tingkatnya ditunjukkan oleh **label kecil di tepi atas kotak** seperti tab sobekan kertas undian ("Perhatian", "Penting"), memakai warna status dan Anton kecil, ditambah ikon bulat berwarna sama.
 - Teks di dalam kotak tetap ungu, bukan warna status.
+- **Penting** (merah) hanya untuk keamanan (misalnya "Ini bukan situs resmi Kocok"), transaksi yang gagal, atau tindakan yang harus dilakukan sekarang supaya tidak rugi (misalnya saldo kurang saat waktu setor). Hal yang sudah lewat atau tidak bisa diubah lagi (setoran sudah diambil saat kocok, waktu setor sudah lewat, sedang antre) dan angka form yang salah memakai **Perhatian**, dan diletakkan di bawah kartu Selamat atau Pemenang.
+
+### Status dan baris daftar
+
+- Status anggota selalu satu kolom di bawah nama dan alamat, pendek atau panjang.
+- Status netral (misalnya "Sudah dapat giliran") memakai lingkaran kosong bergaris tinta, bukan isi pucat.
+- `:hover` hanya di dalam `@media (hover: hover)`, supaya warna tidak tertinggal sesudah disentuh di HP. Baris yang bisa ditekan juga punya `:active` dan bisa dibuka lewat keyboard.
 
 ## Motif arisan (pengganti stiker generik)
 
@@ -149,7 +157,7 @@ Aplikasi **tidak memakai GSAP**. Rencana efek di bawah (setelah Lapisan 4) semua
 | | Landing | Aplikasi |
 |---|---|---|
 | Palet krem dan ungu | ya | ya |
-| Anton untuk judul | judul besar | judul layar saja |
+| Anton untuk judul | judul besar | judul layar dan kartu, tidak untuk tombol |
 | Garis tebal + bayangan keras | ya | tombol dan kartu |
 | Kartu pastel | ya | tidak, pakai warna status |
 | Stiker, tepi bergelombang, teks berjalan | ya, motif arisan | tidak |
