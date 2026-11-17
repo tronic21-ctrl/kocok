@@ -40,5 +40,5 @@ export function Cangkang() {
   }, [jenis]);
 
   if (muatUlang) return null;
-  return <Suspense fallback={<p style={{ margin: 0, padding: 24, fontFamily: "system-ui, sans-serif" }}>Memuat Kocok...</p>}>{jenis === "landing" ? <Landing /> : <Aplikasi />}</Suspense>;
+  return <Suspense fallback={<p style={{ margin: 0, padding: 24, fontFamily: "system-ui, sans-serif", color: "#3c0d25", background: "#fff8e8", minHeight: "100vh" }}>Memuat Kocok...</p>}>{jenis === "landing" ? <Landing /> : <Aplikasi />}</Suspense>;
 }

@@ -72,11 +72,14 @@ test("tidak ada tautan di dalam aplikasi yang membawa pengguna ke landing", () =
   }
 });
 
-test("warna bilah browser: landing krem, aplikasi tetap warna lama, diganti cangkang saat pindah halaman", () => {
+test("warna bilah browser: landing dan aplikasi krem seperti bilah atasnya, diganti cangkang saat pindah halaman", () => {
   assert.equal(WARNA_TEMA.landing, "#fff8e8");
+  assert.equal(WARNA_TEMA.aplikasi, "#fff8e8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, new RegExp(`<meta name="theme-color" content="${WARNA_TEMA.aplikasi}" />`));
-  assert.match(readFileSync(new URL("../src/ui/styles.css", import.meta.url), "utf8"), new RegExp(`--laut: ${WARNA_TEMA.aplikasi};`));
+  // warna bilah browser sama dengan token krem bersama, dan bilah atas aplikasi memakai token itu
+  assert.match(readFileSync(new URL("../src/token.css", import.meta.url), "utf8"), new RegExp(`--kocok-krem: ${WARNA_TEMA.aplikasi};`));
+  assert.match(readFileSync(new URL("../src/ui/styles.css", import.meta.url), "utf8"), /\.bilah \{\s*background: var\(--kocok-krem\);/);
   const cangkang = readFileSync(new URL("../src/Cangkang.tsx", import.meta.url), "utf8");
   assert.match(cangkang, /setAttribute\("content", WARNA_TEMA\[jenis\]\)/);
 });
