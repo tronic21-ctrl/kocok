@@ -57,12 +57,13 @@ p { text-wrap: pretty; }
 
 /* tombol: turun saat ditekan, bayangan mengecil. Teks selalu ungu, tidak pernah krem atau putih di atas oranye. */
 button { font: inherit; color: inherit; }
-/* Satu huruf di tombol: DM Sans tebal 18 px, sama dengan angka uang di layar, jadi "Setor" dan "100 MockQUSDC" tidak
-   lagi beda huruf. Label terpanjang ("Gabung, titip 1.000 MockQUSDC") muat satu baris di 360 px. */
+/* Satu huruf di tombol: DM Sans tebal, sama dengan angka uang di layar, jadi "Setor" dan "100 MockQUSDC" tidak lagi
+   beda huruf. 17 px supaya label terpanjang ("Gabung, titip 1.000 MockQUSDC", sekitar 268 px) muat satu baris di
+   360 px, juga di browser laptop yang menyisakan 15 px untuk scrollbar (scrollbar-gutter: stable). */
 button.utama, button.kedua {
-  width: 100%; min-height: 60px; padding: 10px 16px;
+  width: 100%; min-height: 60px; padding: 10px 14px;
   border: var(--kocok-garis-tebal); border-radius: var(--kocok-radius-tombol); box-shadow: var(--kocok-bayangan);
-  font-family: var(--kocok-huruf-teks); font-weight: 700; font-size: 18px; line-height: 1.25; letter-spacing: 0;
+  font-family: var(--kocok-huruf-teks); font-weight: 700; font-size: 17px; line-height: 1.25; letter-spacing: 0;
   color: var(--kocok-ungu); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s, box-shadow 0.12s, background-color 0.18s;
 }
