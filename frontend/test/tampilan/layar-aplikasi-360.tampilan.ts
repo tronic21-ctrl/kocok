@@ -611,7 +611,7 @@ test("layar aplikasi di Chrome 360 px dengan token desain baru", { timeout: 1_80
     // M: tombol Setor dengan jumlah uang diukur
     assert.ok(h.tombolUang.some((b) => b.teks === "Setor 100 MockQUSDC"), `tombol Setor tidak terukur: ${JSON.stringify(h.tombolUang)}`);
     assert.match(h.teks, /Bisa ditarik sekarang: 197 MockQUSDC|197 MockQUSDC/);
-    // halaman dimuat dari file://, bukan situs resmi: kotak keamanan di dekat tombol Setor harus tetap Penting
+    // halaman dimuat dari nama host uji, bukan situs resmi: kotak keamanan di dekat tombol Setor harus tetap Penting
     assert.ok(h.info.some((i) => i.tab === "Penting" && i.teks.includes("Ini bukan situs resmi Kocok")), `kotak keamanan bukan Penting: ${JSON.stringify(h.info.map((i) => [i.tab, i.teks.slice(0, 40)]))}`);
     assert.ok(h.info.filter((i) => i.tab === "Penting").every((i) => i.teks.includes("Ini bukan situs resmi Kocok")), "kotak Penting lain di layar Selamat");
   });
