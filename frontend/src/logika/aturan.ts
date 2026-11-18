@@ -215,10 +215,8 @@ export function periksaGrup(i: InputGrup, b: BatasKontrak) {
         "Kalau ia kabur, anggota lain ikut menanggung kekurangannya sampai grup selesai.",
     );
   }
-  const durasiTotal = lamaGrup(i);
-  // tetap ada di daftar peringatan (dipakai tes lama); layar Buat grup menampilkannya di daftar "Periksa sekali lagi"
-  peringatan.push(kalimatLamaGrup(i));
-  return { galat, peringatan, durasiTotal };
+  // lama arisan bukan peringatan: field sendiri, tampil sebagai baris biasa di daftar "Periksa sekali lagi"
+  return { galat, peringatan, durasiTotal: lamaGrup(i), lamaArisan: kalimatLamaGrup(i) };
 }
 
 function lamaGrup(i: InputGrup): bigint {

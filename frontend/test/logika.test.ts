@@ -181,7 +181,9 @@ test("form buat grup: galat sama dengan kontrak, peringatan fase pendek dan dura
   const ok = periksaGrup(baik, batas);
   assert.deepEqual(ok.galat, []);
   assert.equal(ok.durasiTotal, 5n * 4n * 86_400n);
-  assert.match(ok.peringatan.join(" "), /sekitar 20 hari/);
+  // lama arisan di field sendiri, bukan peringatan (poin H dan 3 uji pratinjau desain)
+  assert.match(ok.lamaArisan, /sekitar 20 hari/);
+  assert.deepEqual(ok.peringatan, [], "grup biasa tanpa peringatan");
   assert.doesNotMatch(ok.peringatan.join(" "), /kurang dari 24 jam/);
 
   const pendek = periksaGrup({ ...baik, period: 3600n, revealWindow: 1800n }, batas);
@@ -192,7 +194,7 @@ test("form buat grup: galat sama dengan kontrak, peringatan fase pendek dan dura
   assert.equal(salah.galat.length, 5);
 
   const lama = periksaGrup({ ...baik, size: 20, period: 5n * 86_400n }, batas);
-  assert.match(lama.peringatan.join(" "), /lebih dari 3 bulan/);
+  assert.match(lama.lamaArisan, /lebih dari 3 bulan/);
   assert.match(periksaGrup({ ...baik, coverageBps: 7000 }, batas).peringatan.join(" "), /anggota lain ikut menanggung/);
 });
 

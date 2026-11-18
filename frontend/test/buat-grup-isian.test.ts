@@ -18,12 +18,14 @@ test("lama arisan: dihitung sejak grup penuh, dan jeda sampai Kocok ditekan dije
   assert.match(k, /^Lama arisan sekitar 20 hari \(5 putaran\), dihitung sejak grup penuh\. /);
   assert.match(k, /putaran berikutnya baru mulai saat ada yang menekan Kocok/);
   assert.doesNotMatch(k, /jeda sebelum kocok/);
-  assert.ok(periksaGrup(baik, batas).peringatan.includes(k), "periksaGrup memakai kalimat yang sama");
+  const h = periksaGrup(baik, batas);
+  assert.equal(h.lamaArisan, k, "periksaGrup memakai kalimat yang sama");
+  assert.ok(!h.peringatan.includes(k), "lama arisan bukan peringatan");
 });
 
 test("layar Buat grup: lama arisan di daftar Periksa sekali lagi, bukan di kotak Perhatian", () => {
-  assert.match(SRC, /hasil\.peringatan\.filter\(\(p\) => p !== lamaArisan\)/);
-  assert.match(SRC, /\[\.\.\.ringkasanGrup\(input\), lamaArisan\]/);
+  assert.match(SRC, /\[\.\.\.ringkasanGrup\(input\), hasil\.lamaArisan\]/);
+  assert.doesNotMatch(SRC, /peringatan\.filter/, "layar tidak perlu menyaring lagi");
 });
 
 test("kolom lama waktu: placeholder pendek, contoh lengkap di teks bantuan, keyboard huruf", () => {
