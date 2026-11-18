@@ -289,15 +289,32 @@ async function ukurLayar(cfg: { nama: string; siap: { teks: string[]; selektor: 
   try {
     const teksAkar = () => (document.getElementById("root") as HTMLElement | null)?.innerText ?? "";
     hasil.siap = await sampai(() => cfg.siap.teks.every((t) => teksAkar().includes(t)) && document.querySelectorAll(cfg.siap.selektor).length >= cfg.siap.jumlah);
-    if (cfg.aksi === "ukuran-salah") {
+    // layar yang tidak pernah siap dilaporkan apa adanya oleh periksaUmum (dengan teks layarnya), bukan sebagai galat
+    // dari langkah berikutnya
+    if (cfg.aksi === "ukuran-salah" && hasil.siap) {
       const label = [...document.querySelectorAll("label.isian")].find((l) => l.querySelector("span")?.textContent === "Jumlah anggota")!;
       const input = label.querySelector("input")!;
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "abc");
       input.dispatchEvent(new Event("input", { bubbles: true }));
       hasil.kotakSalah = await sampai(() => document.querySelector(".info.perhatian"), 10000);
     }
+    // Dulu: tunggu tetap 1,5 detik. Diganti menunggu kondisi, karena yang ditunggu tidak punya jadwal pasti di Chrome
+    // headless dengan waktu virtual: kelas gulung kartu Selamat (IntersectionObserver) muncul 0 sampai 14,6 detik
+    // sesudah layar siap, dan data yang dibaca menyusul (Uangku, potongan, amplop) bisa datang belakangan.
     await document.fonts.ready;
-    await tunggu(1500);
+    if (document.querySelector(".selamat")) hasil.gulungMuncul = await sampai(() => document.querySelector(".selamat.gulung"), 60000);
+    // isi halaman dianggap selesai kalau tidak ada perubahan DOM selama 5 pemeriksaan berturut-turut
+    let ubahan = 0;
+    const pengamat = new MutationObserver((m) => (ubahan += m.length));
+    pengamat.observe(document.getElementById("root")!, { subtree: true, childList: true, attributes: true, characterData: true });
+    let terakhir = -1;
+    let tenang = 0;
+    hasil.stabil = await sampai(() => {
+      tenang = ubahan === terakhir && document.fonts.status === "loaded" ? tenang + 1 : 0;
+      terakhir = ubahan;
+      return tenang >= 5;
+    }, 60000);
+    pengamat.disconnect();
     const akar = document.getElementById("root")!;
     hasil.teks = teksAkar();
     hasil.lebarGulir = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
@@ -426,7 +443,7 @@ async function ukurLayar(cfg: { nama: string; siap: { teks: string[]; selektor: 
     hasil.tinggiBilah = Math.round(bilahEl.getBoundingClientRect().height * 10) / 10;
     document.body.style.minHeight = `${document.documentElement.scrollHeight + 2000}px`;
     scrollTo(0, 600);
-    await tunggu(300);
+    await sampai(() => Math.round(scrollY) === 600, 10000);
     const rb = bilahEl.getBoundingClientRect();
     const garis = parseFloat(getComputedStyle(bilahEl).borderBottomWidth);
     hasil.titikBilah = [20, 180, 340].flatMap((x) =>
@@ -471,6 +488,8 @@ interface HasilLayar {
   tombolUtama: number;
   transisiTombol?: string;
   selamat?: { kelas: string[]; animasi: string; latar: string };
+  gulungMuncul?: boolean;
+  stabil: boolean;
   tidakDikenal: string[];
   statusAnggota: { kata: string; bawahNama: boolean }[];
   tombolUang: { teks: string; baris: number }[];
@@ -498,6 +517,7 @@ function periksaUmum(h: HasilLayar) {
   assert.equal(h.galat, undefined, `${h.galat}\n${h.galatHalaman.join("\n")}`);
   assert.deepEqual(h.galatHalaman, []);
   assert.equal(h.siap, true, `layar ${h.nama} tidak pernah siap. Teks:\n${h.teks}\nRPC tidak dikenal: ${h.tidakDikenal?.join("\n")}`);
+  assert.equal(h.stabil, true, `isi layar ${h.nama} terus berubah, tidak pernah tenang`);
   assert.deepEqual(h.tidakDikenal, [], "aplikasi meminta data yang tidak ada di tiruan");
   assert.equal(h.lebar, 360);
   assert.ok(h.lebarGulir <= 360, `lebar gulir ${h.lebarGulir} px`);
