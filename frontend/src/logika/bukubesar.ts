@@ -3,7 +3,9 @@
 // Setiap langkah di sini meniru fungsi kontrak dengan nama yang disebut di komentarnya. Hasilnya selalu dicocokkan:
 // total pelunasan dengan event DebtsSettled, dan (di pemanggil) keadaan anggota dengan getMember on-chain. Kalau
 // tidak cocok, rincian tidak ditampilkan, supaya aplikasi dan bot tidak pernah menampilkan rincian yang salah.
-// Dipakai frontend dan agent (agent meng-import file ini langsung), jadi sengaja tanpa import apa pun.
+// Dipakai frontend dan agent (agent meng-import file ini langsung), jadi tanpa import paket apa pun. Kalimatnya dari
+// kamus bahasa aktif (src/bahasa/); bot tidak pernah mengganti bahasa, jadi tetap Indonesia.
+import { kamus } from "../bahasa/index.ts";
 
 export interface Peristiwa {
   nama: string;
@@ -335,15 +337,16 @@ export function rincianPenarikan(buku: BukuBesar, alamat: string): [string, bigi
   const m = buku.anggota.get(alamat.toLowerCase());
   const p = m?.pelunasan;
   if (!m || !p || !buku.pelunasan?.cocokEvent) return undefined;
+  const n = kamus().buku.rincian;
   const r: [string, bigint][] = [
-    ["jaminan", p.jaminanSebelum],
-    ["uang ditahan", p.ditahanSebelum],
-    ["hadiah", p.hadiahSebelum],
-    ["bagian sisa uang terkumpul", p.bagianSisaPot],
-    ["pelunasan piutang", p.terimaPiutang],
-    ["bagian denda antrean", p.bagianDenda],
-    ["pelunasan utang", -p.bayarUtang],
-    ["denda antrean", -p.dendaDibayar],
+    [n.jaminan, p.jaminanSebelum],
+    [n.ditahan, p.ditahanSebelum],
+    [n.hadiah, p.hadiahSebelum],
+    [n.sisaTerkumpul, p.bagianSisaPot],
+    [n.piutang, p.terimaPiutang],
+    [n.bagianDenda, p.bagianDenda],
+    [n.utang, -p.bayarUtang],
+    [n.denda, -p.dendaDibayar],
   ];
   const ada = r.filter(([, v]) => v !== 0n);
   const total = ada.reduce((t, [, v]) => t + v, 0n);
@@ -354,10 +357,10 @@ export function rincianPenarikan(buku: BukuBesar, alamat: string): [string, bigi
 
 /** "hadiah 297 QUSDC, dikurangi pelunasan utang 100 QUSDC dan denda antrean 20 QUSDC". */
 export function kalimatRincian(rincian: [string, bigint][], fmt: (jumlah: bigint) => string): string {
-  const daftar = (xs: string[]) => (xs.length <= 2 ? xs.join(" dan ") : `${xs.slice(0, -1).join(", ")}, dan ${xs.at(-1)}`);
+  const k = kamus();
   const tambah = rincian.filter(([, v]) => v > 0n).map(([n, v]) => `${n} ${fmt(v)}`);
   const kurang = rincian.filter(([, v]) => v < 0n).map(([n, v]) => `${n} ${fmt(-v)}`);
-  return kurang.length ? `${daftar(tambah)}, dikurangi ${daftar(kurang)}` : daftar(tambah);
+  return kurang.length ? k.buku.dikurangi(k.daftar(tambah), k.daftar(kurang)) : k.daftar(tambah);
 }
 
 /** true kalau buku besar sama dengan keadaan on-chain semua anggota (jaminan, uang ditahan, hadiah). Rincian hanya
@@ -381,8 +384,6 @@ export function bukuPerluDibacaUlang(
   return !buku || !bukuCocok(buku, daftar);
 }
 
-const daftarNama = (xs: string[]) => (xs.length <= 2 ? xs.join(" dan ") : `${xs.slice(0, -1).join(", ")}, dan ${xs.at(-1)}`);
-
 /** Denda antrean penuh untuk sejumlah putaran terlewat (Kocok._collectQueueFines, sebelum dibatasi sisa dana). */
 export function dendaAntrean(terlewat: number, setoran: bigint): bigint {
   return (BigInt(terlewat) * setoran * MISS_FINE_BPS) / BPS;
@@ -391,10 +392,12 @@ export function dendaAntrean(terlewat: number, setoran: bigint): bigint {
 /** Aturan denda antrean untuk halaman buat grup (temuan 12 uji testnet grup 3), sama dengan Kocok._settleDues dan
  *  _collectQueueFines: missCount naik setiap putaran tidak setor (termasuk yang ditutup jaminan dan putaran giliran
  *  sendiri), dan denda hanya ditagih dari anggota yang pernah masuk antrean. */
-export const ATURAN_DENDA_ANTREAN =
-  "Kalau jaminan seorang anggota habis, ia pindah ke antrean dan dapat giliran paling akhir. Saat arisan selesai, ia " +
-  "membayar denda 10% setoran untuk setiap putaran yang tidak ia setor, termasuk yang ditutup jaminan dan putaran " +
-  "gilirannya sendiri. Denda diberikan ke anggota yang menanggung kekurangan setorannya.";
+export const ATURAN_DENDA_ANTREAN = kamus("id").buku.aturanDenda;
+
+/** ATURAN_DENDA_ANTREAN dalam bahasa aktif. */
+export function teksAturanDenda(): string {
+  return kamus().buku.aturanDenda;
+}
 
 /**
  * Untuk anggota yang belum antre dan setorannya ditutup jaminan: putaran ini ikut dihitung kalau nanti ia masuk
@@ -407,32 +410,20 @@ export function kalimatPutaranDicatat(
   sisaJaminan?: bigint,
   waktu: "sebelum-kocok" | "sesudah-kocok" = "sesudah-kocok",
 ): string {
-  const denda = `10% setoran (${fmt(dendaAntrean(1, setoran))})`;
-  if (sisaJaminan === 0n) {
-    return (
-      `${waktu === "sesudah-kocok" ? "Jaminanmu sudah habis." : "Sesudah itu jaminanmu habis."} Kalau putaran berikutnya tidak setor, ` +
-      `kamu masuk antrean, dan setiap putaran yang tidak kamu setor, termasuk putaran ini, didenda ${denda} saat arisan selesai.`
-    );
-  }
-  return (
-    "Putaran ini dicatat. Kalau nanti jaminanmu habis dan kamu masuk antrean, setiap putaran yang tidak kamu setor, " +
-    `termasuk putaran ini, didenda ${denda} saat arisan selesai.`
-  );
+  const b = kamus().buku;
+  const denda = b.sepuluhPersen(fmt(dendaAntrean(1, setoran)));
+  return sisaJaminan === 0n ? b.dicatatHabis(waktu === "sesudah-kocok", denda) : b.dicatat(denda);
 }
 
 /** Anggota antre yang tidak setor putaran ini: setoran itu menjadi utang dan denda antrean naik satu putaran.
  *  Dipakai tombol Setor di aplikasi dan pengingat setor Telegram, supaya isinya sama. */
 export function akibatTidakSetorAntre(setoran: bigint, fmt: (jumlah: bigint) => string): string {
-  return `utangmu bertambah ${fmt(setoran)} dan denda antrean bertambah ${fmt(dendaAntrean(1, setoran))}`;
+  return kamus().buku.tidakSetorAntre(fmt(setoran), fmt(dendaAntrean(1, setoran)));
 }
 
 /** Selama antre (D1): berapa denda sejauh ini, kenapa, dan kepada siapa. Angka pastinya dihitung saat arisan selesai. */
 export function kalimatDendaAntre(terlewat: number, setoran: bigint, fmt: (jumlah: bigint) => string): string {
-  return (
-    "Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan " +
-    `(sejauh ini ${terlewat} kali, ${fmt(dendaAntrean(terlewat, setoran))}). ` +
-    "Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu."
-  );
+  return kamus().buku.dendaAntre(terlewat, fmt(dendaAntrean(terlewat, setoran)));
 }
 
 /**
@@ -454,26 +445,16 @@ export function kalimatDenda(
   const semua = buku.urutan.map((a) => buku.anggota.get(a)!);
   const pembayar = semua.filter((x) => (x.pelunasan?.dendaDibayar ?? 0n) > 0n);
   const penerima = semua.filter((x) => (x.pelunasan?.bagianDenda ?? 0n) > 0n);
+  const b = kamus().buku;
   const bagian: string[] = [];
   if (p.dendaDibayar > 0n) {
-    const terbatas = p.dendaDibayar < dendaAntrean(m.terlewat, setoran) ? ", dipotong sebatas sisa uangmu" : "";
+    const terbatas = p.dendaDibayar < dendaAntrean(m.terlewat, setoran);
     const kepada = penerima.filter((x) => x.alamat !== m.alamat).map((x) => nama(x.alamat));
-    bagian.push(
-      `Denda antrean ${fmt(p.dendaDibayar)} dipotong dari uangmu: 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan ` +
-        `(${m.terlewat} kali${terbatas}). ` +
-        (hasil.caraBagiDenda === "piutang"
-          ? `Denda itu dibagikan kepada ${daftarNama(kepada)}, yang menanggung kekurangan setoran${pembayar.length > 1 ? " anggota yang antre" : "mu"}.`
-          : `Denda itu dibagi rata kepada ${daftarNama(kepada)}, anggota yang tidak antre.`),
-    );
+    bagian.push(b.dendaBayar(fmt(p.dendaDibayar), m.terlewat, terbatas, hasil.caraBagiDenda, kepada, pembayar.length > 1));
   }
   if (p.bagianDenda > 0n) {
     const dari = pembayar.filter((x) => x.alamat !== m.alamat).map((x) => nama(x.alamat));
-    bagian.push(
-      `Kamu menerima bagian denda antrean ${fmt(p.bagianDenda)} dari ${daftarNama(dari)}, ` +
-        (hasil.caraBagiDenda === "piutang"
-          ? `karena kamu menanggung kekurangan setoran${dari.length > 1 ? " mereka" : "nya"}.`
-          : "dibagi rata ke anggota yang tidak antre."),
-    );
+    bagian.push(b.dendaTerima(fmt(p.bagianDenda), dari, hasil.caraBagiDenda));
   }
   return bagian.length ? bagian.join(" ") : undefined;
 }

@@ -1,5 +1,7 @@
 // Kalimat tentang uang yang harus mengikuti angka sebenarnya. Dipakai frontend dan bot Telegram (agent meng-import
-// file ini langsung), jadi tanpa import paket apa pun (hanya file logika lain yang juga tanpa import paket).
+// file ini langsung), jadi tanpa import paket apa pun (hanya file logika lain dan kamus, yang juga tanpa import
+// paket). Teksnya dari kamus bahasa aktif (src/bahasa/); bot tidak pernah mengganti bahasa, jadi tetap Indonesia.
+import { kamus } from "../bahasa/index.ts";
 import { dendaAntrean, kalimatPutaranDicatat } from "./bukubesar.ts";
 
 export interface UangAnggota {
@@ -25,44 +27,27 @@ export interface KonteksAntrean {
 export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint, konteks?: KonteksAntrean): string {
   /** Akibat untuk anggota yang belum menang dan dananya tidak cukup, sama dengan _settleDues lalu _pickWinner.
    *  `awal` kosong kalau jaminan sudah habis: itu keadaan sekarang, disebut di depan oleh kalimatTidakSetor. */
+  const k = kamus().kalimat;
   const antre = (awal?: string): string => {
-    const di = (teks: string) => (awal ? `${awal}, ${teks}` : teks);
-    const jadi = (teks: string) => (awal ? `${awal}, jadi ${teks}` : teks);
-    if (!konteks) return jadi("kamu pindah ke antrean terakhir (atau dikeluarkan kalau antrean sudah penuh)");
+    const di = (teks: string) => (awal ? k.sambung(awal, teks) : teks);
+    const jadi = (teks: string) => (awal ? k.sambungJadi(awal, teks) : teks);
+    if (!konteks) return jadi(k.antreUmum);
     const denda = konteks.fmt(dendaAntrean(1, setoran));
     if (konteks.antre >= Math.floor(konteks.ukuranGrup / 2)) {
-      return awal
-        ? di("dan antrean sudah penuh, jadi kamu dikeluarkan dari grup dan sisa jaminanmu masuk ke uang terkumpul putaran ini")
-        : "kamu dikeluarkan dari grup karena antrean sudah penuh";
+      return awal ? di(k.antrePenuhSisa) : k.antrePenuh;
     }
-    if (konteks.belumMenang === 1 && konteks.antre === 0) {
-      return jadi(
-        "kamu masuk antrean, tetapi tetap dapat giliran putaran ini karena kamu satu-satunya yang belum " +
-          `dapat giliran. Kurangnya setoran membuat uang terkumpul putaran ini lebih kecil, dan ada denda antrean ${denda} untuk ` +
-          "setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan",
-      );
-    }
-    return jadi(
-      "kamu pindah ke antrean terakhir: tetap dapat giliran paling akhir, tetapi kekurangan setoran " +
-        `menjadi utang dan ada denda antrean ${denda} untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan`,
-    );
+    if (konteks.belumMenang === 1 && konteks.antre === 0) return jadi(k.antreSatu(denda));
+    return jadi(k.antreBiasa(denda));
   };
-  if (m.withheld >= setoran) return "setoran diambil dari uangmu yang ditahan";
+  if (m.withheld >= setoran) return k.dariDitahan;
 
   const kurang = setoran - m.withheld;
   if (m.withheld === 0n && m.collateral === 0n) {
-    return m.won ? "seluruh setoran jadi utangmu, dipotong dari hadiahmu" : antre();
+    return m.won ? k.utangSemua : antre();
   }
-  const dari =
-    m.withheld > 0n
-      ? m.collateral > 0n
-        ? "setoran diambil dari uangmu yang ditahan, kurangnya dari jaminanmu"
-        : "setoran diambil dari uangmu yang ditahan"
-      : "setoran diambil dari jaminanmu";
+  const dari = m.withheld > 0n ? (m.collateral > 0n ? k.dariDitahanJaminan : k.dariDitahan) : k.dariJaminan;
   if (m.collateral >= kurang) return dari;
-  return m.won
-    ? `${dari}, dan kekurangannya jadi utangmu`
-    : antre(`${dari}, tapi tidak cukup`);
+  return m.won ? k.kurangJadiUtang(dari) : antre(k.tidakCukup(dari));
 }
 
 /**
@@ -73,37 +58,56 @@ export function sumberSetoranTerlewat(m: UangAnggota, setoran: bigint, konteks?:
  */
 export function kalimatTidakSetor(m: UangAnggota, setoran: bigint, syarat: string, konteks?: KonteksAntrean): string {
   const habis = !m.won && m.withheld === 0n && m.collateral === 0n;
-  return `${habis ? "Jaminanmu sudah habis. " : ""}${syarat}, ${sumberSetoranTerlewat(m, setoran, konteks)}.`;
+  const k = kamus().kalimat;
+  return k.tidakSetor(habis ? k.jaminanHabis : "", syarat, sumberSetoranTerlewat(m, setoran, konteks));
 }
 
 /** Kalimat setelah menarik hadiah. Bagian yang ditahan hanya disebut kalau memang ada. */
 export function akibatTarikHadiah(withheld: bigint): string {
-  return withheld > 0n
-    ? "Uang giliranmu pindah ke dompetmu. Bagian yang ditahan tetap menjamin setoranmu berikutnya."
-    : "Uang giliranmu pindah ke dompetmu.";
+  const k = kamus().kalimat;
+  return withheld > 0n ? k.tarikHadiahDitahan : k.tarikHadiah;
 }
 
 /** Kalimat tombol Tarik semua sisa uang: hanya komponen yang tidak 0, misalnya "Hadiah yang belum ditarik pindah
  *  ke dompetmu." kalau jaminan dan uang ditahan sudah 0. */
 export function akibatTarikSisa(m: { collateral: bigint; withheld: bigint; claimable: bigint }): string {
+  const k = kamus();
   const ada = [
-    m.collateral > 0n ? "jaminan" : undefined,
-    m.withheld > 0n ? "uang yang ditahan" : undefined,
-    m.claimable > 0n ? "hadiah yang belum ditarik" : undefined,
+    m.collateral > 0n ? k.kalimat.sisaJaminan : undefined,
+    m.withheld > 0n ? k.kalimat.sisaDitahan : undefined,
+    m.claimable > 0n ? k.kalimat.sisaHadiah : undefined,
   ].filter((x) => x !== undefined);
-  const daftar = ada.length <= 2 ? ada.join(" dan ") : `${ada.slice(0, -1).join(", ")}, dan ${ada.at(-1)}`;
-  return `${daftar.charAt(0).toUpperCase()}${daftar.slice(1)} pindah ke dompetmu.`;
+  return k.kalimat.pindahKeDompet(k.daftar(ada));
 }
 
+// Konstanta di bawah adalah versi bahasa Indonesia (dipakai tes dan bot). Layar memakai fungsi teks...() yang
+// mengikuti bahasa aktif.
+
 /** Siapa yang ikut cara cadangan, sama dengan Kocok._collectCandidates(onlyRevealed = false). */
-export const PESERTA_CADANGAN =
-  "Yang ikut: semua yang belum dapat giliran dan tidak antre, termasuk yang tidak setor tapi setorannya tertutup jaminan.";
+export const PESERTA_CADANGAN = kamus("id").kalimat.pesertaCadangan;
 
 /** Benar di jaringan mana pun: di QIE testnet blockhash bernilai 0 sehingga hasilnya bisa dihitung sejak awal
  *  (docs/bukti-blockhash.md); di jaringan lain pemanggil kocok bisa memilih blok. */
-export const CADANGAN_LEMAH = "Cara cadangan lebih lemah: hasilnya bisa diketahui atau diatur sebelum kocok.";
+export const CADANGAN_LEMAH = kamus("id").kalimat.cadanganLemah;
 
-export const TEKS_UNDIAN_CADANGAN = `Tidak ada yang membuka amplop. Undian memakai cara cadangan. ${PESERTA_CADANGAN} ${CADANGAN_LEMAH}`;
+export const TEKS_UNDIAN_CADANGAN = kamus("id").kalimat.undianCadangan(PESERTA_CADANGAN, CADANGAN_LEMAH);
+
+/** CADANGAN_LEMAH dalam bahasa aktif. */
+export function teksCadanganLemah(): string {
+  return kamus().kalimat.cadanganLemah;
+}
+
+/** TEKS_UNDIAN_CADANGAN dalam bahasa aktif. */
+export function teksUndianCadangan(): string {
+  const k = kamus().kalimat;
+  return k.undianCadangan(k.pesertaCadangan, k.cadanganLemah);
+}
+
+/** TEKS_CADANGAN_BELUM_BUKA dalam bahasa aktif. */
+export function teksCadanganBelumBuka(): string {
+  const k = kamus().kalimat;
+  return k.cadanganBelumBuka(k.pesertaCadangan, k.cadanganLemah);
+}
 
 /**
  * Sepertiga terakhir waktu buka amplop, belum ada satu calon pun yang membuka, dan calonnya dua atau lebih (temuan 17):
@@ -111,16 +115,12 @@ export const TEKS_UNDIAN_CADANGAN = `Tidak ada yang membuka amplop. Undian memak
  * Dipakai aplikasi dan pengingat Telegram.
  */
 export function kalimatBelumAdaYangBuka(batas: string, bisaBuka: boolean): string {
-  const cadangan = `Kalau sampai batas tidak ada yang membuka, undian memakai cara cadangan. ${CADANGAN_LEMAH}`;
-  return bisaBuka
-    ? `Belum ada satu pun yang membuka amplop. Buka amplopmu sebelum ${batas} supaya undian benar-benar acak. ${cadangan}`
-    : `Belum ada satu pun yang membuka amplop. ${cadangan} Cukup satu orang membuka amplop supaya undian benar-benar acak.`;
+  const k = kamus().kalimat;
+  return k.belumAdaYangBuka(batas, bisaBuka, k.cadanganLemah);
 }
 
 /** Fase buka, belum ada yang membuka amplop: kalimat cara cadangan dan ajakan membuka. */
-export const TEKS_CADANGAN_BELUM_BUKA =
-  `Kalau sampai batas tidak ada yang membuka amplop, undian memakai cara cadangan. ${PESERTA_CADANGAN} ${CADANGAN_LEMAH} ` +
-  "Cukup satu orang membuka amplop supaya undian benar-benar acak.";
+export const TEKS_CADANGAN_BELUM_BUKA = kamus("id").kalimat.cadanganBelumBuka(PESERTA_CADANGAN, CADANGAN_LEMAH);
 
 /** Setoran yang diambil otomatis saat kocok (event DueCovered). */
 export interface Potongan {
@@ -140,11 +140,7 @@ export interface Potongan {
 /** Versi pendek untuk banner paling atas layar grup; rinciannya di bagian "Setoran yang diambil otomatis"
  *  (temuan 2 uji testnet grup 3: kalimat lengkap tidak perlu tampil dua kali). */
 export function kalimatPotonganPendek(p: Potongan): string {
-  const awal =
-    p.dariDitahan + p.dariJaminan > 0n
-      ? `Kamu belum setor di putaran ${p.putaran}, jadi setoranmu diambil otomatis saat kocok.`
-      : `Kamu belum setor di putaran ${p.putaran}, dan tidak ada ${p.pernahMenang ? "uang ditahan atau jaminan" : "jaminan"} yang bisa diambil saat kocok.`;
-  return `${awal} Rinciannya di bagian "Setoran yang diambil otomatis".`;
+  return kamus().kalimat.potonganPendek(p.putaran, p.dariDitahan + p.dariJaminan > 0n, !!p.pernahMenang);
 }
 
 /**
@@ -158,31 +154,26 @@ export function kalimatPotongan(
   sisa: { jaminan: bigint; ditahan: bigint } | undefined,
   fmt: (jumlah: bigint) => string,
 ): string {
+  const k = kamus().kalimat;
   const diambil = p.dariDitahan + p.dariJaminan;
   const kurang = setoran > diambil ? setoran - diambil : 0n;
   const sumber = [
-    p.dariDitahan > 0n ? { jumlah: p.dariDitahan, dari: "dari uangmu yang ditahan" } : undefined,
-    p.dariJaminan > 0n ? { jumlah: p.dariJaminan, dari: "dari jaminanmu" } : undefined,
+    p.dariDitahan > 0n ? { jumlah: p.dariDitahan, dari: k.potonganDariDitahan } : undefined,
+    p.dariJaminan > 0n ? { jumlah: p.dariJaminan, dari: k.potonganDariJaminan } : undefined,
   ].filter((x) => x !== undefined);
 
-  const akibatKurang = (apa: string) =>
-    p.menangPutaranIni
-      ? `Karena kamu pemenang putaran ini, ${apa} tidak menjadi utang, tetapi uang yang kamu terima berkurang sebesar itu.`
-      : `${apa.charAt(0).toUpperCase()}${apa.slice(1)} menjadi utangmu, dipotong dari hadiahmu.`;
+  const akibatKurang = (apa: string) => (p.menangPutaranIni ? k.potonganMenang(apa) : k.potonganUtang(apa));
   let teks: string;
   if (sumber.length === 0) {
-    teks =
-      `kamu belum setor di putaran ${p.putaran}, dan ${p.pernahMenang ? "jaminan serta uang ditahanmu" : "jaminanmu"} sudah habis. ` +
-      akibatKurang(`setoran ${fmt(setoran)}`);
+    teks = k.potonganHabis(p.putaran, !!p.pernahMenang, akibatKurang(k.potonganSetoran(fmt(setoran))));
   } else if (kurang === 0n && sumber.length === 1) {
-    teks = `kamu belum setor di putaran ${p.putaran}, jadi setoran ${fmt(setoran)} diambil ${sumber[0]!.dari}.`;
+    teks = k.potonganSatu(p.putaran, fmt(setoran), sumber[0]!.dari);
   } else {
-    const rincian = sumber.map((s) => `${fmt(s.jumlah)} ${s.dari}`).join(" dan ");
+    const rincian = k.potonganGabung(sumber.map((s) => k.potonganBagian(fmt(s.jumlah), s.dari)));
     teks =
       kurang === 0n
-        ? `kamu belum setor di putaran ${p.putaran}, jadi setoran ${fmt(setoran)} diambil ${rincian}.`
-        : `kamu belum setor di putaran ${p.putaran}, jadi dari setoran ${fmt(setoran)} diambil ${rincian}. ` +
-          akibatKurang(`kurangnya ${fmt(kurang)}`);
+        ? k.potonganLunas(p.putaran, fmt(setoran), rincian)
+        : k.potonganKurang(p.putaran, fmt(setoran), rincian, akibatKurang(k.potonganKurangnya(fmt(kurang))));
   }
   // belum antre dan setorannya ditutup jaminan: putaran ini ikut dihitung kalau nanti masuk antrean (temuan 12)
   // uang ditahan hanya dimiliki pemenang lama, jadi potongan dari uang ditahan juga berarti bukan calon antrean
@@ -192,7 +183,7 @@ export function kalimatPotongan(
     // jaminan tepat habis (misalnya Uji 2 grup 3 putaran 1): kalimat jaminan habis menggantikan "Sisa jaminanmu 0"
     return `${teks} ${kalimatPutaranDicatat(setoran, fmt, 0n)}`;
   }
-  if (sisa) teks += ` Sisa jaminanmu sekarang ${fmt(sisa.jaminan)}${sebutDitahan ? `, uang ditahan ${fmt(sisa.ditahan)}` : ""}.`;
+  if (sisa) teks += k.potonganSisa(fmt(sisa.jaminan), sebutDitahan ? fmt(sisa.ditahan) : undefined);
   if (dicatat) teks += ` ${kalimatPutaranDicatat(setoran, fmt)}`;
   return teks;
 }

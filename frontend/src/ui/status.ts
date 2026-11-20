@@ -6,7 +6,9 @@ import type { StatusAnggota } from "../logika/tampilan.ts";
  *  perhatian = belum setor, belum buka, menunggu; bahaya = jaminan terpotong, antre, utang, denda, dikeluarkan. */
 export type TingkatStatus = "baik" | "perhatian" | "bahaya" | "biasa";
 
-const KATA_BAHAYA = /antre|dikeluarkan|tidak setor|jaminan|utang|denda/i;
+// kata bahaya dalam kedua bahasa (kamus src/bahasa/): antrean = queue, dikeluarkan = removed, tidak setor = didn't
+// contribute, jaminan = collateral, utang = debt, denda = penalty
+const KATA_BAHAYA = /antre|dikeluarkan|tidak setor|jaminan|utang|denda|queue|removed|didn't contribute|collateral|debt|penalty/i;
 
 export function tingkatStatus(s: StatusAnggota): TingkatStatus {
   if (s.jenis !== "perhatian") return s.jenis;

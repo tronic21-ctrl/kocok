@@ -414,13 +414,13 @@ export const id = {
       "Saat arisan selesai, kamu membayar denda antrean 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan " +
       `(sejauh ini ${n} kali, ${j}). ` +
       "Denda itu dibagikan kepada anggota yang menanggung kekurangan setoranmu.",
-    dendaBayar: (j: string, n: number, terbatas: boolean, cara: "piutang" | "rata", kepada: string[], banyakPembayar: boolean) =>
+    dendaBayar: (j: string, n: number, terbatas: boolean, cara: "piutang" | "rata" | "tidak-ada", kepada: string[], banyakPembayar: boolean) =>
       `Denda antrean ${j} dipotong dari uangmu: 10% setoran untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan ` +
       `(${n} kali${terbatas ? ", dipotong sebatas sisa uangmu" : ""}). ` +
       (cara === "piutang"
         ? `Denda itu dibagikan kepada ${daftar(kepada)}, yang menanggung kekurangan setoran${banyakPembayar ? " anggota yang antre" : "mu"}.`
         : `Denda itu dibagi rata kepada ${daftar(kepada)}, anggota yang tidak antre.`),
-    dendaTerima: (j: string, dari: string[], cara: "piutang" | "rata") =>
+    dendaTerima: (j: string, dari: string[], cara: "piutang" | "rata" | "tidak-ada") =>
       `Kamu menerima bagian denda antrean ${j} dari ${daftar(dari)}, ` +
       (cara === "piutang" ? `karena kamu menanggung kekurangan setoran${dari.length > 1 ? " mereka" : "nya"}.` : "dibagi rata ke anggota yang tidak antre."),
   },

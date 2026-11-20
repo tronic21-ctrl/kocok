@@ -5,6 +5,7 @@ import { calonSaatKocok, ramalanKocok, type Ramalan } from "./ramalan.ts";
 import { akibatTidakSetorAntre, dendaAntrean, kalimatPutaranDicatat } from "./bukubesar.ts";
 import { qusdc, witPendek } from "./format.ts";
 import { kalimatBelumAdaYangBuka } from "./kalimat.ts";
+import { kamus } from "../bahasa/index.ts";
 import type { Anggota, Grup, Undian } from "./tipe.ts";
 
 export type JenisStatus = "baik" | "perhatian" | "biasa";
@@ -79,16 +80,13 @@ export function jenisUndian(g: Grup, anggota: Anggota[], fase: Fase): JenisUndia
 
 /** Satu calon: tidak ada yang diacak, jadi giliran itu pasti miliknya (temuan 5 uji C1). `nama` undefined = kamu. */
 export function kalimatCalonTunggal(nama: string | undefined, putaran?: number): string {
-  const giliran = putaran ? `giliran putaran ${putaran}` : "giliran ini";
-  return nama ? `${nama} satu-satunya calon, jadi ${giliran} pasti miliknya.` : `Kamu satu-satunya calon, jadi ${giliran} pasti milikmu.`;
+  return kamus().status.calonTunggal(nama, putaran);
 }
 
 /** Tidak ada calon tersisa sesudah kocok menutup setoran: tidak ada undian, giliran milik yang paling dulu antre
  *  (temuan 6 uji C1). `nama` undefined = kamu, null = tidak ada pemenang dari antrean. */
 export function kalimatTanpaUndian(putaran: number, nama: string | undefined | null): string {
-  const awal = "Tidak ada undian di putaran ini.";
-  if (nama === null) return awal;
-  return `${awal} Giliran putaran ${putaran} ${nama === undefined ? "milikmu" : `milik ${nama}`} lewat antrean.`;
+  return kamus().status.tanpaUndian(putaran, nama);
 }
 
 /**
@@ -140,82 +138,57 @@ export function peringatanBelumSetor(g: Grup, anggota: Anggota[], alamat: string
   const kurang = due - dariJaminan;
   const sisa = { jaminan: m.collateral - dariJaminan, ditahan: m.withheld - dariDitahan };
   const denda = qusdc(dendaAntrean(1, c));
+  const t = kamus().belumSetor;
 
   const sumber = [
-    dariDitahan > 0n ? { jumlah: dariDitahan, dari: "uang ditahanmu", sisa: sisa.ditahan, nama: "uang ditahan" } : undefined,
-    dariJaminan > 0n ? { jumlah: dariJaminan, dari: "jaminanmu", sisa: sisa.jaminan, nama: "jaminan" } : undefined,
+    dariDitahan > 0n ? { jumlah: dariDitahan, dari: t.dariDitahan, sisa: sisa.ditahan, nama: t.namaDitahan } : undefined,
+    dariJaminan > 0n ? { jumlah: dariJaminan, dari: t.dariJaminan, sisa: sisa.jaminan, nama: t.namaJaminan } : undefined,
   ].filter((x) => x !== undefined);
-  const sisaTeks =
-    sumber.length === 1 ? `(sisa ${qusdc(sumber[0]!.sisa)})` : `(sisa ${sumber.map((s) => `${s.nama} ${qusdc(s.sisa)}`).join(", ")})`;
+  const sisaTeks = sumber.length === 1 ? t.sisa(qusdc(sumber[0]!.sisa)) : t.sisaBanyak(sumber.map((s): [string, string] => [s.nama, qusdc(s.sisa)]));
   /** "setoran 100 akan diambil dari jaminanmu (sisa 0)", atau "dari setoran 100 akan diambil 40 dari jaminanmu (sisa 0)". */
   const ambil = (): string => {
-    const rincian = sumber.map((s) => `${qusdc(s.jumlah)} dari ${s.dari}`).join(" dan ");
-    if (kurang > 0n) return `dari setoran ${qusdc(c)} akan diambil ${rincian} ${sisaTeks}`;
-    return sumber.length === 1
-      ? `setoran ${qusdc(c)} akan diambil dari ${sumber[0]!.dari} ${sisaTeks}`
-      : `setoran ${qusdc(c)} akan diambil ${rincian} ${sisaTeks}`;
+    const rincian = t.gabungAmbil(sumber.map((s) => t.bagianAmbil(qusdc(s.jumlah), s.dari)));
+    if (kurang > 0n) return t.ambilKurang(qusdc(c), rincian, sisaTeks);
+    return sumber.length === 1 ? t.ambilSatu(qusdc(c), sumber[0]!.dari, sisaTeks) : t.ambilBanyak(qusdc(c), rincian, sisaTeks);
   };
-  const teks = (t: string): PeringatanBelumSetor => ({ teks: t, sisa });
+  const teks = (x: string): PeringatanBelumSetor => ({ teks: x, sisa });
+  const kurangTeks = kurang > 0n ? qusdc(kurang) : undefined;
 
   // pemenang lama: tidak ikut undian lagi, kekurangannya menjadi utang
   if (m.won) {
-    if (sumber.length === 0) return teks(`Kamu tidak setor di putaran ${n}. Saat kocok, setoran ${qusdc(c)} menjadi utangmu, karena uang ditahan dan jaminanmu sudah habis.`);
-    return teks(`Kamu tidak setor di putaran ${n}. Saat kocok, ${ambil()}${kurang > 0n ? `, dan kurangnya ${qusdc(kurang)} menjadi utangmu.` : "."}`);
+    if (sumber.length === 0) return teks(t.menangHabis(n, qusdc(c)));
+    return teks(t.menang(n, ambil(), kurangTeks));
   }
 
   // sudah antre: tidak ikut undian, kekurangannya menjadi utang dan denda antrean bertambah satu putaran
   if (m.deferredRound !== 0) {
-    const dendaNaik = due > 0n ? ` dan denda antrean bertambah ${denda}` : "";
-    if (ramalan === "menang-antrean") {
-      return teks(
-        `Kamu sedang antre dan tidak setor di putaran ${n}. Saat kocok, kamu tetap dapat giliran putaran ini lewat antrean` +
-          (sumber.length ? `, ${ambil()}` : "") +
-          (kurang > 0n ? `, tetapi kurangnya setoran ${qusdc(kurang)} membuat uang yang kamu terima lebih kecil` : "") +
-          `${dendaNaik ? `,${dendaNaik}` : ""}.`,
-      );
-    }
-    if (sumber.length === 0) return teks(`Kamu sedang antre dan tidak setor di putaran ${n}. Saat kocok, ${akibatTidakSetorAntre(c, qusdc)}.`);
-    return teks(
-      `Kamu sedang antre dan tidak setor di putaran ${n}. Saat kocok, ${ambil()}` +
-        (kurang > 0n ? `, kurangnya ${qusdc(kurang)} menjadi utangmu,` : ",") +
-        `${dendaNaik || " tanpa tambahan utang"}.`,
-    );
+    const dendaNaik = due > 0n ? denda : undefined;
+    if (ramalan === "menang-antrean") return teks(t.antreMenang(n, sumber.length ? ambil() : undefined, kurangTeks, dendaNaik));
+    if (sumber.length === 0) return teks(t.antreHabis(n, akibatTidakSetorAntre(c, qusdc)));
+    return teks(t.antre(n, ambil(), kurangTeks, dendaNaik));
   }
 
   // calon yang dananya tidak cukup: masuk antrean, atau dikeluarkan kalau antrean penuh
   if (ramalan === "keluar") {
     const hangus = dariDitahan + dariJaminan;
-    return teks(
-      `Kamu tidak setor di putaran ${n} dan jaminanmu tidak cukup, sementara antrean sudah penuh. Saat kocok, kamu dikeluarkan dari grup` +
-        (hangus > 0n ? ` dan sisa jaminanmu ${qusdc(hangus)} masuk ke uang terkumpul putaran ini.` : "."),
-    );
+    return teks(t.keluar(n, hangus > 0n ? qusdc(hangus) : undefined));
   }
   if (ramalan === "antre" || ramalan === "antre-lalu-menang") {
-    const awal = `Kamu tidak setor di putaran ${n} dan jaminanmu ${sumber.length === 0 ? "sudah habis" : "tidak cukup"}. Saat kocok, `;
-    if (ramalan === "antre-lalu-menang") {
-      return teks(
-        awal +
-          (sumber.length ? `${ambil()}, ` : "") +
-          `kamu masuk antrean, lalu tetap dapat giliran putaran ini karena tidak ada calon lain. Kurangnya setoran ${qusdc(kurang)} ` +
-          `membuat uang terkumpul putaran ini lebih kecil, dan ada denda antrean ${denda} untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan.`,
-      );
-    }
-    return teks(
-      awal +
-        (sumber.length ? `${ambil()}, kurangnya ${qusdc(kurang)} menjadi utangmu` : `setoran ${qusdc(c)} menjadi utangmu`) +
-        `, dan kamu pindah ke antrean terakhir. Kamu tetap dapat giliran paling akhir, dengan denda antrean ${denda} untuk setiap putaran yang tidak kamu setor, termasuk yang ditutup jaminan.`,
-    );
+    const habis = sumber.length === 0;
+    const diambil = sumber.length ? ambil() : undefined;
+    if (ramalan === "antre-lalu-menang") return teks(t.antreLaluMenang(n, habis, diambil, qusdc(kurang), denda));
+    return teks(t.masukAntre(n, habis, diambil, qusdc(kurang), qusdc(c), denda));
   }
 
   // calon yang setorannya tertutup jaminan: tidak ikut undian biasa, tetapi tetap ikut undian cadangan
   const calonLain = anggota.filter((x, j) => j !== i && calon(x) && ramalanKocok(g, anggota)[j] === "aman");
   // putaran yang ditutup jaminan ikut dihitung kalau nanti masuk antrean (temuan 12 uji testnet grup 3)
-  const akhir = ` Saat kocok, ${ambil()}. ${kalimatPutaranDicatat(c, qusdc, sisa.jaminan, "sebelum-kocok")}`;
+  const akhir = t.akhir(ambil(), kalimatPutaranDicatat(c, qusdc, sisa.jaminan, "sebelum-kocok"));
   // calon tunggal menang putaran ini, jadi tidak akan masuk antrean: tanpa kalimat denda antrean
-  if (calonLain.length === 0) return teks(`Kamu tidak setor di putaran ${n}. Saat kocok, ${ambil()}. Kamu tetap dapat giliran putaran ini karena kamu satu-satunya calon.`);
-  if (calonLain.some((x) => x.revealedRound === g.round)) return teks(`Kamu tidak setor di putaran ${n}, jadi tidak ikut undian.${akhir}`);
-  if (fase === "buka") return teks(`Kamu tidak setor di putaran ${n}, jadi tidak ikut undian, kecuali sampai batas tidak ada yang membuka amplop.${akhir}`);
-  return teks(`Kamu tidak setor di putaran ${n}, tetapi tidak ada yang membuka amplop, jadi kamu tetap ikut undian cadangan.${akhir}`);
+  if (calonLain.length === 0) return teks(t.calonTunggal(n, ambil()));
+  if (calonLain.some((x) => x.revealedRound === g.round)) return teks(t.sudahAdaBuka(n, akhir));
+  if (fase === "buka") return teks(t.faseBuka(n, akhir));
+  return teks(t.cadangan(n, akhir));
 }
 
 /** Status satu anggota untuk daftar di layar grup, termasuk nomor putaran giliran dan undian cadangan
@@ -229,41 +202,40 @@ export function statusAnggota(
   ramalan: Ramalan = "aman",
   calonKocok = jumlahCalon(g), // calonSaatKocok kalau daftar anggota lengkap tersedia
 ): StatusAnggota {
-  if (m.expelled) return perhatian("Dikeluarkan");
-  if (fase === "menunggu-anggota") return biasa("Sudah gabung");
+  const t = kamus().status;
+  if (m.expelled) return perhatian(t.dikeluarkan);
+  if (fase === "menunggu-anggota") return biasa(t.sudahGabung);
   if (fase === "setor") {
     // pemenang lama tetap wajib setor, jadi status setornya harus terlihat, ditambah putaran gilirannya
-    const giliran = m.won ? ` (giliran putaran ${m.wonRound})` : "";
-    if (m.lastPaidRound === g.round) return baik(`Sudah setor${giliran}`);
-    if (m.deferredRound !== 0) return perhatian("Antre, belum setor");
+    const giliran = m.won ? t.giliran(m.wonRound) : "";
+    if (m.lastPaidRound === g.round) return baik(t.sudahSetor(giliran));
+    if (m.deferredRound !== 0) return perhatian(t.antreBelumSetor);
     // tanpa "!" sampai sepertiga terakhir fase setor (saat pengingat kedua Telegram dikirim), untuk semua anggota yang
     // belum setor, termasuk pemenang (temuan 9 uji C1, keputusan Riko). Yang antre sudah bertanda "!" di atas.
     const tenang = sekarang !== undefined && !!g.period && sekarang < mulaiSepertigaAkhir(g);
-    if (tenang) return biasa(`Belum setor${giliran}`);
-    return perhatian(`Belum setor${giliran}`);
+    if (tenang) return biasa(t.belumSetor(giliran));
+    return perhatian(t.belumSetor(giliran));
   }
-  if (m.won) return biasa(`Sudah dapat giliran (putaran ${m.wonRound})`);
-  if (fase === "selesai") return biasa("Selesai");
-  if (ramalan === "menang-antrean") {
-    return biasa("Dapat giliran putaran ini lewat antrean");
-  }
-  if (ramalan === "antre-lalu-menang") return biasa("Masuk antrean saat kocok, lalu dapat giliran putaran ini");
+  if (m.won) return biasa(t.sudahDapat(m.wonRound));
+  if (fase === "selesai") return biasa(t.selesai);
+  if (ramalan === "menang-antrean") return biasa(t.menangAntrean);
+  if (ramalan === "antre-lalu-menang") return biasa(t.antreLaluMenang);
   // kocok lebih dulu menutup setoran yang terlewat: yang jaminannya tidak cukup masuk antrean atau dikeluarkan (D5)
-  if (ramalan === "antre") return perhatian("Masuk antrean saat kocok (jaminan tidak cukup)");
-  if (ramalan === "keluar") return perhatian("Dikeluarkan saat kocok (antrean penuh)");
-  if (cadangan && calon(m)) return biasa("Ikut undian cadangan");
+  if (ramalan === "antre") return perhatian(t.masukAntrean);
+  if (ramalan === "keluar") return perhatian(t.keluarSaatKocok);
+  if (cadangan && calon(m)) return biasa(t.ikutCadangan);
   if (fase === "buka") {
-    if (m.deferredRound !== 0) return perhatian("Antre");
-    if (m.revealedRound === g.round) return baik("Sudah buka");
-    if (wouldBeFined(m, g.round)) return calonKocok <= 1 ? biasa("Belum buka (tidak wajib)") : perhatian("Belum buka");
+    if (m.deferredRound !== 0) return perhatian(t.antre);
+    if (m.revealedRound === g.round) return baik(t.sudahBuka);
+    if (wouldBeFined(m, g.round)) return calonKocok <= 1 ? biasa(t.belumBukaTidakWajib) : perhatian(t.belumBuka);
     // calon yang tidak setor dan setorannya tertutup jaminan (ramalan "aman"; calon belum pernah menang, jadi uang
     // ditahannya 0). Tidak disebut "tidak ikut undian": kalau tidak ada yang membuka, ia ikut undian cadangan.
-    return perhatian("Tidak setor, setoran diambil dari jaminan saat kocok");
+    return perhatian(t.tidakSetorBuka);
   }
   // siap-dikocok, undian biasa
-  if (m.deferredRound !== 0) return perhatian("Antre, belum dapat giliran putaran ini");
-  if (m.revealedRound === g.round) return baik("Ikut undian");
-  return perhatian("Tidak ikut undian");
+  if (m.deferredRound !== 0) return perhatian(t.antreSiap);
+  if (m.revealedRound === g.round) return baik(t.ikutUndian);
+  return perhatian(t.tidakIkut);
 }
 
 /**
@@ -292,7 +264,7 @@ export function menangLewatAntrean(u: Undian, anggota: Anggota[]): boolean {
 export function ringkasanBuka(g: Grup, anggota: Anggota[]) {
   const ikut = anggota.filter((m) => !m.won && !m.expelled && m.deferredRound === 0 && m.commitRound === g.round);
   const sudah = ikut.filter((m) => m.revealedRound === g.round).length;
-  return { sudah, total: ikut.length, judul: `${sudah} dari ${ikut.length} sudah buka` };
+  return { sudah, total: ikut.length, judul: kamus().status.sudahBukaJudul(sudah, ikut.length) };
 }
 
 /** Urutan daftar: "Kamu" selalu paling atas, sisanya mengikuti urutan bergabung. */

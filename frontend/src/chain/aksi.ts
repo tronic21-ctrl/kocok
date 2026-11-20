@@ -1,6 +1,7 @@
 // Semua aksi yang mengubah chain. Layar dan tes memanggil fungsi yang sama.
 // Setiap aksi melaporkan "Langkah x dari y" dan keadaan transaksi lewat ctx.lapor.
 // Setiap transaksi disimulasikan dulu, jadi kesalahan kontrak tertangkap sebelum dompet diminta menyetujui.
+import { kamus } from "../bahasa/index.ts";
 import { erc20Abi, parseEventLogs, zeroHash, type Abi, type Address, type Hex, type PublicClient, type WalletClient } from "viem";
 import { kocokAbi } from "../abi.ts";
 import type { Jaringan } from "../config.ts";
@@ -51,11 +52,13 @@ export class AmplopTidakCocok extends GalatAksi {}
 /** Saldo token kurang. Dilempar SEBELUM meminta izin, tanda tangan, atau transaksi apa pun. */
 export class SaldoKurang extends GalatAksi {}
 
-export const PESAN_UJI_DOMPET =
-  "Kami meminta tanda tangan dua kali untuk memastikan dompetmu selalu membuat amplop yang sama, supaya amplop bisa dibuka lagi dari HP lain.";
-export const PESAN_TIDAK_STABIL = "Dompet ini membuat tanda tangan yang berubah-ubah. Amplopmu hanya bisa dibuka dari HP ini.";
-export const PESAN_TIDAK_COCOK =
-  "Amplop tidak bisa dibuka dari perangkat ini. Buka dari HP atau aplikasi dompet yang dipakai saat setor. Tidak ada yang dikirim.";
+// Versi bahasa Indonesia, dipakai tes. Pesan yang tampil memakai kamus bahasa aktif (k()).
+export const PESAN_UJI_DOMPET = kamus("id").langkah.ujiDompet;
+export const PESAN_TIDAK_STABIL = kamus("id").langkah.tidakStabil;
+export const PESAN_TIDAK_COCOK = kamus("id").langkah.tidakCocok;
+
+/** Judul langkah dan pesan transaksi dalam bahasa aktif. */
+const k = () => kamus().langkah;
 
 const mintAbi = [
   { type: "function", name: "mint", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
@@ -97,23 +100,23 @@ async function kirim(ctx: Konteks, langkah: number, total: number, judul: string
       },
     });
   } catch (err) {
-    const pesan = "Belum ada kepastian dari jaringan. Lihat transaksinya di explorer sebelum mencoba lagi.";
+    const pesan = k().belumPasti;
     lapor({ keadaan: "gagal", hash, tautan: tautanTx(ctx.j, hash), pesan });
     throw new GalatAksi(pesan, { cause: err });
   }
   const bukanTujuan = receipt.to?.toLowerCase() !== p.address.toLowerCase();
   if (diganti === "cancelled" || (bukanTujuan && diganti !== "replaced")) {
-    const pesan = "Transaksi dibatalkan di dompet. Tidak ada uang yang berpindah lewat Kocok.";
+    const pesan = k().dibatalkan;
     lapor({ keadaan: "dibatalkan", hash: receipt.transactionHash, tautan: tautanTx(ctx.j, receipt.transactionHash), pesan });
     throw new GalatAksi(pesan);
   }
   if (diganti === "replaced" || bukanTujuan) {
-    const pesan = "Transaksi diganti dengan transaksi lain di dompet. Langkah ini belum terjadi.";
+    const pesan = k().diganti;
     lapor({ keadaan: "gagal", hash: receipt.transactionHash, tautan: tautanTx(ctx.j, receipt.transactionHash), pesan });
     throw new GalatAksi(pesan);
   }
   if (receipt.status !== "success") {
-    const pesan = "Transaksi gagal di jaringan. Uangmu tidak berpindah.";
+    const pesan = k().gagalJaringan;
     lapor({ keadaan: "gagal", hash, tautan: tautanTx(ctx.j, hash), pesan });
     throw new GalatAksi(pesan);
   }
@@ -135,7 +138,7 @@ async function tandaTangan(ctx: Konteks, langkah: number, total: number, judul: 
 }
 
 function idAmplop(ctx: Konteks, g: Grup): IdAmplop {
-  if (g.contributeDeadline === 0n) throw new GalatAksi("Grup belum mulai, jadi belum ada amplop untuk putaran ini.");
+  if (g.contributeDeadline === 0n) throw new GalatAksi(k().belumMulai);
   return { chainId: ctx.j.chainId, kocok: ctx.j.kocok, grup: g.id, putaran: g.round, batasSetor: g.contributeDeadline, anggota: ctx.akun };
 }
 
@@ -151,7 +154,7 @@ async function periksaSaldoDanIzin(ctx: Konteks, butuh: bigint): Promise<bigint>
 }
 
 function approve(ctx: Konteks, jumlah: bigint, langkah: number, total: number) {
-  return kirim(ctx, langkah, total, `Izinkan Kocok mengambil ${qusdc(jumlah)} (pas, tidak lebih)`, {
+  return kirim(ctx, langkah, total, k().izinkan(qusdc(jumlah)), {
     address: ctx.j.token,
     abi: erc20Abi,
     functionName: "approve",
@@ -162,14 +165,14 @@ function approve(ctx: Konteks, jumlah: bigint, langkah: number, total: number) {
 // ------------------------------------------------------------------ aksi
 
 export async function buatGrup(ctx: Konteks, i: InputGrup): Promise<bigint> {
-  const receipt = await kirim(ctx, 1, 1, "Buat grup baru", {
+  const receipt = await kirim(ctx, 1, 1, k().buatGrup, {
     address: ctx.j.kocok,
     abi: kocokAbi,
     functionName: "createGroup",
     args: [i.size, i.contribution, i.minCollateral, Number(i.period), Number(i.revealWindow), i.feeBps, i.coverageBps],
   });
   const [ev] = parseEventLogs({ abi: kocokAbi, eventName: "GroupCreated", logs: receipt.logs });
-  if (!ev) throw new GalatAksi("Grup dibuat, tapi nomornya tidak terbaca. Lihat di explorer.");
+  if (!ev) throw new GalatAksi(k().nomorTidakTerbaca);
   return ev.args.groupId;
 }
 
@@ -177,7 +180,7 @@ export async function gabung(ctx: Konteks, g: Grup, jaminan: bigint = g.minColla
   const izin = await periksaSaldoDanIzin(ctx, jaminan);
   const total = izin > 0n ? 2 : 1;
   if (izin > 0n) await approve(ctx, izin, 1, total);
-  return kirim(ctx, total, total, `Gabung dan titipkan jaminan ${qusdc(jaminan)}`, {
+  return kirim(ctx, total, total, k().gabung(qusdc(jaminan)), {
     address: ctx.j.kocok,
     abi: kocokAbi,
     functionName: "join",
@@ -186,7 +189,7 @@ export async function gabung(ctx: Konteks, g: Grup, jaminan: bigint = g.minColla
 }
 
 export function keluar(ctx: Konteks, g: Grup) {
-  return kirim(ctx, 1, 1, "Keluar dan ambil jaminan", { address: ctx.j.kocok, abi: kocokAbi, functionName: "leave", args: [g.id] });
+  return kirim(ctx, 1, 1, k().keluar, { address: ctx.j.kocok, abi: kocokAbi, functionName: "leave", args: [g.id] });
 }
 
 /** Setor untuk putaran berjalan. Untuk anggota yang ikut undian, rahasia SELALU dibuat dari tanda tangan baru
@@ -204,14 +207,14 @@ export async function setor(ctx: Konteks, g: Grup, opsi: { izinkanTidakStabil?: 
   let komitmen: Hex = zeroHash;
   if (ikutUndian) {
     const id = idAmplop(ctx, g);
-    const sig = await tandaTangan(ctx, ++n, rencana.total, "Tanda tangani amplop rahasiamu", () => tandaTanganAmplop(ctx, id));
+    const sig = await tandaTangan(ctx, ++n, rencana.total, k().tandaAmplop, () => tandaTanganAmplop(ctx, id));
     if (status === "belum-diuji") {
-      const sig2 = await tandaTangan(ctx, ++n, rencana.total, `Tanda tangan uji. ${PESAN_UJI_DOMPET}`, () => tandaTanganAmplop(ctx, id));
+      const sig2 = await tandaTangan(ctx, ++n, rencana.total, k().tandaUji(k().ujiDompet), () => tandaTanganAmplop(ctx, id));
       const stabil = tandaTanganStabil(sig, sig2);
       ctx.simpan.setItem(kunciDompet(ctx.j.chainId, ctx.akun), stabil ? "stabil" : "tidak-stabil");
-      if (!stabil && !opsi.izinkanTidakStabil) throw new DompetTidakStabil(PESAN_TIDAK_STABIL);
+      if (!stabil && !opsi.izinkanTidakStabil) throw new DompetTidakStabil(k().tidakStabil);
     } else if (status === "tidak-stabil" && !opsi.izinkanTidakStabil) {
-      throw new DompetTidakStabil(PESAN_TIDAK_STABIL);
+      throw new DompetTidakStabil(k().tidakStabil);
     }
     const rahasia = rahasiaDariTandaTangan(sig);
     ctx.simpan.setItem(kunciCache(id), rahasia); // selalu ditulis ulang dengan rahasia dari tanda tangan baru
@@ -219,7 +222,7 @@ export async function setor(ctx: Konteks, g: Grup, opsi: { izinkanTidakStabil?: 
   }
 
   if (izin > 0n) await approve(ctx, izin, ++n, rencana.total);
-  return kirim(ctx, ++n, rencana.total, `Setor ${qusdc(g.contribution)} untuk putaran ${g.round}`, {
+  return kirim(ctx, ++n, rencana.total, k().setor(qusdc(g.contribution), g.round), {
     address: ctx.j.kocok,
     abi: kocokAbi,
     functionName: "contribute",
@@ -239,33 +242,33 @@ export async function bukaAmplop(ctx: Konteks, g: Grup) {
   if (rahasia && !cocokkan(rahasia, id, m.commitment)) rahasia = undefined; // cache rusak atau dari dompet lain
   const total = rahasia ? 1 : 2;
   if (!rahasia) {
-    const sig = await tandaTangan(ctx, 1, total, "Tanda tangani amplop untuk membukanya", () => tandaTanganAmplop(ctx, id));
+    const sig = await tandaTangan(ctx, 1, total, k().tandaBuka, () => tandaTanganAmplop(ctx, id));
     const calon = rahasiaDariTandaTangan(sig);
     if (!cocokkan(calon, id, m.commitment)) {
-      ctx.lapor?.({ langkah: 1, total, judul: "Mencocokkan amplop", keadaan: "gagal", pesan: PESAN_TIDAK_COCOK });
-      throw new AmplopTidakCocok(PESAN_TIDAK_COCOK);
+      ctx.lapor?.({ langkah: 1, total, judul: k().mencocokkan, keadaan: "gagal", pesan: k().tidakCocok });
+      throw new AmplopTidakCocok(k().tidakCocok);
     }
     rahasia = calon;
     ctx.simpan.setItem(kunciCache(id), rahasia);
   }
-  return kirim(ctx, total, total, "Buka amplop", { address: ctx.j.kocok, abi: kocokAbi, functionName: "reveal", args: [g.id, rahasia] });
+  return kirim(ctx, total, total, k().buka, { address: ctx.j.kocok, abi: kocokAbi, functionName: "reveal", args: [g.id, rahasia] });
 }
 
 export function kocok(ctx: Konteks, g: Grup) {
-  return kirim(ctx, 1, 1, "Kocok sekarang", { address: ctx.j.kocok, abi: kocokAbi, functionName: "draw", args: [g.id] });
+  return kirim(ctx, 1, 1, k().kocok, { address: ctx.j.kocok, abi: kocokAbi, functionName: "draw", args: [g.id] });
 }
 
 export function tarikHadiah(ctx: Konteks, g: Grup) {
-  return kirim(ctx, 1, 1, "Tarik hadiah", { address: ctx.j.kocok, abi: kocokAbi, functionName: "claim", args: [g.id] });
+  return kirim(ctx, 1, 1, k().tarikHadiah, { address: ctx.j.kocok, abi: kocokAbi, functionName: "claim", args: [g.id] });
 }
 
 export function tarikSisa(ctx: Konteks, g: Grup) {
-  return kirim(ctx, 1, 1, "Tarik semua sisa uang", { address: ctx.j.kocok, abi: kocokAbi, functionName: "withdraw", args: [g.id] });
+  return kirim(ctx, 1, 1, k().tarikSisa, { address: ctx.j.kocok, abi: kocokAbi, functionName: "withdraw", args: [g.id] });
 }
 
 export function ambilTokenUji(ctx: Konteks, jumlah: bigint) {
-  if (!ctx.j.tokenUji) throw new GalatAksi("Token uji hanya ada di testnet.");
-  return kirim(ctx, 1, 1, `Ambil ${qusdc(jumlah)} token uji`, { address: ctx.j.token, abi: mintAbi, functionName: "mint", args: [ctx.akun, jumlah] });
+  if (!ctx.j.tokenUji) throw new GalatAksi(k().tokenUjiTestnet);
+  return kirim(ctx, 1, 1, k().ambilToken(qusdc(jumlah)), { address: ctx.j.token, abi: mintAbi, functionName: "mint", args: [ctx.akun, jumlah] });
 }
 
 // ------------------------------------------------------------------ tautan Telegram
@@ -302,12 +305,12 @@ export function bacaPesanTautan(tempelan: string): PesanTautan | undefined {
 /** Menandatangani pesan tautan dengan personal_sign. Hasilnya teks perintah untuk dikirim ke bot. */
 export async function tandaTanganTautan(ctx: Konteks, tempelan: string, sekarang: number): Promise<string> {
   const p = bacaPesanTautan(tempelan);
-  if (!p) throw new GalatAksi("Pesan tidak dikenali. Salin seluruh pesan dari @kocok_arisan_bot, termasuk baris pertamanya.");
+  if (!p) throw new GalatAksi(k().pesanTidakDikenal);
   if (p.alamat.toLowerCase() !== ctx.akun.toLowerCase()) {
-    throw new GalatAksi("Alamat di pesan berbeda dengan dompet yang tersambung. Sambungkan dompet yang alamatnya sama.");
+    throw new GalatAksi(k().alamatBeda);
   }
-  if (sekarang > p.berlakuSampai) throw new GalatAksi("Pesan sudah kedaluwarsa. Kirim /tautkan lagi ke bot.");
-  const sig = await tandaTangan(ctx, 1, 1, "Tanda tangani pesan tautan Telegram", () =>
+  if (sekarang > p.berlakuSampai) throw new GalatAksi(k().kedaluwarsa);
+  const sig = await tandaTangan(ctx, 1, 1, k().tandaTautan, () =>
     ctx.wallet.signMessage({ account: ctx.akun, message: p.teks }),
   );
   return `/bukti ${sig}`;

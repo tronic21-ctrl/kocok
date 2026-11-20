@@ -406,7 +406,7 @@ export const en: Kamus = {
         : `It is shared equally between ${daftar(kepada)}, the members who were not in the queue.`),
     dendaTerima: (j, dari, cara) =>
       `You receive a ${j} share of queue penalties from ${daftar(dari)}, ` +
-      (cara === "piutang" ? `because you covered ${dari.length > 1 ? "their" : "their"} missing contributions.` : "shared equally between the members who were not in the queue."),
+      (cara === "piutang" ? `because you covered their missing contributions.` : "shared equally between the members who were not in the queue."),
   },
 
   situs: {

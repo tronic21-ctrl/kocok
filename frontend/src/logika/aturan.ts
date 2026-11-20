@@ -1,5 +1,6 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
-// Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain.
+// Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain. Teksnya dari kamus bahasa aktif.
+import { kamus } from "../bahasa/index.ts";
 import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
 import { akibatTarikHadiah, akibatTarikSisa, kalimatTidakSetor, type Potongan } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
@@ -61,91 +62,70 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
   const anggota = m?.joined ? m : undefined;
   const aksi: Aksi[] = [];
 
+  const t = kamus().aksi;
   if (fase === "buka" && anggota && wouldBeFined(anggota, g.round) && calonSaatKocok(g, semua) <= 1) {
-    aksi.push({
-      jenis: "buka",
-      label: "Buka amplop (tidak wajib)",
-      petunjuk: "Kamu satu-satunya yang belum dapat giliran.",
-      akibat: "Dibuka atau tidak, kamu tetap dapat giliran putaran ini, tanpa denda.",
-      penjelasan: "Kamu satu-satunya yang belum dapat giliran. Dibuka atau tidak, kamu tetap dapat giliran putaran ini, tanpa denda.",
-      utama: false,
-    });
+    aksi.push({ jenis: "buka", ...t.bukaTidakWajib, utama: false });
   } else if (fase === "buka" && anggota && wouldBeFined(anggota, g.round)) {
+    // "sementara anggota lain membuka": kalau tidak ada yang membuka, semua ikut undian cadangan tanpa denda
+    const denda = g.coverageBps < BPS ? qusdc(g.contribution) : undefined;
     aksi.push({
       jenis: "buka",
-      label: "Buka amplop",
-      petunjuk: "Tekan sekali, lalu setujui di dompet.",
-      akibat:
-        // "sementara anggota lain membuka": kalau tidak ada yang membuka, semua ikut undian cadangan tanpa denda
-        `Kalau belum dibuka sampai ${witPendek(g.revealDeadline)} sementara anggota lain membuka, kamu tidak ikut undian putaran ini` +
-        (g.coverageBps < BPS ? ` dan didenda ${qusdc(g.contribution)}.` : "."),
-      penjelasan:
-        g.coverageBps < BPS
-          ? `Kalau tidak dibuka sebelum batas sementara anggota lain membuka, kamu tidak ikut undian dan didenda ${qusdc(g.contribution)}.`
-          : "Kalau tidak dibuka sebelum batas sementara anggota lain membuka, kamu tidak ikut undian putaran ini.",
+      label: t.buka.label,
+      petunjuk: t.buka.petunjuk,
+      akibat: t.buka.akibat(witPendek(g.revealDeadline), denda),
+      penjelasan: t.buka.penjelasan(denda),
       utama: true,
     });
   }
   if (fase === "setor" && anggota && !anggota.expelled && anggota.lastPaidRound !== g.round) {
+    const batas = witPendek(g.contributeDeadline);
     aksi.push({
       jenis: "setor",
-      label: `Setor ${qusdc(g.contribution)}`,
-      petunjuk: "Tekan, lalu setujui setiap langkah di dompet.",
+      label: t.setor.label(qusdc(g.contribution)),
+      tombol: t.setor.tombol(qusdc(g.contribution)),
+      petunjuk: t.setor.petunjuk,
       // sumber potongan mengikuti angka sebenarnya: uang ditahan 0 berarti diambil dari jaminan
       akibat:
         anggota.deferredRound !== 0 && !anggota.won
-          ? `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}, ${akibatTidakSetorAntre(g.contribution, qusdc)}.`
-          : kalimatTidakSetor(anggota, g.contribution, `Kalau belum setor sampai ${witPendek(g.contributeDeadline)}`, konteksAntrean(g)) +
+          ? t.setor.akibatAntre(batas, akibatTidakSetorAntre(g.contribution, qusdc))
+          : kalimatTidakSetor(anggota, g.contribution, t.setor.sampai(batas), konteksAntrean(g)) +
             // belum antre dan akan ditutup jaminan: putaran ini ikut dihitung kalau nanti masuk antrean (temuan 12)
             (!anggota.won && anggota.deferredRound === 0 && anggota.collateral >= g.contribution
               ? ` ${kalimatPutaranDicatat(g.contribution, qusdc, anggota.collateral - g.contribution, "sebelum-kocok")}`
               : ""),
       penjelasan: anggota.won
-        ? `Kamu sudah dapat giliran. Setoranmu menjaga arisan tetap jalan. ${kalimatTidakSetor(anggota, g.contribution, "Kalau tidak setor", konteksAntrean(g))}`
+        ? t.setor.penjelasanMenang(kalimatTidakSetor(anggota, g.contribution, t.setor.kalauTidak, konteksAntrean(g)))
         : anggota.deferredRound !== 0
-          ? "Kamu sedang antre. Setor membuat utangmu tidak bertambah."
-          : "Setoran masuk ke uang terkumpul putaran ini, dan amplopmu ikut undian.",
+          ? t.setor.penjelasanAntre
+          : t.setor.penjelasan,
       utama: true,
     });
   }
   if (fase === "siap-dikocok") {
-    aksi.push({
-      jenis: "kocok",
-      label: "Kocok sekarang",
-      petunjuk: "Waktu buka amplop sudah habis. Siapa pun boleh menekan tombol ini.",
-      akibat: "Kamu membayar biaya kecil QIE dan menerima upah kocok dari grup.",
-      penjelasan: "Waktu buka amplop sudah habis. Siapa pun boleh menekan tombol ini. Kamu membayar biaya kecil QIE dan menerima fee grup.",
-      utama: aksi.length === 0,
-    });
+    aksi.push({ jenis: "kocok", ...t.kocok, utama: aksi.length === 0 });
   }
   if (fase === "menunggu-anggota" && !anggota && bisaGabung && g.members.length < g.size) {
     aksi.push({
       jenis: "gabung",
-      label: `Gabung dengan jaminan ${qusdc(g.minCollateral)}`,
-      tombol: `Gabung, titip ${qusdc(g.minCollateral)}`,
-      petunjuk: `Ada 2 langkah di dompet: izinkan ${simbolToken()}, lalu gabung.`,
-      akibat: "Jaminan dititipkan ke kontrak, bukan ke ketua. Bisa diambil lagi selama grup belum penuh.",
-      penjelasan: "Jaminan dititipkan ke kontrak, bukan ke ketua. Selama grup belum penuh, kamu bisa keluar dan mengambilnya lagi.",
+      label: t.gabung.label(qusdc(g.minCollateral)),
+      tombol: t.gabung.tombol(qusdc(g.minCollateral)),
+      petunjuk: t.gabung.petunjuk(simbolToken()),
+      akibat: t.gabung.akibat,
+      penjelasan: t.gabung.penjelasan,
       utama: true,
     });
   }
   if (fase === "menunggu-anggota" && anggota) {
-    aksi.push({
-      jenis: "keluar",
-      label: "Keluar dan ambil jaminan",
-      petunjuk: "Bisa selama grup belum penuh.",
-      akibat: "Kalau keluar, jaminanmu kembali utuh ke dompetmu.",
-      penjelasan: "Bisa selama grup belum penuh. Kalau keluar, jaminanmu kembali utuh ke dompetmu.",
-      utama: false,
-    });
+    aksi.push({ jenis: "keluar", ...t.keluar, utama: false });
   }
   // angka di tombol tarik berasal dari bisaDitarik, sumber yang sama dengan semua angka "bisa ditarik" lain
   const tarik = anggota ? bisaDitarik(g.status, anggota) : undefined;
   if (anggota && tarik?.cara === "tarik-hadiah") {
     aksi.push({
       jenis: "tarik-hadiah",
-      label: `Tarik hadiah ${qusdc(tarik.jumlah)}`,
-      petunjuk: "Tekan, lalu setujui di dompet.",
+      label: t.tarikHadiah.label(qusdc(tarik.jumlah)),
+      tombol: t.tarikHadiah.tombol(qusdc(tarik.jumlah)),
+      petunjuk: t.tarikHadiah.petunjuk,
       akibat: akibatTarikHadiah(anggota.withheld),
       penjelasan: akibatTarikHadiah(anggota.withheld),
       utama: aksi.length === 0,
@@ -154,16 +134,18 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
   if (anggota && tarik?.cara === "tarik-sisa") {
     aksi.push({
       jenis: "tarik-sisa",
-      label: `Tarik semua sisa uang ${qusdc(tarik.jumlah)}`,
-      tombol: `Tarik ${qusdc(tarik.jumlah)}`,
+      label: t.tarikSisa.label(qusdc(tarik.jumlah)),
+      tombol: t.tarikSisa.tombol(qusdc(tarik.jumlah)),
       // "Arisan selesai" sudah jadi judul layar, jadi tidak diulang di atas tombol
-      petunjuk: "Tekan, lalu setujui di dompet.",
+      petunjuk: t.tarikSisa.petunjuk,
       // hanya komponen yang tidak 0 yang disebut
       akibat: akibatTarikSisa(anggota),
-      penjelasan: `Arisan sudah selesai. ${akibatTarikSisa(anggota)}`,
+      penjelasan: t.tarikSisa.penjelasan(akibatTarikSisa(anggota)),
       utama: true,
     });
   }
+  // tombol tanpa label pendek di bahasa ini: tanpa kunci tombol, sama seperti sebelumnya
+  for (const a of aksi) if (a.tombol === undefined) delete a.tombol;
   return aksi;
 }
 
@@ -190,31 +172,21 @@ export interface BatasKontrak {
 
 /** Pemeriksaan sama dengan createGroup di kontrak, ditambah peringatan untuk manusia. */
 export function periksaGrup(i: InputGrup, b: BatasKontrak) {
+  const t = kamus().periksa;
   const galat: string[] = [];
   const peringatan: string[] = [];
-  if (!Number.isInteger(i.size) || i.size < 3 || i.size > 20) galat.push("Jumlah anggota harus 3 sampai 20 orang.");
-  if (i.contribution <= 0n) galat.push("Setoran harus lebih dari 0.");
-  if (i.minCollateral < i.contribution) galat.push("Jaminan minimal harus sama dengan atau lebih besar dari setoran.");
-  if (i.period < b.minPeriod) galat.push(`Waktu setor paling cepat ${durasi(b.minPeriod)}.`);
-  if (i.revealWindow < b.minRevealWindow) galat.push(`Waktu buka amplop paling cepat ${durasi(b.minRevealWindow)}.`);
-  if (i.period > MAX_PHASE || i.revealWindow > MAX_PHASE) galat.push("Satu fase paling lama 90 hari.");
-  if (i.feeBps < 0 || i.feeBps > MAX_FEE_BPS) galat.push("Fee paling besar 2%.");
-  if (i.coverageBps > BPS || i.coverageBps < b.minCoverageBps) {
-    galat.push(`Coverage untuk ${i.size} orang harus antara ${persen(b.minCoverageBps)} dan 100%.`);
-  }
+  if (!Number.isInteger(i.size) || i.size < 3 || i.size > 20) galat.push(t.ukuran);
+  if (i.contribution <= 0n) galat.push(t.setoran);
+  if (i.minCollateral < i.contribution) galat.push(t.jaminan);
+  if (i.period < b.minPeriod) galat.push(t.waktuSetor(durasi(b.minPeriod)));
+  if (i.revealWindow < b.minRevealWindow) galat.push(t.waktuBuka(durasi(b.minRevealWindow)));
+  if (i.period > MAX_PHASE || i.revealWindow > MAX_PHASE) galat.push(t.fasePanjang);
+  if (i.feeBps < 0 || i.feeBps > MAX_FEE_BPS) galat.push(t.fee);
+  if (i.coverageBps > BPS || i.coverageBps < b.minCoverageBps) galat.push(t.coverage(i.size, persen(b.minCoverageBps)));
 
-  if (i.period < SEHARI) {
-    peringatan.push("Waktu setor kurang dari 24 jam. Anggota yang hanya memegang HP sekali sehari bisa terlewat dan uang jaminannya terpakai.");
-  }
-  if (i.revealWindow < SEHARI) {
-    peringatan.push("Waktu buka amplop kurang dari 24 jam. Anggota yang terlewat tidak ikut undian putaran itu kalau anggota lain membuka amplopnya.");
-  }
-  if (i.coverageBps < BPS) {
-    peringatan.push(
-      `Coverage ${persen(i.coverageBps)}: pemenang awal hanya menjamin ${persen(i.coverageBps)} sisa setorannya. ` +
-        "Kalau ia kabur, anggota lain ikut menanggung kekurangannya sampai grup selesai.",
-    );
-  }
+  if (i.period < SEHARI) peringatan.push(t.setorPendek);
+  if (i.revealWindow < SEHARI) peringatan.push(t.bukaPendek);
+  if (i.coverageBps < BPS) peringatan.push(t.coverageRendah(persen(i.coverageBps)));
   // lama arisan bukan peringatan: field sendiri, tampil sebagai baris biasa di daftar "Periksa sekali lagi"
   return { galat, peringatan, durasiTotal: lamaGrup(i), lamaArisan: kalimatLamaGrup(i) };
 }
@@ -228,11 +200,7 @@ function lamaGrup(i: InputGrup): bigint {
  *  dan putaran berikutnya mulai saat itu, jadi lama sebenarnya sedikit lebih panjang. */
 export function kalimatLamaGrup(i: InputGrup): string {
   const total = lamaGrup(i);
-  return (
-    `Lama arisan sekitar ${durasi(total)} (${i.size} putaran), dihitung sejak grup penuh. ` +
-    "Bisa sedikit lebih lama, karena putaran berikutnya baru mulai saat ada yang menekan Kocok (biasanya bot Kocok) sesudah waktu buka amplop habis." +
-    (total > 90n * SEHARI ? " Itu lebih dari 3 bulan. Pastikan semua anggota sanggup setor selama itu." : "")
-  );
+  return kamus().periksa.lamaArisan(durasi(total), i.size, total > 90n * SEHARI);
 }
 
 export type LangkahSetor = { tandaTangan: number; approve: boolean; total: number };
@@ -248,31 +216,31 @@ export function langkahSetor(o: { dompetSudahDiuji: boolean; adaCache: boolean; 
 export function ringkasanGrup(i: InputGrup): string[] {
   const pot = i.contribution * BigInt(i.size);
   const upah = (pot * BigInt(i.feeBps)) / BigInt(BPS);
+  const t = kamus().periksa.ringkasan;
   return [
-    `${i.size} anggota, ${i.size} putaran. Setiap putaran satu orang dapat giliran.`,
-    `Setoran ${qusdcLengkap(i.contribution)} per putaran.`,
-    `Jaminan ${qusdcLengkap(i.minCollateral)} per anggota, dititipkan saat gabung.`,
-    `Kalau semua setor, uang terkumpul ${qusdcLengkap(pot)} per putaran, dipotong upah kocok ${persen(i.feeBps)} (${qusdcLengkap(upah)}).`,
-    `Waktu setor ${durasi(i.period)}, lalu waktu buka amplop ${durasi(i.revealWindow)}, setiap putaran.`,
-    `Jaminan untuk pemenang ${persen(i.coverageBps)} dari sisa setorannya.`,
+    t.putaran(i.size),
+    t.setoran(qusdcLengkap(i.contribution)),
+    t.jaminan(qusdcLengkap(i.minCollateral)),
+    t.terkumpul(qusdcLengkap(pot), persen(i.feeBps), qusdcLengkap(upah)),
+    t.waktu(durasi(i.period), durasi(i.revealWindow)),
+    t.coverage(persen(i.coverageBps)),
   ];
 }
 
 /** Pesan saldo kurang sebelum alur gabung atau setor dimulai. Di testnet arahkan ke token uji. */
 export function pesanSaldoKurang(tokenUji: boolean, butuh: bigint, saldo: bigint): string {
-  const rincian = `Butuh ${qusdc(butuh)}, saldomu ${qusdc(saldo)}.`;
-  return tokenUji ? `Saldo kurang, ambil token uji dulu. ${rincian}` : `Saldo ${simbolToken()} kurang. ${rincian}`;
+  const t = kamus().uang;
+  const rincian = t.butuh(qusdc(butuh), qusdc(saldo));
+  return tokenUji ? t.saldoKurangUji(rincian) : t.saldoKurang(simbolToken(), rincian);
 }
 
 /** Kalimat tenang di bawah ucapan selamat, untuk pemenang undian terakhir selama grup berjalan: langkah berikutnya
  *  adalah setor putaran ini, karena pemenang tetap wajib setor. Tanpa tanda "!" (catatan 6 prediksi grup 2). */
 export function langkahSesudahMenang(g: Grup, m: Anggota): string | undefined {
   if (g.status !== STATUS.Active || !m.won || m.wonRound !== g.round - 1) return undefined;
-  if (m.lastPaidRound === g.round) return `Setoranmu untuk putaran ${g.round} sudah masuk.`;
-  return (
-    `Langkah berikutnya: setor ${qusdc(g.contribution)} untuk putaran ${g.round} sebelum ${witPendek(g.contributeDeadline)}. ` +
-    "Pemenang tetap setor sampai arisan selesai."
-  );
+  const t = kamus().uang;
+  if (m.lastPaidRound === g.round) return t.setoranMasuk(g.round);
+  return t.langkahBerikutnya(qusdc(g.contribution), g.round, witPendek(g.contributeDeadline));
 }
 
 /** Baris "Bisa ditarik sekarang" untuk siapa pun, dari bisaDitarik. Kalau hadiah tertunda, alasannya ikut disebut.
@@ -281,11 +249,8 @@ export function teksBisaDitarik(g: Grup, m: Anggota, rincian?: [string, bigint][
   const b = bisaDitarik(g.status, m);
   const keterangan = b.tertunda ? kalimatTertunda(b.tertunda, qusdc) : rincian && b.jumlah > 0n ? kalimatRincian(rincian, qusdc) : "";
   // uang yang sudah ditarik disebut, supaya hadiah di kartu Selamat dan "0" di sini tidak tampak bertentangan
-  const sudah = ditarik && ditarik > 0n ? `. ${qusdc(ditarik)} sudah kamu tarik.` : "";
-  return `Bisa ditarik sekarang: ${qusdc(b.jumlah)}${keterangan ? ` (${keterangan})` : ""}${sudah}`;
+  return kamus().uang.bisaDitarik(qusdc(b.jumlah), keterangan || undefined, ditarik && ditarik > 0n ? qusdc(ditarik) : undefined);
 }
-
-const hurufBesar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Panel Uangku: rincian pelunasan sebagai baris tabel (seperti tabel kartu Selamat), lalu satu baris jumlah singkat,
  *  lalu catatan (hadiah tertunda, jumlah yang sudah ditarik). Angkanya sama dengan teksBisaDitarik, hanya disusun
@@ -296,10 +261,12 @@ export function uangkuBisaDitarik(
   rincian?: [string, bigint][],
   ditarik?: bigint,
 ): { rincian?: [string, string][]; jumlah: string; catatan: string[] } {
+  const t = kamus().uang;
+  const hurufBesar = t.hurufBesar;
   const b = bisaDitarik(g.status, m);
   const catatan: string[] = [];
   if (b.tertunda) catatan.push(`${hurufBesar(kalimatTertunda(b.tertunda, qusdc))}.`);
-  if (ditarik && ditarik > 0n) catatan.push(`${qusdc(ditarik)} sudah kamu tarik.`);
+  if (ditarik && ditarik > 0n) catatan.push(t.sudahDitarik(qusdc(ditarik)));
   const baris =
     rincian && b.jumlah > 0n && !b.tertunda
       ? rincian.map(([nama, v], i): [string, string] => [
@@ -307,7 +274,7 @@ export function uangkuBisaDitarik(
           i === 0 && v > 0n ? qusdc(v) : `${v < 0n ? "-" : "+"} ${qusdc(v < 0n ? -v : v)}`,
         ])
       : undefined;
-  return { rincian: baris, jumlah: `Bisa ditarik sekarang: ${qusdc(b.jumlah)}`, catatan };
+  return { rincian: baris, jumlah: t.bisaDitarik(qusdc(b.jumlah)), catatan };
 }
 
 /**
@@ -334,12 +301,13 @@ export function rincianPengumuman(
   ditarik?: bigint,
 ): { baris: [string, string][]; bisaDitarikSekarang?: string } {
   const pot = u.bisaDitarik + u.ditahan + u.upah;
+  const t = kamus().uang.pengumuman;
   return {
     baris: [
-      [`Uang terkumpul putaran ${u.putaran}`, qusdcLengkap(pot)],
-      ["Upah kocok", `- ${qusdcLengkap(u.upah)}`],
-      ["Uang ditahan", `- ${qusdcLengkap(u.ditahan)}`],
-      ["Hadiah putaran ini", `= ${qusdcLengkap(u.bisaDitarik)}`],
+      [t.terkumpul(u.putaran), qusdcLengkap(pot)],
+      [t.upah, `- ${qusdcLengkap(u.upah)}`],
+      [t.ditahan, `- ${qusdcLengkap(u.ditahan)}`],
+      [t.hadiah, `= ${qusdcLengkap(u.bisaDitarik)}`],
     ],
     bisaDitarikSekarang: pemenang ? teksBisaDitarik(g, pemenang, rincian, ditarik) : undefined,
   };
@@ -354,7 +322,7 @@ export function kartuSelamatRingkas(u: Undian, g: Grup, pemenang: Anggota | unde
   if (!pemenang || !ditarik || ditarik === 0n) return undefined;
   if (bisaDitarik(g.status, pemenang).jumlah > 0n) return undefined;
   if (g.status === STATUS.Active && g.round <= u.putaran) return undefined;
-  return `Putaran ${u.putaran}: kamu dapat giliran. ${qusdc(ditarik)} sudah kamu tarik.`;
+  return kamus().uang.selamatRingkas(u.putaran, qusdc(ditarik));
 }
 
 /**
@@ -366,7 +334,6 @@ export function bannerPotonganRingkas(p: Potongan, g: Grup, m: Anggota, fase: Fa
   const masihPerlu =
     g.status === STATUS.Completed ? bisaDitarik(g.status, m).jumlah > 0n : fase === "setor" && m.lastPaidRound !== g.round;
   if (masihPerlu) return undefined;
-  return p.dariDitahan + p.dariJaminan > 0n
-    ? `Putaran ${p.putaran}: setoranmu diambil otomatis saat kocok.`
-    : `Putaran ${p.putaran}: tidak ada ${p.pernahMenang ? "uang ditahan atau jaminan" : "jaminan"} yang bisa diambil saat kocok.`;
+  const t = kamus().uang;
+  return p.dariDitahan + p.dariJaminan > 0n ? t.potonganRingkas(p.putaran) : t.potonganKosongRingkas(p.putaran, !!p.pernahMenang);
 }

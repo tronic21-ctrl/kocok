@@ -1,7 +1,9 @@
 // Satu-satunya sumber angka "bisa ditarik" di aplikasi dan Telegram (D2). Sama persis dengan perilaku kontrak:
 // - grup selesai: withdraw mengirim jaminan + uang ditahan + hadiah;
 // - grup berjalan: claim mengirim hadiah saja, dan gagal kalau anggota sedang antre atau masih berutang.
-// Dipakai frontend dan agent (agent meng-import file ini langsung), jadi sengaja tanpa import apa pun.
+// Dipakai frontend dan agent (agent meng-import file ini langsung), jadi tanpa import paket apa pun. Kalimatnya dari
+// kamus bahasa aktif; agent tidak pernah mengganti bahasa, jadi bot tetap berbahasa Indonesia.
+import { kamus } from "../bahasa/index.ts";
 
 export interface KeadaanUang {
   collateral: bigint;
@@ -40,6 +42,5 @@ export function bisaDitarik(status: number, m: KeadaanUang): BisaDitarik {
 
 /** Kalimat alasan hadiah tertunda, misalnya "hadiah 197 QUSDC menunggu sampai arisan selesai karena kamu masih berutang". */
 export function kalimatTertunda(t: NonNullable<BisaDitarik["tertunda"]>, fmt: (jumlah: bigint) => string): string {
-  const karena = t.alasan === "utang" ? "kamu masih berutang" : "kamu sedang antre";
-  return `hadiah ${fmt(t.jumlah)} menunggu sampai arisan selesai karena ${karena}`;
+  return kamus().uang.tertunda(fmt(t.jumlah), t.alasan);
 }

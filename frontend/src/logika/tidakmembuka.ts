@@ -1,7 +1,8 @@
 // Siapa yang menyerahkan amplop tapi tidak membukanya di satu putaran (risiko "anggota terakhir memilih membuka atau
 // tidak", SPEC.md). Dihitung dari event Contributed dan Revealed putaran itu, bukan dari keadaan anggota, karena
 // commitRound tertimpa begitu anggota menyetor di putaran berikutnya. Dipakai aplikasi dan bot (agent meng-import file
-// ini langsung), jadi tanpa import apa pun.
+// ini langsung), jadi tanpa import paket apa pun. Kalimatnya dari kamus bahasa aktif.
+import { kamus } from "../bahasa/index.ts";
 
 export interface PeristiwaAmplop {
   nama: string;
@@ -41,6 +42,5 @@ export function tidakMembukaAmplop(putaran: number, cadangan: boolean, peristiwa
 /** "Tidak membuka amplop: 0x4143...cbA7 dan Uji 3". undefined kalau daftarnya kosong. */
 export function kalimatTidakMembuka(nama: string[]): string | undefined {
   if (nama.length === 0) return undefined;
-  const daftar = nama.length <= 2 ? nama.join(" dan ") : `${nama.slice(0, -1).join(", ")}, dan ${nama.at(-1)}`;
-  return `Tidak membuka amplop: ${daftar}.`;
+  return kamus().kalimat.tidakMembuka(nama);
 }
