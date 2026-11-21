@@ -230,9 +230,8 @@ export const id = {
       ditahan: "Uang ditahan",
       hadiah: "Hadiah putaran ini",
     },
-    /** Satu baris riwayat pengganti kartu Selamat. `ditarik` hanya disebut selama arisan berjalan; sesudah selesai,
-     *  jumlahnya cukup di Uangku. */
-    selamatRingkas: (n: number, ditarik?: string) => (ditarik ? `Putaran ${n}: kamu dapat giliran. ${ditarik} sudah kamu tarik.` : `Putaran ${n}: kamu dapat giliran.`),
+    /** Satu baris riwayat pengganti kartu Selamat. Jumlah yang sudah ditarik cukup disebut sekali, di Uangku. */
+    selamatRingkas: (n: number) => `Putaran ${n}: kamu dapat giliran.`,
     potonganRingkas: (n: number) => `Putaran ${n}: setoranmu diambil otomatis saat kocok.`,
     potonganKosongRingkas: (n: number, pernahMenang: boolean) =>
       `Putaran ${n}: tidak ada ${pernahMenang ? "uang ditahan atau jaminan" : "jaminan"} yang bisa diambil saat kocok.`,
@@ -491,6 +490,9 @@ export const id = {
       ubahNama: "ubah nama",
       beriNama: "beri nama",
       namaKembar: (alamat: string[]) => `! Nama ini juga dipakai untuk ${alamat.join(", ")}`,
+      /** Dekat tombol yang meminta tanda tangan amplop atau tautan Telegram: pesan di dompet sengaja tetap Indonesia
+       *  (isinya ikut ditandatangani). Kosong di kamus Indonesia. */
+      pesanDompetIndonesia: "",
     },
     beranda: {
       fase: {

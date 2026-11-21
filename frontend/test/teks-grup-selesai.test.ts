@@ -1,4 +1,4 @@
-// Dua bahasa, tahap 1, perbaikan teks grup selesai:
+// Dua bahasa, perbaikan teks sesudah tahap 1 (keputusan Riko):
 // (1) "X MockQUSDC sudah kamu tarik" tampil sekali saja, di Uangku, bukan juga di baris riwayat kartu Selamat.
 // (2) "Putaran N: tidak ada jaminan yang bisa diambil saat kocok." tidak tampil di grup yang sudah selesai: artinya
 //     "kamu tidak setor di putaran N dan jaminan (serta uang ditahan) sudah habis, jadi tidak ada yang bisa diambil
@@ -49,16 +49,18 @@ test("grup selesai: jumlah yang sudah ditarik disebut sekali, di Uangku", () => 
   }
 });
 
-test("grup berjalan: baris riwayat tetap menyebut jumlah yang sudah ditarik", () => {
+test("grup berjalan: baris riwayat juga tanpa jumlah, jumlahnya di Uangku (keputusan Riko sesudah tahap 1)", () => {
   const berjalan = g({ status: STATUS.Active, round: 2 });
-  assert.equal(kartuSelamatRingkas(u1, berjalan, m({ lastPaidRound: 2 }), 197_000_000n), "Putaran 1: kamu dapat giliran. 197 MockQUSDC sudah kamu tarik.");
+  const an = m({ lastPaidRound: 2 });
+  assert.equal(kartuSelamatRingkas(u1, berjalan, an, 197_000_000n), "Putaran 1: kamu dapat giliran.");
+  assert.deepEqual(uangkuBisaDitarik(berjalan, an, undefined, 197_000_000n).catatan, ["197 MockQUSDC sudah kamu tarik."]);
 });
 
 test("grup selesai: baris tidak ada jaminan yang bisa diambil tidak tampil; grup berjalan tetap", () => {
   const kosong = { putaran: 2, dariDitahan: 0n, dariJaminan: 0n, pernahMenang: true };
   assert.equal(bannerPotonganRingkas(kosong, g(), m(), "selesai"), null, "grup selesai: tidak tampil");
-  // ada yang diambil: baris riwayat tetap
-  assert.equal(bannerPotonganRingkas({ ...kosong, dariJaminan: C }, g(), m(), "selesai"), "Putaran 2: setoranmu diambil otomatis saat kocok.");
+  // ada yang diambil: di grup selesai juga tidak tampil (keputusan Riko sesudah tahap 1), rinciannya di Uangku
+  assert.equal(bannerPotonganRingkas({ ...kosong, dariJaminan: C }, g(), m(), "selesai"), null);
   // grup selesai yang masih punya uang untuk ditarik: banner lengkap seperti sebelumnya
   assert.equal(bannerPotonganRingkas(kosong, g(), m({ collateral: C }), "selesai"), undefined);
   // grup berjalan: baris lama tetap (masih ada putaran berikutnya)
@@ -67,4 +69,14 @@ test("grup selesai: baris tidak ada jaminan yang bisa diambil tidak tampil; grup
   // layar menyembunyikan baris kalau hasilnya null
   const src = readFileSync(new URL("../src/ui/DetailGrup.tsx", import.meta.url), "utf8");
   assert.match(src, /ringkasPotongan === null \? null :/);
+});
+
+test("bahasa Inggris: dekat tombol tanda tangan amplop dan tautan Telegram, disebut bahwa pesan dompet berbahasa Indonesia", async () => {
+  const { KAMUS } = await import("../src/bahasa/index.ts");
+  assert.equal(KAMUS.id.ui.komponen.pesanDompetIndonesia, "", "tidak perlu di bahasa Indonesia");
+  assert.match(KAMUS.en.ui.komponen.pesanDompetIndonesia, /Indonesian/);
+  const komponen = readFileSync(new URL("../src/ui/komponen.tsx", import.meta.url), "utf8");
+  const amplop = komponen.slice(komponen.indexOf("export function PeringatanAmplop"));
+  assert.match(amplop.slice(0, amplop.indexOf("\n}\n")), /t\.pesanDompetIndonesia && <p className="catatan">/);
+  assert.match(readFileSync(new URL("../src/ui/Tautkan.tsx", import.meta.url), "utf8"), /ui\.komponen\.pesanDompetIndonesia && <p className="catatan">/);
 });

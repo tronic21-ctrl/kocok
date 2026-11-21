@@ -71,6 +71,8 @@ export function Tautkan() {
                 {penjalan.sibuk ? ui.menunggu : t.tandaTangani}
               </button>
               <p className="akibat">{t.sesudahTertaut}</p>
+              {/* pesan tautan ikut ditandatangani dan diperiksa bot kata per kata, jadi tetap Indonesia */}
+              {ui.komponen.pesanDompetIndonesia && <p className="catatan">{ui.komponen.pesanDompetIndonesia}</p>}
               <StatusTransaksi penjalan={penjalan} />
               <PilihDompet />
             </section>

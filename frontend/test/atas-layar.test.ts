@@ -38,7 +38,8 @@ test("banner potongan versi pendek, rincian tetap di bagiannya", () => {
 
 test("kartu Selamat: tetap kartu selama hadiah belum ditarik, satu baris riwayat sesudah ditarik", () => {
   assert.equal(kartuSelamatRingkas(u1, g(), m(), 0n), undefined);
-  assert.equal(kartuSelamatRingkas(u1, g(), m({ claimable: 0n }), 197_000_000n), "Putaran 1: kamu dapat giliran. 197 MockQUSDC sudah kamu tarik.");
+  // jumlah yang sudah ditarik cukup disebut sekali, di Uangku (keputusan Riko sesudah tahap 1 dua bahasa)
+  assert.equal(kartuSelamatRingkas(u1, g(), m({ claimable: 0n }), 197_000_000n), "Putaran 1: kamu dapat giliran.");
   assert.equal(kartuSelamatRingkas(u1, g(), undefined, 0n), undefined, "anggota lain: judul pemenang tetap");
   const selesai = g({ status: STATUS.Completed, round: 1 });
   // grup selesai: jumlah yang sudah ditarik cukup disebut sekali, di Uangku (dua bahasa, tahap 1; izin Riko)

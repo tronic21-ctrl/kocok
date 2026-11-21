@@ -277,6 +277,8 @@ export function PeringatanAmplop() {
         </Pemberitahuan>
       )}
       <p className="catatan"><b>{t.penting}</b> {pesanPenting(SITUS_RESMI)}</p>
+      {/* teks amplop ikut ditandatangani, jadi tetap Indonesia; hanya disebut di bahasa lain */}
+      {t.pesanDompetIndonesia && <p className="catatan">{t.pesanDompetIndonesia}</p>}
     </>
   );
 }

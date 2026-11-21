@@ -79,6 +79,8 @@ test("layar aplikasi di Chrome 360 px dalam bahasa Inggris", { timeout: 1_800_00
     periksaBahasa(h);
     assert.ok(h.tombolUang.some((b) => b.teks === "Contribute 100 MockQUSDC"), `tombol Contribute tidak terukur: ${JSON.stringify(h.tombolUang)}`);
     assert.match(h.teks, /Available to withdraw now: 197 MockQUSDC/);
+    // tombol Contribute meminta tanda tangan amplop: disebut bahwa pesan di dompet sengaja berbahasa Indonesia
+    assert.ok(h.teks.includes(EN.ui.komponen.pesanDompetIndonesia), "kalimat pesan dompet berbahasa Indonesia tidak tampil");
     assert.ok(h.info.some((i) => i.tab === EN.ui.info.Penting && i.teks.includes(EN.ui.komponen.bukanResmi)), "kotak keamanan harus Important");
   });
 

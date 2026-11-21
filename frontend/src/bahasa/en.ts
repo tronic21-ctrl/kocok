@@ -221,7 +221,7 @@ export const en: Kamus = {
       ditahan: "Held funds",
       hadiah: "Payout this round",
     },
-    selamatRingkas: (n, ditarik) => (ditarik ? `Round ${n}: you got your turn. You have withdrawn ${ditarik}.` : `Round ${n}: you got your turn.`),
+    selamatRingkas: (n) => `Round ${n}: you got your turn.`,
     potonganRingkas: (n) => `Round ${n}: your contribution was taken automatically at the draw.`,
     potonganKosongRingkas: (n, pernahMenang) =>
       `Round ${n}: there was no ${pernahMenang ? "held funds or collateral" : "collateral"} to take at the draw.`,
@@ -473,6 +473,7 @@ export const en: Kamus = {
       ubahNama: "change name",
       beriNama: "add name",
       namaKembar: (alamat) => `! This name is also used for ${alamat.join(", ")}`,
+      pesanDompetIndonesia: "Your wallet will show the message in Indonesian. That is on purpose.",
     },
     beranda: {
       fase: {
