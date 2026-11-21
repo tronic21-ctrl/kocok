@@ -317,23 +317,30 @@ export function rincianPengumuman(
  * Kartu Selamat diciutkan jadi satu baris riwayat kalau hadiahnya sudah ditarik dan tidak ada lagi yang bisa ditarik:
  * di grup berjalan berarti putaran sudah berganti dan hadiah sudah ditarik (temuan 3 uji testnet grup 3). undefined =
  * tampilkan kartu lengkap. Hanya untuk pemenang yang melihat layarnya sendiri.
+ * Grup selesai: baris ini tanpa jumlah, karena jumlah yang sudah ditarik (semua penarikan, bukan hanya hadiah) sudah
+ * disebut sekali di Uangku (dua bahasa, tahap 1: dulu tampil dua kali).
  */
 export function kartuSelamatRingkas(u: Undian, g: Grup, pemenang: Anggota | undefined, ditarik: bigint | undefined): string | undefined {
   if (!pemenang || !ditarik || ditarik === 0n) return undefined;
   if (bisaDitarik(g.status, pemenang).jumlah > 0n) return undefined;
   if (g.status === STATUS.Active && g.round <= u.putaran) return undefined;
-  return kamus().uang.selamatRingkas(u.putaran, qusdc(ditarik));
+  return kamus().uang.selamatRingkas(u.putaran, g.status === STATUS.Completed ? undefined : qusdc(ditarik));
 }
 
 /**
  * Banner potongan dari kocok terakhir diciutkan jadi satu baris riwayat kalau sudah tidak ada yang perlu dilakukan:
  * sudah setor putaran ini, waktu setornya sudah lewat, atau grup selesai dan semua uang sudah ditarik.
- * undefined = tampilkan banner.
+ * undefined = tampilkan banner. null = tidak tampil sama sekali: di grup selesai, putaran tanpa apa pun yang bisa diambil
+ * (jaminan dan uang ditahan sudah habis) tidak perlu baris riwayat, karena akibatnya (utang yang sudah dipotong dari
+ * hadiah) sudah dijelaskan lengkap di Uangku, bagian "Setoran yang diambil otomatis", dan tidak ada lagi yang bisa
+ * dilakukan anggota.
  */
-export function bannerPotonganRingkas(p: Potongan, g: Grup, m: Anggota, fase: Fase): string | undefined {
+export function bannerPotonganRingkas(p: Potongan, g: Grup, m: Anggota, fase: Fase): string | null | undefined {
   const masihPerlu =
     g.status === STATUS.Completed ? bisaDitarik(g.status, m).jumlah > 0n : fase === "setor" && m.lastPaidRound !== g.round;
   if (masihPerlu) return undefined;
   const t = kamus().uang;
-  return p.dariDitahan + p.dariJaminan > 0n ? t.potonganRingkas(p.putaran) : t.potonganKosongRingkas(p.putaran, !!p.pernahMenang);
+  if (p.dariDitahan + p.dariJaminan > 0n) return t.potonganRingkas(p.putaran);
+  if (g.status === STATUS.Completed) return null;
+  return t.potonganKosongRingkas(p.putaran, !!p.pernahMenang);
 }

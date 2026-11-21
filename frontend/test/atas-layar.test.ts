@@ -41,7 +41,8 @@ test("kartu Selamat: tetap kartu selama hadiah belum ditarik, satu baris riwayat
   assert.equal(kartuSelamatRingkas(u1, g(), m({ claimable: 0n }), 197_000_000n), "Putaran 1: kamu dapat giliran. 197 MockQUSDC sudah kamu tarik.");
   assert.equal(kartuSelamatRingkas(u1, g(), undefined, 0n), undefined, "anggota lain: judul pemenang tetap");
   const selesai = g({ status: STATUS.Completed, round: 1 });
-  assert.equal(kartuSelamatRingkas(u1, selesai, m({ claimable: 0n, collateral: 0n, withheld: 0n }), 297_000_000n), "Putaran 1: kamu dapat giliran. 297 MockQUSDC sudah kamu tarik.");
+  // grup selesai: jumlah yang sudah ditarik cukup disebut sekali, di Uangku (dua bahasa, tahap 1; izin Riko)
+  assert.equal(kartuSelamatRingkas(u1, selesai, m({ claimable: 0n, collateral: 0n, withheld: 0n }), 297_000_000n), "Putaran 1: kamu dapat giliran.");
   assert.equal(kartuSelamatRingkas(u1, selesai, m({ claimable: 0n }), 197_000_000n), undefined, "grup selesai, masih ada sisa: kartu tetap");
 });
 

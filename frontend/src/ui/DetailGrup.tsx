@@ -389,6 +389,8 @@ export function DetailGrup({ id }: { id: bigint }) {
     potonganAkhir && saya ? { ...potonganAkhir, pernahMenang: saya.won && saya.wonRound < potonganAkhir.putaran } : potonganAkhir;
   const pemenangSaya = saya && terakhir && terakhir.pemenang.toLowerCase() === akun?.toLowerCase() ? saya : undefined;
   const ringkasSelamat = terakhir ? kartuSelamatRingkas(terakhir, grup, pemenangSaya, ditarikSaya) : undefined;
+  // undefined = banner lengkap, teks = satu baris riwayat, null = tidak tampil (grup selesai, tidak ada yang diambil)
+  const ringkasPotongan = saya && potonganTerakhir ? bannerPotonganRingkas(potonganTerakhir, grup, saya, fase) : undefined;
   const dendaSaya = bukuSah && saya ? kalimatDenda(bukuSah, saya.address, grup.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
   const sub =
     fase === "menunggu-anggota"
@@ -419,8 +421,8 @@ export function DetailGrup({ id }: { id: bigint }) {
           // pemberitahuan dari kocok terakhir, versi pendek (rincian di Uangku), di bawah kartu Selamat atau Pemenang.
           // Setoran sudah diambil dan tidak bisa diubah lagi, jadi Perhatian, bukan Penting (poin N uji pratinjau
           // desain). Satu baris riwayat kalau sudah tidak ada yang perlu dilakukan (temuan 2 dan 3 uji testnet grup 3)
-          bannerPotonganRingkas(potonganTerakhir, grup, saya, fase) ? (
-            <p className="riwayat">{bannerPotonganRingkas(potonganTerakhir, grup, saya, fase)}</p>
+          ringkasPotongan === null ? null : ringkasPotongan ? (
+            <p className="riwayat">{ringkasPotongan}</p>
           ) : (
             <Pemberitahuan tingkat="perhatian">
               <p>{kalimatPotonganPendek(potonganTerakhir)}</p>
