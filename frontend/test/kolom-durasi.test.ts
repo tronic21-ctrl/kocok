@@ -1,5 +1,6 @@
 // Temuan 15 dan 16 uji testnet grup 3: (15) tombol Buat grup saat dompet belum tersambung menyebut langkahnya,
 // (16) kolom durasi yang dikosongkan kembali ke chip terakhir, dan nilai yang dikirim selalu sama dengan yang terlihat.
+import { KAMUS } from "../src/bahasa/index.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -37,5 +38,8 @@ test("nilai awal grup tersorot sejak awal", () => {
 test("halaman buat grup memakai logika kolom durasi dan label tombol tanpa dompet", () => {
   const src = readFileSync(new URL("../src/ui/BuatGrup.tsx", import.meta.url), "utf8");
   assert.match(src, /aria-pressed=\{chipTersorot\(isian, p\)\}/);
-  assert.match(src, /dompet \? "Buat grup" : "Sambung dompet lalu buat grup"/);
+  // teks pindah ke kamus (dua bahasa): teks Indonesianya dicek di kamus, layarnya memakai kunci yang benar
+  assert.match(src, /dompet \? t\.tombol : t\.tombolSambung/);
+  assert.equal(KAMUS.id.ui.buat.tombol, "Buat grup");
+  assert.equal(KAMUS.id.ui.buat.tombolSambung, "Sambung dompet lalu buat grup");
 });

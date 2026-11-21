@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { TEKS_CADANGAN_BELUM_BUKA, TEKS_UNDIAN_CADANGAN } from "../src/logika/kalimat.ts";
+import { KAMUS } from "../src/bahasa/index.ts";
+import { teksCadanganBelumBuka, TEKS_CADANGAN_BELUM_BUKA, TEKS_UNDIAN_CADANGAN } from "../src/logika/kalimat.ts";
 
 test("cara cadangan: peserta benar dan kelemahannya disebut", () => {
   for (const t of [TEKS_UNDIAN_CADANGAN, TEKS_CADANGAN_BELUM_BUKA]) {
@@ -17,7 +18,10 @@ test("cara cadangan: peserta benar dan kelemahannya disebut", () => {
 
 test("daftar anggota fase buka menyebut kenapa yang tidak setor tidak ikut", () => {
   const src = readFileSync(new URL("../src/ui/DetailGrup.tsx", import.meta.url), "utf8");
-  assert.match(src, /Sudah ada yang membuka amplop, jadi undian memakai amplop yang dibuka\./);
-  assert.match(src, /\{TEKS_CADANGAN_BELUM_BUKA\}/);
+  // teks pindah ke kamus (dua bahasa): teks Indonesianya dicek di kamus, layarnya memakai kunci yang benar
+  assert.match(KAMUS.id.ui.detail.sudahAdaBuka, /^Sudah ada yang membuka amplop, jadi undian memakai amplop yang dibuka\./);
+  assert.match(src, /\{t\.sudahAdaBuka\}/);
+  assert.match(src, /\{teksCadanganBelumBuka\(\)\}/);
+  assert.equal(teksCadanganBelumBuka(), TEKS_CADANGAN_BELUM_BUKA, "dalam bahasa Indonesia sama dengan konstanta lama");
   assert.doesNotMatch(src, /kurang acak dibanding amplop/);
 });

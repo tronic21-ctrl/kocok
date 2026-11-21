@@ -8,6 +8,7 @@ import { namaPanggilan, simpanNama } from "../logika/nama.ts";
 import { bukanSitusResmi, pesanPenting } from "../logika/situs.ts";
 import { SITUS_RESMI } from "../config.ts";
 import type { StatusAnggota } from "../logika/tampilan.ts";
+import { DAFTAR_BAHASA, KAMUS, kamus } from "../bahasa/index.ts";
 import { RUTE_APLIKASI } from "../rute.ts";
 import { useApp, type Penjalan } from "./konteks.tsx";
 import { kataStatus, pisahAngka, tingkatStatus } from "./status.ts";
@@ -21,6 +22,7 @@ export function TeksAngka({ teks }: { teks: string }) {
   );
 }
 
+/** Nama tingkat pemberitahuan (kunci kamus ui.info). Labelnya dalam bahasa aktif: Penting = Important, Perhatian = Note. */
 const LABEL_INFO = { perhatian: "Perhatian", bahaya: "Penting", aman: "Beres" } as const;
 
 /** Kotak pemberitahuan: garis di keempat sisi, latar krem tua, tanpa bayangan, label tab di tepi atas, dan tanda bulat
@@ -28,7 +30,7 @@ const LABEL_INFO = { perhatian: "Perhatian", bahaya: "Penting", aman: "Beres" } 
 export function Pemberitahuan({ tingkat, children, peran = "status" }: { tingkat: keyof typeof LABEL_INFO; children: ReactNode; peran?: "status" | "alert" }) {
   return (
     <div className={`info ${tingkat}`} role={peran}>
-      <span className="tab">{LABEL_INFO[tingkat]}</span>
+      <span className="tab">{kamus().ui.info[LABEL_INFO[tingkat]]}</span>
       <span className="tanda" aria-hidden="true">{tingkat === "aman" ? "\u2713" : "!"}</span>
       <div className="isi-info">{children}</div>
     </div>
@@ -43,7 +45,7 @@ export function Status({ status, kelas }: { status: StatusAnggota; kelas: string
   return (
     <Tag className={`${kelas} status status-${tingkat}`}>
       <span className="titik" aria-hidden="true">{tanda ? "!" : ""}</span>
-      {tanda && <span className="sr-only">Perlu perhatian: </span>}
+      {tanda && <span className="sr-only">{kamus().ui.komponen.perluPerhatian}</span>}
       {kataStatus(status.teks)}
     </Tag>
   );
@@ -73,13 +75,28 @@ export function useGulungSekali<T extends HTMLElement>(kunci: string | undefined
   return { ref, gulung };
 }
 
-/** Bilah atas yang lengket: tombol kembali, judul layar, dan satu baris kecil. `merek` = judulnya nama Kocok dengan
- *  titik logo. Isi lain (misalnya tagline beranda) ditaruh di halaman, supaya bilah tetap pendek di HP. */
+/** Pilihan bahasa ID / EN, selalu terlihat di bilah atas. Dua tombol biasa (Tab, lalu Enter atau spasi), yang aktif
+ *  ditandai aria-pressed. Label tombol ditulis dalam bahasanya sendiri untuk pembaca layar. */
+export function PilihBahasa() {
+  const { bahasa, gantiBahasa } = useApp();
+  return (
+    <div className="bahasa" role="group" aria-label={kamus().pilihBahasa}>
+      {DAFTAR_BAHASA.map((b) => (
+        <button key={b} type="button" lang={b} aria-pressed={bahasa === b} aria-label={KAMUS[b].namaBahasa} onClick={() => gantiBahasa(b)}>
+          {b.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Bilah atas yang lengket: tombol kembali, judul layar, satu baris kecil, dan pilihan bahasa. `merek` = judulnya nama
+ *  Kocok dengan titik logo. Isi lain (misalnya tagline beranda) ditaruh di halaman, supaya bilah tetap pendek di HP. */
 export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: string; kembali?: boolean; merek?: boolean }) {
   return (
     <header className="bilah">
       {kembali && (
-        <a className="kembali" href={RUTE_APLIKASI} aria-label="Kembali ke beranda">
+        <a className="kembali" href={RUTE_APLIKASI} aria-label={kamus().ui.komponen.kembali}>
           &#8592;
         </a>
       )}
@@ -87,6 +104,7 @@ export function Bilah({ judul, sub, kembali, merek }: { judul: string; sub?: str
         <h1 className={merek ? "merek" : undefined}>{judul}</h1>
         {sub && <p>{sub}</p>}
       </div>
+      <PilihBahasa />
     </header>
   );
 }
@@ -128,7 +146,7 @@ export function BlokAksi({
     <div>
       <p className="petunjuk">{aksi.petunjuk}</p>
       <button className={aksi.utama ? "utama" : "kedua"} disabled={penjalan.sibuk || nonaktif} onClick={onTekan}>
-        {penjalan.sibuk ? "Menunggu..." : <TeksAngka teks={aksi.label} />}
+        {penjalan.sibuk ? kamus().ui.menunggu : <TeksAngka teks={aksi.label} />}
       </button>
       <p className="akibat">{aksi.akibat}</p>
       {status}
@@ -136,13 +154,6 @@ export function BlokAksi({
   );
 }
 
-const TEKS_KEADAAN: Record<StatusLangkah["keadaan"], string> = {
-  "menunggu-dompet": "Menunggu persetujuan di dompet",
-  terkirim: "Terkirim, menunggu blok",
-  berhasil: "Berhasil",
-  dibatalkan: "Dibatalkan",
-  gagal: "Gagal",
-};
 
 /** Ikon pola centang WhatsApp: jam (menunggu), satu centang (terkirim), dua centang (berhasil). */
 function IkonStatus({ keadaan }: { keadaan: StatusLangkah["keadaan"] }) {
@@ -170,16 +181,6 @@ function IkonStatus({ keadaan }: { keadaan: StatusLangkah["keadaan"] }) {
   );
 }
 
-/** Nama pendek aksi untuk baris "Terakhir: ...". */
-const NAMA_AKSI: Record<string, string> = {
-  gabung: "gabung",
-  keluar: "keluar",
-  setor: "setor",
-  buka: "buka amplop",
-  kocok: "kocok",
-  "tarik-hadiah": "tarik hadiah",
-  "tarik-sisa": "tarik sisa uang",
-};
 
 /** Satu baris status di bawah tombol, tanpa kotak. Tidak hilang sendiri: tetap tampil sampai aksi berikutnya.
  *  "Langkah x dari y" hanya tampil kalau langkahnya lebih dari satu.
@@ -198,28 +199,29 @@ export function StatusTransaksi({
   lama?: "ringkas" | "sembunyi";
 }) {
   const { j } = useApp();
+  const t = kamus().ui.komponen;
   const { status, galat, tidakStabil, sibuk, reset, ulangi } = penjalan;
   if (!status && !galat) return null;
   if (kunci !== undefined && penjalan.kunci !== undefined && penjalan.kunci !== kunci) {
     if (sibuk || lama === "sembunyi") return null;
-    const nama = NAMA_AKSI[penjalan.kunci] ?? penjalan.kunci;
+    const nama = t.namaAksi[penjalan.kunci] ?? penjalan.kunci;
     return (
       <p className="kecil status-lama" role="status">
-        Terakhir: {nama} {galat ? "gagal" : status?.keadaan === "berhasil" ? "berhasil" : "belum selesai"}.
+        {t.terakhir(nama, galat ? "gagal" : status?.keadaan === "berhasil" ? "berhasil" : "belum")}
         {status?.tautan && (
           <>
             {" "}
-            <a href={status.tautan} target="_blank" rel="noreferrer">Lihat bukti</a>
+            <a href={status.tautan} target="_blank" rel="noreferrer">{t.lihatBukti}</a>
           </>
         )}
       </p>
     );
   }
-  const langkah = status && status.total > 1 ? `Langkah ${status.langkah} dari ${status.total}: ` : "";
+  const langkah = status && status.total > 1 ? t.langkahKe(status.langkah, status.total) : "";
   const bukti = status?.tautan ? (
     <>
       {" "}
-      <a href={status.tautan} target="_blank" rel="noreferrer">Lihat bukti</a>
+      <a href={status.tautan} target="_blank" rel="noreferrer">{t.lihatBukti}</a>
     </>
   ) : null;
 
@@ -233,13 +235,13 @@ export function StatusTransaksi({
           </p>
           {tidakStabil && onLanjutTidakStabil ? (
             <p>
-              Kalau lanjut, jangan hapus data browser di HP ini sampai amplop putaran ini dibuka.{" "}
-              <button className="tautan" onClick={onLanjutTidakStabil}>Lanjut, buka amplop hanya dari HP ini</button>{" "}
-              <button className="tautan" onClick={reset}>Batal</button>
+              {t.lanjutTidakStabil}{" "}
+              <button className="tautan" onClick={onLanjutTidakStabil}>{t.lanjutHpIni}</button>{" "}
+              <button className="tautan" onClick={reset}>{kamus().ui.batal}</button>
             </p>
           ) : (
             <p>
-              <button className="tautan" disabled={sibuk} onClick={() => void ulangi()}>Coba lagi</button>
+              <button className="tautan" disabled={sibuk} onClick={() => void ulangi()}>{t.cobaLagi}</button>
             </p>
           )}
         </Pemberitahuan>
@@ -254,10 +256,8 @@ export function StatusTransaksi({
         <IkonStatus keadaan={s.keadaan} />
         <span>
           {langkah}
-          {tanpaTitikAkhir(s.judul)}. {TEKS_KEADAAN[s.keadaan]}.
-          {s.keadaan === "menunggu-dompet" && (
-            <> Dompet akan menampilkan kode panjang. Itu normal. Pastikan jaringannya {j.label}.</>
-          )}
+          {tanpaTitikAkhir(s.judul)}. {t.keadaan[s.keadaan]}.
+          {s.keadaan === "menunggu-dompet" && t.kodePanjang(j.label)}
           {bukti}
         </span>
       </p>
@@ -268,14 +268,15 @@ export function StatusTransaksi({
 /** Peringatan "Penting" di dekat tombol amplop, dengan alamat situs resmi kalau sudah diisi saat build. */
 export function PeringatanAmplop() {
   const palsu = bukanSitusResmi(SITUS_RESMI, location.host);
+  const t = kamus().ui.komponen;
   return (
     <>
       {palsu && (
         <Pemberitahuan tingkat="bahaya" peran="alert">
-          <p><b>Ini bukan situs resmi Kocok.</b> Situs resmi: {SITUS_RESMI}. Jangan menandatangani apa pun di sini.</p>
+          <p><b>{t.bukanResmi}</b>{t.situsResmi(SITUS_RESMI ?? "")}</p>
         </Pemberitahuan>
       )}
-      <p className="catatan"><b>Penting:</b> {pesanPenting(SITUS_RESMI)}</p>
+      <p className="catatan"><b>{t.penting}</b> {pesanPenting(SITUS_RESMI)}</p>
     </>
   );
 }
@@ -284,6 +285,7 @@ export function PeringatanAmplop() {
 function BukaDariDompet() {
   const [disalin, setDisalin] = useState(false);
   const tautan = location.href;
+  const t = kamus().ui.komponen;
   const salin = () => {
     void navigator.clipboard?.writeText(tautan).then(
       () => setDisalin(true),
@@ -292,15 +294,13 @@ function BukaDariDompet() {
   };
   return (
     <Pemberitahuan tingkat="perhatian">
-      <p><b>Browser ini belum punya dompet.</b> Buka halaman yang sama dari aplikasi dompet di HP-mu:</p>
+      <p><b>{t.tanpaDompet}</b>{t.tanpaDompetBuka}</p>
       <ul className="daftar">
-        <li><span className="nama">1. Tekan "Salin link" di bawah.</span></li>
-        <li><span className="nama">2. Buka aplikasi dompetmu, misalnya MetaMask atau OKX Wallet.</span></li>
-        <li><span className="nama">3. Masuk ke menu Browser (di OKX namanya Discover), lalu tempel link di kolom alamat.</span></li>
+        {t.tanpaDompetLangkah.map((l) => <li key={l}><span className="nama">{l}</span></li>)}
       </ul>
-      <button className="kedua" onClick={salin}>{disalin ? "Link sudah disalin" : "Salin link"}</button>
+      <button className="kedua" onClick={salin}>{disalin ? t.linkDisalin : t.salinLink}</button>
       <p className="kecil" style={{ overflowWrap: "anywhere", marginTop: 8 }}>{tautan}</p>
-      <p className="kecil">Di laptop, pasang ekstensi dompet seperti Rabby, lalu muat ulang halaman ini.</p>
+      <p className="kecil">{t.laptop}</p>
     </Pemberitahuan>
   );
 }
@@ -311,7 +311,7 @@ export function PilihDompet() {
   if (!pilihanDompet) return pesanDompet ? <Pemberitahuan tingkat="perhatian"><p>{pesanDompet}</p></Pemberitahuan> : null;
   return (
     <div className="pesan">
-      <p><b>Pilih dompet</b></p>
+      <p><b>{kamus().ui.komponen.pilihDompet}</b></p>
       <ul className="daftar">
         {pilihanDompet.map((d) => (
           <li key={d.id} {...propsTekan(() => pilihDompet(d))}>
@@ -320,7 +320,7 @@ export function PilihDompet() {
           </li>
         ))}
       </ul>
-      <button className="tautan" onClick={() => pilihDompet(undefined)}>Batal</button>
+      <button className="tautan" onClick={() => pilihDompet(undefined)}>{kamus().ui.batal}</button>
     </div>
   );
 }
@@ -336,7 +336,8 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
   const [ubah, setUbah] = useState(false);
   const [teks, setTeks] = useState("");
   const [kembar, setKembar] = useState<Address[]>([]);
-  const nama = kamu ? "Kamu" : namaPanggilan(simpan, j.chainId, alamat);
+  const t = kamus().ui;
+  const nama = kamu ? t.kamu : namaPanggilan(simpan, j.chainId, alamat);
 
   const simpanNamaIni = () => {
     setKembar(simpanNama(simpan, j.chainId, alamat, teks));
@@ -349,8 +350,8 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
       <span className="nama">
         {ubah ? (
           <span className="baris-cari">
-            <input type="text" value={teks} maxLength={30} autoFocus onChange={(e) => setTeks(e.target.value)} aria-label="Nama panggilan" />
-            <button className="kedua" onClick={simpanNamaIni}>Simpan</button>
+            <input type="text" value={teks} maxLength={30} autoFocus onChange={(e) => setTeks(e.target.value)} aria-label={t.komponen.namaPanggilan} />
+            <button className="kedua" onClick={simpanNamaIni}>{t.simpan}</button>
           </span>
         ) : (
           <b className={nama ? undefined : "alamat-pendek"}>{nama ?? singkatAlamat(alamat)}</b>
@@ -362,12 +363,12 @@ export function BarisAnggota({ alamat, kamu, status, kanan }: { alamat: Address;
             <>
               {nama ? " " : ""}
               <button className="tautan" onClick={() => { setTeks(nama ?? ""); setUbah(true); }}>
-                {nama ? "ubah nama" : "beri nama"}
+                {nama ? t.komponen.ubahNama : t.komponen.beriNama}
               </button>
             </>
           )}
         </small>
-        {kembar.length > 0 && <small className="status-perhatian">! Nama ini juga dipakai untuk {kembar.map(singkatAlamat).join(", ")}</small>}
+        {kembar.length > 0 && <small className="status-perhatian">{t.komponen.namaKembar(kembar.map(singkatAlamat))}</small>}
         {status && <Status status={status} kelas="status-bawah" />}
       </span>
       {kanan && <span className="kanan">{kanan}</span>}

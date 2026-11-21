@@ -1,6 +1,7 @@
 // Uji pratinjau desain di HP 360 px, halaman grup: Ajak anggota hanya selama grup menerima anggota (D), urutan kartu
 // Selamat (E), "Bisa ditarik sekarang" satu tempat di grup selesai (K), judul pemenang tidak patah (O), petunjuk tarik
 // tanpa "Arisan sudah selesai" (W), baris jumlah singkat dengan rincian di tabel (X), dan label "lewat antrean" (Y).
+import { KAMUS } from "../src/bahasa/index.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -58,16 +59,23 @@ test("K: jumlah yang sudah ditarik dan hadiah tertunda jadi catatan, bukan bagia
 
 test("K dan E: di kartu Selamat, Bisa ditarik hanya selama arisan berjalan; urutan tabel, jumlah, langkah, catatan", () => {
   assert.match(SRC, /r\.bisaDitarikSekarang && grup\.status === STATUS\.Active && <p className="akibat">/);
-  const selamat = SRC.slice(SRC.indexOf("<h2>Selamat, kamu dapat giliran"), SRC.indexOf("<h2>Pemenang "));
-  const urutan = ['<ul className="daftar">', 'className="akibat"', 'className="langkah"', "Uang ditahan dipakai"].map((t) => selamat.indexOf(t));
+  // teks pindah ke kamus (dua bahasa): bagian kartu Selamat dibatasi judul kunci kamusnya
+  const selamat = SRC.slice(SRC.indexOf("<h2>{t.selamat}"), SRC.indexOf("<h2>{t.pemenang}"));
+  assert.ok(selamat.length > 0, "kartu Selamat tidak ditemukan");
+  const urutan = ['<ul className="daftar">', 'className="akibat"', 'className="langkah"', "t.ditahanDipakai"].map((t) => selamat.indexOf(t));
   assert.ok(urutan.every((x) => x >= 0), `ada bagian yang hilang: ${urutan.join(", ")}`);
   assert.deepEqual([...urutan].sort((x, y) => x - y), urutan, "urutan kartu Selamat berubah");
   assert.doesNotMatch(selamat, /className="petunjuk"/, "langkah berikutnya memakai ukuran teks badan");
 });
 
 test("O: judul pemenang tanpa alamat, angka putaran tidak terpisah, alamat di baris sendiri", () => {
-  assert.match(SRC, /<h2>Pemenang <span className="tanpa-patah">putaran \{u\.putaran\}<\/span><\/h2>/);
-  assert.match(SRC, /<h2>Selamat, kamu dapat giliran <span className="tanpa-patah">putaran \{u\.putaran\}!<\/span><\/h2>/);
+  // teks pindah ke kamus (dua bahasa): "putaran N" tetap di span tanpa-patah, teks Indonesianya dicek di kamus
+  assert.match(SRC, /<h2>\{t\.pemenang\}<span className="tanpa-patah">\{t\.pemenangPutaran\(u\.putaran\)\}<\/span><\/h2>/);
+  assert.match(SRC, /<h2>\{t\.selamat\}<span className="tanpa-patah">\{t\.selamatPutaran\(u\.putaran\)\}<\/span><\/h2>/);
+  const d = KAMUS.id.ui.detail;
+  assert.equal(`${d.pemenang}${d.pemenangPutaran(3)}`, "Pemenang putaran 3");
+  assert.equal(`${d.selamat}${d.selamatPutaran(1)}`, "Selamat, kamu dapat giliran putaran 1!");
+  assert.equal(d.ditahanDipakai, "Uang ditahan dipakai kalau kamu tidak setor di putaran berikutnya. Sisanya kembali ke dompetmu saat arisan selesai.");
   assert.match(SRC, /<p className="pemenang-nama">/);
   assert.doesNotMatch(SRC, /Pemenang putaran \{u\.putaran\}: \{nama\}/);
 });
@@ -84,9 +92,10 @@ test("Y: putaran yang didapat lewat antrean dikenali dari pemenang yang pernah a
   assert.equal(menangLewatAntrean(u(3, B), anggota), true);
   assert.equal(menangLewatAntrean(u(3, B), [m({ address: B, wonRound: 3, deferredRound: 3 })]), true, "masuk antrean dan menang di kocok yang sama");
   assert.equal(menangLewatAntrean(u(3, B), [m({ address: B, won: false, wonRound: 0, deferredRound: 2 })]), false);
-  assert.match(SRC, /menangLewatAntrean\(u, anggota\) && <span className="kanan kecil">lewat antrean<\/span>/);
+  assert.match(SRC, /menangLewatAntrean\(u, anggota\) && <span className="kanan kecil">\{t\.lewatAntrean\}<\/span>/);
+  assert.equal(KAMUS.id.ui.detail.lewatAntrean, "lewat antrean");
 });
 
 test("D: Ajak anggota hanya selama grup belum penuh dan belum berjalan", () => {
-  assert.match(SRC, /\{fase === "menunggu-anggota" && grup\.members\.length < grup\.size && \(\s*<section>\s*<h2>Ajak anggota<\/h2>/);
+  assert.match(SRC, /\{fase === "menunggu-anggota" && grup\.members\.length < grup\.size && \(\s*<section>\s*<h2>\{t\.ajakAnggota\}<\/h2>/);
 });

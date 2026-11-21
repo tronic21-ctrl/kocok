@@ -1,5 +1,6 @@
 // Temuan 4 dan 5 uji testnet grup 3: "Fase setor" dan "Fase buka amplop" menjadi "Waktu setor" dan "Waktu buka amplop"
 // di semua teks yang dibaca pengguna, dan "Batas kontrak: paling cepat 1 jam." menjadi "Paling cepat 1 jam.".
+import { KAMUS } from "../src/bahasa/index.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,9 +18,11 @@ test("galat dan peringatan buat grup memakai Waktu, tanpa (batas kontrak)", () =
 });
 
 test("layar buat grup dan Aturan grup ini tidak lagi menyebut Fase atau Batas kontrak", () => {
-  for (const f of ["../src/ui/BuatGrup.tsx", "../src/ui/DetailGrup.tsx"]) {
+  // teks layar pindah ke kamus (dua bahasa), jadi kamus Indonesia ikut diperiksa
+  for (const f of ["../src/ui/BuatGrup.tsx", "../src/ui/DetailGrup.tsx", "../src/bahasa/id.ts"]) {
     const src = readFileSync(new URL(f, import.meta.url), "utf8").split("\n").filter((b) => !/^\s*(\/\/|\*|\/\*)/.test(b)).join("\n");
     assert.doesNotMatch(src, />\s*Fase |"Fase |Batas kontrak/, f);
   }
-  assert.match(readFileSync(new URL("../src/ui/BuatGrup.tsx", import.meta.url), "utf8"), /Paling cepat \{batas \? durasi\(batas\.minPeriod\)/);
+  assert.match(readFileSync(new URL("../src/ui/BuatGrup.tsx", import.meta.url), "utf8"), /t\.palingCepat\(batas \? durasi\(batas\.minPeriod\)/);
+  assert.equal(KAMUS.id.ui.buat.palingCepat("1 jam"), "Paling cepat 1 jam.");
 });

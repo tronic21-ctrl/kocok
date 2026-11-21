@@ -1,13 +1,14 @@
 // Detail grup dari tautan undangan #/grup/<id>. Bisa dilihat tanpa dompet (baca saja); dompet baru diminta
 // saat menekan tombol. Satu tombol utama menurut keadaan grup dan orang ini.
 import { useEffect, useRef, useState } from "react";
+import { kamus } from "../bahasa/index.ts";
 import { bukaAmplop, gabung, keluar, kocok, setor, tarikHadiah, tarikSisa } from "../chain/aksi.ts";
 import { bacaAmplopPutaran, bacaPeristiwa, bacaPotongan, bacaToken } from "../chain/baca.ts";
 import { bukuCocok, bukuPerluDibacaUlang, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
 import { bannerPotonganRingkas, daftarAksi, faseGrup, kartuSelamatRingkas, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, uangkuBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
 import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
-import { CADANGAN_LEMAH, kalimatPotongan, kalimatPotonganPendek, TEKS_CADANGAN_BELUM_BUKA, TEKS_UNDIAN_CADANGAN, type Potongan } from "../logika/kalimat.ts";
+import { kalimatPotongan, kalimatPotonganPendek, teksCadanganBelumBuka, teksCadanganLemah, teksUndianCadangan, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
 import { kalimatTidakMembuka, tidakMembukaAmplop, type PeristiwaAmplop } from "../logika/tidakmembuka.ts";
 import { jenisUndian, kalimatCalonTunggal, kalimatTanpaUndian, menangLewatAntrean, peringatanBelumAdaYangBuka, peringatanBelumSetor, ringkasanBuka, satuCalonDiUndian, statusDaftarSemua, undianCadangan, urutkanAnggota } from "../logika/tampilan.ts";
@@ -18,37 +19,36 @@ import { useGrup, useWaktuChain } from "./data.ts";
 
 function Hitung({ grup, sekarang }: { grup: Grup; sekarang: bigint }) {
   const fase = faseGrup(grup, sekarang);
+  const t = kamus().ui.detail;
   if (fase === "menunggu-anggota") {
     return (
       <>
-        <p className="sisa">Menunggu anggota</p>
-        <p className="batas">{grup.members.length} dari {grup.size} orang sudah gabung. Arisan mulai begitu grup penuh.</p>
+        <p className="sisa">{t.menungguAnggota}</p>
+        <p className="batas">{t.sudahGabung(grup.members.length, grup.size)}</p>
       </>
     );
   }
   if (fase === "selesai") {
     return (
       <>
-        <p className="sisa">Arisan selesai</p>
-        <p className="batas">Semua anggota sudah dapat giliran. Tarik sisa uangmu kapan saja.</p>
+        <p className="sisa">{t.selesai}</p>
+        <p className="batas">{t.selesaiSub}</p>
       </>
     );
   }
   if (fase === "siap-dikocok") {
     return (
       <>
-        <p className="sisa">Waktunya kocok</p>
-        <p className="batas">Waktu buka amplop habis {witPanjang(grup.revealDeadline)}.</p>
+        <p className="sisa">{t.waktunyaKocok}</p>
+        <p className="batas">{t.bukaHabis(witPanjang(grup.revealDeadline))}</p>
       </>
     );
   }
   const batas = fase === "setor" ? grup.contributeDeadline : grup.revealDeadline;
   return (
     <>
-      <p className="sisa">Tinggal {durasi(batas - sekarang)}</p>
-      <p className="batas">
-        {fase === "setor" ? "untuk setor" : "untuk buka amplop"}, sampai {witPanjang(batas)}
-      </p>
+      <p className="sisa">{t.tinggal(durasi(batas - sekarang))}</p>
+      <p className="batas">{t.sampai(fase === "setor", witPanjang(batas))}</p>
     </>
   );
 }
@@ -86,16 +86,17 @@ function Uangku({
   // angka yang bisa ditarik dari bisaDitarik, sama dengan tombol tarik (D2). Saat arisan selesai, rincian pelunasan
   // menggantikan baris jaminan dan uang ditahan, supaya baris jumlah di bawahnya tetap singkat.
   const uang = uangkuBisaDitarik(g, m, rincian, ditarik);
+  const t = kamus().ui.detail;
   const biasa: [string, string][] = [
-    ["Jaminan", qusdc(m.collateral)],
-    ["Uang ditahan", qusdc(m.withheld)],
+    [t.jaminan, qusdc(m.collateral)],
+    [t.ditahan, qusdc(m.withheld)],
   ];
-  if (m.debt > 0n) biasa.push(["Utang ke anggota lain", qusdc(m.debt)]);
-  if (m.credit > 0n) biasa.push(["Piutang dari anggota lain", qusdc(m.credit)]);
+  if (m.debt > 0n) biasa.push([t.utang, qusdc(m.debt)]);
+  if (m.credit > 0n) biasa.push([t.piutang, qusdc(m.credit)]);
   const baris = uang.rincian ?? biasa;
   return (
     <section className="kartu kartu-utama">
-      <h2>Uangku di grup ini</h2>
+      <h2>{t.uangku}</h2>
       <ul className="daftar">
         {baris.map(([label, nilai]) => (
           <li key={label}>
@@ -108,7 +109,7 @@ function Uangku({
       {uang.catatan.map((c) => <p key={c} className="catatan">{c}</p>)}
       {potongan.length > 0 && (
         <>
-          <h2 style={{ marginTop: 16 }}>Setoran yang diambil otomatis</h2>
+          <h2 style={{ marginTop: 16 }}>{t.potongan}</h2>
           <ul className="daftar">
             {potongan.map((p, i) => (
               <li key={p.putaran}>
@@ -123,7 +124,7 @@ function Uangku({
         // keadaan yang sudah terjadi dan tidak bisa diubah lagi: Perhatian (poin N)
         <Pemberitahuan tingkat="perhatian">
           <p>
-            <b>Kamu sedang antre sejak putaran {m.deferredRound}.</b> Kamu tetap dapat giliran paling akhir. Setoran yang terlewat dipotong dari hadiahmu.
+            <b>{t.antreSejak(m.deferredRound)}</b>{t.antreSejakLanjut}
             {g.status !== 3 && <> {kalimatDendaAntre(m.missCount, setoran, qusdc)}</>}
           </p>
         </Pemberitahuan>
@@ -163,13 +164,14 @@ function Pengumuman({
   // pemenang = anggota yang sedang melihat layarnya sendiri; angka yang bisa ditarik dari bisaDitarik (D2)
   const r = rincianPengumuman(u, grup, pemenang, rincian, ditarik);
   const { j } = useApp();
+  const t = kamus().ui.detail;
   // kartu Selamat terbuka seperti gulungan sekali saja per putaran di HP ini
   const { ref, gulung } = useGulungSekali<HTMLElement>(pemenang ? `kocok:selamat:${j.chainId}:${j.kocok.toLowerCase()}:${grup.id}:${u.putaran}` : undefined);
   return (
     <section ref={ref} className={`pengumuman kartu${pemenang ? ` kartu-utama selamat${gulung ? " gulung" : ""}` : ""}`} aria-live="polite">
       {pemenang ? (
         <>
-          <h2>Selamat, kamu dapat giliran <span className="tanpa-patah">putaran {u.putaran}!</span></h2>
+          <h2>{t.selamat}<span className="tanpa-patah">{t.selamatPutaran(u.putaran)}</span></h2>
           <ul className="daftar">
             {r.baris.map(([label, nilai], i) => (
               <li key={label}>
@@ -181,20 +183,20 @@ function Pengumuman({
           {r.bisaDitarikSekarang && grup.status === STATUS.Active && <p className="akibat">{r.bisaDitarikSekarang}</p>}
           {langkah && <p className="langkah">{langkah}</p>}
           {u.ditahan > 0n && (
-            <p className="catatan">Uang ditahan dipakai kalau kamu tidak setor di putaran berikutnya. Sisanya kembali ke dompetmu saat arisan selesai.</p>
+            <p className="catatan">{t.ditahanDipakai}</p>
           )}
         </>
       ) : (
         // judul tidak pernah patah di antara "putaran" dan angkanya; nama atau alamat di baris sendiri
         <>
-          <h2>Pemenang <span className="tanpa-patah">putaran {u.putaran}</span></h2>
+          <h2>{t.pemenang}<span className="tanpa-patah">{t.pemenangPutaran(u.putaran)}</span></h2>
           <p className="pemenang-nama"><b className={/^0x/i.test(nama) ? "alamat-pendek" : undefined}>{nama}</b></p>
         </>
       )}
       {tidakMembuka && <p className="catatan">{tidakMembuka}</p>}
       {u.cadangan && satuCalon && <p className="catatan">{kalimatCalonTunggal(pemenang ? undefined : nama)}</p>}
       {u.cadangan && !satuCalon && (
-        <p className="catatan">Putaran ini diundi dengan cara cadangan karena tidak ada yang membuka amplop. {CADANGAN_LEMAH}</p>
+        <p className="catatan">{t.diundiCadangan(teksCadanganLemah())}</p>
       )}
     </section>
   );
@@ -204,18 +206,19 @@ function Pengumuman({
 function NamaGrup({ id, nama, ubah }: { id: bigint; nama: string | undefined; ubah: (n: string) => void }) {
   const [sunting, setSunting] = useState(false);
   const [teks, setTeks] = useState("");
+  const t = kamus().ui;
   if (sunting) {
     return (
       <span className="baris-cari">
-        <input type="text" maxLength={30} value={teks} autoFocus onChange={(e) => setTeks(e.target.value)} aria-label="Nama grup" />
-        <button className="kedua" onClick={() => { ubah(teks); setSunting(false); }}>Simpan</button>
+        <input type="text" maxLength={30} value={teks} autoFocus onChange={(e) => setTeks(e.target.value)} aria-label={t.detail.namaGrup} />
+        <button className="kedua" onClick={() => { ubah(teks); setSunting(false); }}>{t.simpan}</button>
       </span>
     );
   }
   return (
     <>
-      <span className="nama">Nama grup di HP ini<small>{nama ?? `Belum diberi nama (grup ${id})`}</small></span>
-      <button className="tautan kanan" onClick={() => { setTeks(nama ?? ""); setSunting(true); }}>{nama ? "Ubah" : "Beri nama"}</button>
+      <span className="nama">{t.detail.namaGrupHp}<small>{nama ?? t.detail.belumDiberiNama(id.toString())}</small></span>
+      <button className="tautan kanan" onClick={() => { setTeks(nama ?? ""); setSunting(true); }}>{nama ? t.detail.ubah : t.detail.beriNama}</button>
     </>
   );
 }
@@ -296,19 +299,20 @@ export function DetailGrup({ id }: { id: bigint }) {
     };
   }, [pub, j, id, simpan, putaranUndian]);
 
+  const t = kamus().ui.detail;
   if (tidakAda) {
     return (
       <>
-        <Bilah judul={`Grup ${id}`} kembali />
-        <main className="isi"><Pemberitahuan tingkat="perhatian"><p>Grup nomor {id.toString()} tidak ada. Periksa lagi nomornya.</p></Pemberitahuan></main>
+        <Bilah judul={kamus().ui.grup(id.toString())} kembali />
+        <main className="isi"><Pemberitahuan tingkat="perhatian"><p>{t.tidakAda(id.toString())}</p></Pemberitahuan></main>
       </>
     );
   }
   if (!grup || sekarang === undefined) {
     return (
       <>
-        <Bilah judul={`Grup ${id}`} kembali />
-        <main className="isi">{galat ? <Pemberitahuan tingkat="perhatian"><p>{galat}</p></Pemberitahuan> : <p>Memuat data grup dari jaringan...</p>}</main>
+        <Bilah judul={kamus().ui.grup(id.toString())} kembali />
+        <main className="isi">{galat ? <Pemberitahuan tingkat="perhatian"><p>{galat}</p></Pemberitahuan> : <p>{t.memuat}</p>}</main>
       </>
     );
   }
@@ -344,8 +348,8 @@ export function DetailGrup({ id }: { id: bigint }) {
   const baris = <StatusTransaksi penjalan={penjalan} kunci={kunciLayar} onLanjutTidakStabil={() => utama && jalankan(utama, true)} />;
   const tautanUndangan = `${location.origin}${location.pathname}#/grup/${id}`;
   const salin = () => void navigator.clipboard?.writeText(tautanUndangan).then(() => setDisalin(true));
-  const judulGrup = nama ?? `Arisan grup ${id}`;
-  const teksAjak = `Ayo ikut arisan Kocok ${nama ? `"${nama}" ` : ""}(grup ${id}): ${tautanUndangan}`;
+  const judulGrup = nama ?? t.judulGrup(id.toString());
+  const teksAjak = t.ajak(nama, id.toString(), tautanUndangan);
   const ajak = () => {
     const wa = `https://wa.me/?text=${encodeURIComponent(teksAjak)}`;
     if (navigator.share) void navigator.share({ title: judulGrup, text: teksAjak }).catch(() => undefined);
@@ -359,7 +363,7 @@ export function DetailGrup({ id }: { id: bigint }) {
   // status dihitung untuk semua anggota sekaligus (urutan kontrak), karena kuota antrean terisi satu per satu (D5)
   const statusPer = new Map(statusDaftarSemua(grup, anggota, fase, sekarang).map((st, i) => [anggota[i]!.address.toLowerCase(), st]));
   const namaDari = (a: Address) =>
-    a.toLowerCase() === akun?.toLowerCase() ? "Kamu" : (namaPanggilan(simpan, j.chainId, a) ?? singkatAlamat(a));
+    a.toLowerCase() === akun?.toLowerCase() ? kamus().ui.kamu : (namaPanggilan(simpan, j.chainId, a) ?? singkatAlamat(a));
   const terakhir = undian.at(-1);
   // satu calon tersisa: giliran pasti miliknya, bukan undian cadangan yang "kurang acak" (temuan 5 uji C1)
   const undianIni = jenisUndian(grup, anggota, fase);
@@ -387,7 +391,11 @@ export function DetailGrup({ id }: { id: bigint }) {
   const ringkasSelamat = terakhir ? kartuSelamatRingkas(terakhir, grup, pemenangSaya, ditarikSaya) : undefined;
   const dendaSaya = bukuSah && saya ? kalimatDenda(bukuSah, saya.address, grup.contribution, qusdc, (a) => namaDari(a as Address)) : undefined;
   const sub =
-    fase === "menunggu-anggota" ? `Grup ${id}, belum mulai` : fase === "selesai" ? `Grup ${id}, selesai` : `Grup ${id}, putaran ${grup.round} dari ${grup.size}`;
+    fase === "menunggu-anggota"
+      ? t.subBelumMulai(id.toString())
+      : fase === "selesai"
+        ? t.subSelesai(id.toString())
+        : t.subPutaran(id.toString(), grup.round, grup.size);
 
   return (
     <>
@@ -422,7 +430,7 @@ export function DetailGrup({ id }: { id: bigint }) {
         <section>
           <Hitung grup={grup} sekarang={sekarang} />
           {cadangan && !keteranganUndian && (
-            <Pemberitahuan tingkat="perhatian"><p>{TEKS_UNDIAN_CADANGAN}</p></Pemberitahuan>
+            <Pemberitahuan tingkat="perhatian"><p>{teksUndianCadangan()}</p></Pemberitahuan>
           )}
           {belumBuka && (
             // sepertiga terakhir waktu buka, belum ada calon yang membuka: ajak membuka supaya undian benar-benar acak
@@ -438,7 +446,7 @@ export function DetailGrup({ id }: { id: bigint }) {
             <Pemberitahuan tingkat={utama?.jenis === "setor" ? "bahaya" : "perhatian"}>
               <p>
                 {pesanSaldoKurang(j.tokenUji, butuh, saldo!)}
-                {j.tokenUji && <> <a href="#/token-uji">Ambil token uji</a></>}
+                {j.tokenUji && <> <a href="#/token-uji">{t.ambilTokenUji}</a></>}
               </p>
             </Pemberitahuan>
           )}
@@ -446,18 +454,18 @@ export function DetailGrup({ id }: { id: bigint }) {
             <BlokAksi aksi={sebagaiTombol(utama)} penjalan={penjalan} onTekan={() => jalankan(utama)} status={baris} nonaktif={saldoKurang} />
           ) : sudahGabung ? (
             <div>
-              <p className="petunjuk"><b>Kamu sudah gabung. Tunggu {grup.size - grup.members.length} orang lagi.</b></p>
-              <button className="utama" onClick={ajak}>Ajak anggota</button>
-              <p className="akibat">Kirim tautan undangan. Arisan mulai begitu {grup.size} orang sudah gabung.</p>
+              <p className="petunjuk"><b>{t.tungguAnggota(grup.size - grup.members.length)}</b></p>
+              <button className="utama" onClick={ajak}>{t.ajakAnggota}</button>
+              <p className="akibat">{t.kirimUndangan(grup.size)}</p>
               {baris}
             </div>
           ) : !akun ? (
             <>
-              <p className="petunjuk">Kalau kamu anggota grup ini, sambungkan dompet untuk setor dan buka amplop.</p>
-              <button className="utama" onClick={() => void sambungDompet()}>Sambung dompet</button>
+              <p className="petunjuk">{t.sambungPetunjuk}</p>
+              <button className="utama" onClick={() => void sambungDompet()}>{kamus().ui.sambungDompet}</button>
             </>
           ) : belumSetor ? null : (
-            <p className="petunjuk">{saya ? "Tidak ada yang perlu kamu lakukan sekarang." : "Dompet ini bukan anggota grup ini."}</p>
+            <p className="petunjuk">{saya ? t.tidakPerlu : t.bukanAnggota}</p>
           )}
           {(utama?.jenis === "buka" || utama?.jenis === "setor") && <PeringatanAmplop />}
           <PilihDompet />
@@ -489,11 +497,11 @@ export function DetailGrup({ id }: { id: bigint }) {
         {saya && <Uangku g={grup} m={saya} potongan={potongan} setoran={grup.contribution} rincian={rincianSaya} denda={dendaSaya} ditarik={ditarikSaya} />}
 
         <section className="kartu">
-          <h2>{bukaTampil ? bukaTampil.judul : `Anggota (${grup.members.length} dari ${grup.size})`}</h2>
+          <h2>{bukaTampil ? bukaTampil.judul : t.anggota(grup.members.length, grup.size)}</h2>
           {keteranganUndian && <p className="sub">{keteranganUndian}</p>}
-          {bukaTampil && bukaTampil.total < anggota.length && bukaTampil.sudah > 0 && <p className="sub">Sudah ada yang membuka amplop, jadi undian memakai amplop yang dibuka. Yang sudah dapat giliran, sedang antre, atau tidak setor tidak ikut.</p>}
+          {bukaTampil && bukaTampil.total < anggota.length && bukaTampil.sudah > 0 && <p className="sub">{t.sudahAdaBuka}</p>}
           {bukaTampil && bukaTampil.sudah === 0 && (
-            <p className="sub">{TEKS_CADANGAN_BELUM_BUKA}</p>
+            <p className="sub">{teksCadanganBelumBuka()}</p>
           )}
           <ul className="daftar">
             {urutkanAnggota(anggota, akun).map((m) => (
@@ -504,13 +512,13 @@ export function DetailGrup({ id }: { id: bigint }) {
 
         {undian.length > 0 && (
           <section className="kartu">
-            <h2>Giliran yang sudah keluar</h2>
+            <h2>{t.giliranKeluar}</h2>
             <ul className="daftar">
               {undian.map((u) => (
                 <li key={u.putaran}>
-                  <span className="nama">Putaran {u.putaran}: {namaDari(u.pemenang)}</span>
-                  {u.cadangan && <span className="kanan kecil">cara cadangan</span>}
-                  {menangLewatAntrean(u, anggota) && <span className="kanan kecil">lewat antrean</span>}
+                  <span className="nama">{t.giliranPutaran(u.putaran, namaDari(u.pemenang))}</span>
+                  {u.cadangan && <span className="kanan kecil">{t.caraCadangan}</span>}
+                  {menangLewatAntrean(u, anggota) && <span className="kanan kecil">{t.lewatAntrean}</span>}
                 </li>
               ))}
             </ul>
@@ -518,35 +526,35 @@ export function DetailGrup({ id }: { id: bigint }) {
         )}
 
         <section className="kartu">
-          <h2>Aturan grup ini</h2>
+          <h2>{t.aturan}</h2>
           <ul className="daftar">
             <li>
               <NamaGrup id={id} nama={nama} ubah={(n) => setNama(simpanNamaGrup(simpan, j.chainId, id, n))} />
             </li>
-            <li><span className="nama">Setoran per putaran</span><span className="kanan nilai">{qusdc(grup.contribution)}</span></li>
-            <li><span className="nama">Jaminan minimal</span><span className="kanan nilai">{qusdc(grup.minCollateral)}</span></li>
-            <li><span className="nama">Waktu setor</span><span className="kanan">{grup.period ? durasi(grup.period) : "-"}</span></li>
-            <li><span className="nama">Waktu buka amplop</span><span className="kanan">{grup.revealWindow ? durasi(grup.revealWindow) : "-"}</span></li>
-            <li><span className="nama">Upah kocok</span><span className="kanan">{persen(grup.feeBps)}</span></li>
+            <li><span className="nama">{t.setoran}</span><span className="kanan nilai">{qusdc(grup.contribution)}</span></li>
+            <li><span className="nama">{t.jaminanMinimal}</span><span className="kanan nilai">{qusdc(grup.minCollateral)}</span></li>
+            <li><span className="nama">{t.waktuSetor}</span><span className="kanan">{grup.period ? durasi(grup.period) : "-"}</span></li>
+            <li><span className="nama">{t.waktuBuka}</span><span className="kanan">{grup.revealWindow ? durasi(grup.revealWindow) : "-"}</span></li>
+            <li><span className="nama">{t.upah}</span><span className="kanan">{persen(grup.feeBps)}</span></li>
             <li>
-              <span className="nama">Jaminan untuk pemenang</span>
-              <span className="kanan">{grup.coverageBps === 10_000 ? "Penuh (100%)" : `! ${persen(grup.coverageBps)}`}</span>
+              <span className="nama">{t.jaminanPemenang}</span>
+              <span className="kanan">{grup.coverageBps === 10_000 ? t.penuh : `! ${persen(grup.coverageBps)}`}</span>
             </li>
           </ul>
           <p className="catatan">
-            Kontrak resmi: <span className="alamat-penuh">{j.kocok}</span>
+            {t.kontrakResmi}<span className="alamat-penuh">{j.kocok}</span>
           </p>
         </section>
 
         {/* hanya selama grup masih menerima anggota: belum penuh dan belum berjalan */}
         {fase === "menunggu-anggota" && grup.members.length < grup.size && (
         <section>
-          <h2>Ajak anggota</h2>
-          <p className="sub">Kirim tautan ini lewat WhatsApp. Anggota bisa melihat grup tanpa menyambung dompet.</p>
-          <button className="kedua" onClick={salin}>{disalin ? "Tautan disalin" : "Salin tautan undangan"}</button>
+          <h2>{t.ajakAnggota}</h2>
+          <p className="sub">{t.ajakSub}</p>
+          <button className="kedua" onClick={salin}>{disalin ? t.disalin : kamus().ui.salinUndangan}</button>
           <p>
             <a className="tautan-sendiri" href={`https://wa.me/?text=${encodeURIComponent(teksAjak)}`} target="_blank" rel="noreferrer">
-              Kirim lewat WhatsApp
+              {kamus().ui.kirimWa}
             </a>
           </p>
         </section>

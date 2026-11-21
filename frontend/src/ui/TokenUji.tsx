@@ -1,6 +1,7 @@
 // Token uji (MockQUSDC) untuk testnet dan anvil saja. Diberi label jelas bahwa token ini tidak bernilai.
 import { useEffect, useState } from "react";
 import { parseUnits } from "viem";
+import { kamus } from "../bahasa/index.ts";
 import { ambilTokenUji } from "../chain/aksi.ts";
 import { bacaToken } from "../chain/baca.ts";
 import { qie, qusdc, simbolToken } from "../logika/format.ts";
@@ -14,6 +15,7 @@ export function TokenUji() {
   const penjalan = usePenjalan();
   const [saldo, setSaldo] = useState<{ qusdc: bigint; qie: bigint } | undefined>();
   const [muatUlang, setMuatUlang] = useState(0);
+  const t = kamus().ui.tokenUji;
 
   useEffect(() => {
     if (!dompet) return;
@@ -25,34 +27,34 @@ export function TokenUji() {
   if (!j.tokenUji) {
     return (
       <>
-        <Bilah judul="Token uji" kembali />
-        <main className="isi"><Pemberitahuan tingkat="perhatian"><p>Token uji hanya ada di testnet.</p></Pemberitahuan></main>
+        <Bilah judul={t.judul} kembali />
+        <main className="isi"><Pemberitahuan tingkat="perhatian"><p>{t.hanyaTestnet}</p></Pemberitahuan></main>
       </>
     );
   }
 
   return (
     <>
-      <Bilah judul="Token uji" sub={`${j.label}, tidak bernilai`} kembali />
+      <Bilah judul={t.judul} sub={t.sub(j.label)} kembali />
       <main className="isi">
         <section>
-          <p className="sisa">Token uji, tidak bernilai</p>
-          <p className="batas">MockQUSDC hanya untuk mencoba Kocok di testnet. Tidak bisa dijual atau ditukar dengan uang.</p>
-          <p className="petunjuk">Tekan sekali, lalu setujui di dompet.</p>
+          <p className="sisa">{t.judulBesar}</p>
+          <p className="batas">{t.penjelasan}</p>
+          <p className="petunjuk">{kamus().ui.tekanSekali}</p>
           <button className="utama" disabled={penjalan.sibuk} onClick={() => void penjalan.jalankan((ctx) => ambilTokenUji(ctx, JUMLAH)).then(() => setMuatUlang((n) => n + 1))}>
-            {penjalan.sibuk ? "Menunggu..." : <TeksAngka teks={`Ambil ${qusdc(JUMLAH)}`} />}
+            {penjalan.sibuk ? kamus().ui.menunggu : <TeksAngka teks={t.ambil(qusdc(JUMLAH))} />}
           </button>
-          <p className="akibat">Biaya transaksi dibayar dengan QIE testnet dari faucet.</p>
+          <p className="akibat">{t.biaya}</p>
           <StatusTransaksi penjalan={penjalan} />
           <PilihDompet />
         </section>
         {dompet && saldo && (
           <section className="kartu kartu-utama">
-            <h2>Saldo dompetmu</h2>
+            <h2>{t.saldo}</h2>
             <ul className="daftar">
-              <li><span className="nama">{simbolToken()} (token uji)</span><span className="kanan nilai">{qusdc(saldo.qusdc)}</span></li>
+              <li><span className="nama">{t.tokenUji(simbolToken())}</span><span className="kanan nilai">{qusdc(saldo.qusdc)}</span></li>
               <li>
-                <span className="nama">QIE untuk biaya</span>
+                <span className="nama">{t.qieBiaya}</span>
                 {saldo.qie === 0n ? <Status status={{ teks: "! 0 QIE", jenis: "perhatian" }} kelas="kanan" /> : <span className="kanan nilai">{qie(saldo.qie)}</span>}
               </li>
             </ul>
@@ -60,8 +62,8 @@ export function TokenUji() {
         )}
         {j.faucet && (
           <section>
-            <h2>Butuh QIE untuk biaya?</h2>
-            <p className="sub">Ambil QIE testnet gratis di <a href={j.faucet} target="_blank" rel="noreferrer">faucet QIE</a>.</p>
+            <h2>{t.butuhQie}</h2>
+            <p className="sub">{t.faucetAwal}<a href={j.faucet} target="_blank" rel="noreferrer">{t.faucet}</a>.</p>
           </section>
         )}
       </main>

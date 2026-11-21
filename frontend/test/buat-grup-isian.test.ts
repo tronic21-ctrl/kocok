@@ -1,6 +1,7 @@
 // Uji pratinjau desain di HP 360 px, halaman Buat grup: lama arisan pindah dari kotak Perhatian ke daftar "Periksa
 // sekali lagi" dengan arti "jeda sebelum kocok" yang dijelaskan, placeholder kolom Lainnya tidak terpotong, dan setiap
 // kolom angka memunculkan keyboard angka, kecuali kolom lama waktu yang butuh huruf untuk satuannya.
+import { KAMUS } from "../src/bahasa/index.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -29,9 +30,12 @@ test("layar Buat grup: lama arisan di daftar Periksa sekali lagi, bukan di kotak
 });
 
 test("kolom lama waktu: placeholder pendek, contoh lengkap di teks bantuan, keyboard huruf", () => {
-  assert.match(SRC, /placeholder="Lainnya, misal 2 hari"/);
-  assert.match(SRC, /<small>Lainnya: tulis angka dan satuan, misalnya 2 hari, 1 jam, atau 30 menit\.<\/small>/);
-  const kolom = /<input\s+type="text"\s+placeholder="Lainnya[\s\S]*?\/>/.exec(SRC)![0];
+  // teks pindah ke kamus (dua bahasa): teks Indonesianya dicek di kamus, layarnya memakai kunci yang benar
+  assert.equal(KAMUS.id.ui.buat.lainnya, "Lainnya, misal 2 hari");
+  assert.equal(KAMUS.id.ui.buat.lainnyaBantuan, "Lainnya: tulis angka dan satuan, misalnya 2 hari, 1 jam, atau 30 menit.");
+  assert.match(SRC, /placeholder=\{t\.lainnya\}/);
+  assert.match(SRC, /<small>\{t\.lainnyaBantuan\}<\/small>/);
+  const kolom = /<input\s+type="text"\s+placeholder=\{t\.lainnya\}[\s\S]*?\/>/.exec(SRC)![0];
   assert.doesNotMatch(kolom, /inputMode/, "satuan hari, jam, menit harus bisa diketik");
   assert.equal(bacaDurasi("2 hari").ok, true);
 });

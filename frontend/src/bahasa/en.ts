@@ -162,7 +162,8 @@ export const en: Kamus = {
     },
     tarikHadiah: {
       label: (j) => `Withdraw payout ${j}`,
-      tombol: () => undefined,
+      // label lengkap patah dua baris di 360 px; kalimat di bawah tombol tetap menyebut payout
+      tombol: (j) => `Withdraw ${j}`,
       petunjuk: "Tap, then approve in your wallet.",
     },
     tarikSisa: {

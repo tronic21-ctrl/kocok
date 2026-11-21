@@ -4,6 +4,7 @@ import type { Address, EIP1193Provider, PublicClient, WalletClient } from "viem"
 import { DompetTidakStabil, GalatAksi, type Konteks, type StatusLangkah } from "../chain/aksi.ts";
 import { buatClient } from "../chain/baca.ts";
 import { cariDompet, jaringanDompet, pindahJaringan, sambung, type InfoDompet } from "../chain/wallet.ts";
+import { aturBahasa, bahasaAktif, kamus, simpanBahasa, type Bahasa } from "../bahasa/index.ts";
 import { JARINGAN, type Jaringan } from "../config.ts";
 import type { Penyimpanan } from "../logika/amplop.ts";
 import { terjemahkanGalat } from "../logika/galat.ts";
@@ -49,6 +50,9 @@ interface NilaiApp {
   sambungDompet: () => Promise<Dompet | undefined>;
   pilihDompet: (info: InfoDompet | undefined) => void;
   putus: () => void;
+  /** Bahasa tampilan. Mengganti bahasa me-render ulang semua layar; isian yang sudah diketik tidak berubah nilainya. */
+  bahasa: Bahasa;
+  gantiBahasa: (b: Bahasa) => void;
 }
 
 const AppKonteks = createContext<NilaiApp | undefined>(undefined);
@@ -70,6 +74,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [pesanDompet, setPesan] = useState<string | undefined>();
   const [tanpaDompet, setTanpaDompet] = useState(false);
   const tungguPilihan = useRef<((info: InfoDompet | undefined) => void) | undefined>(undefined);
+  const [bahasa, setBahasa] = useState<Bahasa>(bahasaAktif);
+  useEffect(() => {
+    document.documentElement.lang = bahasa;
+  }, [bahasa]);
+  const gantiBahasa = useCallback((b: Bahasa) => {
+    // bahasa aktif diganti sebelum render, karena semua teks dibaca dari kamus saat dibuat
+    aturBahasa(b);
+    simpanBahasa(b);
+    setBahasa(b);
+  }, []);
 
   const pakai = useCallback(
     async (info: InfoDompet): Promise<Dompet> => {
@@ -134,7 +148,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [dompet, pakai]);
 
-  const nilai = { j, pub, simpan, dompet, pilihanDompet, pesanDompet, tanpaDompet, sambungDompet, pilihDompet, putus };
+  const nilai = { j, pub, simpan, dompet, pilihanDompet, pesanDompet, tanpaDompet, sambungDompet, pilihDompet, putus, bahasa, gantiBahasa };
   return <AppKonteks.Provider value={nilai}>{children}</AppKonteks.Provider>;
 }
 
@@ -177,7 +191,7 @@ export function usePenjalan(grup?: bigint): Penjalan {
         if (d.chainId !== app.j.chainId) {
           await pindahJaringan(d.info.provider, app.j);
           const chainBaru = await jaringanDompet(d.info.provider);
-          if (chainBaru !== app.j.chainId) throw new GalatAksi(`Pindahkan dompet ke ${app.j.label} dulu.`);
+          if (chainBaru !== app.j.chainId) throw new GalatAksi(kamus().galat.pindahJaringan(app.j.label));
           const baru = await sambung(d.info.provider, app.j);
           d = { ...d, ...baru, chainId: chainBaru };
         }

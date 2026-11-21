@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { bukaAmplop } from "../chain/aksi.ts";
 import { bacaAnggota, bacaGrup, pindaiGrupku, waktuBlok } from "../chain/baca.ts";
+import { kamus } from "../bahasa/index.ts";
 import { daftarAksi, faseGrup, wouldBeFined, type Aksi } from "../logika/aturan.ts";
 import { singkatAlamat } from "../logika/format.ts";
 import { namaGrup } from "../logika/nama.ts";
@@ -16,24 +17,17 @@ interface RingkasGrup {
   aksi: Aksi | undefined;
 }
 
-const TEKS_FASE: Record<ReturnType<typeof faseGrup>, string> = {
-  "menunggu-anggota": "Menunggu anggota",
-  setor: "Waktu setor",
-  buka: "Waktu buka amplop",
-  "siap-dikocok": "Menunggu kocok",
-  selesai: "Selesai",
+/** Keadaan singkat di daftar Grupku. Yang perlu tindakan anggota diawali "!" (teksnya di kamus ui.beranda.singkat). */
+const JENIS_SINGKAT: Record<Aksi["jenis"], "perhatian" | "biasa"> = {
+  buka: "perhatian",
+  setor: "perhatian",
+  kocok: "biasa",
+  "tarik-hadiah": "biasa",
+  "tarik-sisa": "biasa",
+  gabung: "biasa",
+  keluar: "biasa",
 };
-
-/** Keadaan singkat di daftar Grupku. Yang perlu tindakan anggota diawali "!". */
-const SINGKAT: Record<Aksi["jenis"], { teks: string; jenis: "perhatian" | "biasa" }> = {
-  buka: { teks: "! Buka amplop", jenis: "perhatian" },
-  setor: { teks: "! Belum setor", jenis: "perhatian" },
-  kocok: { teks: "Siap dikocok", jenis: "biasa" },
-  "tarik-hadiah": { teks: "Hadiah bisa ditarik", jenis: "biasa" },
-  "tarik-sisa": { teks: "Tarik sisa uang", jenis: "biasa" },
-  gabung: { teks: "Bisa gabung", jenis: "biasa" },
-  keluar: { teks: "Menunggu anggota", jenis: "biasa" },
-};
+const singkat = (jenis: Aksi["jenis"]) => ({ teks: kamus().ui.beranda.singkat[jenis], jenis: JENIS_SINGKAT[jenis] });
 
 export function Beranda() {
   const { pub, j, simpan, dompet, sambungDompet } = useApp();
@@ -80,6 +74,8 @@ export function Beranda() {
   }, [dompet, pub, j, simpan, muatUlang]);
 
   const mendesak = grupku.find((r) => r.aksi?.jenis === "buka");
+  const t = kamus().ui;
+  const b = t.beranda;
   const bukaGrup = () => {
     const n = nomor.trim();
     if (/^\d+$/.test(n)) location.hash = `#/grup/${n}`;
@@ -90,11 +86,11 @@ export function Beranda() {
       <Bilah merek judul="Kocok" sub={j.label} />
       <main className="isi">
         {/* amplop yang harus dibuka tetap paling atas; tagline mengalah */}
-        {!mendesak?.aksi && <p className="sisa tagline">Arisan yang uangnya tidak bisa dibawa kabur</p>}
+        {!mendesak?.aksi && <p className="sisa tagline">{b.tagline}</p>}
         {mendesak?.aksi && (
           <section>
-            <p className="sisa">Amplopmu belum dibuka</p>
-            <p className="batas">Grup {mendesak.grup.id.toString()}, putaran {mendesak.grup.round}</p>
+            <p className="sisa">{b.amplopBelum}</p>
+            <p className="batas">{b.grupPutaran(mendesak.grup.id.toString(), mendesak.grup.round)}</p>
             <BlokAksi
               aksi={mendesak.aksi}
               penjalan={penjalan}
@@ -113,36 +109,36 @@ export function Beranda() {
 
         {!dompet && (
           <section>
-            <p className="petunjuk">Sambungkan dompet untuk melihat grupmu, setor, dan buka amplop.</p>
-            <button className="utama" onClick={() => void sambungDompet()}>Sambung dompet</button>
+            <p className="petunjuk">{b.sambungPetunjuk}</p>
+            <button className="utama" onClick={() => void sambungDompet()}>{t.sambungDompet}</button>
             <PilihDompet />
           </section>
         )}
 
         <section>
-          <h2>Buka grup</h2>
-          <p className="sub">Buka tautan undangan dari ketua, atau tulis nomor grupnya di sini.</p>
+          <h2>{b.bukaGrup}</h2>
+          <p className="sub">{b.bukaGrupSub}</p>
           <div className="baris-cari">
-            <input type="text" inputMode="numeric" placeholder="Nomor grup" value={nomor} onChange={(e) => setNomor(e.target.value)} aria-label="Nomor grup" />
-            <button className={dompet && !mendesak ? "utama" : "kedua"} style={{ minHeight: 52 }} onClick={bukaGrup}>Buka</button>
+            <input type="text" inputMode="numeric" placeholder={b.nomorGrup} value={nomor} onChange={(e) => setNomor(e.target.value)} aria-label={b.nomorGrup} />
+            <button className={dompet && !mendesak ? "utama" : "kedua"} style={{ minHeight: 52 }} onClick={bukaGrup}>{b.buka}</button>
           </div>
         </section>
 
         {dompet && (
           <section className="kartu">
-            <h2>Grupku</h2>
-            <p className="sub">Dompet {singkatAlamat(dompet.akun)}</p>
-            {progres !== undefined && <p className="progres">Mencari grupmu... {progres}%</p>}
-            {progres === undefined && grupku.length === 0 && <p className="sub">Belum ada grup. Minta tautan undangan dari ketua arisan.</p>}
+            <h2>{b.grupku}</h2>
+            <p className="sub">{b.dompet(singkatAlamat(dompet.akun))}</p>
+            {progres !== undefined && <p className="progres">{b.mencari(progres)}</p>}
+            {progres === undefined && grupku.length === 0 && <p className="sub">{b.belumAda}</p>}
             <ul className="daftar">
               {grupku.map(({ grup, aksi }) => (
                 <li key={grup.id.toString()} {...propsTekan(() => (location.hash = `#/grup/${grup.id}`))}>
                   <span className="inisial">{grup.id.toString()}</span>
                   <span className="nama">
-                    <b>{namaGrup(simpan, j.chainId, grup.id) ?? `Grup ${grup.id}`}</b>
-                    <small>{TEKS_FASE[faseGrup(grup, sekarang)]}</small>
+                    <b>{namaGrup(simpan, j.chainId, grup.id) ?? t.grup(grup.id.toString())}</b>
+                    <small>{b.fase[faseGrup(grup, sekarang)]}</small>
                   </span>
-                  {aksi ? <Status status={SINGKAT[aksi.jenis]} kelas="kanan" /> : <span className="kanan">Lihat &#8250;</span>}
+                  {aksi ? <Status status={singkat(aksi.jenis)} kelas="kanan" /> : <span className="kanan">{b.lihat} &#8250;</span>}
                 </li>
               ))}
             </ul>
@@ -151,10 +147,10 @@ export function Beranda() {
 
         <section className="kartu">
           <ul className="daftar">
-            <li {...propsTekan(() => (location.hash = "#/buat"))}><span className="nama"><b>Buat grup baru</b><small>Untuk ketua arisan</small></span><span className="kanan">&#8250;</span></li>
-            <li {...propsTekan(() => (location.hash = "#/tautkan"))}><span className="nama"><b>Pengingat lewat Telegram</b><small>Tautkan dompetmu ke @kocok_arisan_bot</small></span><span className="kanan">&#8250;</span></li>
+            <li {...propsTekan(() => (location.hash = "#/buat"))}><span className="nama"><b>{b.buatGrup}</b><small>{b.untukKetua}</small></span><span className="kanan">&#8250;</span></li>
+            <li {...propsTekan(() => (location.hash = "#/tautkan"))}><span className="nama"><b>{b.telegram}</b><small>{b.telegramSub}</small></span><span className="kanan">&#8250;</span></li>
             {j.tokenUji && (
-              <li {...propsTekan(() => (location.hash = "#/token-uji"))}><span className="nama"><b>Token uji</b><small>Hanya untuk uji coba, tidak bernilai</small></span><span className="kanan">&#8250;</span></li>
+              <li {...propsTekan(() => (location.hash = "#/token-uji"))}><span className="nama"><b>{b.tokenUji}</b><small>{b.tokenUjiSub}</small></span><span className="kanan">&#8250;</span></li>
             )}
           </ul>
         </section>

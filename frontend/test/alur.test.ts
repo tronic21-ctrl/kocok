@@ -1,4 +1,5 @@
 // Prioritas 2 dari uji testnet: alur gabung, saldo, kolom durasi, petunjuk jaminan, dan nama grup.
+import { KAMUS } from "../src/bahasa/index.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -78,14 +79,21 @@ test("nama grup hanya di perangkat, dirapikan, dan bisa dihapus", () => {
 
 test("layar grup: setelah gabung, tombol utama Ajak anggota dan Keluar hanya tautan kecil", () => {
   const isi = readFileSync(new URL("../src/ui/DetailGrup.tsx", import.meta.url), "utf8");
-  assert.match(isi, /Kamu sudah gabung\. Tunggu \{grup\.size - grup\.members\.length\} orang lagi\./);
-  assert.match(isi, /<button className="utama" onClick=\{ajak\}>Ajak anggota<\/button>/);
+  // teks pindah ke kamus (dua bahasa): teks Indonesianya dicek di kamus, layarnya memakai kunci yang benar
+  assert.equal(KAMUS.id.ui.detail.tungguAnggota(2), "Kamu sudah gabung. Tunggu 2 orang lagi.");
+  assert.equal(KAMUS.id.ui.detail.ajakAnggota, "Ajak anggota");
+  assert.match(isi, /t\.tungguAnggota\(grup\.size - grup\.members\.length\)/);
+  assert.match(isi, /<button className="utama" onClick=\{ajak\}>\{t\.ajakAnggota\}<\/button>/);
   assert.match(isi, /aksi\.find\(\(a\) => a\.utama\) \?\? \(sudahGabung \? undefined : aksi\[0\]\)/, "keluar tidak jadi tombol utama");
 });
 
 test("petunjuk kolom jaminan tidak memakai teks setoran yang belum valid", () => {
   const isi = readFileSync(new URL("../src/ui/BuatGrup.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(isi, /Sama dengan setoran \(\$\{setoran/);
-  assert.match(isi, /baca\.setoran\.ok \? `Sama dengan setoran/);
-  assert.match(isi, /\(paling aman\)/, "baris jaminan pemenang tampil walau mode lanjutan tertutup");
+  // teks pindah ke kamus: petunjuk hanya memakai angka setoran kalau setorannya valid
+  assert.match(isi, /t\.samaSetoran\(baca\.setoran\.ok \? angka\(baca\.setoran\.nilai, DESIMAL, DESIMAL\) : undefined\)/);
+  assert.equal(KAMUS.id.ui.buat.samaSetoran(undefined), "Sama dengan setoran");
+  assert.equal(KAMUS.id.ui.buat.samaSetoran("100"), "Sama dengan setoran (100)");
+  assert.equal(KAMUS.id.ui.buat.palingAman, " (paling aman)");
+  assert.match(isi, /t\.palingAman/, "baris jaminan pemenang tampil walau mode lanjutan tertutup");
 });
