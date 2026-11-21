@@ -14,7 +14,8 @@ import { bisaDitarik } from "../src/logika/uang.ts";
 import { bukuCocok, kalimatDenda, putarBukuBesar, rincianPenarikan } from "../src/logika/bukubesar.ts";
 import { bacaPeristiwa } from "../src/chain/baca.ts";
 import type { BukuGrup } from "../../agent/src/pelunasan.ts";
-import { aturSimbolToken, qusdc, qusdcLengkap } from "../src/logika/format.ts";
+import { angka, aturSimbolToken, DESIMAL, qusdc, qusdcLengkap } from "../src/logika/format.ts";
+import { aturBahasa } from "../src/bahasa/index.ts";
 import { kalimatPotongan } from "../src/logika/kalimat.ts";
 import { peringatanBelumAdaYangBuka, peringatanBelumSetor, statusDaftarSemua, type PeringatanBelumSetor } from "../src/logika/tampilan.ts";
 import type { Anggota, Grup, Undian } from "../src/logika/tipe.ts";
@@ -251,9 +252,10 @@ export async function bukaKasus(judul: string) {
      * bisaDitarik), ukur token yang masuk, lalu kembalikan. Setiap angka "bisa ditarik" di teks aplikasi dan
      * Telegram harus sama dengan jumlah itu. Kalau ada yang beda, simulasi gagal.
      */
-    periksaBisaDitarik: async (teksPerAnggota: Map<Nama, string[]>): Promise<number> => {
+    periksaBisaDitarik: async (teksPerAnggota: Map<Nama, string[]>, teksInggris = new Map<Nama, string[]>()): Promise<{ semua: number; inggris: number }> => {
       const { g, anggota } = await baca();
       let diperiksa = 0;
+      let inggris = 0;
       for (const [i, m] of anggota.entries()) {
         const nama = NAMA[i]!;
         const b = bisaDitarik(g.status, m);
@@ -284,8 +286,20 @@ export async function bukaKasus(judul: string) {
             }
           }
         }
+        // layar bahasa Inggris: angka format Inggris ("1,015.5"), dicocokkan dengan token yang sama
+        const harusEn = angka(masuk, DESIMAL, 2, "en");
+        for (const teks of teksInggris.get(nama) ?? []) {
+          // "Withdraw 207 MockQUSDC" = label tombol pendek; "Withdraw payout" dan "Withdraw all remaining money" pola sendiri
+          for (const pola of [/Available to withdraw now:? ([\d.,]+) MockQUSDC/g, /Withdraw payout ([\d.,]+) MockQUSDC/g, /Withdraw all remaining money ([\d.,]+) MockQUSDC/g, /^Withdraw ([\d.,]+) MockQUSDC/g]) {
+            for (const cocok of teks.matchAll(pola)) {
+              diperiksa++;
+              inggris++;
+              if (cocok[1] !== harusEn) throw new Error(`${k.bagian[0]}: ${nama} teks Inggris menyebut ${cocok[1]}, token masuk ${harusEn}: "${teks}"`);
+            }
+          }
+        }
       }
-      return diperiksa;
+      return { semua: diperiksa, inggris };
     },
 
     /** Tabel akhir putaran plus teks aplikasi dan Telegram yang muncul sesudah kocok. Mengembalikan pemenangnya. */
@@ -371,7 +385,22 @@ export async function bukaKasus(judul: string) {
           ],
         ]),
       );
-      const diperiksa = await k.periksaBisaDitarik(teksPerAnggota);
+      // teks layar yang sama dalam bahasa Inggris (bot Telegram dan /status tetap Indonesia, jadi tidak ikut)
+      const teksInggris = new Map<Nama, string[]>();
+      aturBahasa("en");
+      try {
+        anggota.forEach((m, i) =>
+          teksInggris.set(NAMA[i]!, [
+            ...daftarAksi(g, m, t).flatMap((a) => [a.label, ...(a.tombol ? [a.tombol] : [])]),
+            teksBisaDitarik(g, m, rincian(m.address), ditarik[i]),
+            teksUangku(g, m, rincian(m.address), ditarik[i]),
+            ...(NAMA[i] === pemenang ? [rincianPengumuman(u, g, m, rincian(m.address), ditarik[i]).bisaDitarikSekarang ?? ""] : []),
+          ]),
+        );
+      } finally {
+        aturBahasa("id");
+      }
+      const diperiksa = await k.periksaBisaDitarik(teksPerAnggota, teksInggris);
       bagian.push(
         `#### Akhir putaran ${putaran}`,
         `Pemenang: **${pemenang}**${u.cadangan ? " (undian cara cadangan)" : ""}. Uang terkumpul ${qusdcLengkap(pot)} - upah kocok ${qusdcLengkap(u.upah)} - uang ditahan ${qusdcLengkap(u.ditahan)} = hadiah putaran ini ${qusdcLengkap(u.bisaDitarik)}.`,
@@ -389,7 +418,7 @@ export async function bukaKasus(judul: string) {
           : []),
         `Pemberitahuan potongan di aplikasi (paling atas layar grup):\n\n${potonganApp.length ? potonganApp.join("\n") : "- tidak ada"}`,
         `Pesan Telegram selama putaran ${putaran} sampai sesudah kocok:\n\n${telegramPutaran.length ? telegramPutaran.join("\n") : "- tidak ada"}`,
-        `Pemeriksaan bisa ditarik: ${diperiksa} angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu.`,
+        `Pemeriksaan bisa ditarik: ${diperiksa.semua} angka di teks aplikasi dan Telegram cocok dengan token yang benar-benar masuk kalau ditarik saat itu, termasuk ${diperiksa.inggris} angka di layar aplikasi bahasa Inggris.`,
         `/status sesudah kocok:\n\n${anggota
           .map((m, i) => `- ${NAMA[i]}: ${memberSummary(keGroupRow(g), keMemberRow(g, m, i), buku?.rincian(m.address)).split("\n").slice(1).map((x) => x.replace(/^- /, "")).join("; ")}`)
           .join("\n")}`,
@@ -427,6 +456,21 @@ export async function bukaKasus(judul: string) {
       const sesudah = await baca();
       const bukuAkhir = await bukuSekarang();
       const ditarik = periksaSudahDitarik(sesudah.g, sesudah.anggota, await bacaUndian(anvil.pub, j, id), bukuAkhir);
+      // jumlah "sudah kamu tarik" di Uangku, di kedua bahasa, sama dengan token yang betul-betul ditarik
+      sesudah.anggota.forEach((m, i) => {
+        const d = ditarikNyata.get(NAMA[i]!) ?? 0n;
+        if (d === 0n) return;
+        const teksId = teksUangku(sesudah.g, m, bukuAkhir?.rincian(m.address) ?? undefined, ditarik[i]);
+        aturBahasa("en");
+        let en: string;
+        try {
+          en = teksUangku(sesudah.g, m, bukuAkhir?.rincian(m.address) ?? undefined, ditarik[i]);
+        } finally {
+          aturBahasa("id");
+        }
+        if (!teksId.includes(`${qusdc(d)} sudah kamu tarik.`)) throw new Error(`${bagian[0]}: ${NAMA[i]} Uangku tidak menyebut ${qusdc(d)} sudah ditarik: "${teksId}"`);
+        if (!en.includes(`You have withdrawn ${angka(d, DESIMAL, 2, "en")} MockQUSDC.`)) throw new Error(`${bagian[0]}: ${NAMA[i]} Uangku Inggris tidak menyebut ${d}: "${en}"`);
+      });
       bagian.push(
         `Panel Uangku sesudah semua menarik (jumlah sudah ditarik dicocokkan dengan token yang masuk):\n\n${sesudah.anggota
           .map((m, i) => `- ${NAMA[i]}: "${teksUangku(sesudah.g, m, bukuAkhir?.rincian(m.address) ?? undefined, ditarik[i])}"`)

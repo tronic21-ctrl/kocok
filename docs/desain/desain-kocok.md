@@ -171,6 +171,44 @@ Aplikasi **tidak memakai GSAP**. Rencana efek di bawah (setelah Lapisan 4) semua
 - Semua tes dan `npm run uji:simulasi` harus tetap lulus.
 - Teks memakai tanda hubung biasa "-", bukan em dash.
 
+## Dua bahasa (ID dan EN)
+
+- **Bahasa Indonesia bawaan.** Tidak ada deteksi dari bahasa browser, karena banyak HP di Indonesia berbahasa Inggris. Pilihan disimpan di `localStorage` (`kocok:bahasa`, dibungkus try/catch); kalau gagal, kembali ke ID.
+- **Tombol ID / EN** di kanan bilah atas, selalu terlihat: dua tombol 44 x 44 px dalam satu pil bergaris ungu, yang aktif berlatar ungu (`aria-pressed`). Huruf DM Sans 700, bukan Anton. Pemisahnya celah 2 px, bukan garis kiri. Pil ini masuk 8 px ke padding kanan bilah dan jarak isi bilah 6 px, supaya "Grup 7, putaran 3 dari 3" tetap satu baris di 360 px.
+- **Semua teks di kamus** `frontend/src/bahasa/id.ts` dan `en.ts`. Tipe `Kamus` diambil dari kamus Indonesia; `npm run build` gagal kalau satu kunci hilang di salah satu bahasa. Kalimat yang memuat angka, nama, atau jumlah adalah fungsi berparameter.
+- **Angka ikut bahasa**, di tampilan dan di isian: ID "1.000" dan "100,5", EN "1,000" dan "100.5". Nilai uang tetap bigint satuan terkecil. Isian yang sudah diketik ditulis ulang dalam format bahasa baru saat bahasa diganti, nilainya tidak berubah.
+- **Tidak diterjemahkan:** nama Kocok dan MockQUSDC/QUSDC, teks yang ikut ditandatangani (amplop, pesan tautan Telegram), dan perintah bot (`/tautkan`). Bot Telegram tetap berbahasa Indonesia; halaman "Pengingat lewat Telegram" versi EN menyebutnya.
+- **Bahasa Inggris** sederhana, kalimat pendek, untuk orang yang belum pernah memakai kripto. Tanpa em dash, tanpa kata klise pemasaran.
+
+### Daftar istilah
+
+| Indonesia | English |
+|---|---|
+| arisan | arisan (rotating savings group), dijelaskan di penyebutan pertama |
+| putaran | round |
+| setor, setoran | contribute, contribution |
+| jaminan | collateral |
+| uang ditahan | held funds |
+| amplop | envelope |
+| buka amplop | open envelope |
+| kocok (tindakan) | draw |
+| tombol Kocok | Draw |
+| upah kocok | draw fee |
+| antrean | queue |
+| denda antrean | queue penalty |
+| cara cadangan | fallback method |
+| ketua | organizer |
+| anggota | member |
+| tarik | withdraw |
+| hadiah | payout |
+| Penting (label kotak) | Important |
+| Perhatian (label kotak) | Note |
+| Beres (label kotak) | Done |
+| dapat giliran | get the turn |
+| undian | draw |
+| uang terkumpul | collected money |
+| utang, piutang | debt, owed to you |
+
 ## Cek sebelum selesai
 
 - [ ] Layar 360 px: tidak ada teks yang patah per huruf atau keluar dari kartu.
@@ -183,3 +221,4 @@ Aplikasi **tidak memakai GSAP**. Rencana efek di bawah (setelah Lapisan 4) semua
 - [ ] Tidak ada nama, teks, atau aset dari situs referensi.
 - [ ] Tidak ada `border-left` aksen di kotak mana pun.
 - [ ] Angka uang di aplikasi tidak bergerak atau menghitung.
+- [ ] Layar 360 px juga diperiksa dalam bahasa Inggris (`layar-aplikasi-360-en.tampilan.ts`).
