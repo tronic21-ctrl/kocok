@@ -87,7 +87,7 @@ export const landingId = {
     kartu: [
       {
         judul: "Undian cadangan",
-        teks: "Kalau tidak ada yang membuka amplop, undian memakai cara cadangan yang hasilnya bisa diketahui atau diatur sebelum kocok. Cukup satu orang membuka amplop supaya undiannya benar-benar acak.",
+        teks: "Kalau tidak ada yang membuka amplop, undian memakai cara cadangan yang hasilnya bisa diketahui atau diatur sebelum kocok. Cukup satu orang membuka amplop supaya undian tidak memakai cara cadangan.",
       },
       {
         judul: "Pembuka amplop terakhir",

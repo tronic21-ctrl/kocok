@@ -81,7 +81,7 @@ test("empat kartu risiko: dua kalimat wajib apa adanya, lalu dompet ganda dan to
   assert.equal(RISIKO.kartu.length, 4);
   assert.equal(
     RISIKO.kartu[0].teks,
-    "Kalau tidak ada yang membuka amplop, undian memakai cara cadangan yang hasilnya bisa diketahui atau diatur sebelum kocok. Cukup satu orang membuka amplop supaya undiannya benar-benar acak.",
+    "Kalau tidak ada yang membuka amplop, undian memakai cara cadangan yang hasilnya bisa diketahui atau diatur sebelum kocok. Cukup satu orang membuka amplop supaya undian tidak memakai cara cadangan.",
   );
   assert.equal(
     RISIKO.kartu[1].teks,

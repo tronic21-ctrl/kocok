@@ -353,12 +353,12 @@ export const id = {
     belumAdaYangBuka: (batas: string, bisaBuka: boolean, lemah: string) => {
       const cadangan = `Kalau sampai batas tidak ada yang membuka, undian memakai cara cadangan. ${lemah}`;
       return bisaBuka
-        ? `Belum ada satu pun yang membuka amplop. Buka amplopmu sebelum ${batas} supaya undian benar-benar acak. ${cadangan}`
-        : `Belum ada satu pun yang membuka amplop. ${cadangan} Cukup satu orang membuka amplop supaya undian benar-benar acak.`;
+        ? `Belum ada satu pun yang membuka amplop. Buka amplopmu sebelum ${batas} supaya undian tidak memakai cara cadangan. ${cadangan}`
+        : `Belum ada satu pun yang membuka amplop. ${cadangan} Cukup satu orang membuka amplop supaya undian tidak memakai cara cadangan.`;
     },
     cadanganBelumBuka: (peserta: string, lemah: string) =>
       `Kalau sampai batas tidak ada yang membuka amplop, undian memakai cara cadangan. ${peserta} ${lemah} ` +
-      "Cukup satu orang membuka amplop supaya undian benar-benar acak.",
+      "Cukup satu orang membuka amplop supaya undian tidak memakai cara cadangan.",
     potonganPendek: (n: number, diambil: boolean, pernahMenang: boolean) =>
       (diambil
         ? `Kamu belum setor di putaran ${n}, jadi setoranmu diambil otomatis saat kocok.`

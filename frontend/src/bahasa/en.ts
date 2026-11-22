@@ -341,12 +341,12 @@ export const en: Kamus = {
     belumAdaYangBuka: (batas, bisaBuka, lemah) => {
       const cadangan = `If nobody opens one by the deadline, the draw uses the fallback method. ${lemah}`;
       return bisaBuka
-        ? `Nobody has opened an envelope yet. Open yours before ${batas} so the draw is truly random. ${cadangan}`
-        : `Nobody has opened an envelope yet. ${cadangan} One person opening an envelope is enough to make the draw truly random.`;
+        ? `Nobody has opened an envelope yet. Open yours before ${batas} so the draw doesn't use the fallback method. ${cadangan}`
+        : `Nobody has opened an envelope yet. ${cadangan} One opened envelope is enough to avoid the fallback method.`;
     },
     cadanganBelumBuka: (peserta, lemah) =>
       `If nobody opens an envelope by the deadline, the draw uses the fallback method. ${peserta} ${lemah} ` +
-      "One person opening an envelope is enough to make the draw truly random.",
+      "One opened envelope is enough to avoid the fallback method.",
     potonganPendek: (n, diambil, pernahMenang) =>
       (diambil
         ? `You didn't contribute in round ${n}, so your contribution was taken automatically at the draw.`

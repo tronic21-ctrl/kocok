@@ -13,7 +13,7 @@ test("cara cadangan: peserta benar dan kelemahannya disebut", () => {
     assert.match(t, /Cara cadangan lebih lemah: hasilnya bisa diketahui atau diatur sebelum kocok\./);
     assert.doesNotMatch(t, /kurang acak/);
   }
-  assert.match(TEKS_CADANGAN_BELUM_BUKA, /Cukup satu orang membuka amplop supaya undian benar-benar acak\.$/);
+  assert.match(TEKS_CADANGAN_BELUM_BUKA, /Cukup satu orang membuka amplop supaya undian tidak memakai cara cadangan\.$/);
 });
 
 test("daftar anggota fase buka menyebut kenapa yang tidak setor tidak ikut", () => {

@@ -85,7 +85,7 @@ export const landingEn: KamusLanding = {
     kartu: [
       {
         judul: "Fallback draw",
-        teks: "If nobody opens an envelope, the draw uses a fallback method whose result can be known or arranged before the draw. One person opening an envelope is enough to make the draw truly random.",
+        teks: "If nobody opens an envelope, the draw uses a fallback method whose result can be known or arranged before the draw. One opened envelope is enough to avoid the fallback method.",
       },
       {
         judul: "The last envelope opener",

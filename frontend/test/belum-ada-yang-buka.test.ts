@@ -1,5 +1,5 @@
 // Temuan 17 uji testnet grup 3: di sepertiga terakhir waktu buka amplop, kalau belum ada satu calon pun yang membuka dan
-// calonnya dua atau lebih, aplikasi mengajak membuka amplop supaya undian benar-benar acak (bukan cara cadangan).
+// calonnya dua atau lebih, aplikasi mengajak membuka amplop supaya undian tidak memakai cara cadangan.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -32,10 +32,10 @@ const AKHIR = RDL - 300n; // sepertiga terakhir (10 menit terakhir dari 30 menit
 test("sepertiga terakhir, tiga calon, belum ada yang membuka: ajakan membuka untuk yang bisa membuka", () => {
   assert.equal(
     peringatanBelumAdaYangBuka(g, semua, "buka", AKHIR, semua[0]),
-    "Belum ada satu pun yang membuka amplop. Buka amplopmu sebelum Sabtu 14.00 WIT supaya undian benar-benar acak. Kalau " +
+    "Belum ada satu pun yang membuka amplop. Buka amplopmu sebelum Sabtu 14.00 WIT supaya undian tidak memakai cara cadangan. Kalau " +
       "sampai batas tidak ada yang membuka, undian memakai cara cadangan. Cara cadangan lebih lemah: hasilnya bisa diketahui atau diatur sebelum kocok.",
   );
-  assert.match(peringatanBelumAdaYangBuka(g, semua, "buka", AKHIR, undefined)!, /Cukup satu orang membuka amplop supaya undian benar-benar acak\.$/);
+  assert.match(peringatanBelumAdaYangBuka(g, semua, "buka", AKHIR, undefined)!, /Cukup satu orang membuka amplop supaya undian tidak memakai cara cadangan\.$/);
 });
 
 test("tidak ada peringatan: sebelum sepertiga terakhir, sudah ada yang membuka, calon tunggal, atau di luar fase buka", () => {

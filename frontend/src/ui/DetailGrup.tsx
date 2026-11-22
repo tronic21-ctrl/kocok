@@ -435,7 +435,7 @@ export function DetailGrup({ id }: { id: bigint }) {
             <Pemberitahuan tingkat="perhatian"><p>{teksUndianCadangan()}</p></Pemberitahuan>
           )}
           {belumBuka && (
-            // sepertiga terakhir waktu buka, belum ada calon yang membuka: ajak membuka supaya undian benar-benar acak
+            // sepertiga terakhir waktu buka, belum ada calon yang membuka: ajak membuka supaya undian tidak memakai cara cadangan
             <Pemberitahuan tingkat="perhatian"><p>{belumBuka}</p></Pemberitahuan>
           )}
           {belumSetor && (

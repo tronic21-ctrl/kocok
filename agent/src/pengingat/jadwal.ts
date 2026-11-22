@@ -192,7 +192,7 @@ export function dueReminders(
       // Yang akan masuk antrean atau dikeluarkan saat kocok tidak dihitung sebagai calon (sama dengan aplikasi).
       const calonTunggal = calonSaatKocok(grupRamalan(g), members.map(anggotaRamalan)) <= 1;
       // sepertiga terakhir, dua calon atau lebih, dan belum ada calon yang membuka: pengingat kedua mengajak membuka
-      // supaya undian benar-benar acak (temuan 17). Kuncinya sama dengan pengingat kedua, jadi tidak dobel saat restart.
+      // supaya undian tidak memakai cara cadangan (temuan 17). Kuncinya sama dengan pengingat kedua, jadi tidak dobel saat restart.
       const belumAdaYangBuka =
         bukaSlot === 1 && !calonTunggal && !members.some((m) => !m.won && !m.expelled && m.deferredRound === 0 && m.revealedRound === g.round);
       for (const m of members) {

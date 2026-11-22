@@ -1,5 +1,5 @@
 // Temuan 17 uji testnet grup 3 di Telegram: pengingat kedua buka amplop (sepertiga terakhir) mengajak membuka supaya
-// undian benar-benar acak, kalau belum ada calon yang membuka dan calonnya dua atau lebih. Sekali saja walau restart.
+// undian tidak memakai cara cadangan, kalau belum ada calon yang membuka dan calonnya dua atau lebih. Sekali saja walau restart.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openDb } from "../src/indexer/db.ts";
@@ -22,12 +22,12 @@ const m = (address: string, o: Partial<MemberRow> = {}): MemberRow => ({
 const semua = [m("0xK"), m("0xD", { position: 1 }), m("0xX", { position: 2 })];
 const AKHIR = T0 + 1800 - 300;
 
-test("sepertiga terakhir, belum ada yang membuka: pengingat kedua mengajak membuka supaya undian benar-benar acak", () => {
+test("sepertiga terakhir, belum ada yang membuka: pengingat kedua mengajak membuka supaya undian tidak memakai cara cadangan", () => {
   const buka = dueReminders(g, semua, AKHIR).filter((r) => r.kind === "buka");
   assert.equal(buka.length, 3);
   for (const r of buka) {
     assert.equal(r.slot, 1);
-    assert.match(r.text, /^Kocok grup #3, putaran 1: Belum ada satu pun yang membuka amplop\. Buka amplopmu sebelum .* supaya undian benar-benar acak\. Kalau sampai batas tidak ada yang membuka, undian memakai cara cadangan\./);
+    assert.match(r.text, /^Kocok grup #3, putaran 1: Belum ada satu pun yang membuka amplop\. Buka amplopmu sebelum .* supaya undian tidak memakai cara cadangan\. Kalau sampai batas tidak ada yang membuka, undian memakai cara cadangan\./);
   }
 });
 
