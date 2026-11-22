@@ -91,7 +91,12 @@ export async function startAnvil(): Promise<Anvil> {
     nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
     rpcUrls: { default: { http: [url] } },
   });
-  const pub = createPublicClient({ chain, transport: http(url), pollingInterval: 100 }) as PublicClient;
+  // Tes menunggu jawaban anvil, bukan batas waktu tetap: bawaan viem 10 detik per permintaan lalu mengulang sampai 3 kali.
+  // Di laptop yang sedang berat, satu anvil_mine 600 blok bisa lebih dari 10 detik; ulangannya mengantre di belakang
+  // permintaan pertama, ikut habis waktu, dan menambang 600 blok lagi (layanan-mati.test.ts gagal sesudah 4 x 10 detik).
+  // Batas 120 detik hanya untuk anvil yang benar-benar macet; anvil lokal tidak perlu diulang.
+  const transport = () => http(url, { timeout: 120_000, retryCount: 0 });
+  const pub = createPublicClient({ chain, transport: transport(), pollingInterval: 100 }) as PublicClient;
   // batas tunggu tetap 100 x 100 ms; yang berubah hanya pesan galatnya kalau anvil tidak siap
   let siap = false;
   let galatTerakhir: unknown;
@@ -120,7 +125,7 @@ export async function startAnvil(): Promise<Anvil> {
   const accounts = ((await pub.request({ method: "eth_accounts" as never })) as string[]).map((a) => getAddress(a));
   const token = deploy(url, accounts[0]!, "test/mocks/MockQUSDC.sol:MockQUSDC");
   const kocok = deploy(url, accounts[0]!, "src/Kocok.sol:Kocok", [token, String(PERIOD), String(REVEAL)]);
-  const wallet = createWalletClient({ chain, transport: http(url) });
+  const wallet = createWalletClient({ chain, transport: transport() });
   return { url, accounts, kocok, token, pub, wallet, stop: () => proc.kill() };
 }
 
