@@ -180,6 +180,10 @@ Aplikasi **tidak memakai GSAP**. Rencana efek di bawah (setelah Lapisan 4) semua
 - **Tidak diterjemahkan:** nama Kocok dan MockQUSDC/QUSDC, teks yang ikut ditandatangani (amplop, pesan tautan Telegram), dan perintah bot (`/tautkan`). Bot Telegram tetap berbahasa Indonesia; halaman "Pengingat lewat Telegram" versi EN menyebutnya.
 - **Bahasa Inggris** sederhana, kalimat pendek, untuk orang yang belum pernah memakai kripto. Tanpa em dash, tanpa kata klise pemasaran.
 
+- **Jam di aplikasi** mengikuti zona waktu perangkat: WIB, WITA, atau WIT di Indonesia, "UTC+X" di luar Indonesia (dihitung pada tanggalnya, jadi musim panas ikut). Hitung mundur tidak bergantung zona.
+- **Jam di pesan bot** selalu dua zona, karena bot tidak tahu zona penerima: "18 Nov, 12.50 WIT (10.50 WIB)". Kalau tanggal WIB berbeda, tanggalnya ikut disebut: "15 Nov, 01.30 WIT (14 Nov, 23.30 WIB)".
+- **Di mode EN**, di dekat tombol yang meminta tanda tangan amplop atau tautan Telegram, ada satu kalimat bahwa dompet menampilkan pesan berbahasa Indonesia dan itu disengaja.
+
 ### Daftar istilah
 
 | Indonesia | English |

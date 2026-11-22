@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { evaluateAlarms, processAlarms, type AlarmInput } from "../src/alarm.ts";
-import { wit } from "../src/format.ts";
+import { jamDuaZona } from "../src/format.ts";
 import { openDb } from "../src/indexer/db.ts";
 import { createLogger, setLogSink } from "../src/log.ts";
 
@@ -33,7 +33,8 @@ test("pesan pulih menyebut jam alarm dalam WIT, bukan jam UTC mentah", async () 
   await processAlarms(db, evaluateAlarms(input({ overdue: [{ groupId: 4, round: 1, lewatDetik: 130 }] })), "testnet", send, SEJAK, log);
   await processAlarms(db, evaluateAlarms(input()), "testnet", send, SEJAK + 60_000, log);
   assert.equal(sent.length, 2);
-  assert.equal(sent[1], `Pulih Kocok testnet - grup 4 putaran 1 sudah dikocok (alarm sejak ${wit(Math.floor(SEJAK / 1000))})`);
-  assert.match(sent[1]!, /alarm sejak 16 Nov,? 20[.:]14 WIT\)$/);
+  assert.equal(sent[1], `Pulih Kocok testnet - grup 4 putaran 1 sudah dikocok (alarm sejak ${jamDuaZona(Math.floor(SEJAK / 1000))})`);
+  // dua zona sejak tahap 4 dua bahasa: WIT lalu WIB
+  assert.match(sent[1]!, /alarm sejak 16 Nov,? 20[.:]14 WIT \(18[.:]14 WIB\)\)$/);
   assert.doesNotMatch(sent.join("\n"), /\d{4}-\d{2}-\d{2}T|Z\)/, "tanpa format ISO UTC");
 });

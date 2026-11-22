@@ -9,7 +9,7 @@
 import { formatEther } from "viem";
 import type { Heartbeat } from "./detak.ts";
 import { getMeta, setMeta, type Db } from "./indexer/db.ts";
-import { wit } from "./format.ts";
+import { jamDuaZona } from "./format.ts";
 import { catatKirimanGagal, type KirimanGagal } from "./kirimgagal.ts";
 import type { Logger } from "./log.ts";
 
@@ -137,7 +137,7 @@ export async function processAlarms(
     if (activeKeys.has(key)) continue;
     if (evaluation.unknown.some((u) => key === u || key.startsWith(`${u}:`))) continue;
     try {
-      await send(`Pulih Kocok ${network} - ${describeRecovery(key)} (alarm sejak ${wit(Math.floor(stored[key]!.since / 1000))})`);
+      await send(`Pulih Kocok ${network} - ${describeRecovery(key)} (alarm sejak ${jamDuaZona(Math.floor(stored[key]!.since / 1000))})`);
     } catch (err) {
       catatKirimanGagal(log, kirimanAlarm("pulih", key), err, { key, catatan: "dicoba lagi nanti" });
       continue;

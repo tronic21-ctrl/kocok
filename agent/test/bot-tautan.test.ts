@@ -114,7 +114,8 @@ test("batas waktu pesan tautan ditulis dalam jam WIT, di luar pesan yang ditanda
   chat = 508;
   const jawab = await kirim(`/tautkan ${anvil.accounts[1]}`);
   const [pengantar] = jawab.split("\n\n");
-  assert.match(pengantar!, /Pesan ini berlaku sampai \d+ \S+ \d{2}\.\d{2} WIT\./);
+  // dua zona sejak tahap 4 dua bahasa: WIT lalu WIB (tanggal WIB ikut disebut kalau berbeda)
+  assert.match(pengantar!, /Pesan ini berlaku sampai \d+ \S+ \d{2}\.\d{2} WIT \((\d+ \S+ )?\d{2}\.\d{2} WIB\)\./);
   assert.match(pesanDari(jawab), /\nberlaku sampai: \d+$/, "pesan baku tetap memakai angka, sama dengan yang diperiksa");
 });
 

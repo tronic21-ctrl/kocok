@@ -34,15 +34,29 @@ export function persen(bps: number): string {
   return `${angka(BigInt(Math.round(bps)), 2, 2)}%`;
 }
 
-/** Jam WIT (Maluku), karena pengguna sasaran ada di Kei dan Kota Tual. */
-export function wit(unixSeconds: number): string {
-  return (
-    new Intl.DateTimeFormat("id-ID", {
-      timeZone: "Asia/Jayapura",
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(unixSeconds * 1000)) + " WIT"
-  );
+/** Tanggal dan jam di satu zona, misalnya { tanggal: "18 Nov", jam: "15.43" }. */
+function bagianJam(unixSeconds: number, zona: string): { tanggal: string; jam: string } {
+  const bagian = new Intl.DateTimeFormat("id-ID", {
+    timeZone: zona,
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(unixSeconds * 1000));
+  const ambil = (t: string) => bagian.find((p) => p.type === t)?.value ?? "";
+  return { tanggal: `${ambil("day")} ${ambil("month")}`, jam: `${ambil("hour")}.${ambil("minute")}` };
+}
+
+/**
+ * Jam di pesan bot dalam dua zona: WIT (Maluku, pengguna sasaran di Kei dan Kota Tual) dan WIB, misalnya
+ * "18 Nov, 12.50 WIT (10.50 WIB)". Kalau tanggal WIB berbeda (lewat tengah malam WIT), tanggalnya ikut disebut:
+ * "19 Nov, 01.30 WIT (18 Nov, 23.30 WIB)". Bot tidak tahu zona penerima, jadi dipakai dua zona yang paling banyak
+ * dipakai. Zona ditulis eksplisit, jadi hasilnya tidak bergantung pada zona mesin.
+ */
+export function jamDuaZona(unixSeconds: number): string {
+  const timur = bagianJam(unixSeconds, "Asia/Jayapura");
+  const barat = bagianJam(unixSeconds, "Asia/Jakarta");
+  const wib = barat.tanggal === timur.tanggal ? `${barat.jam} WIB` : `${barat.tanggal}, ${barat.jam} WIB`;
+  return `${timur.tanggal}, ${timur.jam} WIT (${wib})`;
 }

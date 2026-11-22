@@ -1,7 +1,7 @@
 // Perintah bot Telegram. Hanya chat pribadi yang dilayani; pesan dari grup Telegram diabaikan.
 // Bot ini tidak bisa mengirim transaksi: proses ini tidak punya kunci keeper.
 import type { Db } from "./indexer/db.ts";
-import { wit } from "./pengingat/jadwal.ts";
+import { jamDuaZona } from "./pengingat/jadwal.ts";
 import { summariesFor, teksStatus } from "./ringkasan.ts";
 import type { Kunci } from "./kunci.ts";
 import { finishLink, linkedAddresses, startLink, unlink } from "./tautan.ts";
@@ -61,7 +61,7 @@ export async function handleMessage(msg: TelegramMessage, deps: BotDeps): Promis
     // pengantar satu paragraf (tanpa baris kosong), lalu pesan yang ditandatangani persis apa adanya
     return reply(
       `Salin seluruh pesan di bawah, lalu tempel di aplikasi Kocok (menu Pengingat lewat Telegram). ` +
-        `Pesan ini berlaku sampai ${wit(res.expiresAt)}. ` +
+        `Pesan ini berlaku sampai ${jamDuaZona(res.expiresAt)}. ` +
         "Kalau menandatangani sendiri: tanda tangani persis, termasuk baris baru, lalu kirim /bukti <tanda tangan>.\n\n" +
         res.message,
     );

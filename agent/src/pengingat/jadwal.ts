@@ -6,7 +6,7 @@ import { akibatTidakSetorAntre, kalimatDenda, kalimatDendaAntre, kalimatPutaranD
 import { calonSaatKocok } from "../../../frontend/src/logika/ramalan.ts";
 import { kalimatTidakMembuka, tidakMembukaAmplop } from "../../../frontend/src/logika/tidakmembuka.ts";
 import { getAddress } from "viem";
-import { qusdc, wit } from "../format.ts";
+import { qusdc, jamDuaZona } from "../format.ts";
 import type { BukuGrup } from "../pelunasan.ts";
 import type { EventRow, GroupRow, MemberRow } from "../indexer/queries.ts";
 
@@ -28,8 +28,8 @@ const COMPLETED = 3;
 const FULL_COVERAGE = 10_000;
 
 
-// wit dipindah ke format.ts supaya alarm admin bisa memakainya tanpa ikut memuat logika pengingat
-export { wit };
+// jamDuaZona dipindah ke format.ts supaya alarm admin bisa memakainya tanpa ikut memuat logika pengingat
+export { jamDuaZona };
 
 function slotFor(now: number, start: number, end: number): number | undefined {
   if (now < start || now > end) return undefined;
@@ -173,7 +173,7 @@ export function dueReminders(
           slot: setorSlot,
           text:
             `${tag}, putaran ${g.round}: setoran ${qusdc(g.contribution)} belum masuk. ` +
-            `Batas setor ${wit(g.contributeDeadline)}. ${akibat}${dicatat}` +
+            `Batas setor ${jamDuaZona(g.contributeDeadline)}. ${akibat}${dicatat}` +
             // pengingat setor pertama sesudah kocok sampai ke hampir semua anggota: hasil kocok putaran sebelumnya
             (setorSlot === 0 && g.round > 1 ? hasilKocok(g.round - 1) : ""),
         });
@@ -208,8 +208,8 @@ export function dueReminders(
             ? `${tag}, putaran ${g.round}: kamu satu-satunya yang belum dapat giliran, jadi kamu tetap dapat giliran putaran ini ` +
               "walau amplop tidak dibuka, tanpa denda. Membuka amplop tidak wajib."
             : belumAdaYangBuka
-              ? `${tag}, putaran ${g.round}: ${kalimatBelumAdaYangBuka(wit(g.revealDeadline), true)}`
-              : `${tag}, putaran ${g.round}: amplopmu belum dibuka. Buka sebelum ${wit(g.revealDeadline)}. ${akibat}`,
+              ? `${tag}, putaran ${g.round}: ${kalimatBelumAdaYangBuka(jamDuaZona(g.revealDeadline), true)}`
+              : `${tag}, putaran ${g.round}: amplopmu belum dibuka. Buka sebelum ${jamDuaZona(g.revealDeadline)}. ${akibat}`,
         });
       }
     }
