@@ -59,14 +59,14 @@ export const landingEn: KamusLanding = {
 
   bukti: {
     label: "Tested",
-    judul: "One member disappeared. The honest ones lost nothing.",
+    judul: "One member disappeared. The honest ones lost nothing because of it.",
     labelUji: "QIE testnet, 11-12 November 2026, MockQUSDC test tokens",
     lead: (anggota, setoran) =>
       `${anggota === 3 ? "Three" : anggota} members, a contribution of ${setoran} per round. One member never contributed and never came back.`,
     kolom: ["Member", "What happened", "Final difference"],
     anggotaLabel: (huruf) => `Member ${huruf}`,
     anggota: {
-      A: { kejadian: "Never contributed", rincian: "Collateral used up, moved to the end of the queue, debt and penalty taken from their turn" },
+      A: { kejadian: "Never contributed", rincian: "Collateral used up, moved to the end of the queue, debt and penalty taken from their payout" },
       B: { kejadian: "Always contributed", rincian: "Only paid the draw fee in their own round" },
       C: { kejadian: "Always contributed and covered for A", rincian: "Got back what A owed, plus all the penalties" },
     },

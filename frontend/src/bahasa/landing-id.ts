@@ -60,7 +60,7 @@ export const landingId = {
 
   bukti: {
     label: "Sudah diuji",
-    judul: "Satu anggota menghilang. Yang jujur tetap utuh.",
+    judul: "Satu anggota menghilang. Yang jujur tidak ikut rugi.",
     labelUji: "QIE testnet, 11-12 November 2026, token uji MockQUSDC",
     lead: (anggota: number, setoran: string) =>
       `${anggota === 3 ? "Tiga" : anggota} anggota, setoran ${setoran} per putaran. Satu anggota tidak pernah setor dan tidak pernah kembali.`,
