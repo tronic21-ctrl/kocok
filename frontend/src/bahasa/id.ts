@@ -16,8 +16,6 @@ const hurufBesar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export const id = {
   kode: "id",
-  /** Nama bahasa di tombol pilihan bahasa, ditulis dalam bahasanya sendiri. */
-  namaBahasa: "Bahasa Indonesia",
   pilihBahasa: "Bahasa",
   daftar,
 
@@ -433,7 +431,6 @@ export const id = {
 
   /** Teks layar aplikasi (src/ui/). */
   ui: {
-    memuat: "Memuat Kocok...",
     menunggu: "Menunggu...",
     sambungDompet: "Sambung dompet",
     simpan: "Simpan",

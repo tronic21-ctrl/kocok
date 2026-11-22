@@ -1,30 +1,66 @@
-// Landing Kocok. Dimuat terpisah dari aplikasi (lazy), bersama GSAP dan font. Semua teks dan angka dari isi.ts.
+// Landing Kocok. Dimuat terpisah dari aplikasi (lazy), bersama GSAP dan font. Semua teks dan angka dari isi.ts, dalam
+// bahasa pilihan (ID bawaan, EN lewat tombol di navigasi; pilihan disimpan di perangkat dan dipakai aplikasi juga).
 // Tanpa animasi (prefers-reduced-motion) atau kalau GSAP gagal, semua konten tetap tampil di posisi akhirnya.
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-700.css";
 import "./landing.css";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { aturBahasa, bahasaTersimpan, simpanBahasa, type Bahasa } from "../bahasa/aktif.ts";
+import { TombolBahasa } from "../bahasa/TombolBahasa.tsx";
 import { bagianLanding } from "../rute.ts";
 import { useAnimasiLanding } from "./animasi.ts";
-import { AJAKAN, BUKTI, BUKTI_UJI, CARA, HERO, KAKI, MASALAH, MOMEN, NAVIGASI, RISIKO, RUTE_APLIKASI, TANYA, TOMBOL_APLIKASI, angkaIndonesia } from "./isi.ts";
+import { RUTE_APLIKASI, angkaIndonesia, isiLanding } from "./isi.ts";
 
 const UNGU = "#3c0d25";
 
 export default function Landing() {
+  const [bahasa, setBahasa] = useState<Bahasa>(() => {
+    const b = bahasaTersimpan();
+    aturBahasa(b);
+    return b;
+  });
+  // fokus keyboard kembali ke tombol bahasa sesudah landing dipasang ulang
+  const dariTombol = useRef(false);
+  useEffect(() => {
+    document.documentElement.lang = bahasa;
+  }, [bahasa]);
+  const ganti = (b: Bahasa) => {
+    if (b === bahasa) return;
+    aturBahasa(b);
+    simpanBahasa(b);
+    dariTombol.current = true;
+    setBahasa(b);
+  };
+  // Ganti bahasa memasang ulang seluruh isi (key): animasi GSAP lama dibatalkan dan judul yang sedang dipecah SplitText
+  // tidak dikembalikan ke teks bahasa lama. React mengganti isinya dalam satu langkah, jadi posisi scroll tetap.
+  return <IsiLanding key={bahasa} bahasa={bahasa} ganti={ganti} dariTombol={dariTombol} />;
+}
+
+/** Hanya sekali per kunjungan, bukan setiap kali bahasa diganti. */
+let sudahLompat = false;
+
+function IsiLanding({ bahasa, ganti, dariTombol }: { bahasa: Bahasa; ganti: (b: Bahasa) => void; dariTombol: RefObject<boolean> }) {
   const akar = useRef<HTMLDivElement>(null);
-  useAnimasiLanding(akar);
+  useAnimasiLanding(akar, bahasa);
+  const { teks: k, NAVIGASI, HERO, MASALAH, CARA, MOMEN, BUKTI, BUKTI_UJI, RISIKO, TANYA, AJAKAN, KAKI, TOMBOL_APLIKASI } = isiLanding(bahasa);
 
   // dibuka dari tautan bagian (misalnya kocokarisan.vercel.app/#bukti): landing dimuat belakangan, jadi lompat manual
   useEffect(() => {
+    if (dariTombol.current) {
+      dariTombol.current = false;
+      akar.current?.querySelector<HTMLButtonElement>('.kl-bahasa button[aria-pressed="true"]')?.focus();
+    }
+    if (sudahLompat) return;
+    sudahLompat = true;
     const id = bagianLanding(location.hash);
     if (id) document.getElementById(id)?.scrollIntoView();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="kl" ref={akar}>
-      <nav className="kl-nav" aria-label="Utama">
+      <nav className="kl-nav" aria-label={k.navigasiLabel}>
         <a href="#" className="kl-logo">
           Kocok<i aria-hidden="true" />
         </a>
@@ -35,6 +71,7 @@ export default function Landing() {
             </li>
           ))}
         </ul>
+        <TombolBahasa bahasa={bahasa} ganti={ganti} label={k.pilihBahasa} kelas="kl-bahasa" />
         <a href={RUTE_APLIKASI} className="kl-tombol kl-tombol-utama kl-tombol-kecil" data-buka-aplikasi="">
           {TOMBOL_APLIKASI}
         </a>
@@ -51,7 +88,7 @@ export default function Landing() {
               {TOMBOL_APLIKASI}
             </a>
             <a href="#cara" className="kl-tombol kl-tombol-kedua">
-              Lihat cara kerja
+              {k.lihatCara}
             </a>
           </div>
           <div className="kl-gelas-wadah" aria-hidden="true">
@@ -163,7 +200,7 @@ export default function Landing() {
                 {BUKTI_UJI.anggota.map((a) => (
                   <tr key={a.huruf}>
                     <td className="kl-siapa">
-                      <span className="kl-huruf" aria-label={`Anggota ${a.huruf}`}>
+                      <span className="kl-huruf" aria-label={k.bukti.anggotaLabel(a.huruf)}>
                         {a.huruf}
                       </span>
                     </td>
@@ -180,7 +217,7 @@ export default function Landing() {
                       data-bertanda=""
                       data-angka-bukti={a.huruf}
                     >
-                      {angkaIndonesia(a.selisih, true)}
+                      {angkaIndonesia(a.selisih, true, bahasa)}
                     </td>
                   </tr>
                 ))}
@@ -262,13 +299,13 @@ export default function Landing() {
             </div>
             <ul>
               <li>
-                <a href="#cara">Cara kerja</a>
+                <a href="#cara">{k.kaki.tautan.cara}</a>
               </li>
               <li>
-                <a href="#bukti">Bukti uji</a>
+                <a href="#bukti">{k.kaki.tautan.bukti}</a>
               </li>
               <li>
-                <a href="#risiko">Risiko</a>
+                <a href="#risiko">{k.kaki.tautan.risiko}</a>
               </li>
             </ul>
           </div>

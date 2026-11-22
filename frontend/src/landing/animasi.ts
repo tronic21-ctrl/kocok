@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import type { RefObject } from "react";
+import type { Bahasa } from "../bahasa/aktif.ts";
 import { angkaIndonesia } from "./isi.ts";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
@@ -18,11 +19,12 @@ const MULAI_JUDUL = "top 85%";
 const BATAS_TUNGGU_FONT_MS = 2_000;
 const BOLEH_GERAK = "(prefers-reduced-motion: no-preference)";
 
-export function useAnimasiLanding(akar: RefObject<HTMLDivElement | null>): void {
+/** `bahasa` = format angka bukti yang menghitung naik ("1.015" atau "1,015"). */
+export function useAnimasiLanding(akar: RefObject<HTMLDivElement | null>, bahasa: Bahasa = "id"): void {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(BOLEH_GERAK, (konteks) => pasangAnimasi(akar.current!, konteks), akar.current!);
+      mm.add(BOLEH_GERAK, (konteks) => pasangAnimasi(akar.current!, konteks, bahasa), akar.current!);
       return () => mm.revert();
     },
     { scope: akar },
@@ -30,7 +32,7 @@ export function useAnimasiLanding(akar: RefObject<HTMLDivElement | null>): void 
 }
 
 /** Dipanggil di dalam konteks matchMedia: semua tween di sini ikut dibatalkan saat konteks di-revert. */
-function pasangAnimasi(akar: HTMLElement, konteks: gsap.Context): () => void {
+function pasangAnimasi(akar: HTMLElement, konteks: gsap.Context, bahasa: Bahasa): () => void {
   const pilih = gsap.utils.selector(akar);
   const satu = (sel: string): HTMLElement => {
     const el = akar.querySelector<HTMLElement>(sel);
@@ -74,10 +76,10 @@ function pasangAnimasi(akar: HTMLElement, konteks: gsap.Context): () => void {
     const bertanda = el.dataset.bertanda !== undefined;
     const teksAkhir = el.textContent;
     const nilai = { n: 0 };
-    el.textContent = angkaIndonesia(0, bertanda);
+    el.textContent = angkaIndonesia(0, bertanda, bahasa);
     gsap.to(nilai, {
       n: akhir, duration: 1.2, ease: "power2.out",
-      onUpdate: () => void (el.textContent = angkaIndonesia(nilai.n, bertanda)),
+      onUpdate: () => void (el.textContent = angkaIndonesia(nilai.n, bertanda, bahasa)),
       onComplete: () => void (el.textContent = teksAkhir),
       scrollTrigger: { trigger: el, start: MULAI_JUDUL, toggleActions: "play none none none" },
     });

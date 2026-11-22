@@ -8,7 +8,8 @@ import { namaPanggilan, simpanNama } from "../logika/nama.ts";
 import { bukanSitusResmi, pesanPenting } from "../logika/situs.ts";
 import { SITUS_RESMI } from "../config.ts";
 import type { StatusAnggota } from "../logika/tampilan.ts";
-import { DAFTAR_BAHASA, KAMUS, kamus } from "../bahasa/index.ts";
+import { kamus } from "../bahasa/index.ts";
+import { TombolBahasa } from "../bahasa/TombolBahasa.tsx";
 import { RUTE_APLIKASI } from "../rute.ts";
 import { useApp, type Penjalan } from "./konteks.tsx";
 import { kataStatus, pisahAngka, tingkatStatus } from "./status.ts";
@@ -75,19 +76,10 @@ export function useGulungSekali<T extends HTMLElement>(kunci: string | undefined
   return { ref, gulung };
 }
 
-/** Pilihan bahasa ID / EN, selalu terlihat di bilah atas. Dua tombol biasa (Tab, lalu Enter atau spasi), yang aktif
- *  ditandai aria-pressed. Label tombol ditulis dalam bahasanya sendiri untuk pembaca layar. */
+/** Pilihan bahasa ID / EN, selalu terlihat di bilah atas (komponen yang sama dengan navigasi landing). */
 export function PilihBahasa() {
   const { bahasa, gantiBahasa } = useApp();
-  return (
-    <div className="bahasa" role="group" aria-label={kamus().pilihBahasa}>
-      {DAFTAR_BAHASA.map((b) => (
-        <button key={b} type="button" lang={b} aria-pressed={bahasa === b} aria-label={KAMUS[b].namaBahasa} onClick={() => gantiBahasa(b)}>
-          {b.toUpperCase()}
-        </button>
-      ))}
-    </div>
-  );
+  return <TombolBahasa bahasa={bahasa} ganti={gantiBahasa} label={kamus().pilihBahasa} kelas="bahasa" />;
 }
 
 /** Bilah atas yang lengket: tombol kembali, judul layar, satu baris kecil, dan pilihan bahasa. `merek` = judulnya nama

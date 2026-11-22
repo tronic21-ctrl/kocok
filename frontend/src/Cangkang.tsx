@@ -1,6 +1,8 @@
 // Cangkang kecil yang memilih landing atau aplikasi dari hash. Keduanya dimuat terpisah (lazy): landing membawa GSAP
 // dan font, aplikasi membawa viem dan gaya aplikasi. Cangkang sendiri hanya berisi React.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { bahasaTersimpan } from "./bahasa/aktif.ts";
+import { MEMUAT } from "./bahasa/memuat.ts";
 import { WARNA_TEMA, jenisHalaman, type JenisHalaman } from "./rute.ts";
 
 const muatLanding = () => import("./landing/Landing.tsx");
@@ -40,5 +42,5 @@ export function Cangkang() {
   }, [jenis]);
 
   if (muatUlang) return null;
-  return <Suspense fallback={<p style={{ margin: 0, padding: 24, fontFamily: "system-ui, sans-serif", color: "#3c0d25", background: "#fff8e8", minHeight: "100vh" }}>Memuat Kocok...</p>}>{jenis === "landing" ? <Landing /> : <Aplikasi />}</Suspense>;
+  return <Suspense fallback={<p style={{ margin: 0, padding: 24, fontFamily: "system-ui, sans-serif", color: "#3c0d25", background: "#fff8e8", minHeight: "100vh" }}>{MEMUAT[bahasaTersimpan()]}</p>}>{jenis === "landing" ? <Landing /> : <Aplikasi />}</Suspense>;
 }

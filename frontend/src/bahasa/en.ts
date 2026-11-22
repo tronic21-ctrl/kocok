@@ -11,7 +11,6 @@ const jamak = (n: number | string, satu: string, banyak: string) => `${n} ${Stri
 
 export const en: Kamus = {
   kode: "en",
-  namaBahasa: "English",
   pilihBahasa: "Language",
   daftar,
 
@@ -418,7 +417,6 @@ export const en: Kamus = {
   },
 
   ui: {
-    memuat: "Loading Kocok...",
     menunggu: "Waiting...",
     sambungDompet: "Connect wallet",
     simpan: "Save",
