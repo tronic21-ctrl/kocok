@@ -181,11 +181,11 @@ export const en: Kamus = {
     waktuBuka: (d) => `Time to open envelopes is at least ${d}.`,
     fasePanjang: "One step can last at most 90 days.",
     fee: "The draw fee is at most 2%.",
-    coverage: (n, min) => `Coverage for ${n} members must be between ${min} and 100%.`,
+    coverage: (n, min) => `Collateral for winners with ${n} members must be between ${min} and 100%.`,
     setorPendek: "Time to contribute is under 24 hours. Members who only check their phone once a day can miss it, and their collateral gets used.",
     bukaPendek: "Time to open envelopes is under 24 hours. Members who miss it are not in that round's draw if other members open their envelopes.",
     coverageRendah: (p) =>
-      `Coverage ${p}: early winners only secure ${p} of their remaining contributions. ` +
+      `Collateral for winners ${p}: early winners only secure ${p} of their remaining contributions. ` +
       "If one of them runs off, the other members cover the shortfall until the group ends.",
     lamaArisan: (d, n, lebih3Bulan) =>
       `The arisan takes about ${d} (${n} rounds), counted from when the group is full. ` +

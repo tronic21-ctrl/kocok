@@ -151,7 +151,7 @@ export const id = {
       label: "Kocok sekarang",
       petunjuk: "Waktu buka amplop sudah habis. Siapa pun boleh menekan tombol ini.",
       akibat: "Kamu membayar biaya kecil QIE dan menerima upah kocok dari grup.",
-      penjelasan: "Waktu buka amplop sudah habis. Siapa pun boleh menekan tombol ini. Kamu membayar biaya kecil QIE dan menerima fee grup.",
+      penjelasan: "Waktu buka amplop sudah habis. Siapa pun boleh menekan tombol ini. Kamu membayar biaya kecil QIE dan menerima upah kocok dari grup.",
     },
     gabung: {
       label: (j: string) => `Gabung dengan jaminan ${j}`,
@@ -187,12 +187,12 @@ export const id = {
     waktuSetor: (d: string) => `Waktu setor paling cepat ${d}.`,
     waktuBuka: (d: string) => `Waktu buka amplop paling cepat ${d}.`,
     fasePanjang: "Satu fase paling lama 90 hari.",
-    fee: "Fee paling besar 2%.",
-    coverage: (n: number, min: string) => `Coverage untuk ${n} orang harus antara ${min} dan 100%.`,
+    fee: "Upah kocok paling besar 2%.",
+    coverage: (n: number, min: string) => `Jaminan untuk pemenang dengan ${n} anggota harus antara ${min} dan 100%.`,
     setorPendek: "Waktu setor kurang dari 24 jam. Anggota yang hanya memegang HP sekali sehari bisa terlewat dan uang jaminannya terpakai.",
     bukaPendek: "Waktu buka amplop kurang dari 24 jam. Anggota yang terlewat tidak ikut undian putaran itu kalau anggota lain membuka amplopnya.",
     coverageRendah: (p: string) =>
-      `Coverage ${p}: pemenang awal hanya menjamin ${p} sisa setorannya. ` +
+      `Jaminan untuk pemenang ${p}: pemenang awal hanya menjamin ${p} sisa setorannya. ` +
       "Kalau ia kabur, anggota lain ikut menanggung kekurangannya sampai grup selesai.",
     lamaArisan: (d: string, n: number, lebih3Bulan: boolean) =>
       `Lama arisan sekitar ${d} (${n} putaran), dihitung sejak grup penuh. ` +
