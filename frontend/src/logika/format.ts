@@ -1,4 +1,5 @@
-// Format angka dan waktu untuk tampilan. Waktu selalu dari blok (bukan jam HP) dan ditampilkan dalam WIT.
+// Format angka dan waktu untuk tampilan. Waktu selalu dari blok (bukan jam HP), ditampilkan dalam zona waktu
+// perangkat: WIB, WITA, atau WIT di Indonesia, "UTC+X" di luar Indonesia.
 // Pemisah ribuan dan desimal, nama hari dan bulan, dan satuan waktu mengikuti bahasa aktif (src/bahasa/).
 import { formatUnits, getAddress, isAddress } from "viem";
 import { bahasaAktif, kamus, type Bahasa } from "../bahasa/index.ts";
@@ -57,23 +58,48 @@ export function bacaJumlah(teks: string, bahasa: Bahasa = bahasaAktif()): bigint
   return h.ok ? h.nilai : undefined;
 }
 
-export function wit(detikUnix: bigint | number): string {
-  return (
-    new Intl.DateTimeFormat("id-ID", {
-      timeZone: "Asia/Jayapura",
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(Number(detikUnix) * 1000)) + " WIT"
-  );
+/** Zona waktu yang dipaksa (hanya untuk tes dan simulasi). undefined = zona perangkat. */
+let zonaTetap: string | undefined;
+
+/** Memaksa zona waktu tampilan, misalnya "Asia/Jayapura", supaya hasil tes tidak bergantung pada mesin. undefined =
+ *  kembali ke zona perangkat. */
+export function aturZonaWaktu(zona: string | undefined): void {
+  zonaTetap = zona;
+}
+
+/** Zona waktu tampilan: yang dipaksa, atau zona perangkat dari Intl. */
+export function zonaWaktu(): string {
+  return zonaTetap ?? new Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
+}
+
+/** Zona IANA di Indonesia dan singkatannya (termasuk nama lama yang masih dipakai sebagian perangkat). */
+const ZONA_INDONESIA: Record<string, string> = {
+  "Asia/Jakarta": "WIB",
+  "Asia/Pontianak": "WIB",
+  "Asia/Makassar": "WITA",
+  "Asia/Ujung_Pandang": "WITA",
+  "Asia/Jayapura": "WIT",
+};
+
+/** Label zona pada saat itu: WIB, WITA, atau WIT di Indonesia; di luar Indonesia selisihnya dari UTC ("UTC+1",
+ *  "UTC+5:30", "UTC-5", atau "UTC"), dihitung pada tanggal itu, jadi musim panas ikut terhitung. */
+export function labelZona(detikUnix: bigint | number, zona: string = zonaWaktu()): string {
+  const indonesia = ZONA_INDONESIA[zona];
+  if (indonesia) return indonesia;
+  const offset =
+    new Intl.DateTimeFormat("en-US", { timeZone: zona, timeZoneName: "longOffset" })
+      .formatToParts(new Date(Number(detikUnix) * 1000))
+      .find((p) => p.type === "timeZoneName")?.value ?? "GMT";
+  const m = /^GMT([+-])(\d{2}):(\d{2})$/.exec(offset);
+  if (!m || (m[2] === "00" && m[3] === "00")) return "UTC";
+  return `UTC${m[1]}${Number(m[2])}${m[3] === "00" ? "" : `:${m[3]}`}`;
 }
 
 function bagianWaktu(detikUnix: bigint | number) {
   const w = kamus().waktu;
+  const zona = zonaWaktu();
   const f = new Intl.DateTimeFormat(w.lokal, {
-    timeZone: "Asia/Jayapura",
+    timeZone: zona,
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -82,19 +108,25 @@ function bagianWaktu(detikUnix: bigint | number) {
     hourCycle: "h23",
   }).formatToParts(new Date(Number(detikUnix) * 1000));
   const ambil = (t: string) => f.find((p) => p.type === t)?.value ?? "";
-  return { hari: ambil("weekday"), tanggal: ambil("day"), bulan: ambil("month"), jam: `${ambil("hour")}${w.pemisahJam}${ambil("minute")}` };
+  return {
+    hari: ambil("weekday"),
+    tanggal: ambil("day"),
+    bulan: ambil("month"),
+    jam: `${ambil("hour")}${w.pemisahJam}${ambil("minute")}`,
+    zona: labelZona(detikUnix, zona),
+  };
 }
 
-/** "Sabtu 14.00 WIT", Inggris "Saturday 14:00 WIT" */
-export function witPendek(detikUnix: bigint | number): string {
+/** "Sabtu 14.00 WIT" di Jayapura, "Sabtu 12.00 WIB" di Jakarta; Inggris "Saturday 14:00 WIT". */
+export function jamPendek(detikUnix: bigint | number): string {
   const w = bagianWaktu(detikUnix);
-  return kamus().waktu.pendek(w.hari, w.jam);
+  return kamus().waktu.pendek(w.hari, w.jam, w.zona);
 }
 
-/** "Sabtu 14 November, pukul 14.00 WIT", Inggris "Saturday 14 November, at 14:00 WIT" */
-export function witPanjang(detikUnix: bigint | number): string {
+/** "Sabtu 14 November, pukul 14.00 WIT"; Inggris "Saturday 14 November, at 14:00 WIT". */
+export function jamPanjang(detikUnix: bigint | number): string {
   const w = bagianWaktu(detikUnix);
-  return kamus().waktu.panjang(w.hari, w.tanggal, w.bulan, w.jam);
+  return kamus().waktu.panjang(w.hari, w.tanggal, w.bulan, w.jam, w.zona);
 }
 
 /** "3 hari", "1 hari 4 jam", "45 menit"; Inggris "3 days", "1 day 4 hours", "45 minutes". */

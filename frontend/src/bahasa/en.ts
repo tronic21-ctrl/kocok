@@ -25,8 +25,8 @@ export const en: Kamus = {
     kurangSemenit: "less than 1 minute",
     lagi: (d) => `${d} left`,
     sudahLewat: "already passed",
-    pendek: (hari, jam) => `${hari} ${jam} WIT`,
-    panjang: (hari, tanggal, bulan, jam) => `${hari} ${tanggal} ${bulan}, at ${jam} WIT`,
+    pendek: (hari, jam, zona) => `${hari} ${jam} ${zona}`,
+    panjang: (hari, tanggal, bulan, jam, zona) => `${hari} ${tanggal} ${bulan}, at ${jam} ${zona}`,
   },
 
   masukan: {

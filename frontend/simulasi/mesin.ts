@@ -14,7 +14,7 @@ import { bisaDitarik } from "../src/logika/uang.ts";
 import { bukuCocok, kalimatDenda, putarBukuBesar, rincianPenarikan } from "../src/logika/bukubesar.ts";
 import { bacaPeristiwa } from "../src/chain/baca.ts";
 import type { BukuGrup } from "../../agent/src/pelunasan.ts";
-import { angka, aturSimbolToken, DESIMAL, qusdc, qusdcLengkap } from "../src/logika/format.ts";
+import { angka, aturSimbolToken, aturZonaWaktu, DESIMAL, qusdc, qusdcLengkap } from "../src/logika/format.ts";
 import { aturBahasa } from "../src/bahasa/index.ts";
 import { kalimatPotongan } from "../src/logika/kalimat.ts";
 import { peringatanBelumAdaYangBuka, peringatanBelumSetor, statusDaftarSemua, type PeringatanBelumSetor } from "../src/logika/tampilan.ts";
@@ -41,6 +41,8 @@ export type Nama = "Uji Ketua" | "Uji 2" | "Uji 3";
 export const NAMA: Nama[] = ["Uji Ketua", "Uji 2", "Uji 3"];
 
 aturSimbolToken("MockQUSDC");
+// jam aplikasi di tabel prediksi dalam WIT (Kei dan Tual), tidak bergantung pada zona mesin
+aturZonaWaktu("Asia/Jayapura");
 aturSimbolAgent("MockQUSDC");
 
 class Simpan implements Penyimpanan {

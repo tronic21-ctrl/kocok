@@ -30,10 +30,10 @@ export const id = {
     kurangSemenit: "kurang dari 1 menit",
     lagi: (d: string) => `${d} lagi`,
     sudahLewat: "sudah lewat",
-    /** "Sabtu 14.00 WIT" */
-    pendek: (hari: string, jam: string) => `${hari} ${jam} WIT`,
+    /** "Sabtu 14.00 WIT". `zona` = WIB, WITA, WIT, atau "UTC+X" (format.ts labelZona). */
+    pendek: (hari: string, jam: string, zona: string) => `${hari} ${jam} ${zona}`,
     /** "Sabtu 14 November, pukul 14.00 WIT" */
-    panjang: (hari: string, tanggal: string, bulan: string, jam: string) => `${hari} ${tanggal} ${bulan}, pukul ${jam} WIT`,
+    panjang: (hari: string, tanggal: string, bulan: string, jam: string, zona: string) => `${hari} ${tanggal} ${bulan}, pukul ${jam} ${zona}`,
   },
 
   masukan: {

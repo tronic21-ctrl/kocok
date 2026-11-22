@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { kamus } from "../bahasa/index.ts";
 import { bacaPesanTautan, tandaTanganTautan } from "../chain/aksi.ts";
-import { witPanjang } from "../logika/format.ts";
+import { jamPanjang } from "../logika/format.ts";
 import { tautanBukaBot } from "../logika/situs.ts";
 import { Bilah, PilihDompet, StatusTransaksi } from "./komponen.tsx";
 import { useApp, usePenjalan } from "./konteks.tsx";
@@ -64,7 +64,7 @@ export function Tautkan() {
                 <span>{t.pesanBot}</span>
                 <textarea value={tempelan} onChange={(e) => setTempelan(e.target.value)} placeholder="Kocok: tautkan alamat ke chat Telegram ..." />
                 {tempelan.trim() && !terbaca && <small className="status-perhatian">{t.belumLengkap}</small>}
-                {terbaca && <small>{t.berlaku(witPanjang(BigInt(terbaca.berlakuSampai)))}</small>}
+                {terbaca && <small>{t.berlaku(jamPanjang(BigInt(terbaca.berlakuSampai)))}</small>}
               </label>
               <p className="petunjuk">{ui.tekanSekali}</p>
               <button className="utama" disabled={!terbaca || penjalan.sibuk} onClick={tandaTangani}>

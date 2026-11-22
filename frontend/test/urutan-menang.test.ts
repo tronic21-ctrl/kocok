@@ -8,6 +8,11 @@ import type { Address } from "viem";
 import { langkahSesudahMenang } from "../src/logika/aturan.ts";
 import { statusAnggota } from "../src/logika/tampilan.ts";
 import { STATUS, type Anggota, type Grup } from "../src/logika/tipe.ts";
+import { aturZonaWaktu } from "../src/logika/format.ts";
+
+// jam di harapan tes ini dalam WIT: zona disetel eksplisit supaya hasilnya tidak bergantung pada mesin (dua bahasa,
+// tahap 3: jam aplikasi sekarang mengikuti zona perangkat)
+aturZonaWaktu("Asia/Jayapura");
 
 const A = "0x1111111111111111111111111111111111111111" as Address;
 const C = 100_000_000n;

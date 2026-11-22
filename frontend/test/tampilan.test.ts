@@ -2,10 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Address } from "viem";
 import { daftarAksi } from "../src/logika/aturan.ts";
-import { witPanjang, witPendek } from "../src/logika/format.ts";
+import { jamPanjang, jamPendek } from "../src/logika/format.ts";
 import { namaKembar, namaPanggilan, simpanNama } from "../src/logika/nama.ts";
 import { ringkasanBuka, statusAnggota, urutkanAnggota } from "../src/logika/tampilan.ts";
 import { STATUS, type Anggota, type Grup } from "../src/logika/tipe.ts";
+import { aturZonaWaktu } from "../src/logika/format.ts";
+
+// jam di harapan tes ini dalam WIT: zona disetel eksplisit supaya hasilnya tidak bergantung pada mesin (dua bahasa,
+// tahap 3: jam aplikasi sekarang mengikuti zona perangkat)
+aturZonaWaktu("Asia/Jayapura");
 
 const A = "0x1111111111111111111111111111111111111111" as Address;
 const B = "0x2222222222222222222222222222222222222222" as Address;
@@ -35,8 +40,8 @@ const anggota = (address: Address, o: Partial<Anggota> = {}): Anggota => ({
 });
 
 test("format waktu WIT pendek dan panjang", () => {
-  assert.equal(witPendek(SABTU_14), "Sabtu 14.00 WIT");
-  assert.equal(witPanjang(SABTU_14), "Sabtu 14 November, pukul 14.00 WIT");
+  assert.equal(jamPendek(SABTU_14), "Sabtu 14.00 WIT");
+  assert.equal(jamPanjang(SABTU_14), "Sabtu 14 November, pukul 14.00 WIT");
 });
 
 test("akibat buka amplop satu kalimat tegas dengan batas waktu, petunjuk singkat", () => {

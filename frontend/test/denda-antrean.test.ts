@@ -3,6 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { kalimatDenda, kalimatDendaAntre, putarBukuBesar, type Peristiwa } from "../src/logika/bukubesar.ts";
+import { aturZonaWaktu } from "../src/logika/format.ts";
+
+// jam di harapan tes ini dalam WIT: zona disetel eksplisit supaya hasilnya tidak bergantung pada mesin (dua bahasa,
+// tahap 3: jam aplikasi sekarang mengikuti zona perangkat)
+aturZonaWaktu("Asia/Jayapura");
 
 const C = 100_000_000n;
 const fmt = (n: bigint) => `${n / 1_000_000n} MockQUSDC`;

@@ -7,7 +7,7 @@ import { bacaAmplopPutaran, bacaPeristiwa, bacaPotongan, bacaToken } from "../ch
 import { bukuCocok, bukuPerluDibacaUlang, kalimatDenda, kalimatDendaAntre, putarBukuBesar, rincianPenarikan, type BukuBesar } from "../logika/bukubesar.ts";
 import { bannerPotonganRingkas, daftarAksi, faseGrup, kartuSelamatRingkas, langkahSesudahMenang, pesanSaldoKurang, rincianPengumuman, sudahDitarik, uangkuBisaDitarik, type Aksi } from "../logika/aturan.ts";
 import type { Address } from "viem";
-import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, witPanjang } from "../logika/format.ts";
+import { durasi, persen, qusdc, qusdcLengkap, singkatAlamat, jamPanjang } from "../logika/format.ts";
 import { kalimatPotongan, kalimatPotonganPendek, teksCadanganBelumBuka, teksCadanganLemah, teksUndianCadangan, type Potongan } from "../logika/kalimat.ts";
 import { namaGrup, namaPanggilan, simpanNamaGrup } from "../logika/nama.ts";
 import { kalimatTidakMembuka, tidakMembukaAmplop, type PeristiwaAmplop } from "../logika/tidakmembuka.ts";
@@ -40,7 +40,7 @@ function Hitung({ grup, sekarang }: { grup: Grup; sekarang: bigint }) {
     return (
       <>
         <p className="sisa">{t.waktunyaKocok}</p>
-        <p className="batas">{t.bukaHabis(witPanjang(grup.revealDeadline))}</p>
+        <p className="batas">{t.bukaHabis(jamPanjang(grup.revealDeadline))}</p>
       </>
     );
   }
@@ -48,7 +48,7 @@ function Hitung({ grup, sekarang }: { grup: Grup; sekarang: bigint }) {
   return (
     <>
       <p className="sisa">{t.tinggal(durasi(batas - sekarang))}</p>
-      <p className="batas">{t.sampai(fase === "setor", witPanjang(batas))}</p>
+      <p className="batas">{t.sampai(fase === "setor", jamPanjang(batas))}</p>
     </>
   );
 }

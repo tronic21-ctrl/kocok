@@ -3,7 +3,7 @@
 import { faseGrup, jumlahCalon, wouldBeFined, type Fase } from "./aturan.ts";
 import { calonSaatKocok, ramalanKocok, type Ramalan } from "./ramalan.ts";
 import { akibatTidakSetorAntre, dendaAntrean, kalimatPutaranDicatat } from "./bukubesar.ts";
-import { qusdc, witPendek } from "./format.ts";
+import { qusdc, jamPendek } from "./format.ts";
 import { kalimatBelumAdaYangBuka } from "./kalimat.ts";
 import { kamus } from "../bahasa/index.ts";
 import type { Anggota, Grup, Undian } from "./tipe.ts";
@@ -248,7 +248,7 @@ export function peringatanBelumAdaYangBuka(g: Grup, anggota: Anggota[], fase: Fa
   if (sekarang < g.revealDeadline - (g.revealDeadline - g.contributeDeadline) / 3n) return undefined;
   if (jenisUndian(g, anggota, fase)?.jenis !== "undian") return undefined;
   if (anggota.some((m) => calon(m) && m.revealedRound === g.round)) return undefined;
-  return kalimatBelumAdaYangBuka(witPendek(g.revealDeadline), !!saya && wouldBeFined(saya, g.round));
+  return kalimatBelumAdaYangBuka(jamPendek(g.revealDeadline), !!saya && wouldBeFined(saya, g.round));
 }
 
 /** true kalau pemenang undian ini dapat giliran lewat antrean. Anggota yang antre tidak ikut undian biasa maupun

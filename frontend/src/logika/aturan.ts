@@ -1,7 +1,7 @@
 // Aturan tampilan: fase grup, tombol mana yang muncul, dan pemeriksaan form buat grup.
 // Semuanya fungsi murni supaya bisa dites tanpa browser dan tanpa chain. Teksnya dari kamus bahasa aktif.
 import { kamus } from "../bahasa/index.ts";
-import { durasi, persen, qusdc, qusdcLengkap, simbolToken, witPendek } from "./format.ts";
+import { durasi, persen, qusdc, qusdcLengkap, simbolToken, jamPendek } from "./format.ts";
 import { akibatTarikHadiah, akibatTarikSisa, kalimatTidakSetor, type Potongan } from "./kalimat.ts";
 import { STATUS, type Anggota, type Grup, type Undian } from "./tipe.ts";
 import { akibatTidakSetorAntre, kalimatPutaranDicatat, kalimatRincian, type BukuBesar } from "./bukubesar.ts";
@@ -72,13 +72,13 @@ export function daftarAksi(g: Grup, m: Anggota | undefined, sekarang: bigint, bi
       jenis: "buka",
       label: t.buka.label,
       petunjuk: t.buka.petunjuk,
-      akibat: t.buka.akibat(witPendek(g.revealDeadline), denda),
+      akibat: t.buka.akibat(jamPendek(g.revealDeadline), denda),
       penjelasan: t.buka.penjelasan(denda),
       utama: true,
     });
   }
   if (fase === "setor" && anggota && !anggota.expelled && anggota.lastPaidRound !== g.round) {
-    const batas = witPendek(g.contributeDeadline);
+    const batas = jamPendek(g.contributeDeadline);
     aksi.push({
       jenis: "setor",
       label: t.setor.label(qusdc(g.contribution)),
@@ -240,7 +240,7 @@ export function langkahSesudahMenang(g: Grup, m: Anggota): string | undefined {
   if (g.status !== STATUS.Active || !m.won || m.wonRound !== g.round - 1) return undefined;
   const t = kamus().uang;
   if (m.lastPaidRound === g.round) return t.setoranMasuk(g.round);
-  return t.langkahBerikutnya(qusdc(g.contribution), g.round, witPendek(g.contributeDeadline));
+  return t.langkahBerikutnya(qusdc(g.contribution), g.round, jamPendek(g.contributeDeadline));
 }
 
 /** Baris "Bisa ditarik sekarang" untuk siapa pun, dari bisaDitarik. Kalau hadiah tertunda, alasannya ikut disebut.
