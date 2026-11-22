@@ -120,8 +120,8 @@ export function createExplainer(deps: ExplainerDeps) {
         "Saran jaminan (rumus tetap, bukan AI):",
         `- Grup ${size} orang, setoran ${qusdc(c)}`,
         `- Saran jaminan: ${qusdc(g)} (${kelipatan}x setoran${missed > 0 ? `, karena riwayatmu ${missed} kali terlewat` : ""})`,
-        `- Dengan coverage 100% (disarankan), pemenang putaran 1 ditahan ${qusdc(tahananPemenangPertama)}`,
-        `- Coverage terendah yang dibolehkan kontrak untuk ${size} orang: ${persen(minCov)}`,
+        `- Dengan jaminan untuk pemenang 100% (disarankan), pemenang putaran 1 ditahan ${qusdc(tahananPemenangPertama)}`,
+        `- Jaminan untuk pemenang paling rendah yang dibolehkan kontrak untuk ${size} orang: ${persen(minCov)}`,
       ].join("\n");
       const ai = await aiPart(
         deps,

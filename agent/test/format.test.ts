@@ -92,7 +92,8 @@ test("ringkasan /status dan lembar fakta: format Indonesia dan MockQUSDC", () =>
   assert.match(text, /Uang ditahan: 3\.751,5 MockQUSDC/);
   assert.match(text, /Bisa ditarik sekarang: 1\.234,56 MockQUSDC/);
   assert.match(text, /Setoran per putaran: 1\.250,5 MockQUSDC, jaminan minimal: 2\.501 MockQUSDC/);
-  assert.match(text, /Coverage grup: 64%, fee: 0,5%/);
+  // istilah pengguna: jaminan untuk pemenang dan upah kocok, bukan coverage dan fee (review Riko)
+  assert.match(text, /Jaminan untuk pemenang di grup ini: 64%, upah kocok: 0,5%/);
   assert.doesNotMatch(text, /\d\.\d{1,2} |\d\.\d{4,}/, "tidak ada titik desimal gaya Inggris");
   aturSimbolToken("QUSDC");
 });
