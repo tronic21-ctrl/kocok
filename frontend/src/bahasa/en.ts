@@ -67,10 +67,10 @@ export const en: Kamus = {
       TransferShortfall: "The contract received fewer tokens than it should. This token can't be used.",
       WrongStatus: "This step isn't possible in the group's current state.",
     },
-    pindahGagal: (s) => `Moving ${s} failed. Check your ${s} balance and permission.`,
+    pindahGagal: (s) => `Moving ${s} failed. Check your ${s} balance and approval.`,
     dibatalkan: "You cancelled in your wallet. Nothing was sent.",
     saldoKurang: (s) => `Not enough ${s}.`,
-    izinKurang: (s) => `Kocok's ${s} permission is too low. Repeat the permission step.`,
+    izinKurang: (s) => `Kocok isn't allowed to take enough ${s}. Repeat the approval step.`,
     biayaKurang: "Not enough QIE to pay the transaction fee.",
     jaringanLain: "Your wallet is on another network. Switch to the QIE network first.",
     jaringanBermasalah: "The network is having trouble. Try again in a moment.",
@@ -223,7 +223,7 @@ export const en: Kamus = {
     selamatRingkas: (n) => `Round ${n}: you got your turn.`,
     potonganRingkas: (n) => `Round ${n}: your contribution was taken automatically at the draw.`,
     potonganKosongRingkas: (n, pernahMenang) =>
-      `Round ${n}: there was no ${pernahMenang ? "held funds or collateral" : "collateral"} to take at the draw.`,
+      `Round ${n}: there was nothing left in your ${pernahMenang ? "held funds or collateral" : "collateral"} to take at the draw.`,
   },
 
   status: {
@@ -350,7 +350,7 @@ export const en: Kamus = {
     potonganPendek: (n, diambil, pernahMenang) =>
       (diambil
         ? `You didn't contribute in round ${n}, so your contribution was taken automatically at the draw.`
-        : `You didn't contribute in round ${n}, and there was no ${pernahMenang ? "held funds or collateral" : "collateral"} to take at the draw.`) +
+        : `You didn't contribute in round ${n}, and there was nothing left in your ${pernahMenang ? "held funds or collateral" : "collateral"} to take at the draw.`) +
       ' Details are in "Contributions taken automatically".',
     potonganDariDitahan: "from your held funds",
     potonganDariJaminan: "from your collateral",
@@ -446,7 +446,7 @@ export const en: Kamus = {
         "tarik-hadiah": "withdraw payout",
         "tarik-sisa": "withdraw remaining money",
       },
-      terakhir: (nama, hasil) => `Last: ${nama} ${hasil === "gagal" ? "failed" : hasil === "berhasil" ? "done" : "not finished"}.`,
+      terakhir: (nama, hasil) => `Last action: ${nama}, ${hasil === "gagal" ? "failed" : hasil === "berhasil" ? "done" : "not finished"}.`,
       lihatBukti: "See proof",
       langkahKe: (a, b) => `Step ${a} of ${b}: `,
       lanjutTidakStabil: "If you continue, don't clear this phone's browser data until this round's envelope is opened.",
@@ -471,7 +471,7 @@ export const en: Kamus = {
       ubahNama: "change name",
       beriNama: "add name",
       namaKembar: (alamat) => `! This name is also used for ${alamat.join(", ")}`,
-      pesanDompetIndonesia: "Your wallet will show the message in Indonesian. That is on purpose.",
+      pesanDompetIndonesia: "Your wallet will show the message in Indonesian. That is on purpose: the text is part of what you sign, so it stays the same in every language.",
     },
     beranda: {
       fase: {
@@ -490,7 +490,7 @@ export const en: Kamus = {
         gabung: "Can join",
         keluar: "Waiting for members",
       },
-      tagline: "Arisan (rotating savings group) where nobody can run off with the money",
+      tagline: "The arisan (rotating savings group) where no one can run off with the money",
       amplopBelum: "Your envelope isn't open yet",
       grupPutaran: (id, n) => `Group ${id}, round ${n}`,
       sambungPetunjuk: "Connect your wallet to see your groups, contribute, and open envelopes.",

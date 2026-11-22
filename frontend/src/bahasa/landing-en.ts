@@ -22,7 +22,7 @@ export const landingEn: KamusLanding = {
     // digaris bawahi: tanpa huruf berekor ke bawah (g, j, p, q, y), sama dengan aturan versi Indonesia
     judulSorot: "no one can",
     judulAkhir: "run off with the money",
-    lead: "An arisan is a rotating savings group. With Kocok, contributions and collateral are held by a contract, not by the organizer. Everyone draws together. Reminders come through Telegram.",
+    lead: "An arisan is a rotating savings group. With Kocok, contributions and collateral are held by a smart contract, not by the organizer. Everyone draws together. Reminders come through Telegram.",
     tiket: ["Draw together", "Collateral in the contract", "Not with the organizer"],
     petunjuk: "Tap the cup",
   },
@@ -44,7 +44,7 @@ export const landingEn: KamusLanding = {
       { judul: "Join and deposit collateral", teks: "Each member deposits collateral with the contract when joining. It covers your contribution if you forget a round." },
       { judul: "Contribute and seal an envelope", teks: "Each round you contribute and seal an envelope with a secret number for the draw." },
       { judul: "Open envelopes, draw together", teks: "The numbers from all opened envelopes are combined into the result. Before the envelopes are opened, nobody knows the result, not even the organizer." },
-      { judul: "Withdraw your turn", teks: "The winner withdraws the money themselves. Part of it is held to secure later contributions, and comes back when the arisan is over." },
+      { judul: "Collect your payout", teks: "The winner withdraws the money themselves. Part of it is held to secure later contributions, and comes back when the arisan is over." },
     ],
   },
 
@@ -108,7 +108,7 @@ export const landingEn: KamusLanding = {
     tidakSetor: "What if a member can't contribute?",
     tidakSetorAwal: "Their contribution is taken from their collateral, so the round still goes ahead.",
     lain: [
-      { tanya: "Who holds the money?", jawab: "A contract on the QIE blockchain, not the organizer or any other person. Every member withdraws their own money to their own wallet." },
+      { tanya: "Who holds the money?", jawab: "A smart contract on the QIE blockchain, not the organizer or any other person. Every member withdraws their own money to their own wallet." },
       {
         tanya: "Can a winner run off after their turn?",
         jawab: "Part of the winner's money is held to cover the contributions they still owe. With 100% collateral, nobody can take other people's money. The rest goes back to them when the arisan is over.",
@@ -127,6 +127,6 @@ export const landingEn: KamusLanding = {
 
   kaki: {
     teks: "On-chain arisan on the QIE network. Built for QIE Hackathon 3.0.",
-    tautan: { cara: "How it works", bukti: "Test proof", risiko: "Risks" },
+    tautan: { cara: "How it works", bukti: "Proof", risiko: "Risks" },
   },
 };

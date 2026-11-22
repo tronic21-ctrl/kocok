@@ -50,6 +50,6 @@ test("istilah bahasa Inggris konsisten dengan daftar istilah di desain-kocok.md"
   ] as const) {
     assert.doesNotMatch(isi, dilarang, `pakai "${istilah}"`);
   }
-  assert.match(KAMUS.en.ui.beranda.tagline, /^Arisan \(rotating savings group\)/, "arisan dijelaskan di penyebutan pertama");
+  assert.match(KAMUS.en.ui.beranda.tagline, /^The arisan \(rotating savings group\)/, "arisan dijelaskan di penyebutan pertama");
   assert.deepEqual(KAMUS.en.ui.info, { Perhatian: "Note", Penting: "Important", Beres: "Done" });
 });
