@@ -290,14 +290,9 @@ input[aria-invalid="true"] { border-color: var(--kocok-perhatian); }
 /* hanya untuk pembaca layar */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
-/* pilihan bahasa ID / EN di kanan bilah atas: selalu terlihat, dua tombol 44 x 44 px, yang aktif berlatar ungu.
-   DM Sans, bukan Anton (Anton hanya untuk judul dan tombol utama).
-   Pemisah kedua tombol adalah celah 2 px di atas latar ungu, bukan garis kiri. Pilihan ini masuk 8 px ke padding kanan
-   bilah, dan jarak antar isi bilah 6 px, supaya baris kecil terpanjang ("Grup 7, putaran 3 dari 3") tetap satu baris
-   di 360 px walau laptop menyisakan 15 px untuk scrollbar. */
-.bahasa { margin-left: auto; margin-right: -8px; flex: none; display: flex; gap: 2px; border: var(--kocok-garis-tebal); border-radius: var(--kocok-radius-tombol); overflow: hidden; background: var(--kocok-ungu); }
-.bahasa button { min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: var(--kocok-krem); font-family: var(--kocok-huruf-teks); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; cursor: pointer; }
-.bahasa button[aria-pressed="true"] { background: var(--kocok-ungu); color: var(--kocok-krem); }
-/* wadahnya memotong yang keluar (overflow: hidden), jadi cincin fokus keyboard digambar di dalam tombol */
-.bahasa button:focus-visible { outline-offset: -6px; }
-.bahasa button[aria-pressed="true"]:focus-visible { outline-color: var(--kocok-krem); }
+/* pilihan bahasa ID / EN di kanan bilah atas, selalu terlihat. Ukuran dan warnanya dari src/bahasa/tombol-bahasa.css
+   (sama dengan landing); di sini hanya posisinya. Area tekannya masuk 8 px ke padding kanan bilah, dan jarak isi bilah
+   6 px, supaya baris kecil terpanjang ("Grup 7, putaran 3 dari 3") tetap satu baris di 360 px walau laptop menyisakan
+   15 px untuk scrollbar. */
+.bahasa { margin-left: auto; margin-right: -8px; }
+

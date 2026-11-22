@@ -478,6 +478,7 @@ async function ukurLayar(cfg: { nama: string; siap: { teks: string[]; selektor: 
     // pilihan bahasa di bilah atas: dua tombol, satu yang aktif, dan bahasa halaman
     hasil.lang = document.documentElement.lang;
     hasil.tombolBahasa = [...document.querySelectorAll(".bilah .bahasa button")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`);
+    hasil.pilBahasa = [...document.querySelectorAll(".bilah .bahasa button > span")].map((el) => Math.round(el.getBoundingClientRect().height * 10) / 10);
   } catch (e) {
     hasil.galat = String((e as Error)?.stack ?? e);
   }
@@ -520,6 +521,7 @@ export interface HasilLayar {
   titikBilah: { x: number; dy: number; milikBilah: boolean; isiDiBelakang: boolean }[];
   lang: string;
   tombolBahasa: string[];
+  pilBahasa: number[];
   isianSesudah?: string;
   jaminanSesudah?: string;
 }

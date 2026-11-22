@@ -60,14 +60,9 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 .kl .kl-nav ul a { display: flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border-radius: 9999px; text-decoration: none; font-weight: 500; transition: background-color 0.2s; }
 @media (hover: hover) { .kl .kl-nav ul a:hover { background: var(--kocok-kuning-muda); } }
 @media (min-width: 860px) { .kl .kl-nav ul { display: flex; } }
-/* pilihan bahasa ID / EN di navigasi, selalu terlihat: dua tombol 44 x 44 px, yang aktif berlatar ungu, pemisahnya celah
-   2 px (bukan garis kiri). margin-left: auto mendorongnya ke kanan, dekat tombol Buka aplikasi. */
-.kl .kl-bahasa { margin-left: auto; flex: none; display: flex; gap: 2px; border: var(--kocok-garis-tebal); border-radius: 9999px; overflow: hidden; background: var(--kocok-ungu); }
-.kl .kl-bahasa button { min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: var(--kocok-krem); color: var(--kocok-ungu); font: 700 0.95rem/1 "DM Sans", system-ui, sans-serif; letter-spacing: 0.04em; cursor: pointer; }
-.kl .kl-bahasa button[aria-pressed="true"] { background: var(--kocok-ungu); color: var(--kocok-krem); }
-/* wadahnya memotong yang keluar, jadi cincin fokus keyboard digambar di dalam tombol */
-.kl .kl-bahasa button:focus-visible { outline: 3px solid var(--kocok-ungu); outline-offset: -6px; }
-.kl .kl-bahasa button[aria-pressed="true"]:focus-visible { outline-color: var(--kocok-krem); }
+/* pilihan bahasa ID / EN di navigasi, selalu terlihat. Ukuran dan warnanya dari src/bahasa/tombol-bahasa.css (sama
+   dengan bilah aplikasi); di sini hanya posisinya: didorong ke kanan, dekat tombol Buka aplikasi. */
+.kl .kl-bahasa { margin-left: auto; }
 @media (min-width: 860px) { .kl .kl-bahasa { margin-left: 0; } }
 /* HP 360 px: logo, pilihan bahasa, dan Buka aplikasi harus muat satu baris */
 @media (max-width: 420px) {
@@ -80,7 +75,8 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 .kl .kl-hero { padding: 48px 0 64px; text-align: center; position: relative; }
 .kl .kl-hero h1 { font-size: clamp(2.4rem, 7.2vw, 5.6rem); max-width: 15ch; margin: 0 auto; }
 /* "tidak bisa": garis bawah oranye tebal di bawah garis dasar, tidak menyentuh huruf. Stabilo setengah tinggi huruf
-   dulu terbaca seperti coretan di HP. Frasa tidak dipotong ke baris berikutnya, jadi garisnya selalu satu potong.
+   dulu terbaca seperti coretan di HP. Frasa tidak dipotong ke baris berikutnya, jadi garisnya selalu satu potong, dan
+   selalu di barisnya sendiri (<br> di kedua sisinya di Landing.tsx).
    Teks tetap ungu di krem (15,5). Huruf di frasa ini tidak punya ekor ke bawah (g, j, p, q, y). */
 .kl .kl-sorot { display: inline-block; white-space: nowrap; color: var(--kocok-ungu); border-bottom: 0.1em solid var(--kocok-oranye); padding-bottom: 0.04em; }
 .kl .kl-hero .kl-lead { max-width: 36rem; margin: 1.25rem auto 0; font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--kocok-teks-2); }

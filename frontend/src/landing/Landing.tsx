@@ -80,7 +80,13 @@ function IsiLanding({ bahasa, ganti, dariTombol }: { bahasa: Bahasa; ganti: (b: 
       <header className="kl-hero">
         <div className="kl-wadah">
           <h1 className="kl-judul-hero">
-            {HERO.judulAwal} <span className="kl-sorot">{HERO.judulSorot}</span> {HERO.judulAkhir}
+            {/* tiga baris tetap: frasa sorot selalu di barisnya sendiri, jadi garis oranyenya tidak memotong baris; baris
+                ketiga boleh turun jadi dua di layar sempit */}
+            {HERO.judulAwal}
+            <br />
+            <span className="kl-sorot">{HERO.judulSorot}</span>
+            <br />
+            {HERO.judulAkhir}
           </h1>
           <p className="kl-lead">{HERO.lead}</p>
           <div className="kl-aksi">

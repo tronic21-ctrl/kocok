@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { KAMUS } from "../../src/bahasa/index.ts";
+import { TINGGI_VISUAL_BAHASA } from "../../src/bahasa/ukuran.ts";
 import { CHROME } from "./chrome-iframe.ts";
 import { BERANDA, DIST, jalankan, NAMA_PANJANG, periksaPratinjau, periksaUmum, SKENARIO, type HasilLayar, type Skenario } from "./layar-aplikasi.ts";
 
@@ -60,6 +61,8 @@ test("layar aplikasi di Chrome 360 px dalam bahasa Inggris", { timeout: 1_800_00
     t2.diagnostic(`tinggi bilah atas beranda EN di 360 px: ${h.tinggiBilah} px`);
     console.log(`tinggi bilah atas beranda EN di 360 px: ${h.tinggiBilah} px`);
     assert.ok(h.tinggiBilah < 90, `bilah beranda ${h.tinggiBilah} px`);
+    // pil bahasa sama dengan navigasi landing (satu CSS, tombol-bahasa.css); area tekan tetap 44 px (targetKecil di atas)
+    for (const p of h.pilBahasa) assert.ok(Math.abs(p - TINGGI_VISUAL_BAHASA) <= 0.5, `pil bahasa ${p} px`);
   });
 
   await t.test("grup dengan status anggota terpanjang", async (t2) => {
