@@ -165,6 +165,8 @@ async function ukurNavJudul(cfg: { klik: boolean }) {
       }
     }
     hasil.sebarisSorot = sebaris;
+    // bagian judul (blok), bukan baris di layar: innerText hanya memecah di blok dan <br>, tidak di baris yang patah
+    // karena lebarnya. Baris yang sebenarnya diukur dari posisi kata di tes "tidak ada baris satu kata" di bawah.
     hasil.judul = (h1 as HTMLElement).innerText.split("\n").map((b) => b.trim()).filter(Boolean);
   } catch (e) {
     hasil.galat = String((e as Error)?.stack ?? e);
@@ -197,7 +199,7 @@ test("tombol bahasa setipis bilah aplikasi dan frasa sorot di barisnya sendiri, 
       };
       assert.equal(h.galat, undefined, h.galat);
       assert.equal(h.siap, true);
-      console.log(`${k.nama}: pil bahasa ${h.pil.join("/")} px, tombol Buka aplikasi ${h.aksi} px, judul ${JSON.stringify(h.judul)}`);
+      console.log(`${k.nama}: pil bahasa ${h.pil.join("/")} px, tombol Buka aplikasi ${h.aksi} px, bagian judul ${JSON.stringify(h.judul)}`);
       // tombol bahasa: tinggi pil sama dengan bilah aplikasi (satu CSS), tidak lebih tinggi dari tombol aksi
       for (const p of h.pil) assert.ok(Math.abs(p - TINGGI_VISUAL_BAHASA) <= 0.5, `pil bahasa ${p} px, bilah aplikasi ${TINGGI_VISUAL_BAHASA} px`);
       assert.ok(Math.max(...h.pil) < h.aksi, `pil bahasa ${h.pil} px tidak lebih pendek dari tombol aksi ${h.aksi} px`);
@@ -206,7 +208,79 @@ test("tombol bahasa setipis bilah aplikasi dan frasa sorot di barisnya sendiri, 
       assert.equal(h.potonganSorot, 1, "garis sorot terpotong");
       assert.deepEqual(h.sebarisSorot, [], `teks lain sebaris dengan frasa sorot: ${JSON.stringify(h.sebarisSorot)} di ${JSON.stringify(h.judul)}`);
       assert.ok(h.judul.includes(k.sorot), `frasa sorot bukan baris sendiri: ${JSON.stringify(h.judul)}`);
-      assert.ok(h.judul.length >= 3 && h.judul.length <= 4, `judul ${h.judul.length} baris: ${JSON.stringify(h.judul)}`);
+      assert.equal(h.judul.length, 3, `judul hero harus tiga bagian: ${JSON.stringify(h.judul)}`);
     });
+  }
+});
+
+/** Baris judul hero dan judul bukti dari posisi setiap kata di layar (Range per kata, dikelompokkan per tinggi tengahnya),
+ *  bukan dari innerText: innerText hanya memecah di <br> dan blok, tidak di baris yang patah karena lebarnya. */
+async function ukurBarisJudul() {
+  const tunggu = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const t0 = Date.now();
+  while (!document.querySelector(".kl .kl-kaki") && Date.now() - t0 < 240000) await tunggu(100);
+  await document.fonts.ready;
+  const barisKata = (el: Element) => {
+    const kata: { teks: string; tengah: number; tinggi: number; kalimat: number }[] = [];
+    let kalimat = 0;
+    const jalan = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = jalan.nextNode(); n; n = jalan.nextNode()) {
+      const t = n.textContent ?? "";
+      for (const m of t.matchAll(/\S+/g)) {
+        const r = document.createRange();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        const k = [...r.getClientRects()].find((x) => x.width > 0);
+        if (!k) continue;
+        kata.push({ teks: m[0], tengah: (k.top + k.bottom) / 2, tinggi: k.height, kalimat });
+        if (/[.!?]$/.test(m[0])) kalimat++;
+      }
+    }
+    const baris: { tengah: number; kata: typeof kata }[] = [];
+    for (const w of kata) {
+      const b = baris.find((x) => Math.abs(x.tengah - w.tengah) < w.tinggi / 2);
+      if (b) b.kata.push(w);
+      else baris.push({ tengah: w.tengah, kata: [w] });
+    }
+    return baris.sort((a, b) => a.tengah - b.tengah).map((b) => b.kata.map((w) => ({ teks: w.teks, kalimat: w.kalimat })));
+  };
+  const hasil = {
+    lebar: innerWidth,
+    hero: barisKata(document.querySelector(".kl-judul-hero")!),
+    sorot: (document.querySelector(".kl-sorot")?.textContent ?? "").trim(),
+    bukti: barisKata(document.querySelector("#kl-bukti-judul")!),
+  };
+  parent.postMessage(JSON.stringify(hasil), "*");
+}
+
+test("judul hero dan judul bukti: tidak ada baris satu kata, kalimat kedua judul bukti di baris baru, ID dan EN, 360, 1366, 1920 px", { timeout: 1_800_000 }, async (t) => {
+  if (!CHROME || !existsSync(join(DIST, "index.html"))) {
+    t.skip("Chrome atau dist-tampilan tidak ada");
+    return;
+  }
+  for (const bahasa of ["id", "en"] as const) {
+    for (const lebar of [360, 1366, 1920]) {
+      await t.test(`${bahasa.toUpperCase()} ${lebar} px`, async () => {
+        const simpan = bahasa === "en" ? `try { localStorage.setItem("kocok:bahasa", "en"); } catch {}` : `try { localStorage.removeItem("kocok:bahasa"); } catch {}`;
+        const html = readFileSync(join(DIST, "index.html"), "utf8")
+          .replace("<head>", `<head><script>${simpan}</script>`)
+          .replace("</body>", `<script>(${ukurBarisJudul.toString()})()</script></body>`);
+        writeFileSync(join(DIST, "landing-baris-judul.html"), html);
+        const h = JSON.parse(await ukurDiIframe({ dir: DIST, anak: "landing-baris-judul.html", lebar, tinggi: 900, flag: ["--force-prefers-reduced-motion"], virtualMs: 600_000 })) as {
+          lebar: number; sorot: string; hero: { teks: string; kalimat: number }[][]; bukti: { teks: string; kalimat: number }[][];
+        };
+        const tulis = (b: { teks: string }[][]) => b.map((x) => x.map((w) => w.teks).join(" ")).join(" / ");
+        console.log(`${bahasa} ${lebar}: hero "${tulis(h.hero)}", bukti "${tulis(h.bukti)}"`);
+        assert.equal(h.lebar, lebar);
+        for (const [nama, baris] of [["hero", h.hero], ["bukti", h.bukti]] as const) {
+          for (const b of baris) assert.ok(b.length >= 2, `${nama}: baris berisi satu kata "${b[0]?.teks}" (${tulis(baris)})`);
+        }
+        // frasa sorot di barisnya sendiri
+        assert.ok(h.hero.some((b) => b.map((w) => w.teks).join(" ") === h.sorot), `frasa sorot "${h.sorot}" tidak di barisnya sendiri: ${tulis(h.hero)}`);
+        // judul bukti: setiap baris berisi kata dari satu kalimat saja, jadi kalimat kedua mulai di baris baru
+        assert.ok(h.bukti.some((b) => b[0]!.kalimat === 1), "kalimat kedua judul bukti tidak terukur");
+        for (const b of h.bukti) assert.equal(new Set(b.map((w) => w.kalimat)).size, 1, `kalimat bercampur di satu baris: ${tulis(h.bukti)}`);
+      });
+    }
   }
 });

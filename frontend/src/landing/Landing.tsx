@@ -6,7 +6,7 @@ import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-700.css";
 import "./landing.css";
-import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { aturBahasa, bahasaTersimpan, simpanBahasa, type Bahasa } from "../bahasa/aktif.ts";
 import { TombolBahasa } from "../bahasa/TombolBahasa.tsx";
 import { bagianLanding } from "../rute.ts";
@@ -80,13 +80,13 @@ function IsiLanding({ bahasa, ganti, dariTombol }: { bahasa: Bahasa; ganti: (b: 
       <header className="kl-hero">
         <div className="kl-wadah">
           <h1 className="kl-judul-hero">
-            {/* tiga baris tetap: frasa sorot selalu di barisnya sendiri, jadi garis oranyenya tidak memotong baris; baris
-                ketiga boleh turun jadi dua di layar sempit */}
-            {HERO.judulAwal}
-            <br />
-            <span className="kl-sorot">{HERO.judulSorot}</span>
-            <br />
-            {HERO.judulAkhir}
+            {/* tiga baris tetap, masing-masing blok dengan text-wrap: balance: frasa sorot selalu di barisnya sendiri, dan
+                baris lain yang patah di layar sempit terbagi seimbang, tanpa satu kata sendirian */}
+            <span className="kl-baris">{HERO.judulAwal}</span>{" "}
+            <span className="kl-baris">
+              <span className="kl-sorot">{HERO.judulSorot}</span>
+            </span>{" "}
+            <span className="kl-baris">{HERO.judulAkhir}</span>
           </h1>
           <p className="kl-lead">{HERO.lead}</p>
           <div className="kl-aksi">
@@ -185,7 +185,13 @@ function IsiLanding({ bahasa, ganti, dariTombol }: { bahasa: Bahasa; ganti: (b: 
         <div className="kl-wadah">
           <span className="kl-label kl-label-mint">{BUKTI.label}</span>
           <h2 id="kl-bukti-judul" className="kl-judul-gulir">
-            {BUKTI.judul}
+            {/* setiap kalimat mulai di baris baru, masing-masing seimbang */}
+            {BUKTI.judulKalimat.map((k, i) => (
+              <Fragment key={k}>
+                {i > 0 && " "}
+                <span className="kl-kalimat">{k}</span>
+              </Fragment>
+            ))}
           </h2>
           <p className="kl-sumber" data-label-bukti="">
             {BUKTI_UJI.label}

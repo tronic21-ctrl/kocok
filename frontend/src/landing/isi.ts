@@ -76,6 +76,8 @@ export function isiLanding(bahasa: Bahasa) {
     BUKTI: {
       label: k.bukti.label,
       judul: k.bukti.judul,
+      /** Judul per kalimat: setiap kalimat tampil di baris baru. */
+      judulKalimat: k.bukti.judul.split(/(?<=[.!?])\s+/),
       lead: k.bukti.lead(uji.jumlahAnggota, angka(uji.setoran)),
       kolom: k.bukti.kolom,
       ringkas: [

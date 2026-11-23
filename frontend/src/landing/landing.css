@@ -73,7 +73,9 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 
 /* hero */
 .kl .kl-hero { padding: 48px 0 64px; text-align: center; position: relative; }
-.kl .kl-hero h1 { font-size: clamp(2.4rem, 7.2vw, 5.6rem); max-width: 15ch; margin: 0 auto; }
+.kl .kl-hero h1 { font-size: clamp(2.4rem, 7.2vw, 5.6rem); max-width: 24ch; margin: 0 auto; }
+/* baris judul hero dan kalimat judul bukti: blok sendiri, dan kalau patah, terbagi seimbang tanpa satu kata sendirian */
+.kl .kl-baris, .kl .kl-kalimat { display: block; text-wrap: balance; }
 /* "tidak bisa": garis bawah oranye tebal di bawah garis dasar, tidak menyentuh huruf. Stabilo setengah tinggi huruf
    dulu terbaca seperti coretan di HP. Frasa tidak dipotong ke baris berikutnya, jadi garisnya selalu satu potong, dan
    selalu di barisnya sendiri (<br> di kedua sisinya di Landing.tsx).
@@ -135,6 +137,9 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 .kl .kl-label-pink { background: var(--kocok-pink); }
 .kl .kl-label-lavender { background: var(--kocok-lavender); }
 .kl .kl-blok h2, .kl .kl-momen h2 { font-size: clamp(2.1rem, 5.4vw, 4rem); max-width: 18ch; }
+/* judul bukti dua kalimat, masing-masing di barisnya: lebih lebar, dan di HP sedikit lebih kecil, supaya kalimat
+   pertama yang hanya tiga kata tidak patah (tiga kata yang patah selalu menyisakan satu kata sendirian) */
+.kl .kl-bukti h2 { max-width: 26ch; font-size: clamp(1.75rem, 5.4vw, 4rem); }
 .kl .kl-blok .kl-lead, .kl .kl-momen .kl-lead { color: var(--kocok-teks-2); max-width: 38rem; margin-top: 1rem; font-size: 1.1rem; }
 
 /* cara kerja */
