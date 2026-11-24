@@ -1,4 +1,4 @@
-# Bukti: `blockhash` bernilai 0 di QIE testnet
+# Bukti: `blockhash` bernilai 0 di QIE testnet dan mainnet
 
 ## Tujuan uji
 
@@ -38,6 +38,27 @@ contract UjiBlockhash {
 Di transaksi asli, opcode `BLOCKHASH` mengembalikan 0, walau RPC menampilkan hash blok yang tidak nol. Data di atas
 dicek ulang dengan membaca receipt transaksi dan blok lewat rpc1testnet.
 
+## Hasil (QIE mainnet, chain ID 1990, 24 November 2026)
+
+Kode penguji sama, dideploy dan dipanggil Riko dari dompet deploy mainnet.
+
+| | |
+|---|---|
+| Kontrak penguji | `0x062435F387d5F238d243fc9d990FdeeF4e987E6B` |
+| Transaksi deploy penguji | `0xda0c4fdc825c48018ceb4c8dfb59f66fbe45972de27966747b2bf584f15c3346` |
+| Transaksi `catat()` | `0xf056666f40cc39a2910bca92695196c03c9114ff6c46f0e0a742c7c5b6c4d4aa` |
+| Blok | 12139663 |
+| `sebelum` = `blockhash(12139662)` di log | `0x000...000` |
+| `duaSebelum` = `blockhash(12139661)` di log | `0x000...000` |
+| Hash blok 12139662 menurut RPC (`cast block`) | `0x5737bdbe4448924bf502f0856fb82693c3eeafe10fac6bdaffd7ec527ac3268a` |
+
+Sama dengan testnet: di transaksi asli, opcode `BLOCKHASH` mengembalikan 0, walau RPC menampilkan hash blok yang
+tidak nol.
+
+**Kesimpulan:** `blockhash` di QIE mainnet juga 0. Seed cara cadangan undian di mainnet hanya bergantung pada `groupId`
+dan `round`, jadi pemenangnya bisa dihitung sejak awal, tapi tidak bisa dipilih pemanggil `draw` lewat pemilihan blok.
+Perilakunya sama dengan testnet.
+
 ## Bukti pendukung: grup 1 putaran 1
 
 Grup 1 di testnet diundi dengan cara cadangan di putaran 1 dengan 3 calon (urut `g.members`):
@@ -52,7 +73,7 @@ Grup 2 dan grup 3 putaran 2 juga diundi dengan cara cadangan, tapi hanya dengan 
 
 ## Akibatnya untuk Kocok
 
-- Seed cara cadangan di QIE testnet hanya bergantung pada `groupId` dan `round`. Pemenangnya bisa dihitung siapa pun sejak
+- Seed cara cadangan di QIE testnet dan mainnet hanya bergantung pada `groupId` dan `round`. Pemenangnya bisa dihitung siapa pun sejak
   grup dibuat, dan tidak berubah walau kocok terlambat atau dipanggil orang lain.
 - Di jaringan dengan `blockhash` asli, pemanggil `draw` bisa memilih blok. Kedua perilaku didokumentasikan sebagai risiko
   yang diakui di `test/security/KocokCadangan.t.sol`.
@@ -77,8 +98,12 @@ Untuk mengecek tanpa transaksi (hanya `eth_call`, belum tentu sama dengan transa
 cast call <ALAMAT> "lihat()(bytes32)" --rpc-url qie_testnet
 ```
 
-## Belum dicek
+## Sudah dicek di mainnet
 
-**Mainnet QIE (chain ID 1990) belum dicek.** Uji yang sama perlu diulang di mainnet sebelum klaim apa pun tentang cara
-cadangan di mainnet (Lapisan 4). Sampai saat itu, teks aplikasi memakai kalimat yang benar di jaringan mana pun: "Cara
-cadangan lebih lemah: hasilnya bisa diketahui atau diatur sebelum kocok."
+Bagian ini dulu bernama "Belum dicek": uji mainnet ditunda sampai Kocok dideploy. Hasilnya ada di bagian "Hasil (QIE
+mainnet)" di atas. Teks aplikasi tetap memakai kalimat yang benar di jaringan mana pun: "Cara cadangan lebih lemah:
+hasilnya bisa diketahui atau diatur sebelum kocok." Di QIE, "diketahui" berarti pemenang cara cadangan bisa dihitung
+sejak grup dibuat. "Diatur" tetap benar walau pemanggil `draw` tidak bisa memilih blok, karena pemenang dipilih dari
+daftar calon dengan `seed % jumlah calon`: yang sudah tahu hasilnya bisa mengubah daftar itu, misalnya dengan sengaja
+tidak setor saat jaminannya tidak cukup supaya masuk antrean (calon berkurang satu), atau mengatur urutan bergabung.
+Pembuat grup juga bisa menunggu atau membuat grup lain dulu supaya grupnya mendapat `groupId` yang menguntungkan.
