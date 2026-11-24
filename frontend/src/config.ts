@@ -41,8 +41,8 @@ export const TESTNET: Jaringan = {
 /** Diisi Riko sesudah deploy mainnet (docs/mainnet.md langkah 4), sama dengan MAINNET_DEPLOY di agent/src/config.ts.
  *  Selama kocok kosong, build dan aplikasi mainnet menolak jalan. */
 export const MAINNET_DEPLOY: { kocok: string | undefined; startBlock: bigint | undefined } = {
-  kocok: undefined,
-  startBlock: undefined,
+  kocok: "0x1De5501321A6AE82Dc24cd7Aa9F34d2bC2d8bdCe",
+  startBlock: 12_139_367n,
 };
 
 /** Mainnet dari isian deploy. Menolak kalau alamat Kocok atau blok deploy belum diisi. */

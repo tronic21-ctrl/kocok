@@ -34,9 +34,9 @@ export const MAINNET_QUSDC = getAddress("0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5
 /** Diisi Riko sesudah deploy mainnet (docs/mainnet.md langkah 4). Selama kocok kosong, agent menolak jalan di mainnet.
  *  startBlock = blok transaksi deploy Kocok. appUrl = situs resmi build mainnet, kosong = pengingat tanpa tautan. */
 export const MAINNET_DEPLOY: { kocok: string | undefined; startBlock: bigint | undefined; appUrl: string | undefined } = {
-  kocok: undefined,
-  startBlock: undefined,
-  appUrl: undefined,
+  kocok: "0x1De5501321A6AE82Dc24cd7Aa9F34d2bC2d8bdCe",
+  startBlock: 12_139_367n,
+  appUrl: undefined, // situs mainnet belum ada; pengingat terkirim tanpa tautan
 };
 
 const TESTNET: NetworkConfig = {
