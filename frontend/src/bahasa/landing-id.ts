@@ -1,7 +1,7 @@
 // Kamus landing bahasa Indonesia. Tipe KamusLanding diambil dari objek ini; landing-en.ts wajib punya kunci yang sama
 // (diperiksa tsc -p tsconfig.kamus.json saat npm run build). Angka bukti tidak ada di sini: datanya di
 // src/landing/isi.ts (BUKTI_UJI), dan masuk ke kalimat sudah diformat sesuai bahasa.
-// Teks yang menyebut testnet dan token uji dikumpulkan di `jaringan`, supaya sesudah mainnet cukup diganti di satu
+// Teks yang menyebut testnet dan token uji dikumpulkan di `jaringan`, dengan versi testnet dan mainnet di satu
 // tempat per bahasa.
 
 export const landingId = {
@@ -11,12 +11,21 @@ export const landingId = {
   tombolAplikasi: "Buka aplikasi",
   lihatCara: "Lihat cara kerja",
 
-  /** Teks yang bergantung pada jaringan (sekarang QIE testnet dengan token uji MockQUSDC). */
+  /** Teks yang bergantung pada jaringan. Versi yang tampil dipilih dari VITE_JARINGAN saat build
+   *  (jaringanLanding di src/landing/isi.ts): situs testnet tetap menampilkan teks testnet. */
   jaringan: {
-    tanyaKripto: "Apakah harus paham crypto?",
-    jawabKripto:
-      "Kamu perlu dompet digital dan saldo QUSDC. Selama uji coba di testnet, token uji MockQUSDC bisa diambil gratis dari aplikasi. Setelah itu langkahnya sama seperti arisan biasa: gabung, setor, buka amplop, tarik.",
-    kakiCatatan: "Sekarang berjalan di QIE testnet dengan token uji. Mainnet menyusul.",
+    testnet: {
+      tanyaKripto: "Apakah harus paham crypto?",
+      jawabKripto:
+        "Kamu perlu dompet digital dan saldo QUSDC. Selama uji coba di testnet, token uji MockQUSDC bisa diambil gratis dari aplikasi. Setelah itu langkahnya sama seperti arisan biasa: gabung, setor, buka amplop, tarik.",
+      kakiCatatan: "Sekarang berjalan di QIE testnet dengan token uji. Mainnet menyusul.",
+    },
+    mainnet: {
+      tanyaKripto: "Apakah harus paham crypto?",
+      jawabKripto:
+        "Kamu perlu dompet digital, saldo QUSDC untuk setoran dan jaminan, dan sedikit QIE untuk biaya transaksi. Setelah itu langkahnya sama seperti arisan biasa: gabung, setor, buka amplop, tarik.",
+      kakiCatatan: "Berjalan di QIE Mainnet dengan QUSDC sungguhan. Mulailah dengan jumlah kecil.",
+    },
   },
 
   hero: {

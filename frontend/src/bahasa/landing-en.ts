@@ -1,6 +1,6 @@
 // English landing dictionary. Same keys as landing-id.ts (type KamusLanding). Plain English, short sentences, no em
-// dash. Glossary in docs/desain/desain-kocok.md. Testnet wording lives in `jaringan`, to replace in one place after
-// mainnet.
+// dash. Glossary in docs/desain/desain-kocok.md. Network wording lives in `jaringan`, with a testnet and a mainnet
+// version picked from VITE_JARINGAN at build time.
 import type { KamusLanding } from "./landing-id.ts";
 
 export const landingEn: KamusLanding = {
@@ -11,10 +11,18 @@ export const landingEn: KamusLanding = {
   lihatCara: "See how it works",
 
   jaringan: {
-    tanyaKripto: "Do I need to understand crypto?",
-    jawabKripto:
-      "You need a digital wallet and some QUSDC. During the trial on testnet, you can get free MockQUSDC test tokens in the app. After that it works like a normal arisan: join, contribute, open your envelope, withdraw.",
-    kakiCatatan: "Now running on QIE testnet with test tokens. Mainnet is next.",
+    testnet: {
+      tanyaKripto: "Do I need to understand crypto?",
+      jawabKripto:
+        "You need a digital wallet and some QUSDC. During the trial on testnet, you can get free MockQUSDC test tokens in the app. After that it works like a normal arisan: join, contribute, open your envelope, withdraw.",
+      kakiCatatan: "Now running on QIE testnet with test tokens. Mainnet is next.",
+    },
+    mainnet: {
+      tanyaKripto: "Do I need to understand crypto?",
+      jawabKripto:
+        "You need a digital wallet, some QUSDC for contributions and collateral, and a little QIE for transaction fees. After that it works like a normal arisan: join, contribute, open your envelope, withdraw.",
+      kakiCatatan: "Running on QIE Mainnet with real QUSDC. Start with small amounts.",
+    },
   },
 
   hero: {

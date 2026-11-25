@@ -60,9 +60,20 @@ export function angkaIndonesia(n: number, bertanda = false, bahasa: Bahasa = "id
 
 const KAMUS_LANDING: Record<Bahasa, KamusLanding> = { id: landingId, en: landingEn };
 
+export type JaringanLanding = "testnet" | "mainnet";
+
+/** Versi teks jaringan dari VITE_JARINGAN saat build. Anvil memakai teks testnet karena sama-sama memakai token uji.
+ *  Sengaja tidak mengimpor src/config.ts, supaya landing tidak ikut memuat viem. */
+export function jaringanLanding(env: Record<string, string | undefined>): JaringanLanding {
+  return env.VITE_JARINGAN === "mainnet" ? "mainnet" : "testnet";
+}
+
+const JARINGAN_BUILD = jaringanLanding((import.meta as { env?: Record<string, string | undefined> }).env ?? {});
+
 /** Seluruh isi landing dalam satu bahasa. Bentuknya sama dengan ekspor bernama di bawah. */
-export function isiLanding(bahasa: Bahasa) {
+export function isiLanding(bahasa: Bahasa, jaringan: JaringanLanding = JARINGAN_BUILD) {
   const k = KAMUS_LANDING[bahasa];
+  const n = k.jaringan[jaringan];
   const uji = buktiUji(k);
   const angka = (n: number, bertanda = false) => angkaIndonesia(n, bertanda, bahasa);
   return {
@@ -100,11 +111,11 @@ export function isiLanding(bahasa: Bahasa) {
           jawab: bahasa === "id" ? `${k.tanya.tidakSetorAwal} ${ATURAN_DENDA_ANTREAN}` : `${k.tanya.tidakSetorAwal} ${kamusAplikasiEn.buku.aturanDenda}`,
         },
         ...k.tanya.lain,
-        { tanya: k.jaringan.tanyaKripto, jawab: k.jaringan.jawabKripto },
+        { tanya: n.tanyaKripto, jawab: n.jawabKripto },
       ],
     },
     AJAKAN: k.ajakan,
-    KAKI: { teks: k.kaki.teks, catatan: k.jaringan.kakiCatatan },
+    KAKI: { teks: k.kaki.teks, catatan: n.kakiCatatan },
     TOMBOL_APLIKASI: k.tombolAplikasi,
   };
 }
