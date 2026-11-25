@@ -285,9 +285,40 @@ saldo semua dompet sebelum grup dibuat (perintah di B7).
 
 ## B1. Situs mainnet
 
-Build terpisah dengan `VITE_JARINGAN=mainnet` dan `VITE_SITUS_RESMI=<domain mainnet>` (misalnya project Vercel kedua).
-Build menolak jalan selama alamat belum diisi (A8). Sebelum dibuka untuk umum, teks landing yang masih menyebut testnet
-dan MockQUSDC perlu disesuaikan.
+Build terpisah dengan `VITE_JARINGAN=mainnet` dan `VITE_SITUS_RESMI=<domain mainnet>` (project Vercel kedua).
+Build menolak jalan selama alamat belum diisi (A8). Teks jaringan di landing (FAQ crypto dan catatan kaki) otomatis
+memakai versi mainnet kalau `VITE_JARINGAN=mainnet`; build tanpa variabel itu tetap testnet.
+
+**Lokal di laptop (tanpa Vercel):**
+
+```bash
+cd ~/kocok-skeleton && source scripts/dev-env.sh && cd frontend && VITE_JARINGAN=mainnet npm run dev
+```
+
+Buka `http://127.0.0.1:5173/#/aplikasi`. Peringatan "bukan situs resmi" tidak muncul di localhost atau alamat IP, dan
+build mainnet tanpa `VITE_SITUS_RESMI` memang tidak punya situs resmi. Situs tidak ikut ditandatangani di amplop, jadi
+grup yang dibuat dari localhost bisa dilanjutkan dari situs Vercel mainnet nanti.
+
+**Project Vercel kedua (project testnet di kocokarisan.vercel.app tidak disentuh):**
+
+1. Vercel, Add New, Project, Import repo `kocok-skeleton` yang sama.
+2. Sebelum menekan Deploy:
+   - Project Name: misalnya `kocokarisan-mainnet` (alamatnya jadi `kocokarisan-mainnet.vercel.app` kalau nama itu
+     belum dipakai orang; cek alamat yang diberi Vercel).
+   - Root Directory: `frontend`.
+   - Framework, Install, Build, Output: biarkan, sudah diatur `frontend/vercel.json` (Vite, `npm ci`, `npm run build`,
+     `dist`).
+   - Environment Variables (Production): `VITE_JARINGAN` = `mainnet` dan `VITE_SITUS_RESMI` =
+     `kocokarisan-mainnet.vercel.app` (tanpa `https://`, tanpa garis miring).
+3. Deploy. Kalau alamat yang diberi Vercel berbeda dari isian `VITE_SITUS_RESMI`, ganti isiannya di Settings,
+   Environment Variables, lalu Deployments, titik tiga di deploy terakhir, Redeploy. Variabel `VITE_` dibaca saat build,
+   jadi mengubahnya tanpa redeploy tidak berpengaruh.
+4. Settings, Build and Deployment, Node.js Version: samakan dengan project testnet yang sudah jalan.
+5. Cek: `https://<alamat>/#/aplikasi` menampilkan QIE Mainnet, menu Token uji tidak ada, dan catatan kaki landing
+   menyebut "QIE Mainnet dengan QUSDC sungguhan". Preview deploy (alamat lain) memang menampilkan tanda "bukan situs
+   resmi".
+6. Sesudah alamatnya pasti, isi `appUrl` di `MAINNET_DEPLOY` (`agent/src/config.ts`) supaya pengingat Telegram mainnet
+   membawa tautan ke grup.
 
 ## B2. Keeper dan bot
 
