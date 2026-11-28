@@ -122,6 +122,7 @@ Alamat resmi mainnet (chain ID 1990), dideploy di blok 12139367 dari commit `82d
 | Kocok (mainnet) | `0x1De5501321A6AE82Dc24cd7Aa9F34d2bC2d8bdCe` |
 | QUSDC (mainnet) | `0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5` |
 | Deployer (mainnet) | `0x01BB06c83bff03357d5C40c767d75Fb44F7747D0` |
+| Frontend resmi mainnet (Vercel) | https://kocokarisan-mainnet.vercel.app |
 
 Explorer: https://mainnet.qie.digital/address/0x1De5501321A6AE82Dc24cd7Aa9F34d2bC2d8bdCe
 

@@ -285,6 +285,10 @@ saldo semua dompet sebelum grup dibuat (perintah di B7).
 
 ## B1. Situs mainnet
 
+**Selesai 28 November 2026.** Situs mainnet jalan di https://kocokarisan-mainnet.vercel.app (project Vercel kedua,
+`VITE_JARINGAN=mainnet`, `VITE_SITUS_RESMI=kocokarisan-mainnet.vercel.app`). `appUrl` di `MAINNET_DEPLOY`
+(`agent/src/config.ts`) sudah diisi, jadi pengingat Telegram mainnet membawa tautan ke grup.
+
 Build terpisah dengan `VITE_JARINGAN=mainnet` dan `VITE_SITUS_RESMI=<domain mainnet>` (project Vercel kedua).
 Build menolak jalan selama alamat belum diisi (A8). Teks jaringan di landing (FAQ crypto dan catatan kaki) otomatis
 memakai versi mainnet kalau `VITE_JARINGAN=mainnet`; build tanpa variabel itu tetap testnet.
