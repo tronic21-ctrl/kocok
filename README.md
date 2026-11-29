@@ -21,6 +21,74 @@ everyone has had a turn. It depends on trust in three places:
 
 ## How it works
 
+### Architecture
+
+```mermaid
+flowchart TB
+    member["Group members<br/>each with their own wallet"]
+    site["Frontend on Vercel<br/>kocokarisan-mainnet.vercel.app"]
+    telegram["Telegram bot chat"]
+
+    subgraph chain["QIE Mainnet"]
+        kocok["Kocok contract<br/>no admin"]
+        qusdc["QUSDC token"]
+    end
+
+    subgraph laptop["Developer's laptop, not a 24-hour server"]
+        keeper["Keeper<br/>has its own wallet, no special power"]
+        service["Telegram service and indexer<br/>holds no key"]
+        db[("SQLite<br/>indexed events")]
+    end
+
+    member -->|"opens the app"| site
+    site -->|"reads group state"| kocok
+    site -->|"asks the wallet to sign"| member
+    member -->|"join, contribute, reveal,<br/>claim, withdraw"| kocok
+    kocok <-->|"moves contributions, collateral,<br/>payouts, draw fees"| qusdc
+    keeper -->|"reads deadlines, calls draw<br/>(anyone else can too)"| kocok
+    kocok -->|"events"| service
+    service <--> db
+    service -->|"reminders"| telegram
+    telegram --> member
+```
+
+The keeper and the Telegram service run on the developer's laptop. When the laptop is off, reminders stop and the draw
+waits until the keeper is back or someone else calls `draw` (see [Current status](#current-status)).
+
+### One round
+
+```mermaid
+flowchart TD
+    join["Join and deposit collateral"] -->|"group is full"| contribute["Contribute and seal an envelope<br/>(commitment, EIP-712 signature)"]
+    join -.->|"not full yet"| leave["Can leave with<br/>all collateral"]
+    contribute --> open["Open envelopes<br/>(reveal, combined with XOR)"]
+    open -->|"deadline passed"| draw{{"draw: did everyone<br/>contribute?"}}
+    draw -->|"no"| held["Taken from held funds,<br/>then collateral"]
+    held -->|"still short, not won yet,<br/>queue has room"| queue["Moved to the queue,<br/>the rest becomes debt"]
+    held -->|"still short, already won<br/>or in the queue"| debt["The rest<br/>becomes debt"]
+    held -->|"still short, not won yet,<br/>queue is full"| removed["Removed from the group,<br/>collateral forfeited"]
+    draw -->|"yes"| pick{{"Who can win?"}}
+    held -->|"covered"| pick
+    queue --> pick
+    debt --> pick
+    removed --> pick
+    pick -->|"someone opened"| xor["XOR seed picks among<br/>opened envelopes"]
+    pick -->|"nobody opened"| fallback["Fallback method, result<br/>known in advance"]
+    pick -->|"only the queue left"| first["First in the queue"]
+    pick -->|"nobody left"| finish
+    xor --> payout["Payout for the winner<br/>minus draw fee and held funds"]
+    fallback --> payout
+    first --> payout
+    payout -->|"others still waiting"| contribute
+    payout -->|"everyone had a turn"| finish["Arisan finished:<br/>debts and penalties settled"]
+    finish --> out["Everyone withdraws<br/>what is left"]
+```
+
+Members who already had their turn, or are in the queue, contribute without an envelope. A winner who came from the queue or still has debt can withdraw the payout only after the arisan is finished. In groups
+with coverage below 100%, a member who sealed an envelope but did not open it can also be fined one contribution.
+
+### Step by step
+
 1. **Join with collateral.** Each member deposits collateral of at least one contribution. If a member misses a
    contribution, the contract takes it from their held funds, then from their collateral.
 2. **Contribute and seal an envelope.** Members who have not won yet submit a commitment to a secret number along with
@@ -45,6 +113,26 @@ Two off-chain programs in `agent/` help the group. They have no special power in
   use fixed templates. An AI explainer is optional, and it is off on the mainnet service as checked on 29 November 2026.
 
 The full contract rules are in [SPEC.md](SPEC.md).
+
+## Screenshots
+
+Taken from https://kocokarisan-mainnet.vercel.app on 29 November 2026, without a connected wallet.
+
+![Landing page with the headline "The arisan where no one can run off with the money" and a cup of paper rolls](docs/img/landing-hero.png)
+
+Landing page in English, desktop width.
+
+![Group 1 on mainnet: winner of round 2, time left to contribute, and three members who have all contributed](docs/img/group-status.png)
+
+Mainnet group 1 in round 3: the latest winner, the deadline, and each member's status.
+
+![Group 1 on mainnet: winners of rounds 1 and 2, and the group rules with a contribution of 1 QUSDC](docs/img/group-rules.png)
+
+The same page, further down: the winners of rounds 1 and 2, and the rules every member accepted.
+
+<img src="docs/img/phone-group.png" width="360" alt="Group 1 page on a phone 360 pixels wide, with the winner of round 2 and the Connect wallet button">
+
+The same group on a phone, 360 px wide.
 
 ## Deployments
 
