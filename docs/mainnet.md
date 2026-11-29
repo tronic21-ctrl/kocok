@@ -369,7 +369,7 @@ sekitar 25 November sore. Grup harus penuh paling lambat 25 November pagi supaya
 ## B6. Setelah selesai
 
 Setiap anggota menekan Tarik di aplikasi (klaim hadiah dan tarik jaminan). Pindahkan fee QUSDC keeper kalau perlu
-(README bagian 4, dengan `qie_mainnet` dan alamat QUSDC asli).
+(README.id.md bagian 4, dengan `qie_mainnet` dan alamat QUSDC asli).
 
 ## B7. Cek saldo di akhir
 
@@ -390,3 +390,75 @@ selisih semua anggota ditambah fee keeper harus 0. Saldo QUSDC dalam satuan terk
 |---|---|---|---|
 | A: deploy, verifikasi, uji blockhash | 0,01 (0,015 lebih aman) | 0 | `kocok-deployer-mainnet` |
 | B: keeper dan grup uji | 0,3 | 15 | keeper mainnet dan 3 anggota |
+
+---
+
+# Bukti grup dari chain
+
+Dibaca 29 November 2026 pukul 10.30 WIB: daftar log kontrak di explorer, dicocokkan dengan `eth_getLogs` dari RPC
+(mainnet rpc1 dan rpc4, testnet rpc4 dan rpc5). Jumlah dalam satuan token (6 desimal). Semua dompet anggota dan keeper
+milik pengembang sendiri; ini uji, bukan pilot dengan pengguna nyata.
+
+## Grup 1 mainnet (QUSDC sungguhan)
+
+3 anggota, setoran 1 QUSDC, jaminan 1 QUSDC per anggota, fase setor 24 jam, fase buka 12 jam, upah kocok 1%, coverage
+100%. Grup masih berjalan saat dicatat, jadi angka ini hanya untuk putaran 1 dan keadaan putaran 2.
+
+| Kejadian | Blok | Transaksi |
+|---|---|---|
+| Grup dibuat | 12173326 | `0xb8dac72dbac21fd23dea521674757437d0584178cf20e02e21ec856f3460f522` |
+| Gabung, `0x4143...cbA7` (ketua) | 12173397 | `0x425d1db230d7fd9084d986309d3c99dc09d35be29be0fbfee33e6154d16e214f` |
+| Gabung, `0x01C8...7752` | 12173427 | `0xd7f87ecd15a681d7b71d8edcc0d3d956fd2d448aff52825c9ab9aa6653903290` |
+| Gabung, `0x5A0b...ba32`, grup mulai (26 November 06.48 WIB) | 12173450 | `0x790ea3c5407f96c57dcc044c261ec0c40cdf62470125458a86fe18def009afcd` |
+| Putaran 1: setor, `0x4143...cbA7` | 12173541 | `0xe07819367969e53181051c7e378ab7f02b0bbd2f3fbdf6f16e6397a6fcf7a65d` |
+| Putaran 1: setor, `0x01C8...7752` | 12173604 | `0x089072e8e9b932a49b95bbdedc0e8be4b07a16b5776a9067522ae12933caaec1` |
+| Putaran 1: setor, `0x5A0b...ba32` | 12173634 | `0xd3aecb46f42fde40c6851026e82f6642b57c44896c7bb826d422bf73ecae5ef1` |
+| Putaran 1: buka amplop, `0x5A0b...ba32` | 12203954 | `0x85c334c2e16ec8918a825e7a8408147748dbb71cafe527d8bcd8b20e3728cba0` |
+| Putaran 1: buka amplop, `0x01C8...7752` | 12203965 | `0xf604ab9ac879eb8090942a721da22a487a88b0fe607dffd547cd35d57802fabf` |
+| Putaran 1: buka amplop, `0x4143...cbA7` | 12203976 | `0x1888f20f19c7f08923dc23853633d59d0edc8571cb48703c594e866a55331532` |
+| Putaran 1: kocok oleh keeper (28 November 05.29 WIB) | 12219934 | `0x6c95a2cfdab39bc116e459b513beefb2d84c83483c1b8f5078f3cc7ce059603f` |
+| Putaran 1: pemenang menarik 1,97 (28 November 05.41 WIB) | 12220138 | `0x6de09469008895ddf30d3c21cc18429640a7988bedd74d6e81540a2631d49f82` |
+| Putaran 2: setor, `0x5A0b...ba32` | 12220239 | `0xd4ea9dc0a7d419611b51d31a2cfa2e347e787ede0d5f0b6d86f9c2bf81b601c7` |
+| Putaran 2: setor, `0x01C8...7752` (lihat catatan) | 12220268 | `0xb80370546f1e20fcef6ba92d25fd472c367068d5c127f9e810cfab93f56d4e2f` |
+| Putaran 2: setor, `0x4143...cbA7` | 12220287 | `0x21ef0f4128c072281ddd4aeaaa5405234f9b072af9088b7fadbb35cfc842262e` |
+| Putaran 2: buka amplop, `0x4143...cbA7` | 12246766 | `0x8fd0c315ef988200f47000192b9975e3bf7a25fbef464e26f1ac1e1e3844a958` |
+| Putaran 2: buka amplop, `0x01C8...7752` | 12246787 | `0xd1e42f5513b03a7ae8023b55c9f2d10c278e64aaf5c7b38f085f1c51a2b0ba4a` |
+
+Event `Drawn` putaran 1: pemenang `0x5A0bfB19F9350D8d22e39d554c001AC605Acba32`, `toClaim` 1,97, `withheld` 1, `fee` 0,03
+ke keeper `0xD809C004Dbf70Ac94daA6Ecb913eB1d7BD96Cf80`, `fallbackSeed` false (tiga amplop dibuka). Terkumpul 3 setoran:
+1,97 + 1 + 0,03 = 3.
+
+Cocok dengan saldo QUSDC pada waktu yang sama: kontrak 7 (jaminan 3 + enam setoran 6 - upah 0,03 - ditarik 1,97) dan
+keeper 0,03.
+
+Jadwal: batas buka putaran 2 adalah 29 November 17.29.21 WIB. Kalau kocok langsung sesudahnya, batas buka putaran 3
+(terakhir) adalah 36 jam kemudian, 1 Desember sekitar 05.29 WIB.
+
+**Catatan:** daftar log di explorer melewatkan satu event, setoran `0x01C8...7752` putaran 2. Event itu ada di RPC
+mainnet, dan cocok dengan saldo kontrak 7 QUSDC.
+
+## Grup 4 testnet (MockQUSDC, selesai dan semua ditarik)
+
+3 anggota, setoran 100, jaminan 100 per anggota, fase setor 1 jam, fase buka 30 menit, upah kocok 1%, coverage 100%.
+25 event di explorer dan RPC sama persis. Grup ini menguji anggota yang berhenti setor: ketiganya setor hanya di putaran 1,
+dan **tidak ada amplop yang dibuka di putaran mana pun**. Putaran 1 dan 2 memakai cara cadangan (`fallbackSeed` true).
+Putaran 3 tidak punya calon, jadi giliran diberikan ke anggota yang antre. Grup ini tidak menguji kocok bareng.
+
+| Kejadian | Blok | Transaksi |
+|---|---|---|
+| Grup dibuat (11 November 2026) | 9702262 | `0x789208b5eab8e828fded34e31a484830682f14f16ef3607ef22833e32d0cf08a` |
+| Gabung, `0x4143...cbA7` | 9800558 | `0x5f153f2a7daa22ea0013c20d6908ce04953e4e94d50526577ffc317ce711ba62` |
+| Gabung, `0x01C8...7752` | 9800571 | `0x0cdc517cbddae41bf0006251def07590fd275234760d737f4bd781072c702a0e` |
+| Gabung, `0x5A0b...ba32`, grup mulai (17 November 06.49 WIB) | 9811159 | `0xdc6630808f8a4f846b4a99983cd5e7d9af688d00ed1ba020ccbef8d133181dcd` |
+| Putaran 1: setor, `0x5A0b...ba32` | 9811234 | `0x81a51ea3b21820aa25d651f47ffdbcfcc51c069d60b359b7e59cfadb674d5dfb` |
+| Putaran 1: setor, `0x01C8...7752` | 9811245 | `0x94f02ba9214d479812642c9585e2a46a4001f6ffa8d52ea82bfd0235c6add54a` |
+| Putaran 1: setor, `0x4143...cbA7` | 9811254 | `0x82e5878c266d2a3a8fce9480e6cc02a09b8912281718e5c4974e8b57bda02898` |
+| Putaran 1: kocok, pemenang `0x4143...cbA7`, hadiah 197, ditahan 100, upah 3, cara cadangan | 9812409 | `0x0ce4832ffb04bfb0d82dbc1c7c7fb856c5c926adaee3ccdc1a204a9488bf6a5d` |
+| Putaran 2: kocok, pemenang `0x01C8...7752`, hadiah 197, ditahan 100, upah 3, cara cadangan | 9813660 | `0xb7d40379e2661173497836b5921e8964df6f864c6d04b4f0f694b8fb1ec887f3` |
+| Putaran 3: kocok, pemenang `0x5A0b...ba32` dari antrean, hadiah 198, ditahan 0, upah 2, denda 20, grup selesai | 9822094 | `0x07ae469cbc093b8767fc61547b6f360ba81b6bdcc3b58cfea5915f67e1654688` |
+| `0x4143...cbA7` menarik 207 (19 November 2026) | 9850667 | `0x907bdbfd1eeaebe4824269c8632d5b1a2e0de17d80360dcdc4c964764f02b0c5` |
+| `0x01C8...7752` menarik 207 | 9850682 | `0xf0334fec5862a41054734b8b130aacf7b4e77708929af89bb70ac331a07f6f7c` |
+| `0x5A0b...ba32` menarik 178 | 9850702 | `0xf6995b0489eb19532a330f02551b47b2f58d5d8bf9c7ab56d490e4be619cc8c1` |
+
+Uang masuk: jaminan 300 + setoran 300 = 600. Uang keluar: 207 + 207 + 178 = 592, ditambah upah kocok 8 = 600. Saldo
+MockQUSDC kontrak Kocok testnet pada 29 November 2026: 0 (rpc4 dan rpc5 sama).
