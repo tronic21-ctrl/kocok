@@ -89,8 +89,8 @@ Security-reviewer memeriksa keeper, penanganan rahasia, pemisahan proses, penjel
 
 | No | Temuan | Tingkat | Model | Status |
 |---|---|---|---|---|
-| R2-1 | Kalau transaksi draw hilang dari mempool atau revert, grup itu dilewati terus sampai keeper di-restart, dan tidak ada log yang menunjukkan keeper macet. `inflight` tidak punya batas umur | sedang | keeper terlambat | **Diperbaiki** (d98e668). Tes reviewer lulus |
-| R2-2 | Satu `getGroup` yang gagal membatalkan seluruh putaran keeper. Grup Open buatan siapa pun (cukup bayar gas) dibaca ulang setiap 4 detik, jadi 500 grup sampah sama dengan 501 panggilan RPC per putaran, dan RPC bisa membatasi keeper | sedang | RPC mati, keeper terlambat | **Diperbaiki** (d98e668). Tes reviewer lulus |
+| R2-1 | Kalau transaksi draw hilang dari mempool atau revert, grup itu dilewati terus sampai keeper di-restart, dan tidak ada log yang menunjukkan keeper macet. `inflight` tidak punya batas umur | sedang | keeper terlambat | **Diperbaiki** (735b249). Tes reviewer lulus |
+| R2-2 | Satu `getGroup` yang gagal membatalkan seluruh putaran keeper. Grup Open buatan siapa pun (cukup bayar gas) dibaca ulang setiap 4 detik, jadi 500 grup sampah sama dengan 501 panggilan RPC per putaran, dan RPC bisa membatasi keeper | sedang | RPC mati, keeper terlambat | **Diperbaiki** (735b249). Tes reviewer lulus |
 | R2-3 | Rem transaksi per jam tidak menghitung pengiriman yang gagal, padahal cast bisa gagal setelah transaksi sempat disiarkan | rendah | RPC | **Tertutup** bersama R2-1. Tes reviewer lulus |
 | R2-4 | Grup sampah ber-fee 0 dengan deadline lebih tua bisa menghabiskan jatah draw per jam | rendah | keeper terlambat | `openRisk`, dikunci tes |
 | R2-5 | Saringan jawaban AI lolos untuk `kocok-bonus.com`, `wa.me/...`, `bit.ly/...`, alamat berawalan `0X`, dan "12 kata pemulihan" | rendah | teks jahat (hanya menyuntik diri sendiri) | `openRisk`, dikunci tes |
@@ -129,12 +129,12 @@ Tidak ada temuan tinggi di dalam model ancaman. Keputusan Riko atas review ini:
 
 ### Review keempat: perbaikan R2-1 dan R2-2
 
-Security-reviewer memeriksa diff 79d5eb6..e0c9b06 saja. Tesnya ada di `agent/test/security/keeper-fix-review.test.ts`: 6 tes, 4 kontrol lulus, dan 2 gagal sebagai bukti. Saya sudah menjalankan ulang tesnya dan mencocokkan kedua temuan dengan kode.
+Security-reviewer memeriksa diff 464d4bb..bca7f0a saja. Tesnya ada di `agent/test/security/keeper-fix-review.test.ts`: 6 tes, 4 kontrol lulus, dan 2 gagal sebagai bukti. Saya sudah menjalankan ulang tesnya dan mencocokkan kedua temuan dengan kode.
 
 | No | Temuan | Tingkat | Model | Status |
 |---|---|---|---|---|
-| K-1 | Pemeriksaan receipt berjalan setelah giliran baca, dan dilewati kalau anggaran 40 panggilan sudah habis (`keeper.ts` baris 138). Dengan sekitar 1.500 grup Open sampah, giliran baca selalu menghabiskan anggaran, jadi draw yang hilang tidak pernah dicoba lagi dan tidak tercatat macet. Ini membuka lagi R2-1 dalam kondisi serangan | sedang | keeper terlambat | **Diperbaiki** (1950cba): receipt diperiksa langsung setelah grup inflight dibaca, sebelum grup lain. Tes bukti lulus tanpa diubah |
-| K-2 | Grup jatuh tempo dibaca tanpa batas jatah (baris 109). Kalau rem per jam habis (prasyarat R2-4), grup jatuh tempo menumpuk. Begitu jumlahnya 40 atau lebih, giliran baca berhenti, dan grup baru tidak pernah dibaca atau di-draw keeper. Ini lebih parah dari R2-4, yang hanya menunda | sedang | keeper terlambat | **Diperbaiki** (1950cba): grup jatuh tempo hanya boleh memakai separuh anggaran, dan separuhnya disisakan untuk giliran baca. Tes bukti lulus tanpa diubah |
+| K-1 | Pemeriksaan receipt berjalan setelah giliran baca, dan dilewati kalau anggaran 40 panggilan sudah habis (`keeper.ts` baris 138). Dengan sekitar 1.500 grup Open sampah, giliran baca selalu menghabiskan anggaran, jadi draw yang hilang tidak pernah dicoba lagi dan tidak tercatat macet. Ini membuka lagi R2-1 dalam kondisi serangan | sedang | keeper terlambat | **Diperbaiki** (45b6abd): receipt diperiksa langsung setelah grup inflight dibaca, sebelum grup lain. Tes bukti lulus tanpa diubah |
+| K-2 | Grup jatuh tempo dibaca tanpa batas jatah (baris 109). Kalau rem per jam habis (prasyarat R2-4), grup jatuh tempo menumpuk. Begitu jumlahnya 40 atau lebih, giliran baca berhenti, dan grup baru tidak pernah dibaca atau di-draw keeper. Ini lebih parah dari R2-4, yang hanya menunda | sedang | keeper terlambat | **Diperbaiki** (45b6abd): grup jatuh tempo hanya boleh memakai separuh anggaran, dan separuhnya disisakan untuk giliran baca. Tes bukti lulus tanpa diubah |
 | I-1 | Cache tidak membuang grup Completed. Ukurannya dibatasi `groupCount`, dan setiap entri harus dibayar gas oleh penyerang | info | - | Dicatat |
 | I-2 | Percobaan ulang tidak menaikkan gas dan tidak memakai nonce yang sama, jadi bisa ditolak RPC kalau transaksi pertama masih tertahan di mempool. Draw ganda tidak merugikan, dan biayanya dibatasi rem per jam (tes kontrol lulus) | dugaan | - | Dicatat |
 | I-3 | Di `layanan.ts`, kegagalan `balanceOf` untuk fee keeper ikut melewatkan pengingat di putaran itu, paling sering sekali per menit | rendah | RPC | Dicatat |

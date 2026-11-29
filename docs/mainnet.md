@@ -232,7 +232,7 @@ Data dari terminal Riko.
 | Blok deploy (`startBlock`) | 12139367 |
 | Biaya deploy | 5.280.132 gas x 1,125 gwei = 0,0059401485 QIE |
 | Deployer | `0x01BB06c83bff03357d5C40c767d75Fb44F7747D0` |
-| Commit yang dideploy | `82df5b87973c71077245243e39543f197ec29ffc` |
+| Commit yang dideploy | `e86d93b3a21aa8d55b6de88d5a7496e746a18844` |
 | Verifikasi Blockscout | `Kocok True True v0.8.24+commit.e11b9ed9 cancun` |
 | UjiBlockhash mainnet | `0x062435F387d5F238d243fc9d990FdeeF4e987E6B` |
 | Tx deploy UjiBlockhash | `0xda0c4fdc825c48018ceb4c8dfb59f66fbe45972de27966747b2bf584f15c3346` |

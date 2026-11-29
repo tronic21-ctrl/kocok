@@ -117,7 +117,7 @@ Bot Telegram testnet: @kocok_arisan_bot
 
 Explorer: https://testnet.qie.digital/address/0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A
 
-Alamat resmi mainnet (chain ID 1990), dideploy di blok 12139367 dari commit `82df5b8` dengan fase setor minimal 24 jam (86400 detik) dan fase buka minimal 12 jam (43200 detik), terverifikasi penuh di explorer:
+Alamat resmi mainnet (chain ID 1990), dideploy di blok 12139367 dari commit `e86d93b` dengan fase setor minimal 24 jam (86400 detik) dan fase buka minimal 12 jam (43200 detik), terverifikasi penuh di explorer:
 
 | Kontrak | Alamat |
 |---|---|

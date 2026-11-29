@@ -4,7 +4,7 @@ Cabang `bahasa`. Belum di-push. `Kocok.sol` tidak disentuh. Semua tahap selesai;
 
 ## Perbaikan sesudah Tahap 1 (jawabanmu 1-3)
 
-Commit `cebfeea`.
+Commit `43073ac`.
 
 1. **"Sudah kamu tarik" sekali saja, juga di grup berjalan.** Baris riwayat kartu Selamat sekarang selalu "Putaran 1: kamu dapat giliran." tanpa jumlah; jumlahnya hanya di Uangku.
 2. **"Putaran N: setoranmu diambil otomatis saat kocok." disembunyikan di grup selesai** (yang uangnya sudah ditarik semua), sama seperti baris "tidak ada jaminan". Rinciannya tetap di Uangku, bagian "Setoran yang diambil otomatis".
@@ -14,7 +14,7 @@ Hasil: `npm test` 257 lulus, `test:tampilan` 24 lulus. Tes lama yang diubah: `at
 
 ## Tahap 2: landing
 
-Commit `b14aa66`.
+Commit `7eb7693`.
 
 - Landing dua bahasa dengan tombol ID / EN di navigasi. Komponen tombolnya sama dengan bilah aplikasi (`src/bahasa/TombolBahasa.tsx`), dan pilihannya disimpan di perangkat yang sama, jadi landing dan aplikasi selalu satu bahasa.
 - Kamus landing `src/bahasa/landing-id.ts` dan `landing-en.ts`, bertipe dan ikut diperiksa saat `npm run build`.
@@ -30,7 +30,7 @@ Hasil: `npm test` 264 lulus, `test:tampilan` 25 lulus (tes baru `landing-en.tamp
 
 ## Tahap 3: jam di aplikasi
 
-Commit `deeb216`.
+Commit `6ecfe30`.
 
 - Jam memakai zona perangkat. Labelnya WIB (Jakarta, Pontianak), WITA (Makassar), atau WIT (Jayapura). Di luar Indonesia labelnya selisih dari UTC pada tanggal itu: "UTC+1" di Amsterdam musim dingin, "UTC+2" di musim panas, "UTC+5:30", "UTC-5", atau "UTC". Zona +7 di luar Indonesia (misalnya Bangkok) ditulis "UTC+7", bukan WIB.
 - Nama hari dan bulan ikut bahasa ("Sabtu 14.00 WIT", "Saturday 14:00 WIT"). Hitung mundur tidak berubah.
@@ -42,7 +42,7 @@ Tes yang diubah (izinmu untuk tes yang mengunci WIT): `ancaman-antrean`, `belum-
 
 ## Tahap 4: pesan bot dua zona
 
-Commit perbaikan tes `1fc5a98`, lalu commit Tahap 4 (commit terakhir di cabang).
+Commit perbaikan tes `e0f0140`, lalu commit Tahap 4 (commit terakhir di cabang).
 
 - Semua jam di pesan bot lewat satu fungsi, `jamDuaZona` di `agent/src/format.ts` (dulu `wit`): pengingat setor, pengingat buka amplop, batas berlaku `/tautkan`, dan pesan "Pulih" di chat admin.
 - Bentuknya "14 Nov, 12.50 WIT (10.50 WIB)". Kalau tanggal WIB berbeda: "15 Nov, 01.30 WIT (14 Nov, 23.30 WIB)".
@@ -61,7 +61,7 @@ Buktinya: durasi saat gagal 75 dan 58 detik, cocok dengan 4 percobaan × 10 deti
 
 **Pola:** sama dengan tes tampilan kemarin, yaitu waktu tetap yang dipakai untuk sesuatu yang lamanya bergantung pada beban mesin.
 
-**Perbaikan** (commit sendiri `1fc5a98`, hanya di `agent/test/helpers/anvil.ts`): client tes menunggu jawaban anvil dengan batas 120 detik (hanya untuk anvil yang benar-benar macet) dan tanpa pengulangan otomatis. Kode agent tidak berubah. Sesudahnya agent 182 lulus dan frontend 270 lulus (helper ini juga dipakai tes anvil frontend).
+**Perbaikan** (commit sendiri `e0f0140`, hanya di `agent/test/helpers/anvil.ts`): client tes menunggu jawaban anvil dengan batas 120 detik (hanya untuk anvil yang benar-benar macet) dan tanpa pengulangan otomatis. Kode agent tidak berubah. Sesudahnya agent 182 lulus dan frontend 270 lulus (helper ini juga dipakai tes anvil frontend).
 
 ## Risiko yang diketahui
 

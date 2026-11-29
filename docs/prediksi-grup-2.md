@@ -2346,28 +2346,28 @@ Panel Uangku sesudah semua menarik (jumlah sudah ditarik dicocokkan dengan token
 
 ## Catatan teks dari prediksi grup 2: status
 
-1. /status grup selesai hanya menyebut hadiah. **Diperbaiki** (e30b7fd).
-2. Tidak ada pemberitahuan saat setoran diambil dari jaminan atau uang ditahan. **Diperbaiki** (3f0533c, lalu 120dd16
+1. /status grup selesai hanya menyebut hadiah. **Diperbaiki** (5ec8a8a).
+2. Tidak ada pemberitahuan saat setoran diambil dari jaminan atau uang ditahan. **Diperbaiki** (52e7f6f, lalu c72fdec
    untuk anggota yang menang di putaran yang sama).
-3. Calon satu-satunya mendapat kalimat "sementara anggota lain membuka". **Diperbaiki** (0a954b0).
+3. Calon satu-satunya mendapat kalimat "sementara anggota lain membuka". **Diperbaiki** (748fcd6).
 4. Ancaman antrean di putaran terakhir. **Disimulasikan** di kasus C3: anggota itu memang masuk antrean lalu menang di
    putaran yang sama. Akibat sebenarnya: pot putaran itu berkurang 100 dan denda antrean 2 x 10. "Atau dikeluarkan"
    tidak mungkin terjadi di sini karena antrean masih kosong. Kalimatnya belum diubah, lihat catatan baru D6.
-5. Kalimat tombol tarik menyebut komponen yang 0. **Diperbaiki** (4417dad).
-6. Tanda "!" tepat setelah ucapan selamat. **Diperbaiki** (0fff36e).
-7. Istilah Tahanan dan Uang ditahan. **Diperbaiki** (3ca8863).
+5. Kalimat tombol tarik menyebut komponen yang 0. **Diperbaiki** (e24bccb).
+6. Tanda "!" tepat setelah ucapan selamat. **Diperbaiki** (dba28c6).
+7. Istilah Tahanan dan Uang ditahan. **Diperbaiki** (9fc6160).
 
 ## Temuan dari kasus C: status
 
-- **D1. Denda antrean tidak pernah disebut.** **Diperbaiki** (2d97e4a): selama antre disebut jumlahnya sejauh ini,
+- **D1. Denda antrean tidak pernah disebut.** **Diperbaiki** (6c08e32): selama antre disebut jumlahnya sejauh ini,
   alasannya, dan penerimanya; saat arisan selesai pembayar dan penerima menerima pesan dengan angka pastinya.
-- **D2. Angka bisa ditarik berbeda dengan sebenarnya** (297/397, 197/397, 297/177). **Diperbaiki di akarnya** (ece0c35):
+- **D2. Angka bisa ditarik berbeda dengan sebenarnya** (297/397, 197/397, 297/177). **Diperbaiki di akarnya** (39d4d75):
   satu fungsi bisaDitarik untuk semua teks, dan simulasi menarik betul-betul untuk memeriksa setiap angka.
-- **D3. Piutang dan bagian denda disebut hadiah.** **Diperbaiki** (bc5ff7f): rincian dari buku besar event grup.
-- **D4. Pesan antre sesudah sudah menang.** **Diperbaiki** (b30a973).
-- **D5. "Ikut undian cadangan" untuk calon yang masuk antrean.** **Diperbaiki** (cca588a), ditambah anggota antre yang
-  akan menang lewat antrean tidak lagi bertanda "Tidak ikut undian" (a89a419, ditemukan di simulasi uji C1).
-- **D6. Ancaman antrean lebih berat dari akibatnya.** **Diperbaiki** (21a1276).
+- **D3. Piutang dan bagian denda disebut hadiah.** **Diperbaiki** (3f809de): rincian dari buku besar event grup.
+- **D4. Pesan antre sesudah sudah menang.** **Diperbaiki** (3cba69b).
+- **D5. "Ikut undian cadangan" untuk calon yang masuk antrean.** **Diperbaiki** (96f449f), ditambah anggota antre yang
+  akan menang lewat antrean tidak lagi bertanda "Tidak ikut undian" (2c2fc2e, ditemukan di simulasi uji C1).
+- **D6. Ancaman antrean lebih berat dari akibatnya.** **Diperbaiki** (f1c9a49).
 
 Pemeriksaan otomatis di setiap simulasi (gagal kalau tidak terpenuhi): setiap angka bisa ditarik di teks aplikasi dan
 Telegram sama dengan token yang benar-benar masuk kalau ditarik saat itu; buku besar cocok dengan event DebtsSettled dan

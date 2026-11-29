@@ -12,10 +12,10 @@ Bot Telegram tetap berbahasa Indonesia. Bot memakai file logika yang sama, tapi 
 
 | Commit | Isi |
 |---|---|
-| `898e4d9` | Fondasi: bahasa aktif, kamus bertipe, format dan baca angka per bahasa, jebakan isian, tes |
-| `4d11b46` | Teks logika dan transaksi pindah ke kamus (bahasa Indonesia tetap sama persis) |
-| `efbafc9` | Layar aplikasi dua bahasa, tombol ID / EN, tes lama yang disesuaikan, tes tampilan EN |
-| `27802b3` | Dua perbaikan teks grup selesai |
+| `d888857` | Fondasi: bahasa aktif, kamus bertipe, format dan baca angka per bahasa, jebakan isian, tes |
+| `4a066fa` | Teks logika dan transaksi pindah ke kamus (bahasa Indonesia tetap sama persis) |
+| `de96785` | Layar aplikasi dua bahasa, tombol ID / EN, tes lama yang disesuaikan, tes tampilan EN |
+| `48adb96` | Dua perbaikan teks grup selesai |
 | (commit ini) | Simulasi uang memeriksa angka layar EN, daftar istilah di `desain-kocok.md`, laporan ini |
 
 ## Hasil tes
@@ -23,7 +23,7 @@ Bot Telegram tetap berbahasa Indonesia. Bot memakai file logika yang sama, tapi 
 | Perintah | Hasil |
 |---|---|
 | `npm test` (frontend), commit terakhir | 256 lulus, 0 gagal (exit 0) |
-| `npm run test:tampilan` (ID dan EN), sesudah commit `27802b3` | 24 lulus, 0 gagal |
+| `npm run test:tampilan` (ID dan EN), sesudah commit `48adb96` | 24 lulus, 0 gagal |
 | `npm run uji:simulasi` | lulus (exit 0): 1.072 angka "bisa ditarik" di 42 akhir putaran cocok dengan token yang benar-benar masuk, termasuk 458 angka di layar bahasa Inggris; jumlah "sudah kamu tarik" / "You have withdrawn" juga dicocokkan di kedua bahasa |
 | `npm test` (agent), kode terakhir | 182 lulus, 0 gagal (exit 0) |
 
@@ -77,7 +77,7 @@ Saran (belum dikerjakan): baris saudaranya, "Putaran N: setoranmu diambil otomat
 - **Pesan status transaksi yang sedang tampil tidak ikut berganti bahasa.** Contohnya "Langkah 1 dari 2: ... Berhasil": teksnya dibuat saat transaksi berjalan. Sesudah aksi berikutnya, pesannya sudah dalam bahasa baru.
 - **Isian yang salah tidak diubah saat ganti bahasa.** Contohnya "100.5" yang ditolak di ID menjadi sah di EN (seratus koma lima). Isian yang benar selalu tetap bernilai sama.
 - **"Memuat Kocok..." di `Cangkang.tsx` masih Indonesia.** Cangkang dipakai bersama landing, jadi aku masukkan ke Tahap 2.
-- **Tes agent `layanan-mati.test.ts` bisa gagal karena waktu habis** (`anvil_mine` 600 blok) saat laptop sedang berat. Ini terjadi dua kali sesudah commit `4d11b46`, dan kegagalan yang sama juga muncul di salinan `main` yang bersih, jadi bukan dari cabang ini. Saat beban laptop turun, seluruh tes agent lulus 182/182 di kode terakhir.
+- **Tes agent `layanan-mati.test.ts` bisa gagal karena waktu habis** (`anvil_mine` 600 blok) saat laptop sedang berat. Ini terjadi dua kali sesudah commit `4a066fa`, dan kegagalan yang sama juga muncul di salinan `main` yang bersih, jadi bukan dari cabang ini. Saat beban laptop turun, seluruh tes agent lulus 182/182 di kode terakhir.
 - **Tabel `docs/prediksi-grup-2.md` berubah lebih dari sekadar tanggal.** Pemenang di kasus yang diundi dengan cara cadangan (misalnya C3, C4) berbeda dari tabel lama, karena cara cadangan memakai blockhash anvil yang berubah tiap kali simulasi dijalankan. Semua angka uangnya tetap lolos pemeriksaan token.
 
 ## Yang perlu kamu coba

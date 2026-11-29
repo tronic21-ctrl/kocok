@@ -27,7 +27,7 @@ Hasil terakhir:
 | Demo anvil | selesai, saldo kontrak akhir 0 |
 | Deploy testnet resmi | Kocok `0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A`, blok 9542807, fase 3600 dan 1800 detik. Verifikasi explorer ditunda sampai repo publik |
 
-Semua angka di atas untuk commit 0d09950. `forge test` hijau, tidak ada tes yang sengaja gagal.
+Semua angka di atas untuk commit 37435ae. `forge test` hijau, tidak ada tes yang sengaja gagal.
 
 Revert di invariant lama terjadi karena handler lama mencoba membuka amplop untuk anggota antrean yang menyetor, dan itu memang ditolak. Handler baru di `test/KocokQueueInvariant.t.sol` sudah tahu aturan ini. Di versi coverage 69%, `invariant_winnersAlwaysCovered` dan `invariant_noUncoveredDebt` sengaja kosong, karena kedua janji itu memang tidak berlaku saat ada kredit. Lulusnya dua baris itu tidak membuktikan apa-apa.
 
@@ -124,9 +124,9 @@ Tabel `minCoverageBps` dihitung ulang dengan aturan denda batal yang baru (`pyth
 
 Tes baru di `test/KocokDeploy.t.sol` memeriksa constructor, fase minimal di `createGroup`, default testnet dan mainnet, dan penolakan mainnet di skrip deploy.
 
-### Review ketiga: perubahan 0d09950
+### Review ketiga: perubahan 37435ae
 
-Security-reviewer hanya memeriksa diff 0d09950. Tesnya ada di `test/security/KocokChangeReview.t.sol`, 5 tes, semuanya lulus. Saya sudah membaca tes on-chain-nya dan menjalankannya ulang.
+Security-reviewer hanya memeriksa diff 37435ae. Tesnya ada di `test/security/KocokChangeReview.t.sol`, 5 tes, semuanya lulus. Saya sudah membaca tes on-chain-nya dan menjalankannya ulang.
 
 | No | Temuan | Tingkat | Model | Status |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ Security-reviewer hanya memeriksa diff 0d09950. Tesnya ada di `test/security/Koc
 3. Kalau ia hanya membuka satu alamat, yang membuka 2 dan yang menahan 3, jadi denda batal.
 4. Akibatnya ketiga pilihan itu gratis.
 
-Peluang menangnya naik dari 2/3 ke sekitar 11/12, menurut perhitungan dengan rumus kontrak. Sebelum 0d09950, menahan amplop selalu kena denda 1 setoran.
+Peluang menangnya naik dari 2/3 ke sekitar 11/12, menurut perhitungan dengan rumus kontrak. Sebelum 37435ae, menahan amplop selalu kena denda 1 setoran.
 
 Saya menilainya sedang, bukan tinggi, karena tiga alasan:
 
@@ -212,7 +212,7 @@ Perbaikannya satu baris di `_settleDues`: kekurangan setoran setiap pemenang sek
 - Janji itu soal jumlah uang di akhir. Anggota yang menanggung pot kecil tetap menunggu sisa uangnya sampai grup selesai.
 - Tidak berlaku kalau token bermasalah, misalnya penerbit menghentikan transfer.
 
-Hasil per seed untuk kontrak terbaru (0d09950), fuzz 1.000 runs dan invariant 1.000 runs dengan depth 50:
+Hasil per seed untuk kontrak terbaru (37435ae), fuzz 1.000 runs dan invariant 1.000 runs dengan depth 50:
 
 | Seed | Fuzz | Invariant | Semua tes |
 |---|---|---|---|
@@ -230,7 +230,7 @@ Uji mutasi perbaikan utang: kalau baris `_settleDues` dikembalikan, `testFuzz_ho
 
 ### Cabang yang belum tercakup tes
 
-Cabang `src/Kocok.sol` tercakup 66 dari 77. Sebelas sisanya (nomor baris di commit 0d09950):
+Cabang `src/Kocok.sol` tercakup 66 dari 77. Sebelas sisanya (nomor baris di commit 37435ae):
 
 | Baris | Kode | Menyangkut uang | Status |
 |---|---|---|---|
@@ -317,7 +317,7 @@ Catatan:
 | MockQUSDC | `0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4` |
 | Deployer | `0x3E484f4F1A82a17f1fa3EaBcE5559E1955a8926F` |
 
-Saya juga membandingkan bytecode pembuatan di explorer dengan hasil `forge build` lokal. Sumber `src/Kocok.sol` dari commit 0d09950, forge 1.7.1, solc 0.8.24. Keduanya sama persis, termasuk hash metadata, untuk Kocok dan MockQUSDC. 96 byte terakhir bytecode Kocok sama dengan constructor args di bawah.
+Saya juga membandingkan bytecode pembuatan di explorer dengan hasil `forge build` lokal. Sumber `src/Kocok.sol` dari commit 37435ae, forge 1.7.1, solc 0.8.24. Keduanya sama persis, termasuk hash metadata, untuk Kocok dan MockQUSDC. 96 byte terakhir bytecode Kocok sama dengan constructor args di bawah.
 
 ### Verifikasi di explorer (ditunda)
 
@@ -350,7 +350,7 @@ cast abi-encode "constructor(address,uint256,uint256)" 0x1c39f68Bc1D7eEF1401d6B2
 
 Syarat supaya verifikasi cocok:
 
-- Jalankan dari kode yang sama dengan saat deploy: `src/Kocok.sol` seperti di commit 0d09950, dan `foundry.toml` tidak berubah. Kalau nanti ada perbaikan bug di kontrak, verifikasi dari checkout commit lama, misalnya lewat `git worktree add ../kocok-deploy f2adc10`.
+- Jalankan dari kode yang sama dengan saat deploy: `src/Kocok.sol` seperti di commit 37435ae, dan `foundry.toml` tidak berubah. Kalau nanti ada perbaikan bug di kontrak, verifikasi dari checkout commit lama, misalnya lewat `git worktree add ../kocok-deploy 26a49b9`.
 - Versi solc dikunci di `foundry.toml` (0.8.24), jadi versi forge yang berbeda seharusnya tidak masalah.
 - Setelah berhasil, halaman `https://testnet.qie.digital/address/0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A` menampilkan tab kode yang terverifikasi.
 
