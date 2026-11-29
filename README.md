@@ -98,6 +98,21 @@ winner as the `Drawn` event. The calculation is in docs/mainnet.md.
 | Held for later contributions | 1 | same |
 | Withdrawn by the winner | 1.97 | [claim](https://mainnet.qie.digital/tx/0x6de09469008895ddf30d3c21cc18429640a7988bedd74d6e81540a2631d49f82), block 12220138 |
 
+### Drawing together: mainnet group 1, round 2
+
+The round 1 winner contributed but was no longer a candidate. Both remaining candidates contributed with a sealed
+envelope and opened it, so `fallbackSeed = false` again.
+
+| Member | Contribute and seal | Open the envelope |
+|---|---|---|
+| `0x4143...cbA7` (winner) | [block 12220287](https://mainnet.qie.digital/tx/0x21ef0f4128c072281ddd4aeaaa5405234f9b072af9088b7fadbb35cfc842262e) | [block 12246766](https://mainnet.qie.digital/tx/0x8fd0c315ef988200f47000192b9975e3bf7a25fbef464e26f1ac1e1e3844a958) |
+| `0x01C8...7752` | [block 12220268](https://mainnet.qie.digital/tx/0xb80370546f1e20fcef6ba92d25fd472c367068d5c127f9e810cfab93f56d4e2f) | [block 12246787](https://mainnet.qie.digital/tx/0xd1e42f5513b03a7ae8023b55c9f2d10c278e64aaf5c7b38f085f1c51a2b0ba4a) |
+
+Recomputing from the two opened secrets gives candidate index 0, `0x4143...cbA7`, the same winner as the `Drawn` event
+in the [draw transaction](https://mainnet.qie.digital/tx/0x8baaa9ca1439c714214f35f0a84c42716e29e5c16ed2b547739b239e477a4283), block 12259177. Collected money 3 QUSDC: payout 2.97, draw fee 0.03, held funds 0
+because the winner's collateral of 1 QUSDC already covers their one remaining contribution. The draw was late; see
+[Current status](#current-status).
+
 ### Missed contributions and final settlement: testnet group 4
 
 Three members, a contribution of 100 MockQUSDC, finished. All three contributed only in round 1, and nobody opened an
@@ -115,8 +130,19 @@ shows how missed contributions are settled. It is not evidence for drawing toget
 
 - Every group so far was run with wallets owned by the developer. This is a test, not a pilot with real users.
 - The mainnet keeper and Telegram service run on the developer's laptop, not on a server that is up 24 hours a day.
-- Mainnet group 1 is still running. As of 29 November 2026 it is in round 2 of 3. Round 3 is expected to finish around
-  1 December 2026. A complete mainnet cycle has not been shown yet.
+- **The round 2 draw on mainnet was 3 hours 28 minutes late.** The deadline was 29 November 2026, 17:29:21 WIB (UTC+7),
+  and the draw was mined at 20:57:41 WIB. The laptop was off at the deadline, and the keeper drew only after it was
+  turned on again. Anyone could have tapped Draw in the meantime, but nobody did. No money was lost and the winner was
+  still decided by the opened envelopes, but the round 3 schedule moved back. This is a real limitation of running the
+  keeper on a laptop.
+- Mainnet group 1 is still running. As of 29 November 2026, 22:05 WIB, rounds 1 and 2 are finished and round 3 of 3 is
+  running. All three members have contributed for round 3
+  ([1](https://mainnet.qie.digital/tx/0xf286f6ecc0119e93e064cf25cc2f6d0f017443d7dba8dca12a258df06d392934),
+  [2](https://mainnet.qie.digital/tx/0xae76df5b8bde9987ca7fa7d6dd328f58a7c3fda82e7e1006d1fcda062330b732),
+  [3](https://mainnet.qie.digital/tx/0xc08caefb367f68ad0a140900a3af1fa5ec6c639da47cd49ab498e18faf633b7c)).
+  The contribute phase ends Monday 30 November, 20:57 WIB, and the open phase ends Tuesday 1 December, 08:57 WIB. The
+  round 3 draw can only happen after that, which is after the submission deadline (1 December, 05:59 WIB). A complete
+  mainnet cycle has not been shown yet.
 - The contract has had no independent audit. Reviews were done by the developer with AI assistance.
 
 ## Known risks

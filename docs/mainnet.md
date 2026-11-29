@@ -395,14 +395,14 @@ selisih semua anggota ditambah fee keeper harus 0. Saldo QUSDC dalam satuan terk
 
 # Bukti grup dari chain
 
-Dibaca 29 November 2026 pukul 10.30 WIB: daftar log kontrak di explorer, dicocokkan dengan `eth_getLogs` dari RPC
+Dibaca 29 November 2026 pukul 10.30 WIB, dan grup 1 mainnet dibaca lagi pukul 22.05 WIB: daftar log kontrak di explorer, dicocokkan dengan `eth_getLogs` dari RPC
 (mainnet rpc1 dan rpc4, testnet rpc4 dan rpc5). Jumlah dalam satuan token (6 desimal). Semua dompet anggota dan keeper
 milik pengembang sendiri; ini uji, bukan pilot dengan pengguna nyata.
 
 ## Grup 1 mainnet (QUSDC sungguhan)
 
 3 anggota, setoran 1 QUSDC, jaminan 1 QUSDC per anggota, fase setor 24 jam, fase buka 12 jam, upah kocok 1%, coverage
-100%. Grup masih berjalan saat dicatat, jadi angka ini hanya untuk putaran 1 dan keadaan putaran 2.
+100%. Grup masih berjalan saat dicatat: putaran 1 dan 2 selesai, putaran 3 berjalan.
 
 | Kejadian | Blok | Transaksi |
 |---|---|---|
@@ -423,12 +423,16 @@ milik pengembang sendiri; ini uji, bukan pilot dengan pengguna nyata.
 | Putaran 2: setor, `0x4143...cbA7` | 12220287 | `0x21ef0f4128c072281ddd4aeaaa5405234f9b072af9088b7fadbb35cfc842262e` |
 | Putaran 2: buka amplop, `0x4143...cbA7` | 12246766 | `0x8fd0c315ef988200f47000192b9975e3bf7a25fbef464e26f1ac1e1e3844a958` |
 | Putaran 2: buka amplop, `0x01C8...7752` | 12246787 | `0xd1e42f5513b03a7ae8023b55c9f2d10c278e64aaf5c7b38f085f1c51a2b0ba4a` |
+| Putaran 2: kocok oleh keeper, terlambat (29 November 20.57.41 WIB) | 12259177 | `0x8baaa9ca1439c714214f35f0a84c42716e29e5c16ed2b547739b239e477a4283` |
+| Putaran 3: setor, `0x4143...cbA7` (29 November 21.37 WIB) | 12259828 | `0xf286f6ecc0119e93e064cf25cc2f6d0f017443d7dba8dca12a258df06d392934` |
+| Putaran 3: setor, `0x01C8...7752` (21.40 WIB) | 12259881 | `0xae76df5b8bde9987ca7fa7d6dd328f58a7c3fda82e7e1006d1fcda062330b732` |
+| Putaran 3: setor, `0x5A0b...ba32` (21.41 WIB) | 12259904 | `0xc08caefb367f68ad0a140900a3af1fa5ec6c639da47cd49ab498e18faf633b7c` |
 
 Event `Drawn` putaran 1: pemenang `0x5A0bfB19F9350D8d22e39d554c001AC605Acba32`, `toClaim` 1,97, `withheld` 1, `fee` 0,03
 ke keeper `0xD809C004Dbf70Ac94daA6Ecb913eB1d7BD96Cf80`, `fallbackSeed` false (tiga amplop dibuka). Terkumpul 3 setoran:
 1,97 + 1 + 0,03 = 3.
 
-Cocok dengan saldo QUSDC pada waktu yang sama: kontrak 7 (jaminan 3 + enam setoran 6 - upah 0,03 - ditarik 1,97) dan
+Saldo QUSDC saat dibaca pukul 10.30 WIB, sebelum kocok putaran 2: kontrak 7 (jaminan 3 + enam setoran 6 - upah 0,03 - ditarik 1,97) dan
 keeper 0,03.
 
 **Hitung ulang undian putaran 1.** Dibaca dari calldata transaksi setor dan buka amplop di atas:
@@ -439,11 +443,34 @@ keeper 0,03.
 3. `keccak256(seed) mod 3` = 2. Urutan calon sama dengan urutan gabung, jadi indeks 2 adalah `0x5A0b...ba32`, sama
    dengan pemenang di event `Drawn`.
 
-Jadwal: batas buka putaran 2 adalah 29 November 17.29.21 WIB. Kalau kocok langsung sesudahnya, batas buka putaran 3
-(terakhir) adalah 36 jam kemudian, 1 Desember sekitar 05.29 WIB.
+Event `Drawn` putaran 2: pemenang `0x414378194b3f5182E6565637412556cbe7B2cbA7` (ketua), `toClaim` 2,97, `withheld` 0,
+`fee` 0,03 ke keeper yang sama, `fallbackSeed` false (dua amplop dibuka). Terkumpul 3 setoran: 2,97 + 0 + 0,03 = 3. Yang
+ditahan 0 karena sisa satu setoran pemenang sudah tertutup jaminannya 1 QUSDC.
+
+**Hitung ulang undian putaran 2.** Caranya sama. Pemenang putaran 1 tidak ikut, jadi calonnya dua:
+
+1. Untuk kedua calon, `keccak256(rahasia, alamat, grup 1, putaran 2)` sama dengan komitmen yang dikirim saat setor.
+2. `seed` = XOR dari `keccak256(rahasia, alamat)` keduanya =
+   `0x8d1efd10d09629df90bb16844fce9d0b594ae0b7b2ced75d4b15636f68d9e10b`.
+3. `keccak256(seed) mod 2` = 0. Urutan calon `0x4143...cbA7` lalu `0x01C8...7752`, jadi indeks 0 adalah
+   `0x4143...cbA7`, sama dengan pemenang di event `Drawn`.
+
+**Kocok putaran 2 terlambat.** Batas buka 29 November 17.29.21 WIB, blok kocok 20.57.41 WIB: terlambat 3 jam 28 menit
+20 detik. Penyebabnya laptop yang menjalankan keeper mati saat batas waktu (keterangan Riko), dan keeper baru mengocok
+setelah laptop dinyalakan lagi. Waktu nyala WSL tercatat 20.55.36 WIB, sekitar 2 menit sebelum blok kocok. Siapa pun
+boleh menekan Kocok selama itu, tapi tidak ada yang melakukannya. Pemenang tetap ditentukan amplop yang sudah dibuka dan
+uang tidak hilang, tetapi jadwal putaran 3 ikut mundur, karena dihitung dari waktu kocok. Ini bukti nyata
+keterbatasan keeper yang berjalan di laptop.
+
+**Keadaan 29 November 2026 pukul 22.05 WIB.** Putaran 1 dan 2 selesai, putaran 3 (terakhir) berjalan, dan ketiga anggota
+sudah setor. Batas setor Senin 30 November 20.57.41 WIB, batas buka Selasa 1 Desember 08.57.41 WIB. Kocok putaran 3 baru
+bisa sesudah itu, jadi sesudah batas submit (1 Desember 05.59 WIB). Anggota yang belum menang tinggal `0x01C8...7752`.
+Saldo QUSDC kontrak 9,97 (jaminan 3 + sembilan setoran 9 - upah 0,06 - ditarik 1,97; hadiah putaran 2 sebesar 2,97 belum
+ditarik), keeper 0,06.
 
 **Catatan:** daftar log di explorer melewatkan satu event, setoran `0x01C8...7752` putaran 2. Event itu ada di RPC
-mainnet, dan cocok dengan saldo kontrak 7 QUSDC.
+mainnet, dan cocok dengan saldo kontrak 7 QUSDC. Pukul 22.05 WIB event itu masih belum ada di explorer; event lain
+sesudahnya, termasuk kocok putaran 2 dan setoran putaran 3, ada di explorer dan RPC.
 
 ## Grup 4 testnet (MockQUSDC, selesai dan semua ditarik)
 
