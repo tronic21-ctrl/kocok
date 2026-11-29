@@ -431,6 +431,14 @@ ke keeper `0xD809C004Dbf70Ac94daA6Ecb913eB1d7BD96Cf80`, `fallbackSeed` false (ti
 Cocok dengan saldo QUSDC pada waktu yang sama: kontrak 7 (jaminan 3 + enam setoran 6 - upah 0,03 - ditarik 1,97) dan
 keeper 0,03.
 
+**Hitung ulang undian putaran 1.** Dibaca dari calldata transaksi setor dan buka amplop di atas:
+
+1. Untuk ketiga anggota, `keccak256(rahasia, alamat, grup 1, putaran 1)` sama dengan komitmen yang dikirim saat setor.
+2. `seed` = XOR dari `keccak256(rahasia, alamat)` ketiganya =
+   `0xac7996344bada8d784ca0d9ba601a1f23b2449a5965685be2b02cab463f99d8c`.
+3. `keccak256(seed) mod 3` = 2. Urutan calon sama dengan urutan gabung, jadi indeks 2 adalah `0x5A0b...ba32`, sama
+   dengan pemenang di event `Drawn`.
+
 Jadwal: batas buka putaran 2 adalah 29 November 17.29.21 WIB. Kalau kocok langsung sesudahnya, batas buka putaran 3
 (terakhir) adalah 36 jam kemudian, 1 Desember sekitar 05.29 WIB.
 

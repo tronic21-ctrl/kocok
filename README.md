@@ -76,20 +76,33 @@ Every figure and transaction hash below is recorded in
 [docs/mainnet.md, "Bukti grup dari chain"](docs/mainnet.md#bukti-grup-dari-chain), read from the explorer and checked
 against the RPC.
 
-**Mainnet group 1, round 1, real QUSDC.** Three members, a contribution of 1 QUSDC, 100% coverage. All three
-contributed and opened their envelopes.
+### Drawing together: mainnet group 1, round 1
+
+Three members, a contribution of 1 QUSDC, 100% coverage, real QUSDC. All three members contributed with a sealed
+envelope and all three opened it before the draw. The `Drawn` event has `fallbackSeed = false`.
+
+| Member | Contribute and seal | Open the envelope |
+|---|---|---|
+| `0x4143...cbA7` | [block 12173541](https://mainnet.qie.digital/tx/0xe07819367969e53181051c7e378ab7f02b0bbd2f3fbdf6f16e6397a6fcf7a65d) | [block 12203976](https://mainnet.qie.digital/tx/0x1888f20f19c7f08923dc23853633d59d0edc8571cb48703c594e866a55331532) |
+| `0x01C8...7752` | [block 12173604](https://mainnet.qie.digital/tx/0x089072e8e9b932a49b95bbdedc0e8be4b07a16b5776a9067522ae12933caaec1) | [block 12203965](https://mainnet.qie.digital/tx/0xf604ab9ac879eb8090942a721da22a487a88b0fe607dffd547cd35d57802fabf) |
+| `0x5A0b...ba32` (winner) | [block 12173634](https://mainnet.qie.digital/tx/0xd3aecb46f42fde40c6851026e82f6642b57c44896c7bb826d422bf73ecae5ef1) | [block 12203954](https://mainnet.qie.digital/tx/0x85c334c2e16ec8918a825e7a8408147748dbb71cafe527d8bcd8b20e3728cba0) |
+
+The result can be recomputed from the transaction data. Each opened secret matches the commitment sealed earlier, and
+combining the three secrets with the contract's formula gives candidate index 2, which is `0x5A0b...ba32`, the same
+winner as the `Drawn` event. The calculation is in docs/mainnet.md.
 
 | Item | QUSDC | Transaction |
 |---|---|---|
-| Collected money | 3 | [draw](https://mainnet.qie.digital/tx/0x6c95a2cfdab39bc116e459b513beefb2d84c83483c1b8f5078f3cc7ce059603f) |
+| Collected money | 3 | [draw](https://mainnet.qie.digital/tx/0x6c95a2cfdab39bc116e459b513beefb2d84c83483c1b8f5078f3cc7ce059603f), block 12219934 |
 | Draw fee, to the keeper | 0.03 | same |
 | Held for later contributions | 1 | same |
-| Withdrawn by the winner | 1.97 | [claim](https://mainnet.qie.digital/tx/0x6de09469008895ddf30d3c21cc18429640a7988bedd74d6e81540a2631d49f82) |
+| Withdrawn by the winner | 1.97 | [claim](https://mainnet.qie.digital/tx/0x6de09469008895ddf30d3c21cc18429640a7988bedd74d6e81540a2631d49f82), block 12220138 |
 
-**Testnet group 4, finished, test tokens.** Three members, a contribution of 100 MockQUSDC. This group tested members
-who stop: all three contributed only in round 1, and nobody opened an envelope in any round. Rounds 1 and 2 used the
-fallback method, and round 3 went to the member in the queue. It shows how missed contributions are settled. It is not
-evidence for the shared draw.
+### Missed contributions and final settlement: testnet group 4
+
+Three members, a contribution of 100 MockQUSDC, finished. All three contributed only in round 1, and nobody opened an
+envelope in any round. Rounds 1 and 2 used the fallback method, and round 3 went to the member in the queue. This group
+shows how missed contributions are settled. It is not evidence for drawing together.
 
 | Item | MockQUSDC | Transaction |
 |---|---|---|
