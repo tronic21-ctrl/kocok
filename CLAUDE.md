@@ -1,6 +1,6 @@
 # Kocok
 
-Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hackathon 3.0 (tenggat 30 November 2026). Aturan kontrak ada di @SPEC.md. Cara kerja dan urutan tugas ada di `README.md`.
+Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hackathon 3.0 (tenggat 30 November 2026). Aturan kontrak ada di @SPEC.md. Cara kerja dan urutan tugas ada di `README.id.md`.
 
 ## Tentang pengembang
 
