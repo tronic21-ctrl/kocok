@@ -139,7 +139,7 @@ export const landingId = {
 
   kaki: {
     teks: "Arisan on-chain di jaringan QIE. Dibuat untuk QIE Hackathon 3.0.",
-    tautan: { cara: "Cara kerja", bukti: "Bukti uji", risiko: "Risiko" },
+    tautan: { cara: "Cara kerja", bukti: "Bukti uji", risiko: "Risiko", kode: "Kode sumber" },
   },
 };
 

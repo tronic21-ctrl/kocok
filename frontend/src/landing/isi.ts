@@ -68,6 +68,9 @@ export function jaringanLanding(env: Record<string, string | undefined>): Jaring
   return env.VITE_JARINGAN === "mainnet" ? "mainnet" : "testnet";
 }
 
+/** Kode sumber yang ditautkan di footer. */
+export const TAUTAN_KODE = "https://github.com/tronic21-ctrl/kocok";
+
 const JARINGAN_BUILD = jaringanLanding((import.meta as { env?: Record<string, string | undefined> }).env ?? {});
 
 /** Seluruh isi landing dalam satu bahasa. Bentuknya sama dengan ekspor bernama di bawah. */
@@ -115,7 +118,7 @@ export function isiLanding(bahasa: Bahasa, jaringan: JaringanLanding = JARINGAN_
       ],
     },
     AJAKAN: k.ajakan,
-    KAKI: { teks: k.kaki.teks, catatan: n.kakiCatatan },
+    KAKI: { teks: k.kaki.teks, catatan: n.kakiCatatan, tautanKode: TAUTAN_KODE },
     TOMBOL_APLIKASI: k.tombolAplikasi,
   };
 }
@@ -132,9 +135,6 @@ export const RISIKO = ID.RISIKO;
 export const TANYA = ID.TANYA;
 export const AJAKAN = ID.AJAKAN;
 
-// TODO(repo publik): repo GitHub Kocok masih private, jadi footer belum menautkan kode sumber. Saat repo dibuka,
-// kembalikan butir "Kode sumber" di footer Landing.tsx (tautan ke repo, target="_blank" rel="noreferrer") dan tambahkan
-// alamatnya di KAKI, lalu hapus penjaga "tidak ada tautan ke repo" di test/landing-isi.test.ts.
 export const KAKI = ID.KAKI;
 
 export const TOMBOL_APLIKASI = ID.TOMBOL_APLIKASI;

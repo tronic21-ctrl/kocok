@@ -319,6 +319,11 @@ function IsiLanding({ bahasa, ganti, dariTombol }: { bahasa: Bahasa; ganti: (b: 
               <li>
                 <a href="#risiko">{k.kaki.tautan.risiko}</a>
               </li>
+              <li>
+                <a href={KAKI.tautanKode} target="_blank" rel="noreferrer">
+                  {k.kaki.tautan.kode}
+                </a>
+              </li>
             </ul>
           </div>
           <small>{KAKI.catatan}</small>

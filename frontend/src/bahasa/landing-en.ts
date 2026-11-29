@@ -135,6 +135,6 @@ export const landingEn: KamusLanding = {
 
   kaki: {
     teks: "On-chain arisan on the QIE network. Built for QIE Hackathon 3.0.",
-    tautan: { cara: "How it works", bukti: "Proof", risiko: "Risks" },
+    tautan: { cara: "How it works", bukti: "Proof", risiko: "Risks", kode: "Source code" },
   },
 };

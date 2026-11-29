@@ -142,10 +142,17 @@ test("animasi hanya lewat gsap.matchMedia, SplitText di-revert, dan hanya transf
   assert.match(SUMBER.css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.kl \*, \.kl \*::before, \.kl \*::after \{ animation: none !important; transition: none !important; \}/);
 });
 
-test("footer belum menautkan kode sumber selama repo masih private, dan ada TODO untuk mengembalikannya", () => {
-  assert.doesNotMatch(SUMBER.landing, /github\.com|Kode sumber|kodeSumber/);
-  for (const t of semuaTeks(isi)) assert.doesNotMatch(t, /github\.com/, t);
-  assert.match(SUMBER.isi, /TODO\(repo publik\): repo GitHub Kocok masih private/);
+test("footer menautkan kode sumber di repo publik, dibuka di tab baru, di kedua bahasa", () => {
+  assert.equal(isi.TAUTAN_KODE, "https://github.com/tronic21-ctrl/kocok");
+  for (const jaringan of ["testnet", "mainnet"] as const) {
+    for (const bahasa of ["id", "en"] as const) {
+      const l = isi.isiLanding(bahasa, jaringan);
+      assert.equal(l.KAKI.tautanKode, isi.TAUTAN_KODE);
+      assert.equal(l.teks.kaki.tautan.kode, bahasa === "id" ? "Kode sumber" : "Source code");
+    }
+  }
+  assert.match(SUMBER.landing, /<a href=\{KAKI\.tautanKode\} target="_blank" rel="noreferrer">\s*\{k\.kaki\.tautan\.kode\}/);
+  assert.doesNotMatch(SUMBER.isi, /TODO\(repo publik\)/);
 });
 
 test("font di-host sendiri, tidak memakai Google Fonts", () => {
