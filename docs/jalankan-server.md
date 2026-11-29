@@ -36,7 +36,7 @@ Unit memakai template `@`: `kocok-keeper@mainnet` dan `kocok-keeper@testnet` ada
 Keeper menolak jalan kalau file password bisa dibaca pengguna lain (izin selain 600) atau bukan milik pengguna ini.
 Password tidak pernah ada di repo, di argumen proses (`ps` hanya menampilkan path file), atau di log (disamarkan
 otomatis). Risiko yang diterima: password tersimpan di disk, dilindungi izin file. Karena itu wallet keeper harus
-wallet khusus dengan sedikit QIE saja, dan fee QUSDC yang menumpuk dipindahkan berkala (README bagian 4).
+wallet khusus dengan sedikit QIE saja, dan fee QUSDC yang menumpuk dipindahkan berkala (README.id.md bagian 4).
 
 ## A. Laptop (WSL)
 
@@ -236,7 +236,7 @@ Muat di 1 GB. Jangan menjalankan `forge test` atau `npm run build` frontend di s
 systemctl --user status kocok-keeper@mainnet kocok-layanan@mainnet
 journalctl --user -u kocok-keeper@mainnet --since "1 hour ago"
 systemctl --user restart kocok-layanan@mainnet       # misalnya setelah git pull
-systemctl --user stop kocok-keeper@mainnet           # sebelum memindahkan fee QUSDC keeper (README bagian 4)
+systemctl --user stop kocok-keeper@mainnet           # sebelum memindahkan fee QUSDC keeper (README.id.md bagian 4)
 ```
 
 Setelah `git pull` yang mengubah agent: `source scripts/dev-env.sh && (cd agent && npm ci)`, lalu restart kedua service.

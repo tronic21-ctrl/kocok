@@ -1,5 +1,7 @@
 # Kocok
 
+README utama (bahasa Inggris): [README.md](README.md). File ini panduan kerja berbahasa Indonesia.
+
 Arisan on-chain dengan jaminan berjalan dan kocok bareng. Uang dipegang kontrak, bukan ketua.
 
 Aturan lengkapnya ada di [SPEC.md](SPEC.md).
@@ -53,7 +55,7 @@ forge coverage        # cek baris yang belum tercakup tes
 
 Aturan main:
 
-- **Satu tugas, satu commit.** Contoh: `git commit -m "feat: computeWithholding"`. Riwayat commit ini menunjukkan ke juri bahwa kodenya dikerjakan bertahap selama hackathon.
+- **Satu tugas, satu commit.** Contoh: `git commit -m "feat: computeWithholding"`.
 - **Jangan ubah file tes** supaya tesnya lulus. Kalau menurutmu tesnya salah, tanya dulu.
 - **Jangan salin kode** dari BanSOSChain, Papan Sayembara, atau TronicLens. Aturan QIE melarang kode daur ulang dari hackathon lain.
 - Tes untuk tugas yang belum dikerjakan akan gagal dengan pesan `TUGAS n belum diisi`. Itu normal.
@@ -122,6 +124,7 @@ Alamat resmi mainnet (chain ID 1990), dideploy di blok 12139367 dari commit `82d
 | Kocok (mainnet) | `0x1De5501321A6AE82Dc24cd7Aa9F34d2bC2d8bdCe` |
 | QUSDC (mainnet) | `0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5` |
 | Deployer (mainnet) | `0x01BB06c83bff03357d5C40c767d75Fb44F7747D0` |
+| Keeper (mainnet) | `0xD809C004Dbf70Ac94daA6Ecb913eB1d7BD96Cf80` |
 | Frontend resmi mainnet (Vercel) | https://kocokarisan-mainnet.vercel.app |
 
 Explorer: https://mainnet.qie.digital/address/0x1De5501321A6AE82Dc24cd7Aa9F34d2bC2d8bdCe
