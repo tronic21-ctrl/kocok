@@ -6,8 +6,6 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 
 - Riko, developer Web3 solo, lulusan Ekonomi Pembangunan. Belajar coding sejak April 2026.
 - Komunikasi dalam bahasa Indonesia santai.
-- Gaya belajar: mencoba sendiri dulu, bertanya saat macet, lalu bertanya "kenapa ini benar?".
-- Lebih suka jawaban kritis daripada pujian.
 
 ## Aturan utama (wajib)
 
@@ -27,7 +25,7 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng, untuk QIE Mainnet Hack
 
 ```bash
 forge build
-forge test --mt <nama>                     # tes per tugas, lihat tabel di README.md
+forge test --mt <nama>                     # tes per tugas, lihat tabel di README.id.md
 FOUNDRY_INVARIANT_RUNS=32 forge test       # semua tes, versi ringan
 forge test                                 # versi penuh, jalankan sebelum commit besar
 forge coverage --report summary

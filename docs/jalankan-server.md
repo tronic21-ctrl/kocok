@@ -86,7 +86,7 @@ nano ~/.config/kocok/mainnet.conf
 Isi `mainnet.conf`:
 
 ```
-KOCOK_REPO=/home/rikotronic/kocok-skeleton
+KOCOK_REPO=/home/<user>/kocok-skeleton
 KOCOK_KEEPER_AKUN=kocok-keeper-mainnet
 KOCOK_KEEPER_ALAMAT=0x...alamat publik keeper mainnet...
 KOCOK_PORT=8787
