@@ -7,7 +7,7 @@ import { MAINNET_DEPLOY, mainnetDari, TESTNET } from "../src/config.ts";
 import { ambilTokenUji, GalatAksi, type Konteks } from "../src/chain/aksi.ts";
 import { landingEn } from "../src/bahasa/landing-en.ts";
 import { landingId } from "../src/bahasa/landing-id.ts";
-import { isiLanding, jaringanLanding } from "../src/landing/isi.ts";
+import { isiLanding, jaringanLanding, SITUS_MAINNET } from "../src/landing/isi.ts";
 
 const TEKS_UJI = /testnet|token uji|test token|MockQUSDC|menyusul|is next/i;
 
@@ -28,14 +28,26 @@ test("landing mainnet: FAQ crypto dan catatan kaki tanpa testnet atau token uji,
   }
 });
 
-test("landing testnet tidak berubah, dan bawaan tanpa VITE_JARINGAN tetap testnet", () => {
+test("catatan kaki testnet menautkan situs mainnet, versi mainnet tidak", () => {
+  assert.equal(SITUS_MAINNET, "kocokarisan-mainnet.vercel.app");
+  for (const bahasa of ["id", "en"] as const) {
+    assert.equal(isiLanding(bahasa, "testnet").KAKI.situsMainnet, SITUS_MAINNET);
+    assert.equal(isiLanding(bahasa, "mainnet").KAKI.situsMainnet, undefined);
+    assert.doesNotMatch(isiLanding(bahasa, "testnet").KAKI.catatan, /menyusul|is next/);
+  }
+  const landing = readFileSync(new URL("../src/landing/Landing.tsx", import.meta.url), "utf8");
+  assert.match(landing, /<a href=\{`https:\/\/\$\{KAKI\.situsMainnet\}`\} target="_blank" rel="noreferrer">/);
+});
+
+test("landing testnet memakai teks testnet, dan bawaan tanpa VITE_JARINGAN tetap testnet", () => {
   for (const bahasa of ["id", "en"] as const) {
     const testnet = isiLanding(bahasa, "testnet");
     assert.match(testnet.KAKI.catatan, /testnet/);
     assert.match(testnet.TANYA.daftar.at(-1)!.jawab, /MockQUSDC/);
     assert.deepEqual(isiLanding(bahasa).KAKI, testnet.KAKI);
   }
-  assert.equal(landingId.jaringan.testnet.kakiCatatan, "Sekarang berjalan di QIE testnet dengan token uji. Mainnet menyusul.");
+  assert.equal(landingId.jaringan.testnet.kakiCatatan, "Situs ini berjalan di QIE testnet dengan token uji. Versi mainnet dengan QUSDC sungguhan sudah jalan di");
+  assert.equal(landingEn.jaringan.testnet.kakiCatatan, "This site runs on QIE testnet with test tokens. The mainnet version with real QUSDC is live at");
 });
 
 test("versi testnet dan mainnet punya kunci yang sama di kedua bahasa", () => {

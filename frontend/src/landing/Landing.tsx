@@ -326,7 +326,17 @@ function IsiLanding({ bahasa, ganti, dariTombol }: { bahasa: Bahasa; ganti: (b: 
               </li>
             </ul>
           </div>
-          <small>{KAKI.catatan}</small>
+          <small>
+            {KAKI.catatan}
+            {KAKI.situsMainnet && (
+              <>
+                {" "}
+                <a href={`https://${KAKI.situsMainnet}`} target="_blank" rel="noreferrer">
+                  {KAKI.situsMainnet}
+                </a>
+              </>
+            )}
+          </small>
         </div>
       </footer>
     </div>

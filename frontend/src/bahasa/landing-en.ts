@@ -15,7 +15,8 @@ export const landingEn: KamusLanding = {
       tanyaKripto: "Do I need to understand crypto?",
       jawabKripto:
         "You need a digital wallet and some QUSDC. During the trial on testnet, you can get free MockQUSDC test tokens in the app. After that it works like a normal arisan: join, contribute, open your envelope, withdraw.",
-      kakiCatatan: "Now running on QIE testnet with test tokens. Mainnet is next.",
+      // followed by the link to the mainnet site (SITUS_MAINNET in src/landing/isi.ts)
+      kakiCatatan: "This site runs on QIE testnet with test tokens. The mainnet version with real QUSDC is live at",
     },
     mainnet: {
       tanyaKripto: "Do I need to understand crypto?",

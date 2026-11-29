@@ -71,6 +71,9 @@ export function jaringanLanding(env: Record<string, string | undefined>): Jaring
 /** Kode sumber yang ditautkan di footer. */
 export const TAUTAN_KODE = "https://github.com/tronic21-ctrl/kocok";
 
+/** Situs mainnet, ditautkan di catatan kaki landing testnet. */
+export const SITUS_MAINNET = "kocokarisan-mainnet.vercel.app";
+
 const JARINGAN_BUILD = jaringanLanding((import.meta as { env?: Record<string, string | undefined> }).env ?? {});
 
 /** Seluruh isi landing dalam satu bahasa. Bentuknya sama dengan ekspor bernama di bawah. */
@@ -118,7 +121,7 @@ export function isiLanding(bahasa: Bahasa, jaringan: JaringanLanding = JARINGAN_
       ],
     },
     AJAKAN: k.ajakan,
-    KAKI: { teks: k.kaki.teks, catatan: n.kakiCatatan, tautanKode: TAUTAN_KODE },
+    KAKI: { teks: k.kaki.teks, catatan: n.kakiCatatan, situsMainnet: jaringan === "testnet" ? SITUS_MAINNET : undefined, tautanKode: TAUTAN_KODE },
     TOMBOL_APLIKASI: k.tombolAplikasi,
   };
 }

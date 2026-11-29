@@ -18,7 +18,8 @@ export const landingId = {
       tanyaKripto: "Apakah harus paham crypto?",
       jawabKripto:
         "Kamu perlu dompet digital dan saldo QUSDC. Selama uji coba di testnet, token uji MockQUSDC bisa diambil gratis dari aplikasi. Setelah itu langkahnya sama seperti arisan biasa: gabung, setor, buka amplop, tarik.",
-      kakiCatatan: "Sekarang berjalan di QIE testnet dengan token uji. Mainnet menyusul.",
+      // diakhiri tautan ke situs mainnet (SITUS_MAINNET di src/landing/isi.ts)
+      kakiCatatan: "Situs ini berjalan di QIE testnet dengan token uji. Versi mainnet dengan QUSDC sungguhan sudah jalan di",
     },
     mainnet: {
       tanyaKripto: "Apakah harus paham crypto?",

@@ -255,6 +255,7 @@ html:has(.kl) { background: var(--kocok-krem); scroll-behavior: smooth; }
 @media (hover: hover) { .kl .kl-kaki ul a:hover { text-decoration: underline; } }
 .kl .kl-kaki :focus-visible { outline-color: var(--kocok-krem); }
 .kl .kl-kaki small { display: block; margin-top: 32px; color: color-mix(in srgb, var(--kocok-krem) 75%, transparent); }
+.kl .kl-kaki small a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* tanpa animasi: semua gerak mati, konten di posisi akhir, dan kontrol yang hanya memicu animasi disembunyikan */
 @media (prefers-reduced-motion: reduce) {
