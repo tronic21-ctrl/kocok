@@ -36,7 +36,7 @@ test("ekspor bernama isi.ts tetap versi Indonesia, sama dengan isiLanding('id')"
 test("kamus landing Inggris punya kunci, jumlah kartu, dan jenis nilai yang sama", () => {
   assert.deepEqual(bentuk(landingEn), bentuk(landingId));
   assert.deepEqual(bentuk(EN.BUKTI_UJI), bentuk(ID.BUKTI_UJI));
-  assert.deepEqual(MEMUAT, { id: "Memuat Kocok...", en: "Loading Kocok..." });
+  assert.deepEqual(MEMUAT, { id: "Memuat Kocok", en: "Loading Kocok" });
 });
 
 test("angka bukti bahasa Inggris dari BUKTI_UJI yang sama, dengan koma ribuan", () => {

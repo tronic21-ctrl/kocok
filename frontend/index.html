@@ -8,9 +8,40 @@
     <link rel="icon" href="./favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" />
     <title>Kocok - arisan yang uangnya tidak bisa dibawa kabur</title>
+    <style>
+      /* Layar memuat, tampil sebelum JS ada dan dipakai lagi oleh src/Pemuat.tsx (fallback Suspense). Warna sama dengan
+         src/token.css dan gambar sama dengan public/favicon.svg, dijaga test/pemuat.test.ts. Animasi CSS saja
+         (transform), dan hanya kalau gerak tidak dikurangi. */
+      html { background: #fff8e8; }
+      .muat { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #fff8e8; color: #3c0d25; font: 700 22px/1.2 system-ui, sans-serif; }
+      .muat svg { width: 112px; height: 112px; overflow: visible; }
+      .muat-gelas { transform-origin: 32px 58px; }
+      .muat-baca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      @media (prefers-reduced-motion: no-preference) {
+        .muat-gelas { animation: muat-goyang 0.9s ease-in-out infinite alternate; }
+        .muat-stik { animation: muat-naik 0.6s ease-in-out infinite alternate; }
+        .muat-stik-2 { animation-delay: -0.4s; }
+        .muat-stik-3 { animation-delay: -0.8s; }
+      }
+      @keyframes muat-goyang { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+      @keyframes muat-naik { from { transform: translateY(1px); } to { transform: translateY(-3px); } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="muat" role="status">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <g class="muat-gelas" stroke="#3c0d25" stroke-width="4" stroke-linejoin="round">
+            <g class="muat-stik"><rect x="17" y="13" width="11" height="18" rx="3.5" fill="#bdefc5" transform="rotate(-9 22 30)" /></g>
+            <g class="muat-stik muat-stik-2"><rect x="36" y="13" width="11" height="18" rx="3.5" fill="#f8b4cb" transform="rotate(9 42 30)" /></g>
+            <g class="muat-stik muat-stik-3"><rect x="26" y="6" width="12" height="26" rx="4" fill="#ff6a4d" /></g>
+            <path d="M16 26H48L46 54Q45.6 58 41.6 58H22.4Q18.4 58 18 54Z" fill="#bee1ff" />
+          </g>
+        </svg>
+        <span aria-hidden="true">Kocok</span>
+        <span class="muat-baca"><span lang="id">Memuat Kocok</span> <span lang="en">Loading Kocok</span></span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
