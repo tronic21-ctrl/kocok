@@ -52,7 +52,7 @@ export const landingEn: KamusLanding = {
     langkah: [
       { judul: "Join and deposit collateral", teks: "Each member deposits collateral with the contract when joining. It covers your contribution if you forget a round." },
       { judul: "Contribute and seal an envelope", teks: "Each round you contribute and seal an envelope with a secret number for the draw." },
-      { judul: "Open envelopes, draw together", teks: "The numbers from all opened envelopes are combined into the result. Before the envelopes are opened, nobody knows the result, not even the organizer." },
+      { judul: "Open envelopes, draw together", teks: "The numbers from all opened envelopes are combined into the result. Anyone can recompute it from the opened envelopes." },
       { judul: "Collect your payout", teks: "The winner withdraws the money themselves. Part of it is held to secure later contributions, and comes back when the arisan is over." },
     ],
   },

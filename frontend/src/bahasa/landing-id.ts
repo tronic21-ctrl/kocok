@@ -54,7 +54,7 @@ export const landingId = {
     langkah: [
       { judul: "Gabung dan titip jaminan", teks: "Setiap anggota menitipkan jaminan ke kontrak saat gabung. Jaminan menutup setoran kalau suatu putaran kamu lupa." },
       { judul: "Setor dan masukkan amplop", teks: "Setiap putaran kamu setor, sekaligus menyegel amplop berisi angka rahasia untuk undian." },
-      { judul: "Buka amplop, kocok bareng", teks: "Angka dari semua amplop yang dibuka digabung jadi hasil undian. Sebelum amplop dibuka, tidak ada yang tahu hasilnya, termasuk ketua." },
+      { judul: "Buka amplop, kocok bareng", teks: "Angka dari semua amplop yang dibuka digabung jadi hasil undian. Siapa saja bisa menghitung ulang hasilnya dari amplop yang dibuka." },
       { judul: "Tarik giliranmu", teks: "Pemenang menarik uangnya sendiri. Sebagian ditahan untuk menjamin setoran berikutnya, lalu kembali saat arisan selesai." },
     ],
   },
