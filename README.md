@@ -281,7 +281,7 @@ Judges' feedback and what has been done about it:
 
 | Feedback | Status |
 |---|---|
-| "The second contract is not source-verified. Verify it." | Done on 9 December 2026. The only other contract the deployer created on mainnet is `UjiBlockhash` ([`0x0624...6E6B`](https://mainnet.qie.digital/address/0x062435F387d5F238d243fc9d990FdeeF4e987E6B)), a test contract that measured `blockhash`, now verified from [script/UjiBlockhash.sol](script/UjiBlockhash.sol). The two unverified testnet contracts (MockQUSDC and UjiBlockhash) were verified too. |
+| "The second contract is not source-verified. Verify it." | Done on 9 December 2026. The only other contract the deployer created on mainnet is `UjiBlockhash` ([`0x0624...7E6B`](https://mainnet.qie.digital/address/0x062435F387d5F238d243fc9d990FdeeF4e987E6B)), a test contract that measured `blockhash`, now verified from [script/UjiBlockhash.sol](script/UjiBlockhash.sol). The two unverified testnet contracts (MockQUSDC and UjiBlockhash) were verified too. |
 | "Activity came from wallets funded by the deployer. Run a real group through a full cycle." | Not done yet. Group 1 completed a full cycle, but with developer wallets only. |
 | "Explain the source of randomness for the draw." | Done: [Where the randomness comes from](#where-the-randomness-comes-from). |
 
