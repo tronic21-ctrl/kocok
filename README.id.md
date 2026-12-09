@@ -17,7 +17,8 @@ Tanpa oracle: anggota yang belum menang membuat angka acaknya bersama (`src/Koco
    dengan komitmen yang disegel, lalu mencampurnya: `seed ^= keccak256(rahasia, alamat)`. Urutan buka tidak berpengaruh.
 3. **Pilih.** `draw` hanya mendaftar anggota yang membuka di putaran ini, lalu memilih `kandidat[keccak256(seed) % jumlah]`.
 4. **Cadangan.** Hanya kalau tidak ada calon yang membuka, seed = `keccak256(blockhash(block.number - 1), groupId, round)`.
-   Di QIE `blockhash` bernilai 0 di dalam transaksi ([hasil ukur](docs/bukti-blockhash.md)), jadi hasilnya bisa dihitung
+   Di QIE `blockhash` bernilai 0 di dalam transaksi (diukur dengan kontrak uji `UjiBlockhash` yang terverifikasi, lihat
+   tabel alamat resmi di bawah dan [docs/bukti-blockhash.md](docs/bukti-blockhash.md)), jadi hasilnya bisa dihitung
    siapa pun sebelumnya. Event `Drawn` menandainya dengan `fallbackSeed = true`.
 
 **Batasan.** Rahasia yang sudah dibuka terlihat publik, jadi anggota terakhir yang membuka bisa menghitung dua hasil lalu
@@ -38,15 +39,17 @@ Dibaca dari chain 9 Desember 2026 (blok QIE Mainnet 12472278).
   [docs/mainnet.md](docs/mainnet.md#bukti-grup-dari-chain).
 - **Semua dompet anggota milik pengembang**, dan dompet deploy mengirim QIE untuk gas ke dompet-dompet itu. Ini uji,
   bukan pilot dengan pengguna nyata.
-- **Dua kocok terlambat:** putaran 2 terlambat 3 jam 28 menit, putaran 3 terlambat 34 jam 14 menit (batas buka
-  1 Desember 08.57.41 WIB). Keeper dan layanan Telegram masih berjalan di laptop pengembang.
+- **Dua kocok terlambat, penyebabnya sama.** Putaran 2 terlambat 3 jam 28 menit, putaran 3 terlambat 34 jam 14 menit
+  (batas buka 1 Desember 08.57.41 WIB, kocok 2 Desember 19.11.36 WIB). Keeper berjalan di laptop pengembang, laptopnya
+  mati saat batas buka lewat, dan `draw` baru dipanggil saat keeper menyala lagi. Siapa pun boleh memanggil `draw`, tapi
+  tidak ada yang melakukannya. Uang tidak hilang, tapi ini contoh nyata keterbatasan keeper yang tidak menyala 24 jam.
 - Kontrak belum diaudit pihak independen.
 
 Feedback juri dan tindak lanjutnya:
 
 | Feedback | Status |
 |---|---|
-| "The second contract is not source-verified. Verify it." | Belum. Kontrak lain yang dibuat dompet deploy di mainnet hanya `UjiBlockhash` (`0x062435F387d5F238d243fc9d990FdeeF4e987E6B`), kontrak uji `blockhash`. Sumbernya [script/UjiBlockhash.sol](script/UjiBlockhash.sol). |
+| "The second contract is not source-verified. Verify it." | Sudah, 9 Desember 2026. Kontrak lain yang dibuat dompet deploy di mainnet hanya `UjiBlockhash` ([`0x062435F387d5F238d243fc9d990FdeeF4e987E6B`](https://mainnet.qie.digital/address/0x062435F387d5F238d243fc9d990FdeeF4e987E6B)), kontrak uji `blockhash`, sekarang terverifikasi dari [script/UjiBlockhash.sol](script/UjiBlockhash.sol). Dua kontrak testnet yang belum terverifikasi (MockQUSDC dan UjiBlockhash) juga sudah. |
 | "Activity came from wallets funded by the deployer. Run a real group through a full cycle." | Belum. Grup 1 sudah satu siklus penuh, tapi hanya dengan dompet pengembang. |
 | "Explain the source of randomness for the draw." | Sudah: bagian [Sumber keacakan undian](#sumber-keacakan-undian) di atas. |
 
@@ -152,7 +155,8 @@ Alamat resmi testnet, dideploy di blok 9542807 dengan fase setor minimal 1 jam (
 | Kontrak | Alamat |
 |---|---|
 | Kocok | `0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A` |
-| MockQUSDC | `0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4` |
+| MockQUSDC (terverifikasi) | `0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4` |
+| UjiBlockhash (terverifikasi): kontrak uji untuk membuktikan `blockhash` = 0 di QIE, bukan bagian dari aplikasi | [`0x5318C69DEEd11B5b518CaC5c6d8b6237136A0754`](https://testnet.qie.digital/address/0x5318C69DEEd11B5b518CaC5c6d8b6237136A0754) |
 | Deployer | `0x3E484f4F1A82a17f1fa3EaBcE5559E1955a8926F` |
 | Keeper (wallet khusus, keystore `kocok-keeper`) | `0x1dF1322324d355F8AeFE588ffB659EcD57b57134` |
 | Frontend resmi (Vercel) | https://kocokarisan.vercel.app |
@@ -169,6 +173,7 @@ Alamat resmi mainnet (chain ID 1990), dideploy di blok 12139367 dari commit `e86
 | QUSDC (mainnet) | `0x3F43DA82eC9A4f5285F10FaF1F26EcA7319E5DA5` |
 | Deployer (mainnet) | `0x01BB06c83bff03357d5C40c767d75Fb44F7747D0` |
 | Keeper (mainnet) | `0xD809C004Dbf70Ac94daA6Ecb913eB1d7BD96Cf80` |
+| UjiBlockhash (mainnet, terverifikasi): kontrak uji untuk membuktikan `blockhash` = 0 di QIE, bukan bagian dari aplikasi | [`0x062435F387d5F238d243fc9d990FdeeF4e987E6B`](https://mainnet.qie.digital/address/0x062435F387d5F238d243fc9d990FdeeF4e987E6B) |
 | Frontend resmi mainnet (Vercel) | https://kocokarisan-mainnet.vercel.app |
 
 Explorer: https://mainnet.qie.digital/address/0x1De5501321A6AE82Dc24cd7Aa9F34d2bC2d8bdCe

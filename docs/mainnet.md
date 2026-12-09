@@ -234,7 +234,7 @@ Data dari terminal Riko.
 | Deployer | `0x01BB06c83bff03357d5C40c767d75Fb44F7747D0` |
 | Commit yang dideploy | `e86d93b3a21aa8d55b6de88d5a7496e746a18844` |
 | Verifikasi Blockscout | `Kocok True True v0.8.24+commit.e11b9ed9 cancun` |
-| UjiBlockhash mainnet | `0x062435F387d5F238d243fc9d990FdeeF4e987E6B` |
+| UjiBlockhash mainnet | `0x062435F387d5F238d243fc9d990FdeeF4e987E6B` (terverifikasi 9 Desember 2026, `UjiBlockhash True True v0.8.24+commit.e11b9ed9`) |
 | Tx deploy UjiBlockhash | `0xda0c4fdc825c48018ceb4c8dfb59f66fbe45972de27966747b2bf584f15c3346` |
 | Tx `catat()` | `0xf056666f40cc39a2910bca92695196c03c9114ff6c46f0e0a742c7c5b6c4d4aa`, blok 12139663 |
 | Log `catat()` | `sebelum` = 0, `duaSebelum` = 0 |
@@ -481,7 +481,10 @@ bukan bukti kocok bareng. Coverage 100%, jadi amplop yang tidak dibuka tidak did
 `DebtsSettled(1, 0, 0, 0)` dan `GroupCompleted(1)`.
 
 **Kocok putaran 3 terlambat 34 jam 13 menit 55 detik.** Batas buka Selasa 1 Desember 08.57.41 WIB, blok kocok Rabu
-2 Desember 19.11.36 WIB. Tidak ada yang memanggil `draw` di antaranya. Penyebabnya belum dicatat.
+2 Desember 19.11.36 WIB. Penyebabnya sama dengan putaran 2: keeper berjalan di laptop Riko, laptopnya mati saat batas
+buka lewat (keterangan Riko), dan `draw` baru dipanggil saat keeper menyala lagi. Siapa pun boleh memanggil `draw`
+selama itu, tapi tidak ada yang melakukannya. Uang tidak hilang dan pemenangnya tetap satu-satunya calon, tetapi ini
+contoh nyata kedua keterbatasan keeper yang tidak menyala 24 jam.
 
 **Penarikan akhir.** `0x01C8...7752` menarik 3,97 (hadiah 2,97 + jaminan 1), `0x4143...cbA7` menarik 1 (jaminan; hadiah
 2,97 sudah ditarik lewat `claim`), `0x5A0b...ba32` menarik 2 (tahanan 1 + jaminan 1). Total masuk 12 (jaminan 3 +

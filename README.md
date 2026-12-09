@@ -30,8 +30,9 @@ No oracle: the members who have not won yet make the random number together (`sr
    hashes to the sealed commitment, then mixes it in with `seed ^= keccak256(secret, address)`. Order does not matter.
 3. **Pick.** `draw` lists only the members who opened this round and picks `candidates[keccak256(seed) % count]`.
 4. **Fallback.** Only if no candidate opened, the seed is `keccak256(blockhash(block.number - 1), groupId, round)`. On
-   QIE `blockhash` is 0 inside transactions ([measured](docs/bukti-blockhash.md)), so anyone can compute this result in
-   advance. `Drawn` marks it with `fallbackSeed = true`.
+   QIE `blockhash` is 0 inside transactions (measured with the verified [UjiBlockhash](#deployments) test contract, see
+   [docs/bukti-blockhash.md](docs/bukti-blockhash.md)), so anyone can compute this result in advance. `Drawn` marks it
+   with `fallbackSeed = true`.
 
 **Limits.** Opened secrets are public, so the last member to open can compute both outcomes and choose not to open.
 That changes which *other* member wins; it cannot make them win or move money. One person with two wallets can use
@@ -165,6 +166,7 @@ The same group on a phone, 360 px wide.
 | Keeper wallet | [`0xD809C004Dbf70Ac94daA6Ecb913eB1d7BD96Cf80`](https://mainnet.qie.digital/address/0xD809C004Dbf70Ac94daA6Ecb913eB1d7BD96Cf80) |
 | Deployer | [`0x01BB06c83bff03357d5C40c767d75Fb44F7747D0`](https://mainnet.qie.digital/address/0x01BB06c83bff03357d5C40c767d75Fb44F7747D0) |
 | Deploy transaction | [`0xf81de87a...88819e`](https://mainnet.qie.digital/tx/0xf81de87a6b952773c9e88201e4a067497d273f6187ef529a639803dc3e88819e) (block 12139367) |
+| UjiBlockhash, verified | [`0x062435F387d5F238d243fc9d990FdeeF4e987E6B`](https://mainnet.qie.digital/address/0x062435F387d5F238d243fc9d990FdeeF4e987E6B): test contract that proved `blockhash` = 0 on QIE, not part of the app |
 | Site | https://kocokarisan-mainnet.vercel.app |
 
 The contribute phase is at least 24 hours and the open phase at least 12 hours. The contract has no admin.
@@ -174,8 +176,9 @@ The contribute phase is at least 24 hours and the open phase at least 12 hours. 
 | What | Address |
 |---|---|
 | Kocok contract, verified | [`0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A`](https://testnet.qie.digital/address/0x04eaf1d35fb7517D12BE1f72CDE87a3Bc53e785A) |
-| MockQUSDC (test token) | [`0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4`](https://testnet.qie.digital/address/0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4) |
+| MockQUSDC (test token), verified | [`0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4`](https://testnet.qie.digital/address/0x1c39f68Bc1D7eEF1401d6B2581C683Df933814f4) |
 | Keeper wallet | [`0x1dF1322324d355F8AeFE588ffB659EcD57b57134`](https://testnet.qie.digital/address/0x1dF1322324d355F8AeFE588ffB659EcD57b57134) |
+| UjiBlockhash, verified | [`0x5318C69DEEd11B5b518CaC5c6d8b6237136A0754`](https://testnet.qie.digital/address/0x5318C69DEEd11B5b518CaC5c6d8b6237136A0754): test contract that proved `blockhash` = 0 on QIE, not part of the app |
 | Site | https://kocokarisan.vercel.app |
 
 ## Evidence
@@ -267,17 +270,18 @@ Read from the chain on 9 December 2026 (QIE Mainnet block 12472278).
 - **Every member wallet belongs to the developer**, and the deployer wallet sent them QIE for gas (blocks 12149409 to
   12149419). This was a test, not a pilot with real users.
 - **Two draws were late.** Round 2 was mined 3 hours 28 minutes after the open phase ended (29 November, 17:29:21 WIB,
-  UTC+7), because the laptop running the keeper was off. Round 3 was mined 34 hours 14 minutes late: the open phase
-  ended 1 December, 08:57:41 WIB, and the keeper drew on 2 December, 19:11:36 WIB. Anyone could have called `draw` in
-  between, but nobody did. No money was lost, but the keeper and Telegram service still run on the developer's laptop,
-  not on a server that is up 24 hours a day.
+  UTC+7), because the laptop running the keeper was off. Round 3 was mined 34 hours 14 minutes late for the same
+  reason: the open phase ended 1 December, 08:57:41 WIB, the laptop was off, and the keeper drew only when it was on
+  again, on 2 December, 19:11:36 WIB. Anyone could have called `draw` in between, but nobody did. No money was lost,
+  but this is a real example of the limit of a keeper that is not up 24 hours a day: the keeper and Telegram service
+  still run on the developer's laptop, not on a server.
 - The contract has had no independent audit. Reviews were done by the developer with AI assistance.
 
 Judges' feedback and what has been done about it:
 
 | Feedback | Status |
 |---|---|
-| "The second contract is not source-verified. Verify it." | Not done yet. The only other contract the deployer created on mainnet is `UjiBlockhash` ([`0x0624...6E6B`](https://mainnet.qie.digital/address/0x062435F387d5F238d243fc9d990FdeeF4e987E6B)), a test contract that measured `blockhash`. Its source is [script/UjiBlockhash.sol](script/UjiBlockhash.sol). |
+| "The second contract is not source-verified. Verify it." | Done on 9 December 2026. The only other contract the deployer created on mainnet is `UjiBlockhash` ([`0x0624...6E6B`](https://mainnet.qie.digital/address/0x062435F387d5F238d243fc9d990FdeeF4e987E6B)), a test contract that measured `blockhash`, now verified from [script/UjiBlockhash.sol](script/UjiBlockhash.sol). The two unverified testnet contracts (MockQUSDC and UjiBlockhash) were verified too. |
 | "Activity came from wallets funded by the deployer. Run a real group through a full cycle." | Not done yet. Group 1 completed a full cycle, but with developer wallets only. |
 | "Explain the source of randomness for the draw." | Done: [Where the randomness comes from](#where-the-randomness-comes-from). |
 
