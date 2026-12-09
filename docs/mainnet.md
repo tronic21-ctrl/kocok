@@ -395,14 +395,14 @@ selisih semua anggota ditambah fee keeper harus 0. Saldo QUSDC dalam satuan terk
 
 # Bukti grup dari chain
 
-Dibaca 29 November 2026 pukul 10.30 WIB, dan grup 1 mainnet dibaca lagi pukul 22.05 WIB: daftar log kontrak di explorer, dicocokkan dengan `eth_getLogs` dari RPC
+Dibaca 29 November 2026 pukul 10.30 WIB, grup 1 mainnet dibaca lagi pukul 22.05 WIB dan sekali lagi 9 Desember 2026 (blok 12472278): daftar log kontrak di explorer, dicocokkan dengan `eth_getLogs` dari RPC
 (mainnet rpc1 dan rpc4, testnet rpc4 dan rpc5). Jumlah dalam satuan token (6 desimal). Semua dompet anggota dan keeper
 milik pengembang sendiri; ini uji, bukan pilot dengan pengguna nyata.
 
 ## Grup 1 mainnet (QUSDC sungguhan)
 
 3 anggota, setoran 1 QUSDC, jaminan 1 QUSDC per anggota, fase setor 24 jam, fase buka 12 jam, upah kocok 1%, coverage
-100%. Grup masih berjalan saat dicatat: putaran 1 dan 2 selesai, putaran 3 berjalan.
+100%. Grup selesai: ketiga putaran sudah dikocok dan semua uang sudah ditarik.
 
 | Kejadian | Blok | Transaksi |
 |---|---|---|
@@ -427,6 +427,11 @@ milik pengembang sendiri; ini uji, bukan pilot dengan pengguna nyata.
 | Putaran 3: setor, `0x4143...cbA7` (29 November 21.37 WIB) | 12259828 | `0xf286f6ecc0119e93e064cf25cc2f6d0f017443d7dba8dca12a258df06d392934` |
 | Putaran 3: setor, `0x01C8...7752` (21.40 WIB) | 12259881 | `0xae76df5b8bde9987ca7fa7d6dd328f58a7c3fda82e7e1006d1fcda062330b732` |
 | Putaran 3: setor, `0x5A0b...ba32` (21.41 WIB) | 12259904 | `0xc08caefb367f68ad0a140900a3af1fa5ec6c639da47cd49ab498e18faf633b7c` |
+| Putaran 2: pemenang `0x4143...cbA7` menarik 2,97 lewat `claim` (30 November 07.29 WIB) | 12269639 | `0xeb6875a955e0f296f14ad2259af3573408ab125ec20ad2d1a0e8f1fdf8468fda` |
+| Putaran 3: kocok oleh keeper, terlambat, grup selesai (2 Desember 19.11.36 WIB) | 12314574 | `0x7427ba60bfa40309e29f80538f315d540bb1a6dee5edaaf840b282d831ae4c18` |
+| Tarik akhir, `0x01C8...7752`: 3,97 (19.20 WIB) | 12314726 | `0x4dd055e28997f417a8e0e3a7179bd3938118143791995a75c4f675b02273bcc5` |
+| Tarik akhir, `0x4143...cbA7`: 1 (19.22 WIB) | 12314747 | `0xf52b303e89dc547c376a82a8b952bd02f4cdb9af69766c2e1eb3d3452159c033` |
+| Tarik akhir, `0x5A0b...ba32`: 2 (19.22 WIB) | 12314762 | `0xd34800cc75fb76e569dffb9aadbfa4d20a54fb59c98784d58e2aec5411ca45d5` |
 
 Event `Drawn` putaran 1: pemenang `0x5A0bfB19F9350D8d22e39d554c001AC605Acba32`, `toClaim` 1,97, `withheld` 1, `fee` 0,03
 ke keeper `0xD809C004Dbf70Ac94daA6Ecb913eB1d7BD96Cf80`, `fallbackSeed` false (tiga amplop dibuka). Terkumpul 3 setoran:
@@ -467,6 +472,22 @@ sudah setor. Batas setor Senin 30 November 20.57.41 WIB, batas buka Selasa 1 Des
 bisa sesudah itu, jadi sesudah batas submit (1 Desember 05.59 WIB). Anggota yang belum menang tinggal `0x01C8...7752`.
 Saldo QUSDC kontrak 9,97 (jaminan 3 + sembilan setoran 9 - upah 0,06 - ditarik 1,97; hadiah putaran 2 sebesar 2,97 belum
 ditarik), keeper 0,06.
+
+**Putaran 3 (dibaca 9 Desember 2026).** Calon tinggal satu, `0x01C8...7752`. Ia setor dengan amplop tersegel tapi tidak
+membukanya: tidak ada event `Revealed` putaran 3 di `eth_getLogs` rpc2 dari blok 12259178 sampai 12472278. Karena itu
+kocok memakai cara cadangan. Event `Drawn` putaran 3: pemenang `0x01C8ab2de68AB9A519F5754bEE74E82199827752`, `toClaim`
+2,97, `withheld` 0, `fee` 0,03 ke keeper, `fallbackSeed` true. Dengan satu calon hasilnya pasti dia, jadi putaran ini
+bukan bukti kocok bareng. Coverage 100%, jadi amplop yang tidak dibuka tidak didenda. Transaksi yang sama memancarkan
+`DebtsSettled(1, 0, 0, 0)` dan `GroupCompleted(1)`.
+
+**Kocok putaran 3 terlambat 34 jam 13 menit 55 detik.** Batas buka Selasa 1 Desember 08.57.41 WIB, blok kocok Rabu
+2 Desember 19.11.36 WIB. Tidak ada yang memanggil `draw` di antaranya. Penyebabnya belum dicatat.
+
+**Penarikan akhir.** `0x01C8...7752` menarik 3,97 (hadiah 2,97 + jaminan 1), `0x4143...cbA7` menarik 1 (jaminan; hadiah
+2,97 sudah ditarik lewat `claim`), `0x5A0b...ba32` menarik 2 (tahanan 1 + jaminan 1). Total masuk 12 (jaminan 3 +
+sembilan setoran 9), total keluar 12 (`claim` 1,97 + 2,97, `withdraw` 3,97 + 1 + 2, upah kocok 0,09). Tiap anggota
+menyetor 4 dan menerima kembali 3,97, jadi masing-masing rugi tepat upah kocok putarannya sendiri, 0,03. Saldo QUSDC
+kontrak sesudahnya 0 (`balanceOf`, blok 12472278), dan `groupLiabilities(1)` = 0.
 
 **Catatan:** daftar log di explorer melewatkan satu event, setoran `0x01C8...7752` putaran 2. Event itu ada di RPC
 mainnet, dan cocok dengan saldo kontrak 7 QUSDC. Pukul 22.05 WIB event itu masih belum ada di explorer; event lain

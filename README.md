@@ -19,6 +19,26 @@ everyone has had a turn. It depends on trust in three places:
 - A member who wins early can stop contributing, and the members still waiting carry the loss.
 - Nobody can prove that the draw was fair.
 
+## Where the randomness comes from
+
+No oracle: the members who have not won yet make the random number together (`src/Kocok.sol`).
+
+1. **Seal.** With the contribution, each member sends `keccak256(secret, own address, groupId, round)` (`contribute`).
+   The app makes the secret by hashing the member's EIP-712 wallet signature over the group, round and deadline
+   (`frontend/src/logika/amplop.ts`), so the same wallet can recreate it and nobody else knows it in advance.
+2. **Open.** After the contribute deadline the member sends the secret (`reveal`). The contract rejects it unless it
+   hashes to the sealed commitment, then mixes it in with `seed ^= keccak256(secret, address)`. Order does not matter.
+3. **Pick.** `draw` lists only the members who opened this round and picks `candidates[keccak256(seed) % count]`.
+4. **Fallback.** Only if no candidate opened, the seed is `keccak256(blockhash(block.number - 1), groupId, round)`. On
+   QIE `blockhash` is 0 inside transactions ([measured](docs/bukti-blockhash.md)), so anyone can compute this result in
+   advance. `Drawn` marks it with `fallbackSeed = true`.
+
+**Limits.** Opened secrets are public, so the last member to open can compute both outcomes and choose not to open.
+That changes which *other* member wins; it cannot make them win or move money. One person with two wallets can use
+the same choice to steer the turn to their other wallet. What bounds it: at 100% coverage (recommended) an early turn
+pays no extra money; below 100%, an unopened envelope is fined one contribution and the minimum coverage per group size
+is set so two wallets do not profit. Three or more wallets can, an open risk. Details: [SPEC.md](SPEC.md#kocok-bareng).
+
 ## How it works
 
 ### Architecture
@@ -198,8 +218,30 @@ envelope and opened it, so `fallbackSeed = false` again.
 
 Recomputing from the two opened secrets gives candidate index 0, `0x4143...cbA7`, the same winner as the `Drawn` event
 in the [draw transaction](https://mainnet.qie.digital/tx/0x8baaa9ca1439c714214f35f0a84c42716e29e5c16ed2b547739b239e477a4283), block 12259177. Collected money 3 QUSDC: payout 2.97, draw fee 0.03, held funds 0
-because the winner's collateral of 1 QUSDC already covers their one remaining contribution. The draw was late; see
-[Current status](#current-status).
+because the winner's collateral of 1 QUSDC already covers their one remaining contribution. The winner withdrew the
+2.97 with [claim](https://mainnet.qie.digital/tx/0xeb6875a955e0f296f14ad2259af3573408ab125ec20ad2d1a0e8f1fdf8468fda),
+block 12269639. The draw was late; see [Current status](#current-status).
+
+### Mainnet group 1, round 3 and final settlement
+
+Only one candidate was left, `0x01C8...7752`. It contributed with a sealed envelope
+([block 12259881](https://mainnet.qie.digital/tx/0xae76df5b8bde9987ca7fa7d6dd328f58a7c3fda82e7e1006d1fcda062330b732))
+but did not open it, so the draw used the fallback method (`fallbackSeed = true`). With one candidate there is only one
+possible result, so this round is not evidence for drawing together. At 100% coverage an unopened envelope is not
+fined. The same transaction settled debts (none) and finished the group.
+
+| Item | QUSDC | Transaction |
+|---|---|---|
+| Collected money | 3 | [draw](https://mainnet.qie.digital/tx/0x7427ba60bfa40309e29f80538f315d540bb1a6dee5edaaf840b282d831ae4c18), block 12314574 |
+| Draw fee, to the keeper | 0.03 | same |
+| Payout to `0x01C8...7752`, held funds 0 | 2.97 | same |
+| Withdrawn by `0x01C8...7752`: payout 2.97 and collateral 1 | 3.97 | [withdraw](https://mainnet.qie.digital/tx/0x4dd055e28997f417a8e0e3a7179bd3938118143791995a75c4f675b02273bcc5), block 12314726 |
+| Withdrawn by `0x4143...cbA7`: collateral | 1 | [withdraw](https://mainnet.qie.digital/tx/0xf52b303e89dc547c376a82a8b952bd02f4cdb9af69766c2e1eb3d3452159c033), block 12314747 |
+| Withdrawn by `0x5A0b...ba32`: held funds 1 and collateral 1 | 2 | [withdraw](https://mainnet.qie.digital/tx/0xd34800cc75fb76e569dffb9aadbfa4d20a54fb59c98784d58e2aec5411ca45d5), block 12314762 |
+
+Whole group: 12 QUSDC paid in (collateral 3, contributions 9) and 12 paid out (claims 1.97 and 2.97, withdrawals
+6.97, draw fees 0.09). Each member paid in 4 and got back 3.97, so each lost exactly the 0.03 draw fee of their own
+turn. The contract's QUSDC balance is 0.
 
 ### Missed contributions and final settlement: testnet group 4
 
@@ -216,22 +258,28 @@ shows how missed contributions are settled. It is not evidence for drawing toget
 
 ## Current status
 
-- Every group so far was run with wallets owned by the developer. This is a test, not a pilot with real users.
-- The mainnet keeper and Telegram service run on the developer's laptop, not on a server that is up 24 hours a day.
-- **The round 2 draw on mainnet was 3 hours 28 minutes late.** The deadline was 29 November 2026, 17:29:21 WIB (UTC+7),
-  and the draw was mined at 20:57:41 WIB. The laptop was off at the deadline, and the keeper drew only after it was
-  turned on again. Anyone could have tapped Draw in the meantime, but nobody did. No money was lost and the winner was
-  still decided by the opened envelopes, but the round 3 schedule moved back. This is a real limitation of running the
-  keeper on a laptop.
-- Mainnet group 1 is still running. As of 29 November 2026, 22:05 WIB, rounds 1 and 2 are finished and round 3 of 3 is
-  running. All three members have contributed for round 3
-  ([1](https://mainnet.qie.digital/tx/0xf286f6ecc0119e93e064cf25cc2f6d0f017443d7dba8dca12a258df06d392934),
-  [2](https://mainnet.qie.digital/tx/0xae76df5b8bde9987ca7fa7d6dd328f58a7c3fda82e7e1006d1fcda062330b732),
-  [3](https://mainnet.qie.digital/tx/0xc08caefb367f68ad0a140900a3af1fa5ec6c639da47cd49ab498e18faf633b7c)).
-  The contribute phase ends Monday 30 November, 20:57 WIB, and the open phase ends Tuesday 1 December, 08:57 WIB. The
-  round 3 draw can only happen after that, which is after the submission deadline (1 December, 05:59 WIB). A complete
-  mainnet cycle has not been shown yet.
+Read from the chain on 9 December 2026 (QIE Mainnet block 12472278).
+
+- **Hackathon result:** Kocok did not win a prize in QIE Mainnet Hackathon 3.0 (results announced 8 December 2026).
+- **Mainnet group 1 finished one full cycle.** Round 3 was drawn on 2 December 2026 and all three members withdrew
+  everything the same evening (see [Evidence](#mainnet-group-1-round-3-and-final-settlement)). The Kocok contract
+  holds 0 QUSDC.
+- **Every member wallet belongs to the developer**, and the deployer wallet sent them QIE for gas (blocks 12149409 to
+  12149419). This was a test, not a pilot with real users.
+- **Two draws were late.** Round 2 was mined 3 hours 28 minutes after the open phase ended (29 November, 17:29:21 WIB,
+  UTC+7), because the laptop running the keeper was off. Round 3 was mined 34 hours 14 minutes late: the open phase
+  ended 1 December, 08:57:41 WIB, and the keeper drew on 2 December, 19:11:36 WIB. Anyone could have called `draw` in
+  between, but nobody did. No money was lost, but the keeper and Telegram service still run on the developer's laptop,
+  not on a server that is up 24 hours a day.
 - The contract has had no independent audit. Reviews were done by the developer with AI assistance.
+
+Judges' feedback and what has been done about it:
+
+| Feedback | Status |
+|---|---|
+| "The second contract is not source-verified. Verify it." | Not done yet. The only other contract the deployer created on mainnet is `UjiBlockhash` ([`0x0624...6E6B`](https://mainnet.qie.digital/address/0x062435F387d5F238d243fc9d990FdeeF4e987E6B)), a test contract that measured `blockhash`. Its source is [script/UjiBlockhash.sol](script/UjiBlockhash.sol). |
+| "Activity came from wallets funded by the deployer. Run a real group through a full cycle." | Not done yet. Group 1 completed a full cycle, but with developer wallets only. |
+| "Explain the source of randomness for the draw." | Done: [Where the randomness comes from](#where-the-randomness-comes-from). |
 
 ## Known risks
 

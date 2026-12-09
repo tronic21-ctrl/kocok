@@ -6,6 +6,50 @@ Arisan on-chain dengan jaminan berjalan dan kocok bareng. Uang dipegang kontrak,
 
 Aturan lengkapnya ada di [SPEC.md](SPEC.md).
 
+## Sumber keacakan undian
+
+Tanpa oracle: anggota yang belum menang membuat angka acaknya bersama (`src/Kocok.sol`).
+
+1. **Segel.** Bersama setoran, tiap anggota mengirim `keccak256(rahasia, alamatnya, groupId, round)` (`contribute`).
+   Aplikasi membuat rahasia dari hash tanda tangan EIP-712 dompet anggota atas grup, putaran, dan batas setor
+   (`frontend/src/logika/amplop.ts`), jadi dompet yang sama bisa membuatnya ulang dan orang lain tidak tahu lebih dulu.
+2. **Buka.** Sesudah batas setor, anggota mengirim rahasianya (`reveal`). Kontrak menolak kalau hash-nya tidak sama
+   dengan komitmen yang disegel, lalu mencampurnya: `seed ^= keccak256(rahasia, alamat)`. Urutan buka tidak berpengaruh.
+3. **Pilih.** `draw` hanya mendaftar anggota yang membuka di putaran ini, lalu memilih `kandidat[keccak256(seed) % jumlah]`.
+4. **Cadangan.** Hanya kalau tidak ada calon yang membuka, seed = `keccak256(blockhash(block.number - 1), groupId, round)`.
+   Di QIE `blockhash` bernilai 0 di dalam transaksi ([hasil ukur](docs/bukti-blockhash.md)), jadi hasilnya bisa dihitung
+   siapa pun sebelumnya. Event `Drawn` menandainya dengan `fallbackSeed = true`.
+
+**Batasan.** Rahasia yang sudah dibuka terlihat publik, jadi anggota terakhir yang membuka bisa menghitung dua hasil lalu
+memilih tidak membuka. Itu hanya mengubah siapa orang *lain* yang menang; ia tidak bisa memenangkan dirinya atau
+mengambil uang. Satu orang dengan dua dompet bisa memakai pilihan yang sama untuk mengarahkan giliran ke dompet lainnya.
+Pembatasnya: di coverage 100% (disarankan) giliran awal tidak memberi uang lebih; di bawah 100%, amplop yang tidak dibuka
+didenda 1 setoran dan coverage minimal per ukuran grup diatur supaya dua dompet tidak untung. Tiga dompet atau lebih
+masih bisa, dan itu risiko terbuka. Rinciannya di [SPEC.md](SPEC.md#kocok-bareng).
+
+## Keadaan sekarang
+
+Dibaca dari chain 9 Desember 2026 (blok QIE Mainnet 12472278).
+
+- **Hasil hackathon:** Kocok tidak mendapat hadiah di QIE Mainnet Hackathon 3.0 (diumumkan 8 Desember 2026).
+- **Grup 1 mainnet selesai satu siklus penuh.** Putaran 3 dikocok 2 Desember 2026 pukul 19.11.36 WIB
+  ([draw](https://mainnet.qie.digital/tx/0x7427ba60bfa40309e29f80538f315d540bb1a6dee5edaaf840b282d831ae4c18), blok
+  12314574), dan ketiga anggota menarik semua uangnya malam itu juga. Saldo QUSDC kontrak Kocok 0. Rinciannya di
+  [docs/mainnet.md](docs/mainnet.md#bukti-grup-dari-chain).
+- **Semua dompet anggota milik pengembang**, dan dompet deploy mengirim QIE untuk gas ke dompet-dompet itu. Ini uji,
+  bukan pilot dengan pengguna nyata.
+- **Dua kocok terlambat:** putaran 2 terlambat 3 jam 28 menit, putaran 3 terlambat 34 jam 14 menit (batas buka
+  1 Desember 08.57.41 WIB). Keeper dan layanan Telegram masih berjalan di laptop pengembang.
+- Kontrak belum diaudit pihak independen.
+
+Feedback juri dan tindak lanjutnya:
+
+| Feedback | Status |
+|---|---|
+| "The second contract is not source-verified. Verify it." | Belum. Kontrak lain yang dibuat dompet deploy di mainnet hanya `UjiBlockhash` (`0x062435F387d5F238d243fc9d990FdeeF4e987E6B`), kontrak uji `blockhash`. Sumbernya [script/UjiBlockhash.sol](script/UjiBlockhash.sol). |
+| "Activity came from wallets funded by the deployer. Run a real group through a full cycle." | Belum. Grup 1 sudah satu siklus penuh, tapi hanya dengan dompet pengembang. |
+| "Explain the source of randomness for the draw." | Sudah: bagian [Sumber keacakan undian](#sumber-keacakan-undian) di atas. |
+
 ## 1. Setup (Git Bash di Windows)
 
 Kamu sudah punya Foundry dari proyek sebelumnya. Kalau versinya lama, perbarui dulu:
